@@ -9,7 +9,7 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Resolve final itch file URL
+      - name: Resolve final itch file URL with raw key
         shell: bash
         run: |
           set -euo pipefail
@@ -28,12 +28,7 @@ jobs:
           print(json.load(open("response.json"))["url"])
           PY
           )
-          key=$(python3 - "$signed" <<'PY'
-          import sys,urllib.parse
-          u=urllib.parse.urlparse(sys.argv[1])
-          print(urllib.parse.unquote(u.path.split('/download/',1)[1]))
-          PY
-          )
+          rawkey="${signed##*/download/}"
           curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt "$signed" -o dl.html
           upload=$(python3 - <<'PY'
           import re
@@ -41,6 +36,6 @@ jobs:
           print(re.search(r'data-upload_id="(\d+)"',s).group(1))
           PY
           )
-          echo "upload=$upload key_length=${#key}"
-          curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt             -H "Referer: $signed" -H "X-Requested-With: XMLHttpRequest"             -X POST "$base/$slug/file/$upload?key=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=""))' "$key")"             --data-urlencode "csrf_token=$csrf" -o file.json
+          echo "upload=$upload rawkey_length=${#rawkey}"
+          curl -sS -A "Mozilla/5.0" -b cookies.txt -c cookies.txt             -H "Referer: $signed" -H "X-Requested-With: XMLHttpRequest"             -X POST "$base/$slug/file/$upload?key=$rawkey" -o file.json
           cat file.json
