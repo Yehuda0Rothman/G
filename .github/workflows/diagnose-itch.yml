@@ -9,7 +9,7 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Resolve final itch file URL with raw key
+      - name: Inspect upload list initialization
         shell: bash
         run: |
           set -euo pipefail
@@ -28,14 +28,11 @@ jobs:
           print(json.load(open("response.json"))["url"])
           PY
           )
-          rawkey="${signed##*/download/}"
           curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt "$signed" -o dl.html
-          upload=$(python3 - <<'PY'
-          import re
+          python3 - <<'PY'
           s=open("dl.html",encoding="utf-8",errors="ignore").read()
-          print(re.search(r'data-upload_id="(\d+)"',s).group(1))
+          for n in ["init_UploadList","UploadList","download_key","key:",'"key"',"file/"]:
+              i=s.find(n)
+              print("\nNEEDLE",n,"INDEX",i)
+              if i>=0: print(s[max(0,i-1500):i+5000])
           PY
-          )
-          echo "upload=$upload rawkey_length=${#rawkey}"
-          curl -sS -A "Mozilla/5.0" -b cookies.txt -c cookies.txt             -H "Referer: $signed" -H "X-Requested-With: XMLHttpRequest"             -X POST "$base/$slug/file/$upload?key=$rawkey" -o file.json
-          cat file.json
