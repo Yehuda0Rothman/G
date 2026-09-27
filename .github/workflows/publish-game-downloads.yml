@@ -37,7 +37,6 @@ jobs:
           fetch_artifact 10944349010 "Copper-Rally-Low-End.zip"
 
           ls -lh assets
-          sha256sum assets/*
 
       - name: Create or update GitHub Release
         env:
@@ -46,9 +45,10 @@ jobs:
         run: |
           set -euo pipefail
           tag="games-pack-2026-09-28"
+          repo="$GITHUB_REPOSITORY"
 
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$tag" assets/* --clobber --repo "$GITHUB_REPOSITORY"
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release upload "$tag" assets/* --clobber --repo "$repo"
           else
-            gh release create "$tag" assets/*               --title "Games Pack"               --notes "Private download pack."
+            gh release create "$tag" assets/* --repo "$repo" --title "Games Pack" --notes "Private download pack."
           fi
