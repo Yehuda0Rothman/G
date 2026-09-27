@@ -1,0 +1,41 @@
+name: Fetch freeware game archives
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fetch-freeware-games.yml"
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Last Scenario
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3             "https://archive.org/download/Last_Scenario_game/Last%20Scenario%20v122.zip"             -o "Last Scenario v122.zip"
+          sha256sum "Last Scenario v122.zip"
+
+      - name: Upload Last Scenario
+        uses: actions/upload-artifact@v4
+        with:
+          name: Last-Scenario-v122
+          path: "Last Scenario v122.zip"
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Download Exit Fate
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3             "https://archive.org/download/Exit_Fate/Exit%20Fate%20v102.zip"             -o "Exit Fate v102.zip"
+          sha256sum "Exit Fate v102.zip"
+
+      - name: Upload Exit Fate
+        uses: actions/upload-artifact@v4
+        with:
+          name: Exit-Fate-v102
+          path: "Exit Fate v102.zip"
+          if-no-files-found: error
+          compression-level: 0
