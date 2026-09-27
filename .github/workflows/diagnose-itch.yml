@@ -9,20 +9,17 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect itch javascript
+      - name: Extract direct_download implementation
         shell: bash
         run: |
           set -e
-          curl -L -A "Mozilla/5.0" "https://secnero-games.itch.io/project-racer/purchase" -o page.html
-          grep -Eo '<script[^>]+src="[^"]+"' page.html | sed -E 's/.*src="([^"]+)".*/\1/' > scripts.txt
-          cat scripts.txt
-          while read -r src; do
-            case "$src" in
-              //*) url="https:$src" ;;
-              /*) url="https://secnero-games.itch.io$src" ;;
-              http*) url="$src" ;;
-              *) continue ;;
-            esac
-            echo "=== $url ==="
-            curl -L -A "Mozilla/5.0" "$url" 2>/dev/null | grep -Eio '.{0,220}(direct_download_btn|init_GamePurchase|download_session|download_key|uploads|generate_download|claim).{0,300}' | head -n 100 || true
-          done < scripts.txt
+          curl -L -A "Mozilla/5.0" "https://static.itch.io/checkout.min.js?1790548861" -o checkout.js
+          python3 - <<'PY'
+          s=open("checkout.js",encoding="utf-8",errors="ignore").read()
+          needles=["direct_download=function","direct_download=function(",".direct_download=function","direct_download()"]
+          for n in needles:
+              i=s.find(n)
+              print("needle",n,"index",i)
+              if i>=0:
+                  print(s[max(0,i-2000):i+5000])
+          PY
