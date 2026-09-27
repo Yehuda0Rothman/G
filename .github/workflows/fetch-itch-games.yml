@@ -1,0 +1,87 @@
+name: Fetch itch freeware games
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fetch-itch-games.yml"
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Set up Playwright
+        run: |
+          npm init -y >/dev/null 2>&1
+          npm install playwright@latest
+          npx playwright install --with-deps chromium
+
+      - name: Create downloader
+        shell: bash
+        run: |
+          cat > download.js <<'EOF'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+
+          async function fetchGame(pageUrl, wantedFile, outFile) {
+            const browser = await chromium.launch({headless:true});
+            const page = await browser.newPage({acceptDownloads:true});
+            await page.goto(pageUrl + '/purchase', {waitUntil:'domcontentloaded', timeout:120000});
+
+            const skip = page.getByText('No thanks, just take me to the downloads', {exact:false});
+            await skip.waitFor({state:'visible', timeout:60000});
+            await skip.click();
+            await page.waitForLoadState('domcontentloaded').catch(()=>{});
+            await page.waitForTimeout(2000);
+
+            const fileLink = page.getByText(wantedFile, {exact:false}).first();
+            await fileLink.waitFor({state:'visible', timeout:60000});
+
+            const downloadPromise = page.waitForEvent('download', {timeout:120000});
+            await fileLink.click();
+            const download = await downloadPromise;
+            await download.saveAs(outFile);
+            const stat = fs.statSync(outFile);
+            console.log(outFile + ' ' + stat.size + ' bytes');
+            await browser.close();
+          }
+
+          (async()=>{
+            const [url, wanted, out] = process.argv.slice(2);
+            await fetchGame(url, wanted, out);
+          })().catch(err=>{ console.error(err); process.exit(1); });
+          EOF
+
+      - name: Download Project Racer
+        run: node download.js "https://secnero-games.itch.io/project-racer" "Project Racer.zip" "Project Racer.zip"
+
+      - name: Upload Project Racer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Racer
+          path: "Project Racer.zip"
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Download Purffle City Racing
+        run: node download.js "https://purfflestudios.itch.io/purffle-city-racing" "Purffle City Racing.zip" "Purffle City Racing.zip"
+
+      - name: Upload Purffle City Racing
+        uses: actions/upload-artifact@v4
+        with:
+          name: Purffle-City-Racing
+          path: "Purffle City Racing.zip"
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Download Copper Rally
+        run: node download.js "https://andgameplay.itch.io/copper-rally" "Copper rally.zip" "Copper rally.zip"
+
+      - name: Upload Copper Rally
+        uses: actions/upload-artifact@v4
+        with:
+          name: Copper-Rally
+          path: "Copper rally.zip"
+          compression-level: 0
+          if-no-files-found: error
