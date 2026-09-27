@@ -9,7 +9,7 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect signed download page
+      - name: Resolve final itch file URL
         shell: bash
         run: |
           set -euo pipefail
@@ -23,14 +23,24 @@ jobs:
           PY
           )
           curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt             -H "Referer: $base/$slug/purchase" -H "X-Requested-With: XMLHttpRequest"             -X POST "$base/$slug/download_url" --data-urlencode "csrf_token=$csrf" -o response.json
-          url=$(python3 - <<'PY'
+          signed=$(python3 - <<'PY'
           import json
           print(json.load(open("response.json"))["url"])
           PY
           )
-          echo "SIGNED_URL=$url"
-          curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt "$url" -o dl.html
-          echo "--- file lines ---"
-          grep -Eio '.{0,180}(Project Racer.zip|download_btn|upload|file_row|download_url).{0,260}' dl.html | head -n 100 || true
-          echo "--- hrefs ---"
-          grep -Eo 'href="[^"]+"' dl.html | head -n 200 || true
+          key=$(python3 - "$signed" <<'PY'
+          import sys,urllib.parse
+          u=urllib.parse.urlparse(sys.argv[1])
+          print(urllib.parse.unquote(u.path.split('/download/',1)[1]))
+          PY
+          )
+          curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt "$signed" -o dl.html
+          upload=$(python3 - <<'PY'
+          import re
+          s=open("dl.html",encoding="utf-8",errors="ignore").read()
+          print(re.search(r'data-upload_id="(\d+)"',s).group(1))
+          PY
+          )
+          echo "upload=$upload key_length=${#key}"
+          curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt             -H "Referer: $signed" -H "X-Requested-With: XMLHttpRequest"             -X POST "$base/$slug/file/$upload?key=$(python3 -c 'import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1],safe=""))' "$key")"             --data-urlencode "csrf_token=$csrf" -o file.json
+          cat file.json
