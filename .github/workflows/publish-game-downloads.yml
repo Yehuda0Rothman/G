@@ -47,8 +47,8 @@ jobs:
           set -euo pipefail
           tag="games-pack-2026-09-28"
 
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" assets/* --clobber
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" assets/* --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$tag" assets/*               --title "Games Pack"               --notes "Private download pack."
           fi
