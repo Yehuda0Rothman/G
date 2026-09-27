@@ -9,12 +9,20 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect purchase page
+      - name: Inspect itch javascript
         shell: bash
         run: |
           set -e
           curl -L -A "Mozilla/5.0" "https://secnero-games.itch.io/project-racer/purchase" -o page.html
-          echo "--- interesting lines ---"
-          grep -Eio '.{0,160}(download|upload|skip|no thanks|purchase|csrf|api).{0,220}' page.html | head -n 200 || true
-          echo "--- hrefs/actions ---"
-          grep -Eo '(href|action)="[^"]+"' page.html | head -n 200 || true
+          grep -Eo '<script[^>]+src="[^"]+"' page.html | sed -E 's/.*src="([^"]+)".*/\1/' > scripts.txt
+          cat scripts.txt
+          while read -r src; do
+            case "$src" in
+              //*) url="https:$src" ;;
+              /*) url="https://secnero-games.itch.io$src" ;;
+              http*) url="$src" ;;
+              *) continue ;;
+            esac
+            echo "=== $url ==="
+            curl -L -A "Mozilla/5.0" "$url" 2>/dev/null | grep -Eio '.{0,220}(direct_download_btn|init_GamePurchase|download_session|download_key|uploads|generate_download|claim).{0,300}' | head -n 100 || true
+          done < scripts.txt
