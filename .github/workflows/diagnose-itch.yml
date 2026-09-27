@@ -1,0 +1,20 @@
+name: Diagnose itch free download
+
+on:
+  push:
+    paths:
+      - ".github/workflows/diagnose-itch.yml"
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect purchase page
+        shell: bash
+        run: |
+          set -e
+          curl -L -A "Mozilla/5.0" "https://secnero-games.itch.io/project-racer/purchase" -o page.html
+          echo "--- interesting lines ---"
+          grep -Eio '.{0,160}(download|upload|skip|no thanks|purchase|csrf|api).{0,220}' page.html | head -n 200 || true
+          echo "--- hrefs/actions ---"
+          grep -Eo '(href|action)="[^"]+"' page.html | head -n 200 || true
