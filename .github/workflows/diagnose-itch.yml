@@ -9,7 +9,7 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect upload list initialization
+      - name: Inspect signed page javascript
         shell: bash
         run: |
           set -euo pipefail
@@ -29,10 +29,15 @@ jobs:
           PY
           )
           curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt "$signed" -o dl.html
-          python3 - <<'PY'
-          s=open("dl.html",encoding="utf-8",errors="ignore").read()
-          for n in ["init_UploadList","UploadList","download_key","key:",'"key"',"file/"]:
-              i=s.find(n)
-              print("\nNEEDLE",n,"INDEX",i)
-              if i>=0: print(s[max(0,i-1500):i+5000])
-          PY
+          grep -Eo '<script[^>]+src="[^"]+"' dl.html | sed -E 's/.*src="([^"]+)".*/\1/' > scripts.txt
+          cat scripts.txt
+          while read -r src; do
+            case "$src" in
+              //*) url="https:$src" ;;
+              /*) url="$base$src" ;;
+              http*) url="$src" ;;
+              *) continue ;;
+            esac
+            echo "=== $url ==="
+            curl -L -A "Mozilla/5.0" "$url" 2>/dev/null | python3 -c 'import sys; s=sys.stdin.read(); needles=["download_btn","data-upload_id","upload_id","/file/","file_url"]; [print("\n",n, s[max(0,i-2000):i+6000]) for n in needles if (i:=s.find(n))>=0]'
+          done < scripts.txt
