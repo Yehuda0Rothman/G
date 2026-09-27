@@ -9,17 +9,20 @@ jobs:
   diagnose:
     runs-on: ubuntu-latest
     steps:
-      - name: Extract direct_download implementation
+      - name: Call itch download_url endpoint
         shell: bash
         run: |
-          set -e
-          curl -L -A "Mozilla/5.0" "https://static.itch.io/checkout.min.js?1790548861" -o checkout.js
-          python3 - <<'PY'
-          s=open("checkout.js",encoding="utf-8",errors="ignore").read()
-          needles=["direct_download=function","direct_download=function(",".direct_download=function","direct_download()"]
-          for n in needles:
-              i=s.find(n)
-              print("needle",n,"index",i)
-              if i>=0:
-                  print(s[max(0,i-2000):i+5000])
+          set -euo pipefail
+          base="https://secnero-games.itch.io"
+          slug="project-racer"
+          curl -fsSL -A "Mozilla/5.0" -c cookies.txt "$base/$slug/purchase" -o page.html
+          csrf=$(python3 - <<'PY'
+          import re,html
+          s=open("page.html",encoding="utf-8",errors="ignore").read()
+          m=re.search(r'<meta name="csrf_token" value="([^"]+)"',s)
+          print(html.unescape(m.group(1)))
           PY
+          )
+          echo "csrf length: ${#csrf}"
+          curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt             -H "Referer: $base/$slug/purchase"             -H "X-Requested-With: XMLHttpRequest"             -X POST "$base/$slug/download_url"             --data-urlencode "csrf_token=$csrf"             -o response.json
+          cat response.json
