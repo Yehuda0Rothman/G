@@ -126,7 +126,7 @@ jobs:
           if (-not (Test-Path $patchSource)) { throw 'Patched Scene_War 3 source was not found in the repository.' }
 
           $patcher = Join-Path $env:RUNNER_TEMP 'patch-exit-fate.rb'
-          @'
+          $patcherContent = @'
           require "zlib"
           scripts_path = ARGV.fetch(0)
           patch_path = ARGV.fetch(1)
@@ -144,7 +144,8 @@ jobs:
           source = Zlib::Inflate.inflate(round_trip[matches[0]][2])
           abort "Patched script failed verification" unless source == patched_source
           puts "Patched and verified Scene_War 3; scripts total: #{round_trip.length}; bytes: #{File.size(scripts_path)}"
-          '@ | Set-Content -LiteralPath $patcher -Encoding ascii
+          '@
+          Set-Content -LiteralPath $patcher -Value $patcherContent -Encoding ascii
 
           & ruby $patcher $env:SCRIPTS_PATH $patchSource
           if ($LASTEXITCODE -ne 0) { throw "Ruby script patch failed with exit code $LASTEXITCODE" }
@@ -153,10 +154,11 @@ jobs:
           Remove-Item -LiteralPath (Join-Path $env:GAMEDIR 'Game.rgssad') -Force
           if (Test-Path (Join-Path $env:GAMEDIR 'Game.rgssad')) { throw 'Failed to remove the original encrypted archive.' }
 
-          @'
+          $infoContent = @'
           Exit Fate v1.02 — War Combat Fix
           This portable build expands the original game assets into folders and includes the patched Data\Scripts.rxdata.
-          @' | Set-Content -LiteralPath (Join-Path $env:GAMEDIR 'COMBAT-FIX-INFO.txt') -Encoding utf8
+          '@
+          Set-Content -LiteralPath (Join-Path $env:GAMEDIR 'COMBAT-FIX-INFO.txt') -Value $infoContent -Encoding utf8
 
           if (-not (Test-Path (Join-Path $env:GAMEDIR 'Game.exe'))) { throw 'Game.exe missing from staged package.' }
           if (-not (Test-Path $env:SCRIPTS_PATH)) { throw 'Patched Scripts.rxdata missing from staged package.' }
@@ -185,12 +187,13 @@ jobs:
           $tag = 'exit-fate-v1.02-combat-fix'
           $exe = Join-Path $env:GITHUB_WORKSPACE 'out\ExitFate-v1.02-Combat-Fix-Portable.exe'
           $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
-          @'
+          $releaseNotes = @'
           Exit Fate v1.02 in a portable self-extracting EXE.
           
           Includes a war-combat script fix for Counter, Shield, Berserker, Light Feet, Blockade, Scatter, and Forcefield.
           The build expands the original encrypted game archive into ordinary game folders so the patched script is used.
-          @' | Set-Content -LiteralPath $notes -Encoding utf8
+          '@
+          Set-Content -LiteralPath $notes -Value $releaseNotes -Encoding utf8
 
           & gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) {
