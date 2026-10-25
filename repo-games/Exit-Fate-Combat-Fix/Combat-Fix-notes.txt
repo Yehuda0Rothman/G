@@ -1,0 +1,20 @@
+Exit Fate v1.02 — War Combat Fix
+
+Patch source: Scene_War_3_patched.rb
+
+Changes made in Scene_War 3 combat-damage calculation:
+1. Counter: counterattack bonus changed to +2 attack difference.
+2. Shield: defensive counterattack bonus changed to reduce incoming damage by 2.
+3. Berserker: first-strike bonus changed to +2 attack difference; incoming damage during counterattack adjusted as described.
+4. Light Feet: incoming damage from infantry reduced by 2.
+5. Blockade: incoming damage from cavalry reduced by 2.
+6. Scatter: incoming damage from scouts reduced by 2.
+7. Forcefield: incoming damage from sorcery reduced by 2.
+
+Local validation previously recorded:
+- Patched embedded game archive was re-read.
+- Archive CRC checks passed.
+- All non-Scripts.rxdata entries were unchanged.
+- The 166-script Marshal archive round-tripped and Ruby syntax validation passed.
+
+This is source/notes only. The 148 MB portable EXE has not been uploaded to this repository.
