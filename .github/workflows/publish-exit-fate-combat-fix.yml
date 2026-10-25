@@ -17,6 +17,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            repo-games/Exit-Fate-Combat-Fix/Scene_War_3_patched.rb
+          sparse-checkout-cone-mode: false
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
