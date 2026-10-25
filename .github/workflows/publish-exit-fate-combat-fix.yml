@@ -37,9 +37,9 @@ jobs:
             'Accept' = 'text/html'
           } -MaximumRedirection 10
           $html = [System.Net.WebUtility]::HtmlDecode([string]$response.Content) -replace '\\/', '/'
-          $matches = [regex]::Matches($html, 'https?://dw\.uptodown\.com/dwn/[^"''\s<>\\]+')
+          $urlMatches = [regex]::Matches($html, 'https?://dw\d*\.uptodown\.com/dwn/[^"''\s<>\\]+')
           $downloadUrl = $null
-          foreach ($match in $matches) {
+          foreach ($match in $urlMatches) {
             $candidate = $match.Value.TrimEnd(',', ')', ';')
             if ($candidate -match '^https://dw\.uptodown\.com/dwn/') {
               $downloadUrl = $candidate
@@ -48,7 +48,7 @@ jobs:
           }
           if (-not $downloadUrl) {
             $all = [regex]::Matches($html, 'https?://[^"''\s<>\\]*uptodown[^"''\s<>\\]*') |
-              ForEach-Object { $_.Value } | Select-Object -Unique -First 20
+              ForEach-Object { $_.Value } | Select-Object -Unique -First 60
             Write-Host 'Could not find the direct Uptodown download URL. Uptodown links found on the page:'
             $all | ForEach-Object { Write-Host $_ }
             throw 'Could not resolve the official Exit Fate download URL.'
