@@ -32,40 +32,55 @@ jobs:
           New-Item -ItemType Directory -Force -Path $work, $gameDir | Out-Null
 
           $pageUrl = 'https://exit-fate.en.uptodown.com/windows/download'
-          $response = Invoke-WebRequest -Uri $pageUrl -Headers @{
-            'User-Agent' = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130 Safari/537.36'
-            'Accept' = 'text/html'
-          } -MaximumRedirection 10
-          $html = [System.Net.WebUtility]::HtmlDecode([string]$response.Content) -replace '\\/', '/'
-          $urlMatches = [regex]::Matches($html, 'https?://dw\d*\.uptodown\.com/dwn/[^"''\s<>\\]+')
-          $downloadUrl = $null
-          foreach ($match in $urlMatches) {
-            $candidate = $match.Value.TrimEnd(',', ')', ';')
-            if ($candidate -match '^https://dw\d*\.uptodown\.com/dwn/') {
-              $downloadUrl = $candidate
-              break
+          $zipPath = Join-Path $work 'Exit-Fate-v1.02-original.zip'
+          $expectedZipHash = 'eb4d69b6f90fe711086e2d6286ac7400c7c60199fcfc6794e05a9d38116d2b3a'
+          $expectedGameArchiveHash = '6ff56f5c8e9af011c0c8cc5675e73d072e76ecf9af5d916f6dc158e8c61ee167'
+          $downloadUrls = @(
+            'https://www.gamesreplay.net/gr/download/exit-fate/?filename=Exit+Fate+v102.zip&ind=1482769285049&refresh=69be2ea176b5a1774071457&wpdmdl=1253'
+            'https://exit-fate.en.uptodown.com/windows/download'
+          )
+          $downloaded = $false
+          foreach ($downloadUrl in $downloadUrls) {
+            Write-Host "Trying source host: $(([Uri]$downloadUrl).Host)"
+            Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
+            & curl.exe -fL --retry 2 --retry-delay 2 --max-time 600 -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' -e $pageUrl $downloadUrl -o $zipPath
+            if ($LASTEXITCODE -ne 0 -or -not (Test-Path $zipPath)) {
+              Write-Host "Download source failed: $(([Uri]$downloadUrl).Host), curl exit=$LASTEXITCODE"
+              continue
+            }
+            $downloadSize = (Get-Item -LiteralPath $zipPath).Length
+            Write-Host "Downloaded ZIP size: $downloadSize bytes"
+            if ($downloadSize -lt 100000000) {
+              Write-Host 'Response is unexpectedly small; trying next source.'
+              continue
+            }
+            try {
+              Expand-Archive -LiteralPath $zipPath -DestinationPath $gameDir -Force -ErrorAction Stop
+              $rgssadPath = Join-Path $gameDir 'Game.rgssad'
+              if (-not (Test-Path $rgssadPath)) {
+                Write-Host 'The downloaded ZIP did not contain Game.rgssad at the expected path.'
+                Remove-Item -LiteralPath $gameDir -Recurse -Force -ErrorAction SilentlyContinue
+                New-Item -ItemType Directory -Force -Path $gameDir | Out-Null
+                continue
+              }
+              $zipHash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
+              $gameHash = (Get-FileHash -Algorithm SHA256 $rgssadPath).Hash.ToLowerInvariant()
+              Write-Host "Downloaded ZIP SHA256: $zipHash"
+              Write-Host "Game.rgssad SHA256: $gameHash"
+              if ($zipHash -eq $expectedZipHash -or $gameHash -eq $expectedGameArchiveHash) {
+                $downloaded = $true
+                break
+              }
+              Write-Host 'The archive checksum did not match the expected Exit Fate v1.02 package; trying next source.'
+              Remove-Item -LiteralPath $gameDir -Recurse -Force -ErrorAction SilentlyContinue
+              New-Item -ItemType Directory -Force -Path $gameDir | Out-Null
+            } catch {
+              Write-Host "ZIP validation failed: $($_.Exception.Message)"
+              Remove-Item -LiteralPath $gameDir -Recurse -Force -ErrorAction SilentlyContinue
+              New-Item -ItemType Directory -Force -Path $gameDir | Out-Null
             }
           }
-          if (-not $downloadUrl) {
-            $all = [regex]::Matches($html, 'https?://[^"''\s<>\\]*uptodown[^"''\s<>\\]*') |
-              ForEach-Object { $_.Value } | Select-Object -Unique -First 60
-            Write-Host 'Could not find the direct Uptodown download URL. Uptodown links found on the page:'
-            $all | ForEach-Object { Write-Host $_ }
-            throw 'Could not resolve the official Exit Fate download URL.'
-          }
-
-          Write-Host "Resolved download host: $(([Uri]$downloadUrl).Host)"
-          $zipPath = Join-Path $work 'Exit-Fate-v1.02-original.zip'
-          & curl.exe -fL --retry 3 --retry-delay 2 -A 'Mozilla/5.0' -e $pageUrl $downloadUrl -o $zipPath
-          if ($LASTEXITCODE -ne 0) { throw "Download failed with exit code $LASTEXITCODE" }
-
-          $hash = (Get-FileHash -Algorithm SHA256 $zipPath).Hash.ToLowerInvariant()
-          Write-Host "Downloaded SHA256: $hash"
-          if ($hash -ne 'eb4d69b6f90fe711086e2d6286ac7400c7c60199fcfc6794e05a9d38116d2b3a') {
-            throw 'The downloaded ZIP did not match the verified Exit Fate v1.02 package.'
-          }
-
-          Expand-Archive -LiteralPath $zipPath -DestinationPath $gameDir -Force
+          if (-not $downloaded) { throw 'Could not download and verify the original Exit Fate v1.02 package from available sources.' }
           if (-not (Test-Path (Join-Path $gameDir 'Game.rgssad'))) {
             throw 'Game.rgssad was not found in the verified original archive.'
           }
