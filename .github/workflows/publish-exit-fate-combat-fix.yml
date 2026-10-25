@@ -41,7 +41,7 @@ jobs:
           $downloadUrl = $null
           foreach ($match in $urlMatches) {
             $candidate = $match.Value.TrimEnd(',', ')', ';')
-            if ($candidate -match '^https://dw\.uptodown\.com/dwn/') {
+            if ($candidate -match '^https://dw\d*\.uptodown\.com/dwn/') {
               $downloadUrl = $candidate
               break
             }
