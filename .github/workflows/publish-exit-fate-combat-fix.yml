@@ -97,8 +97,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not download RPGMakerDecrypter.' }
 
           $archive = Join-Path $env:GAMEDIR 'Game.rgssad'
-          & $decrypter $archive "--output=$env:GAMEDIR"
+          $decryptedDir = Join-Path $env:WORK 'decrypted-assets'
+          Remove-Item -LiteralPath $decryptedDir -Recurse -Force -ErrorAction SilentlyContinue
+          & $decrypter $archive "--output=$decryptedDir"
           if ($LASTEXITCODE -ne 0) { throw "Archive extraction failed with exit code $LASTEXITCODE" }
+          if (-not (Test-Path $decryptedDir)) { throw 'The decrypter did not create its output folder.' }
+          Copy-Item -Path (Join-Path $decryptedDir '*') -Destination $env:GAMEDIR -Recurse -Force
 
           $scripts = Join-Path $env:GAMEDIR 'Data\Scripts.rxdata'
           if (-not (Test-Path $scripts)) {
