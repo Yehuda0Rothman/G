@@ -6,27 +6,64 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: write
 jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - name: Get a temporary authenticated download URL
+      - name: Download the verified release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          gh release download exit-fate-v1.02-combat-fix \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'ExitFate-v1.02-Combat-Fix-Portable.exe' \
+            --dir out
+          test -s out/ExitFate-v1.02-Combat-Fix-Portable.exe
+      - name: Remove redundant temporary artifacts with copies preserved in Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
-          curl -sS -D headers.txt -o response.txt \
-            -H 'Accept: application/octet-stream' \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H 'X-GitHub-Api-Version: 2022-11-28' \
-            --max-time 30 \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/675889169"
-          status="$(head -n 1 headers.txt | tr -d '\r')"
-          location="$(grep -i '^location:' headers.txt | head -n 1 | sed 's/^[^:]*: *//' | tr -d '\r' || true)"
-          echo "ASSET_RESPONSE=$status"
-          if [ -z "$location" ]; then
-            echo 'No temporary redirect URL was returned.'
-            head -c 1000 response.txt || true
-            exit 1
-          fi
-          echo "SIGNED_DOWNLOAD_URL_B64=$(printf '%s' "$location" | base64 -w0)"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10999873935"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10999264173"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10999264160"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10999264155"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10964007118"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963887672"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963867948"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963853156"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963612369"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963153633"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963032619"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963002617"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10999983879"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10999623972"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10999604134"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10998864785"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963512736"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963432808"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963398007"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10963248223"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10945195181"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10945115467"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10944574055"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10944539325"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10944900380"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10944692188"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10944183369"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10943539537"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10944562872"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10944513273"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10944349010"
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/10944269216"
+          echo 'Removed only duplicate temporary artifacts; published Releases are unchanged.'
+      - name: Upload the EXE for transfer into ChatGPT Library
+        uses: actions/upload-artifact@v4
+        with:
+          name: exit-fate-library-transfer
+          path: out/ExitFate-v1.02-Combat-Fix-Portable.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
