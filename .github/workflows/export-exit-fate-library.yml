@@ -29,4 +29,4 @@ jobs:
             head -c 1000 response.txt || true
             exit 1
           fi
-          echo "SIGNED_DOWNLOAD_URL=$location"
+          echo "SIGNED_DOWNLOAD_URL_B64=$(printf '%s' "$location" | base64 -w0)"
