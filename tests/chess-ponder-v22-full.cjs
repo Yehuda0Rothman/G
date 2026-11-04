@@ -82,14 +82,14 @@ function prepareBranches(api, position, counts, maxDepth, budgetMs) { // מחק�
     const started = performance.now(); // מתחיל מדידת הכנה.
     const root = position.clone(); // מגן על העמדה האמיתית משינוי.
     const humanMoves = root.generateAllLegalMoves(); // מייצר מהלכים חוקיים.
-    const priority = (move) => { // מדרג הכאות, הכתרות ובעיקר מהלכים שנותנים שח לצורך סדר ההכנה.
+    const priority = (move) => { // מדרג הכאות, הכתרות ומהלכים שנותנים שח לצורך סדר ההכנה.
         const attacker = root.board[move.from.row][move.from.col]; // הכלי שמבצע את המהלך.
         const victim = move.enPassant ? "p" : root.board[move.to.row][move.to.col]; // הכלי הנלכד; בהכאה דרך הילוכו מדובר בחייל.
         let score = 0; // ציון סדר התחלתי.
         if (victim) score += 12000 + api.ChessSearchEngine.VALUES[api.ChessPiece.type(victim)] * 10 - api.ChessSearchEngine.VALUES[api.ChessPiece.type(attacker)]; // מקדים הכאות לפי ערך הכלי הנלכד והכלי התוקף.
         if (move.promotion) score += 11000 + api.ChessSearchEngine.VALUES[move.promotion] - 100; // מקדים הכתרות, בעיקר הכתרה לכלי חזק.
         if (move.castle) score += 90; // מעניק בונוס קטן להצרחה.
-        const undo = root.makeMove(move); // מבצע זמנית את המהלך כדי לבדוק אם הוא נותן שח.
+        const undo = root.makeMove(move); // מבצע את המהלך על העמדה הזמנית כדי לבדוק אם הוא נותן שח.
         let givesCheck = false; // שומר האם המלך של היריב נמצא בשח.
         try { givesCheck = root.isInCheck(root.turn); } // בודק את המלך של הצד הבא בתור אחרי שהמהלך החליף את התור.
         finally { root.unmakeMove(move, undo); } // מחזיר את העמדה למצב המקורי גם אם בדיקת השח נכשלה.
@@ -184,7 +184,7 @@ function measurePosition(api21, api22, name, fen, humanMoveUci) { // משווה 
     return { name, preferredMove: humanMoveUci, selectedHumanMove: uci(humanMove), preferredWasPrepared: selected.preferred, legalReplies: preparation.totalMoves, preparedReplies: preparation.prepared, preparedCoveragePercent: Number((preparation.prepared / Math.max(1, preparation.totalMoves) * 100).toFixed(1)), cacheHit: true, preparedDepth: cached.completedDepth, targetDepth: candidate.completedDepth, preparationMs: Number(preparation.elapsedMs.toFixed(2)), coldMs: Number(baseline.elapsedMs.toFixed(2)), ponderMs: Number(candidate.elapsedMs.toFixed(2)), savedMs: Number((baseline.elapsedMs - candidate.elapsedMs).toFixed(2)), coldNodes: baseline.nodes, ponderNodes: candidate.nodes, coldMove: searchSignature(baseline).move, ponderMove: searchSignature(candidate).move, scoreDelta }; // מחזיר את נתוני העמדה.
 } // מסיים בדיקת עמדה.
 
-function runFullGame(api21, api22) { // משחק מלא בין שחקן V22 לבין מחשב V22 עם הכנה בין התורות.
+function runFullGame(api21, api22) { // משחק מלא בין שחקן V21 לבין מחשב V22 עם הכנה בין התורות.
     const position = new api22.ChessPosition(); // מתחיל מהעמדה התקנית.
     const counts = new Map(); // פותח מונה חזרות.
     registerPosition(position, counts); // רושם את עמדת הפתיחה.
@@ -260,7 +260,7 @@ const positions = [ // חמש עמדות מסוגים שונים, כולל עמ�
     { name: "עמדה טקטית צפופה Kiwipete", fen: "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", humanMove: "e5f7" }, // עמדה עם הצרחות, ריתוקים והכאות.
     { name: "אמצע משחק", fen: "r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10", humanMove: "g5f6" }, // עמדה עם כלים פעילים.
     { name: "סיום חיילים וצריח", fen: "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", humanMove: "e2e3" }, // סיום עם מלכים, צריחים וחיילים.
-    { name: "מהלך שח שמקבל עדיפות", fen: "4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1", humanMove: "c2e4" } // המלכה עוברת ל-e4 ונותנת שח לאורך הטור הפתוח עד המלך e8.
+    { name: "מהלך שח שמקבל עדיפות", fen: "4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1", humanMove: "c2e4" } // המלכה מגיעה ל-e4 ונותנת שח למלך e8.
 ]; // מסיים רשימת עמדות.
 const positionResults = positions.map((item) => measurePosition(api21, api22, item.name, item.fen, item.humanMove)); // בודק כל עמדה בנפרד.
 const fullGame = runFullGame(api21, api22); // מפעיל משחק מלא בין שני הצדדים.
@@ -269,4 +269,4 @@ console.log(JSON.stringify(report, null, 2)); // מדפיס דוח מלא.
 assert.ok(fullGame.completed, "המשחק לא הגיע לסיום תקני בתוך 80 מהלכים"); // דורש משחק מלא עד מט, פט או תיקו אוטומטי.
 assert.ok(fullGame.cacheHits >= 3, "במשחק המלא לא נעשה שימוש מספק במטמון"); // מוודא שהחישוב המקדים שימש בפועל.
 const checkPosition = positionResults.find((item) => item.name === "מהלך שח שמקבל עדיפות"); // שולף את תוצאת העמדה שבה המהלך המועדף נותן שח.
-assert.ok(checkPosition && checkPosition.preferredWasPrepared, "המהלך c2e4 שנותן שח לא הוכן מראש למרות הקדימות הטקטית"); // דורש שהמהלך הכופה יימצא במטמון ולא רק שייבחר מהלך חלופי.
+assert.ok(checkPosition && checkPosition.preferredWasPrepared, "המהלך c2e4 שנותן שח לא הוכן מראש למרות הקדימות הטקטית"); // דורש שהמהלך הכופה יימצא במטמון ולא יוחלף במהלך חלופי.
