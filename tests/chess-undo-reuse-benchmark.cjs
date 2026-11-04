@@ -16,7 +16,7 @@ const UNDO_ITERATIONS = 20000; // קובע כמה מחזורי ביצוע ובי
 
 function loadApi(file, label) { // טוען את מחלקות המשחק של גרסה אחת.
     const html = fs.readFileSync(file, "utf8"); // קורא את מסמך המשחק.
-    const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i); // מאתר את קוד JavaScript המוטמע.
+    const match = html.match(/<script>([\s\S]*?)<\/script>/i); // מאתר את קוד JavaScript המוטמע.
     if (!match) throw new Error("לא נמצא קוד JavaScript בקובץ " + file); // עוצר אם לא נמצא סקריפט.
     const gameModule = { exports: {} }; // יוצר מנגנון ייצוא.
     const sandbox = { module: gameModule, exports: gameModule.exports, console, performance, setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, Map, Set, Uint8Array, Uint32Array, Array, Object, String, Number, Boolean, RegExp, Error, TypeError, JSON, Promise }; // מספק את ממשקי JavaScript הדרושים.
