@@ -145,7 +145,7 @@ for (let turn = 0; turn < humanPlan.length; turn += 1) { // משחק רצף של
     const rootKey = makeBranchKey(v20, position, counts); // בונה מפתח לעמדה שאליה הגיע תור המחשב.
     const cached = ponderCache.get(rootKey) || null; // בוחר רק את הענף שמתאים למהלך האדם שבוצע.
     const depth = cached ? 4 : 3; // בפגיעה במטמון בודק עומק אחד מעבר לחיפוש הרגיל.
-    const baseline = measure(v19, position, counts, baselineDepth, null, 3); // מודד את זמן החיפוש הרגיל מאפס.
+    const baseline = measure(v19, position, counts, depth, null, 3); // מודד את זמן החיפוש הרגיל מאפס באותו עומק של המועמד.
     const candidate = measure(v20, position, counts, depth, cached, 3); // מודד המשך מהענף השמור או חיפוש רגיל כשאין התאמה.
     assert.ok(candidate.signature[0], "המחשב לא החזיר מהלך חוקי"); // דורש שתמיד יוחזר מהלך.
     assert.equal(candidate.signature[2], depth, "המנוע לא השלים את העומק שהוגדר"); // דורש השלמת עומק מלא בבדיקה ללא מגבלת זמן.
