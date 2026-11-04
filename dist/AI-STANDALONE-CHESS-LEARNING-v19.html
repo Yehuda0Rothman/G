@@ -2731,12 +2731,10 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
             const center = ChessSearchEngine.CENTER[square]; // קרבת החייל למרכז.
             let positional = advance * 7 + center * 2; // בונוס התקדמות ומרכז.
             const aheadMask = isWhite ? (1 << row) - 1 : 0xff ^ ((1 << (row + 1)) - 1); // מסכת השורות שלפני החייל.
-            let passed = true; // מניח שהחייל חופשי עד שיימצא חייל יריב לפניו.
-            const firstFile = Math.max(0, col - 1); // הטור השמאלי ביותר לבדיקה.
-            const lastFile = Math.min(LAST_BOARD_INDEX, col + 1); // הטור הימני ביותר לבדיקה.
-            for (let file = firstFile; file <= lastFile; file += 1) { // בודק את הטור עצמו ואת הטורים הסמוכים.
-                if (pawnRows[enemyBase + file] & aheadMask) { passed = false; break; } // חייל יריב קדמי שולל את מצב החייל החופשי.
-            } // מסיים בדיקת חיילים יריבים.
+            const enemyPawnOnLeft = col > 0 && (pawnRows[enemyBase + col - 1] & aheadMask) !== 0; // בודק חייל יריב לפני החייל בטור שמשמאל.
+            const enemyPawnOnSameFile = (pawnRows[enemyBase + col] & aheadMask) !== 0; // בודק חייל יריב לפני החייל באותו טור.
+            const enemyPawnOnRight = col < LAST_BOARD_INDEX && (pawnRows[enemyBase + col + 1] & aheadMask) !== 0; // בודק חייל יריב לפני החייל בטור שמימין.
+            const passed = !enemyPawnOnLeft && !enemyPawnOnSameFile && !enemyPawnOnRight; // החייל חופשי רק אם אין חייל יריב בשלושת הטורים הרלוונטיים.
             if (passed) { // חייל חופשי מקבל בונוס, אך בסיום מלך־וחייל צריך לבדוק אם המלך היריב יכול לחסום אותו מיד.
                 positional += 8 + advance * advance * 2; // מעניק בונוס בסיסי שגדל ככל שהחייל מתקרב להכתרה.
                 const pawnColor = isWhite ? COLORS.WHITE : COLORS.BLACK; // שומר את צבע החייל כדי לבדוק מי הצד שצריך לחסום אותו.
@@ -2837,7 +2835,6 @@ score += this.historyHeuristic[sideOffset + code]; // הסבר: מוסיף לצ�
 
     // מיון מוקדם עוזר לאלפא־בטא: אם מוצאים מהלך חזק מהר, אפשר לוותר על בדיקת ענפים חלשים בהמשך.
     orderedMoves(position, moves, ttMove, ply) { // הסבר: מעתיק וממיין את המהלכים מהציון הגבוה לנמוך; מהלכים טובים מוקדם יותר מגדילים את הסיכוי לחיתוך אלפא־בטא.
-        if (moves.length < 2) return moves; // אם יש אפס או מהלך יחיד, הרשימה כבר מסודרת; מדלג על העתקה, חישוב ציונים ומיון מיותרים.
         const ordered = moves.slice(); // מעתיק את רשימת המהלכים כדי שהמיון המקומי לא ישנה את הרשימה המקורית.
         const scores = ordered.map((move) => this.moveOrderScore(position, move, ttMove, ply)); // מחשב לכל מהלך ציון עדיפות ושומר את הציונים באותו סדר כמו המהלכים, כדי להזיז כל מהלך יחד עם הציון שלו.
         for (let i = 1; i < ordered.length; i += 1) { // עובר על המהלכים מהשני ועד האחרון; כל מהלך מוכנס למקום המתאים לפני המהלכים בעלי ציון נמוך יותר.
