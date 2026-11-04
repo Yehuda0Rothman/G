@@ -184,6 +184,19 @@ test("הכתרה מציעה את כל ארבעת הכלים גם במהלך רג
     assert.deepEqual([...new Set(promotions.map((move) => move.promotion))].sort(), ["b", "n", "q", "r"], "סוגי ההכתרה אינם מלאים"); // מוודא שקיימים ארבעת סוגי הכלים.
 }); // מסיים בדיקת הכתרה.
 
+test("כל ארבע ההכתרות מבוצעות בפועל במהלך רגיל ובהכאה", () => { // בודק שלא רק נוצרים מהלכי הכתרה, אלא גם שהכלי החדש נשמר בלוח.
+    const fen = "1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1"; // מציב חייל לבן ב-a7 וצריח שחור ב-b8 כדי לאפשר הכתרה קדימה ובהכאה.
+    for (const promotion of ["q", "r", "b", "n"]) { // עובר על מלכה, צריח, רץ ופרש.
+        const game = newCoreGame(fen); // מתחיל משחק חדש מהעמדה המיוחדת.
+        playUci(game, "a7a8" + promotion); // מבצע הכתרה רגילה דרך מנגנון המהלכים של המשחק.
+        assert.equal(game.state.board[0][0], promotion.toUpperCase(), "הכתרה רגילה נכשלה עבור " + promotion); // מוודא שהכלי הנכון הוצב ב-a8.
+        const captureGame = newCoreGame(fen); // מתחיל משחק נפרד כדי לבדוק גם הכתרה בהכאה.
+        playUci(captureGame, "a7b8" + promotion); // מכה את הצריח השחור ומכתיר באותו מהלך.
+        assert.equal(captureGame.state.board[0][1], promotion.toUpperCase(), "הכתרה בהכאה נכשלה עבור " + promotion); // מוודא שהכלי החדש נמצא ב-b8.
+        assert.deepEqual(captureGame.state.capturedBy.w, ["r"], "הצריח שנלקח לא נרשם כשבוי בהכתרה"); // בודק שהכאת הצריח נשמרה בניקוד השבויים.
+    } // מסיים בדיקה של שמונה מסלולי הכתרה.
+}); // מסיים בדיקת ביצוע ההכתרות.
+
 test("הצרחה קצרה וארוכה מזיזות גם את הצריח ומסירות זכויות", () => { // בודק שתי אפשרויות ההצרחה של הלבן.
     const position = parseFen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"); // יוצר לוח ריק עם מלכים וצריחים בארבע הפינות.
     const moves = position.generateAllLegalMoves(); // מחשב מהלכים חוקיים.
@@ -380,9 +393,9 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
         await page.goto("http://127.0.0.1:4173", { waitUntil: "load" }); // טוען את המשחק מהשרת המקומי.
         await browserTest("טעינה ראשונית, 64 משבצות וסידור כלי פתיחה", async () => { // בודק שהלוח והכלים הראשוניים נבנו בדפדפן.
             assertBrowser(await page.locator("#chessboard .square").count() === 64, "הלוח לא מכיל 64 משבצות"); // דורש לוח מלא.
-            const initialKingDebug = await page.locator("#square-7-4").evaluate((element) => ({ html: element.innerHTML, label: element.getAttribute("aria-label"), text: element.textContent })); // אוסף את תוכן משבצת e1 כדי לאבחן כשל במיקום הכלי או בסמל.
-            console.log("אבחון משבצת e1 בטעינה: " + JSON.stringify(initialKingDebug)); // מציג את ה-DOM האמיתי של משבצת המלך ביומן ההרצה.
-            assertBrowser((await page.locator("#square-7-4 .chess-piece").textContent() || "").trim() === "♔", "המלך הלבן אינו ב-e1; תוכן משבצת: " + JSON.stringify(initialKingDebug)); // בודק את מיקום המלך ומוסיף אבחון במקרה של כשל.
+            const initialKingDebug = await page.locator("#square-7-4 .chess-piece").evaluate((element) => ({ symbol: element.textContent.trim(), classes: element.className, color: getComputedStyle(element).color })); // קורא את סמל הכלי, מחלקת הצבע וצבע התצוגה בפועל.
+            assertBrowser(initialKingDebug.symbol === "♚" && initialKingDebug.classes.includes("white-piece"), "המלך הלבן אינו מוצג בגוף בהיר ב-e1: " + JSON.stringify(initialKingDebug)); // בודק שהסמל בעל הצורה המלאה נצבע לפי צד הלבן.
+            assertBrowser(initialKingDebug.color === "rgb(255, 249, 237)", "צבע המלך הלבן אינו צבע השנהב שנקבע בעיצוב: " + JSON.stringify(initialKingDebug)); // מוודא ש-CSS אכן צובע את הכלי בלבן.
             assertBrowser(await page.locator("#square-0-4 .chess-piece").textContent() === "♚", "המלך השחור אינו ב-e8"); // בודק את מיקום המלך השחור.
             assertBrowser(await page.locator("#square-6-4 .chess-piece").textContent() === "♙", "חייל הלבן אינו ב-e2"); // בודק את מיקום חייל הפתיחה.
             assertBrowser(await page.locator("#start-game").isVisible(), "כפתור התחלת משחק לא מופיע"); // מוודא שאפשר להתחיל.
@@ -425,8 +438,10 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             const moves = [["e2", "e4"], ["e7", "e5"], ["g1", "f3"], ["b8", "c6"], ["f1", "b5"], ["a7", "a6"], ["b5", "c6"], ["d7", "c6"], ["e1", "g1"]]; // מגדיר רצף פתיחה שבו הלבן מכה פרש ומבצע הצרחה.
             for (const [from, to] of moves) await clickMove(page, from, to); // מבצע את כל המהלכים ברצף דרך ממשק המשתמש.
             assertBrowser((await page.locator("#move-count").textContent()).trim() === "9", "לא נשמרו כל תשעת חצאי-המהלכים"); // בודק את ההיסטוריה.
-            assertBrowser(await page.locator("#square-7-6 .chess-piece").textContent() === "♔", "המלך לא הגיע ל-g1 בהצרחה"); // בודק את מיקום המלך לאחר ההצרחה.
-            assertBrowser(await page.locator("#square-7-5 .chess-piece").textContent() === "♖", "הצריח לא עבר מ-h1 ל-f1"); // בודק את תנועת הצריח.
+            const castledKing = await page.locator("#square-7-6 .chess-piece").evaluate((element) => ({ symbol: element.textContent.trim(), classes: element.className, color: getComputedStyle(element).color })); // קורא את הסמל והצבע של המלך אחרי הצרחה.
+            const castledRook = await page.locator("#square-7-5 .chess-piece").evaluate((element) => ({ symbol: element.textContent.trim(), classes: element.className, color: getComputedStyle(element).color })); // קורא את הסמל והצבע של הצריח אחרי הצרחה.
+            assertBrowser(castledKing.symbol === "♚" && castledKing.classes.includes("white-piece"), "המלך לא הגיע ל-g1 או איבד צבע לבן בהצרחה: " + JSON.stringify(castledKing)); // בודק מיקום ואת צבע המלך.
+            assertBrowser(castledRook.symbol === "♜" && castledRook.classes.includes("white-piece"), "הצריח לא עבר ל-f1 או איבד צבע לבן: " + JSON.stringify(castledRook)); // בודק מיקום ואת צבע הצריח.
             assertBrowser((await page.locator("#white-capture-score").textContent()).trim() === "+3", "ניקוד הכלים השבויים לא זיהה את הפרש שנלקח"); // בודק ששווי הפרש שנשבה הוא שלוש נקודות.
         }); // מסיים בדיקת פתיחה והצרחה.
 
