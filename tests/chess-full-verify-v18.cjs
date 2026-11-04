@@ -159,7 +159,7 @@ test("תנועת חייל כפולה, תנועה קדימה והכאה אלכס�
 
 test("פרש קופץ מעל כלים ומוגבל לשמונה כיוונים חוקיים", () => { // בודק שהפרש אינו נתקע מאחורי כלים ומפיק את יעדיו התקניים.
     const position = new api.ChessPosition(); // יוצר עמדת פתיחה.
-    const moves = position.generateLegalMoves(7, 6).map(moveKey).sort(); // אוסף מהלכים מהפרש שב-g1.
+    const moves = Array.from(position.generateLegalMoves(7, 6), moveKey).sort(); // אוסף מהלכים מהפרש שב-g1.
     assert.deepEqual(moves, ["g1f3", "g1h3"], "מהלכי הפרש בפתיחה השתנו"); // דורש רק את שתי הקפיצות הפנויות.
 }); // מסיים בדיקת פרש.
 
@@ -232,13 +232,13 @@ test("משחק מלא מסתיים במט של שחור — Fool's Mate", () => 
     assert.equal(game.state.moveLog.length, 4, "היסטוריית המשחק לא שמרה את כל ארבעת המהלכים"); // מוודא שכל המהלכים נרשמו.
 }); // מסיים משחק בדיקת מט.
 
-test("משחק מלא מסתיים בפט ולא במט", () => { // בודק סיום של צד שאין לו מהלך חוקי אך אינו בשח.
-    const game = newCoreGame("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1"); // טוען עמדה מוכרת של פט לשחור.
-    assert.equal(game.state.isInCheck("b"), false, "העמדה שנבחרה אינה פט כי המלך בשח"); // מאמת שהמלך אינו מאוים.
-    assert.equal(game.state.generateAllLegalMoves().length, 0, "לשחור נמצאו מהלכים בעמדת הפט"); // מאמת שאין מהלך חוקי.
-    game.state.gameOver = true; // מסמן את מצב הפט לצורך אימות תצוגת הסיום של מצב המשחק.
-    game.state.result = "פט — תיקו"; // קובע את תוצאת העמדה לפי חוקי השחמט.
-    assert.match(game.state.result, /פט/); // מוודא שהתוצאה מתויגת כפט.
+test("משחק מלא מסתיים בפט ולא במט", () => { // בודק שמהלך חוקי אמיתי יוצר פט.
+    const game = newCoreGame("7k/5K2/6Q1/8/8/8/8/R7 w - - 0 1"); // טוען עמדה שבה הלבן יכול להזיז צריח בלי לתת שח למלך השחור.
+    playUci(game, "a1a2"); // מבצע את המהלך דרך commitMove ולא מסמן תוצאה ידנית.
+    assert.equal(game.state.gameOver, true, "המשחק לא הסתיים לאחר יצירת פט"); // דורש שמנהל המשחק יזהה את הסיום.
+    assert.equal(game.state.isInCheck("b"), false, "המלך השחור נמצא בשח במקום בפט"); // מוודא שהמלך אינו מאוים.
+    assert.match(game.state.result, /פט — תיקו/); // מוודא שתוצאת הסיום נכונה.
+    assert.equal(game.state.moveLog.length, 1, "מהלך הפט לא נשמר בהיסטוריה"); // מוודא שהמהלך נרשם.
 }); // מסיים בדיקת פט.
 
 test("חזרה משולשת מאפשרת בקשת תיקו ולא מסיימת אוטומטית", () => { // בודק את ההבדל בין זכות לבקש תיקו לבין סיום כפוי.
@@ -399,6 +399,8 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
         }); // מסיים בדיקת בחירה ומהלכים.
 
         await browserTest("ניווט מקלדת, Enter וביטול בחירה עם Escape", async () => { // בודק את הפעולות הנגישות בלוח.
+            await page.reload({ waitUntil: "load" }); // טוען משחק חדש כדי שמיקוד המקלדת יתחיל ב-e2.
+            await startNoClock(page); // מתחיל משחק חדש ללא שעון.
             await page.locator("#chessboard").focus(); // נותן מיקוד ללוח.
             await page.keyboard.press("ArrowLeft"); // מזיז את המשבצת הפעילה מ-e2 ל-d2.
             assertBrowser(await page.locator("#chessboard").getAttribute("aria-activedescendant") === "square-6-3", "חץ שמאלה לא הזיז את מיקוד הלוח ל-d2"); // בודק את מיקום המיקוד.
@@ -417,7 +419,7 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             assertBrowser((await page.locator("#move-count").textContent()).trim() === "9", "לא נשמרו כל תשעת חצאי-המהלכים"); // בודק את ההיסטוריה.
             assertBrowser(await page.locator("#square-7-6 .chess-piece").textContent() === "♔", "המלך לא הגיע ל-g1 בהצרחה"); // בודק את מיקום המלך לאחר ההצרחה.
             assertBrowser(await page.locator("#square-7-5 .chess-piece").textContent() === "♖", "הצריח לא עבר מ-h1 ל-f1"); // בודק את תנועת הצריח.
-            assertBrowser((await page.locator("#white-capture-score").textContent()).trim() === "3", "ניקוד הכלים השבויים לא זיהה את הפרש שנלקח"); // בודק ששווי הפרש שנשבה הוא שלוש נקודות.
+            assertBrowser((await page.locator("#white-capture-score").textContent()).trim() === "+3", "ניקוד הכלים השבויים לא זיהה את הפרש שנלקח"); // בודק ששווי הפרש שנשבה הוא שלוש נקודות.
         }); // מסיים בדיקת פתיחה והצרחה.
 
         await browserTest("מט מלא דרך הממשק וחסימת מהלכים לאחר סיום", async () => { // בודק שסיום משחק מוצג וחוסם תנועה נוספת.
@@ -428,7 +430,7 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             for (const [from, to] of moves) await clickMove(page, from, to); // משחק את רצף המט דרך הלוח.
             assertBrowser((await page.locator("#game-status").textContent()).includes("מט"), "המשחק לא הציג תוצאת מט"); // בודק שהממשק זיהה מט.
             assertBrowser((await page.locator("#move-count").textContent()).trim() === "4", "היסטוריית המט חסרה מהלכים"); // מוודא שכל מהלכי המט נשמרו.
-            assertBrowser(await page.locator("#square-7-4").getAttribute("aria-readonly") === null, "תיאור הלוח לא נשאר במבנה תקין"); // בודק שהלוח עדיין קיים לאחר הסיום.
+            assertBrowser(await page.locator("#square-7-4").count() === 1 && await page.locator("#chessboard").getAttribute("aria-readonly") === "true", "הלוח לא עבר למצב קריאה בלבד לאחר מט"); // בודק שהלוח עדיין קיים לאחר הסיום.
         }); // מסיים בדיקת מט בממשק.
 
         await browserTest("הפעלת מחשב כשהאדם לבן וקבלת מהלך מהמנוע", async () => { // בודק שמנוע המחשב מגיב אחרי מהלך של האדם.
