@@ -41,6 +41,6 @@ jobs:
           else
             gh release create ai-standalone-chess-v15 \
               dist/AI-STANDALONE-CHESS-LEARNING-v15.html \
-              --title "AI Standalone Chess v15 - Low-cost performance improvements" \
-              --notes "Standalone HTML chess game. Includes stable native move sorting and early skipping of empty board squares during legal-move generation. The workflow compares legal moves, Perft counts, move ordering, search scores and node counts against v14 before publishing."
+              --title "AI Standalone Chess v15 - Faster move generation" \
+              --notes "Standalone HTML chess game. Replaces uppercase-string color checks with ASCII character-code checks and skips empty board squares before color lookup during legal-move generation. The workflow compares legal moves, Perft counts, move ordering, search scores and node counts against v14 before publishing."
           fi
