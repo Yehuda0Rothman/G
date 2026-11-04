@@ -58,7 +58,7 @@ function perft(position, depth) { // סופר כמה רצפי מהלכים חו�
 } // מסיים ספירת Perft.
 
 function moveKeys(api, moves) { // ממיר מהלכים למזהים טקסטואליים אחידים לצורך השוואה בין גרסאות.
-    return moves.map((move) => api.ChessSearchEngine.moveKey(move)).sort(); // ממיין את המזהים כדי לא להיות תלוי בסדר יצירת המהלכים.
+    return Array.from(moves, (move) => api.ChessSearchEngine.moveKey(move)).sort(); // יוצר מערך בסביבת Node וממיין מזהים בלי תלות בסדר יצירת המהלכים.
 } // מסיים יצירת רשימת מזהי מהלכים.
 
 function recordTest(name, testBody, results) { // מריץ בדיקה עצמאית ושומר אם הצליחה או נכשלה.
@@ -88,7 +88,7 @@ recordTest("תחביר JavaScript תקין בשתי הגרסאות", () => { // 
     assert.ok(v14.ChessSearchEngine && v15.ChessSearchEngine, "מנוע החיפוש חייב להיות מיוצא בשתי הגרסאות"); // מוודא שהקוד נטען והמחלקה המרכזית זמינה.
 }, results); // שומר את תוצאת בדיקת התחביר.
 
-recordTest("רשימות המהלכים החוקיים זהות בשש עמדות", () => { // מוודא שהדילוג על משבצות ריקות אינו משנה חוקיות.
+recordTest("רשימות המהלכים החוקיים זהות בחמש עמדות", () => { // מוודא שהדילוג על משבצות ריקות אינו משנה חוקיות.
     for (const fen of fixtures) { // בודק כל עמדה בנפרד.
         const oldPosition = createPosition(v14, fen); // בונה את העמדה בגרסה 14.
         const newPosition = createPosition(v15, fen); // בונה את אותה עמדה בגרסה 15.
@@ -116,8 +116,8 @@ recordTest("סדר המהלכים זהה למיון הישן בכל עמדות �
         const newEngine = new v15.ChessSearchEngine(2); // יוצר מנוע חדש.
         const oldMoves = oldPosition.generateAllLegalMoves(); // מפיק את רשימת המהלכים של הבסיס.
         const newMoves = newPosition.generateAllLegalMoves(); // מפיק את רשימת המהלכים של הגרסה החדשה.
-        const oldOrder = oldEngine.orderedMoves(oldPosition, oldMoves, null, 0).map((move) => v14.ChessSearchEngine.moveKey(move)); // שומר את סדר המיון הישן.
-        const newOrder = newEngine.orderedMoves(newPosition, newMoves, null, 0).map((move) => v15.ChessSearchEngine.moveKey(move)); // שומר את סדר המיון החדש.
+        const oldOrder = Array.from(oldEngine.orderedMoves(oldPosition, oldMoves, null, 0), (move) => v14.ChessSearchEngine.moveKey(move)); // שומר את סדר המיון הישן במערך של סביבת Node.
+        const newOrder = Array.from(newEngine.orderedMoves(newPosition, newMoves, null, 0), (move) => v15.ChessSearchEngine.moveKey(move)); // שומר את סדר המיון החדש במערך של סביבת Node.
         assert.deepEqual(newOrder, oldOrder, "סדר הבדיקה השתנה בעמדה " + fen); // דורש אותו סדר מדויק, כולל שוויון בציונים.
     } // מסיים השוואת סדרי מהלכים.
 }, results); // שומר את תוצאת בדיקת המיון.
@@ -157,44 +157,45 @@ function newNativeSort(items) { // מממש את דרך המיון החדשה ע
     return items.slice().sort((first, second) => second.score - first.score); // משתמש במיון המובנה, היציב, של JavaScript.
 } // מסיים מיון מובנה לצורך השוואה.
 
-recordTest("המיון החדש שומר על סדר שוויון בכל גדלי הרשימות", () => { // בודק שמיון המובנה שומר את הסדר המקורי כשציונים שווים.
-    for (const size of [8, 12, 16, 24, 40, 60]) { // בודק גם רשימות קצרות וגם רשימות גדולות.
-        const items = Array.from({ length: size }, (_, index) => ({ id: index, score: (index * 7919 + 43) % 17 })); // יוצר ציונים שחוזרים בכוונה כדי לבדוק שוויון.
-        const oldOrder = oldInsertionSort(items).map((item) => item.id); // שומר את סדר המיון הישן.
-        const newOrder = newNativeSort(items).map((item) => item.id); // שומר את סדר המיון החדש.
-        assert.deepEqual(newOrder, oldOrder, "מיון שוויון נכשל ברשימה בגודל " + size); // דורש תוצאה זהה לחלוטין.
-    } // מסיים בדיקת כל גדלי הרשימות.
-}, results); // שומר את תוצאת בדיקת היציבות.
+recordTest("זיהוי צבע הכלים זהה בשתי הגרסאות", () => { // בודק שהמעבר לקוד מספרי של תו אינו משנה את צבע הכלי.
+    const pieces = ["K", "Q", "R", "B", "N", "P", "k", "q", "r", "b", "n", "p"]; // כולל את כל 12 קודי הכלים האפשריים.
+    for (const piece of pieces) { // משווה כל כלי בנפרד.
+        assert.equal(v15.ChessPiece.color(piece), v14.ChessPiece.color(piece), "צבע הכלי השתנה עבור " + piece); // דורש אותה תוצאת צבע כמו בגרסה הקודמת.
+    } // מסיים מעבר על קודי הכלים.
+    assert.equal(v15.ChessPiece.color(null), null, "משבצת ריקה חייבת להחזיר null"); // מוודא שהתנהגות משבצת ריקה נשארת זהה.
+}, results); // שומר את תוצאת בדיקת זיהוי הצבע.
 
-function median(values) { // מחשב חציון כדי לצמצם השפעת הרצה מהירה או איטית במיוחד.
-    const sorted = values.slice().sort((first, second) => first - second); // מעתיק וממיין את זמני המדידה מהקטן לגדול.
+function median(values) { // מחשב חציון כדי לצמצם השפעה של הרצה חריגה.
+    const sorted = values.slice().sort((first, second) => first - second); // ממיין העתק של זמני המדידה.
     return sorted[Math.floor(sorted.length / 2)]; // מחזיר את הערך האמצעי.
 } // מסיים חישוב חציון.
 
-function measureSortBenchmarks() { // מודד את שני המיונים על רשימות בגדלים שונים בלי להוסיף תנאי הצלחה תלוי חומרה.
-    const report = []; // מכין דוח זמני מדידה.
-    for (const size of [12, 20, 24, 40, 60]) { // בוחר גדלים שמתאימים לרשימות מהלכים אפשריות בשחמט.
-        const items = Array.from({ length: size }, (_, index) => ({ score: (index * 7919 + 43) % 997 })); // יוצר נתוני ציונים קבועים כדי לאפשר השוואה הוגנת.
-        const oldTimes = []; // שומר זמני מיון הכנסה.
-        const newTimes = []; // שומר זמני מיון מובנה.
-        const repetitions = 12000; // מריץ כל שיטה פעמים רבות כדי לצמצם רעש במדידה.
-        for (let trial = 0; trial < 5; trial += 1) { // חוזר על המדידה חמש פעמים כדי לחשב חציון.
-            let started = performance.now(); // שומר את זמן תחילת המדידה הישנה.
-            for (let repeat = 0; repeat < repetitions; repeat += 1) oldInsertionSort(items); // מודד את מיון ההכנסה על אותה רשימה.
-            oldTimes.push(performance.now() - started); // שומר את זמן המיון הישן.
-            started = performance.now(); // מאתחל את תחילת מדידת המיון החדש.
-            for (let repeat = 0; repeat < repetitions; repeat += 1) newNativeSort(items); // מודד את המיון המובנה על אותה רשימה.
-            newTimes.push(performance.now() - started); // שומר את זמן המיון החדש.
-        } // מסיים חמש הרצות לכל שיטה.
-        const oldMedian = median(oldTimes); // מחשב חציון של זמן המיון הישן.
-        const newMedian = median(newTimes); // מחשב חציון של זמן המיון החדש.
-        const improvement = (1 - newMedian / oldMedian) * 100; // מחשב בכמה אחוזים התקצר זמן המיון.
-        report.push({ moves: size, oldMs: Number(oldMedian.toFixed(2)), newMs: Number(newMedian.toFixed(2)), improvementPercent: Number(improvement.toFixed(1)) }); // מוסיף שורה מסודרת לדוח המדידה.
-    } // מסיים מדידת כל גדלי הרשימות.
-    console.log("מדידת מיון מקומית: " + JSON.stringify(report)); // מציג את התוצאות בלי לטעון שהן מייצגות כל מחשב.
-} // מסיים מדידת ביצועים.
+function measurePerftSpeed() { // משווה זמן של יצירת מהלכים וחיפוש חוקי בשתי הגרסאות.
+    const fixturesToMeasure = [{ fen: fixtures[0], depth: 4, label: "פתיחה עומק 4" }, { fen: fixtures[1], depth: 3, label: "Kiwipete עומק 3" }]; // בוחר שתי עמדות מוכרות עם עומסי חיפוש שונים.
+    const report = []; // מכין רשימה לתוצאות המדידה.
+    for (const fixture of fixturesToMeasure) { // מודד כל עמדה בנפרד.
+        const oldTimes = []; // שומר זמני Perft של גרסה 14.
+        const newTimes = []; // שומר זמני Perft של גרסה 15.
+        for (let trial = 0; trial < 5; trial += 1) { // חוזר חמש פעמים ומחשב חציון.
+            let position = createPosition(v14, fixture.fen); // יוצר עמדה נקייה עבור גרסה 14.
+            let started = performance.now(); // שומר זמן תחילת המדידה.
+            const oldNodes = perft(position, fixture.depth); // סופר את כל רצפי המהלכים בגרסת הבסיס.
+            oldTimes.push(performance.now() - started); // שומר את זמן הריצה.
+            position = createPosition(v15, fixture.fen); // יוצר מחדש את אותה עמדה עבור גרסה 15.
+            started = performance.now(); // מאתחל את שעון המדידה.
+            const newNodes = perft(position, fixture.depth); // סופר את אותם רצפי מהלכים בגרסה החדשה.
+            newTimes.push(performance.now() - started); // שומר את זמן הריצה החדש.
+            assert.equal(newNodes, oldNodes, "Perft השתנה בזמן מדידת ביצועים"); // לא מאפשר לדווח שיפור אם מספר המהלכים השתנה.
+        } // מסיים את חמש החזרות.
+        const oldMedian = median(oldTimes); // מחשב זמן חציוני לגרסה הישנה.
+        const newMedian = median(newTimes); // מחשב זמן חציוני לגרסה החדשה.
+        const improvement = (1 - newMedian / oldMedian) * 100; // מחשב את אחוז השינוי בזמן.
+        report.push({ position: fixture.label, nodes: fixture.depth, oldMs: Number(oldMedian.toFixed(2)), newMs: Number(newMedian.toFixed(2)), improvementPercent: Number(improvement.toFixed(1)) }); // שומר את הזמנים ואת השינוי באחוזים.
+    } // מסיים את שתי העמדות.
+    console.log("מדידת Perft מקומית: " + JSON.stringify(report)); // מציג מדידה אמיתית של יצירת מהלכים, ללא הבטחה לשיפור קבוע בכל מחשב.
+} // מסיים מדידת מהירות Perft.
 
-measureSortBenchmarks(); // מריץ מדידת עזר לאחר בדיקות ההתנהגות.
+measurePerftSpeed(); // מריץ מדידת ביצועים אחרי בדיקות תקינות.
 
 const failed = results.filter((result) => !result.passed); // אוסף בדיקות שנכשלו.
 console.log("סיכום: " + (results.length - failed.length) + "/" + results.length + " בדיקות עברו."); // מציג את מספר הבדיקות שעברו.
