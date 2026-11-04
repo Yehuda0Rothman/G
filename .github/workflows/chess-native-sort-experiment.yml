@@ -1,0 +1,45 @@
+name: Chess native-sort experiment
+
+on:
+  push:
+    branches:
+      - chess-native-sort-experiment
+    paths:
+      - "dist/AI-STANDALONE-CHESS-NATIVE-SORT-EXPERIMENT.html"
+      - "tests/chess-full-verify-native-sort.cjs"
+      - "tests/chess-native-sort-benchmark.cjs"
+      - ".github/workflows/chess-native-sort-experiment.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  full-game-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run all chess rules and browser tests
+        run: node tests/chess-full-verify-native-sort.cjs
+
+  performance-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare v18 with native JavaScript sorting
+        run: node tests/chess-native-sort-benchmark.cjs
