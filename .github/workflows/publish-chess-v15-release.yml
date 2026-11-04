@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Publish verified HTML as a Release asset
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view ai-standalone-chess-v15 >/dev/null 2>&1; then
             gh release upload ai-standalone-chess-v15 dist/AI-STANDALONE-CHESS-LEARNING-v15.html --clobber
