@@ -1,0 +1,46 @@
+name: Verify Chess V23 LMR check safety
+
+on:
+  push:
+    branches:
+      - chess-v23-lmr-check-safety
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v23.html"
+      - "tests/chess-full-verify-v23.cjs"
+      - "tests/chess-ponder-v23.cjs"
+      - "tests/chess-ponder-v23-full.cjs"
+      - ".github/workflows/verify-chess-v23-lmr.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v23.html"
+      - "tests/chess-full-verify-v23.cjs"
+      - "tests/chess-ponder-v23.cjs"
+      - "tests/chess-ponder-v23-full.cjs"
+      - ".github/workflows/verify-chess-v23-lmr.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out Chess V23 experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify chess rules, interface and persistent Worker
+        run: node tests/chess-full-verify-v23.cjs
+      - name: Compare V22 with V23 in a short benchmark
+        run: node tests/chess-ponder-v23.cjs
+      - name: Test representative positions and a complete self-play game
+        run: node tests/chess-ponder-v23-full.cjs
