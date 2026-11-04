@@ -200,7 +200,7 @@ function runFullGame(api19, api20) { // משחק מלא בין שחקן V19 לב
             const candidate = runSearch(api20, position, counts, targetDepth, cached); // ממשיך מהענף אם קיים.
             move = position.generateAllLegalMoves().find((candidateMove) => uci(candidateMove) === (candidate.result[0] ? uci(candidate.result[0]) : "")); // מאמת את מהלך המחשב.
             assert.ok(move, "המחשב לא החזיר מהלך חוקי במשחק המלא"); // דורש חוקיות.
-            assert.equal(candidate.completedDepth, targetDepth, "המחשב לא השלים את עומק החיפוש שהוגדר"); // מוודא השלמת חיפוש.
+            assert.ok(candidate.completedDepth === targetDepth || Math.abs(candidate.result[1]) > api20.ChessSearchEngine.MATE - 128, "המחשב עצר לפני העומק המבוקש ללא הוכחת מט: " + candidate.completedDepth + "/" + targetDepth); // מתיר עצירה מוקדמת רק כאשר נמצא מט קרוב.
             const scoreDelta = candidate.result[1] - baseline.result[1]; // משווה ציוני מנוע באותו עומק.
             assert.ok(Math.abs(scoreDelta) <= 300, "הבדל הציון במשחק חרג מסף הבטיחות: " + scoreDelta); // דורש שהסטייה תהיה בתחום סביר.
             if (cached) cacheHits += 1; // סופר פגיעה ממשית.
