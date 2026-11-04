@@ -2432,7 +2432,7 @@ zobristLo: this.zobristLo, // הסבר: שומר את החצי התחתון של
         if (tacticalOnly) { // בחיפוש שקט נדרשות רק הכאות והכתרות, ולכן עדיפה בדיקה נקודתית.
             for (let row = 0; row < BOARD_SIZE; row += 1) { // עובר על שורות הלוח.
                 for (let col = 0; col < BOARD_SIZE; col += 1) { // עובר על עמודות הלוח.
-                    const piece = board[row][col]; // קורא פעם אחת את תוכן המשבצת, כדי לא לגשת שוב ללוח.
+                    const piece = this.board[row][col]; // קורא פעם אחת את תוכן המשבצת, כדי לא לגשת שוב ללוח.
                     if (piece && ChessPiece.color(piece) === this.turn) { // בודק צבע רק אם יש במשבצת כלי; משבצת ריקה מדולגת מיד.
                         moves.push(...this.generateLegalMovesBySimulation(row, col, true, king)); // מייצר ומוסיף רק מהלכים טקטיים חוקיים של הכלי שנמצא במשבצת.
                     } // מסיים את הטיפול במשבצת: כלי של הצד שבתור נבדק, ומשבצת ריקה או כלי יריב מדולגים.
@@ -2443,7 +2443,7 @@ zobristLo: this.zobristLo, // הסבר: שומר את החצי התחתון של
         const safety = this.analyzeKingSafety(this.turn, king); // מחשב מסכות שח וריתוקים פעם אחת לעמדה מלאה.
         for (let row = 0; row < BOARD_SIZE; row += 1) { // עובר על שורות הלוח.
             for (let col = 0; col < BOARD_SIZE; col += 1) { // עובר על עמודות הלוח.
-                const piece = board[row][col]; // קורא פעם אחת את תוכן המשבצת, כדי לא לגשת שוב ללוח.
+                const piece = this.board[row][col]; // קורא פעם אחת את תוכן המשבצת, כדי לא לגשת שוב ללוח.
                 if (piece && ChessPiece.color(piece) === this.turn) { // בודק צבע רק אם יש כלי; אין צורך להפעיל פונקציית צבע על משבצת ריקה.
                     moves.push(...this.generateLegalMoves(row, col, false, king, safety)); // מוסיף את המהלכים החוקיים של הכלי לפי נתוני השח והריתוקים שכבר חושבו.
                 } // מסיים את בדיקת המשבצת; רק כלי של הצד שבתור מוסיף מהלכים לרשימה.
