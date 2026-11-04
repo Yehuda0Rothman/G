@@ -42,5 +42,5 @@ jobs:
             gh release create ai-standalone-chess-v16 \
               dist/AI-STANDALONE-CHESS-LEARNING-v16.html \
               --title "AI Standalone Chess v16 - Avoid repeated search checks" \
-              --notes "Standalone HTML chess game. The leaf search now reuses its already-computed check status and repetition key when entering quiescence, and passes the child key through recursive quiescence calls. The workflow compares legal moves, Perft counts, move ordering, search scores and node counts against v15 before publishing."
+              --notes "Standalone HTML chess game. The leaf search passes its already-computed check status into quiescence, avoiding a second king-attack scan. Repetition checks remain unchanged. The workflow compares legal moves, Perft counts, move ordering, search scores and node counts against v15 before publishing."
           fi
