@@ -486,6 +486,39 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             assertBrowser(await page.locator("#square-4-4 .chess-piece").count() === 1, "המהלך של האדם נעלם אחרי תשובת המחשב"); // בודק שהמהלך האנושי נשאר על הלוח.
         }); // מסיים בדיקת מחשב.
 
+        await browserTest("עובד חיפוש אחד נשמר ומשמש בשני תורי מחשב רצופים", async () => { // בודק שחישוב מקדים נשמר בין התורות ולא נוצר Worker חדש לכל מהלך.
+            await page.addInitScript(() => { // מתקין מעקב לפני טעינת המשחק.
+                const NativeWorker = window.Worker; // שומר את הבנאי המקורי של עובד הרקע.
+                window.__chessWorkers = []; // מתעד כמה עובדים נוצרו.
+                window.__chessWorkerCommands = []; // מתעד אם נשלחו פקודות חיפוש והכנה.
+                window.Worker = new Proxy(NativeWorker, { // עוטף את הבנאי בלי לשנות את פעולת העובד.
+                    construct(target, args) { // מופעל בכל יצירת עובד חדש.
+                        const worker = Reflect.construct(target, args); // יוצר עובד מקורי.
+                        const postMessage = worker.postMessage.bind(worker); // שומר את פעולת השליחה האמיתית.
+                        worker.postMessage = (message, ...rest) => { // מתעד את סוג הפקודה לפני שליחתה.
+                            window.__chessWorkerCommands.push(Array.isArray(message) ? message[0] : "unknown"); // שומר את פקודת החיפוש או ההכנה.
+                            return postMessage(message, ...rest); // שולח את ההודעה המקורית ללא שינוי.
+                        }; // מסיים עטיפת שליחת הודעה.
+                        window.__chessWorkers.push(worker); // שומר את העובד שנוצר.
+                        return worker; // מחזיר את העובד המקורי למשחק.
+                    } // מסיים מעקב יצירת עובד.
+                }); // מסיים Proxy.
+            }); // מסיים התקנת מעקב.
+            await page.reload({ waitUntil: "load" }); // טוען משחק נקי עם המעקב.
+            await page.locator("#game-mode").selectOption("computer"); // בוחר משחק נגד מחשב.
+            await page.locator("#human-color").selectOption("w"); // מגדיר שהמשתמש משחק בלבן.
+            await page.locator("#ai-level").selectOption("beginner"); // בוחר רמה מהירה כדי להשלים שני תורים בזמן בדיקה.
+            await startNoClock(page); // מתחיל ללא שעון כדי שהבדיקה תהיה יציבה.
+            await clickMove(page, "e2", "e4"); // מבצע את המהלך הראשון של האדם.
+            await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 2, null, { timeout: 10000 }); // ממתין לתשובת המחשב הראשונה.
+            await page.waitForFunction(() => window.__chessWorkerCommands.includes("ponder"), null, { timeout: 5000 }); // מוודא שהמחשב התחיל להכין תגובות מראש.
+            await clickMove(page, "g1", "f3"); // מבצע מהלך אנושי שני בעמדה פתוחה.
+            await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 4, null, { timeout: 10000 }); // ממתין לתשובת המחשב השנייה.
+            assertBrowser(window.__chessWorkers.length === 1, "נוצר יותר מעובד רקע אחד בין התורות"); // דורש שימוש חוזר באותו Worker.
+            assertBrowser(window.__chessWorkerCommands.filter((command) => command === "search").length === 2, "לא נשלחו שתי בקשות חיפוש לעובד השמור"); // בודק שני חיפושים נפרדים.
+            assertBrowser(window.__chessWorkerCommands.filter((command) => command === "ponder").length >= 1, "לא נשלחה בקשת הכנה מקדימה בין התורות"); // בודק הפעלת Ponder.
+        }); // מסיים בדיקת שימוש חוזר בעובד ובהכנה מקדימה.
+
         await browserTest("המחשב פותח כאשר האדם בוחר לשחק בשחור והלוח מתהפך", async () => { // בודק צד מחשב לבן ואת כיוון הלוח לשחקן השחור.
             await page.reload({ waitUntil: "load" }); // טוען מצב משחק חדש.
             await page.locator("#game-mode").selectOption("computer"); // בוחר משחק נגד מחשב.
