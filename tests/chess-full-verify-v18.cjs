@@ -193,7 +193,7 @@ test("כל ארבע ההכתרות מבוצעות בפועל במהלך רגיל
         const captureGame = newCoreGame(fen); // מתחיל משחק נפרד כדי לבדוק גם הכתרה בהכאה.
         playUci(captureGame, "a7b8" + promotion); // מכה את הצריח השחור ומכתיר באותו מהלך.
         assert.equal(captureGame.state.board[0][1], promotion.toUpperCase(), "הכתרה בהכאה נכשלה עבור " + promotion); // מוודא שהכלי החדש נמצא ב-b8.
-        assert.deepEqual(captureGame.state.capturedBy.w, ["r"], "הצריח שנלקח לא נרשם כשבוי בהכתרה"); // בודק שהכאת הצריח נשמרה בניקוד השבויים.
+        assert.deepEqual(Array.from(captureGame.state.capturedBy.w), ["r"], "הצריח שנלקח לא נרשם כשבוי בהכתרה"); // בודק שהכאת הצריח נשמרה בניקוד השבויים.
     } // מסיים בדיקה של שמונה מסלולי הכתרה.
 }); // מסיים בדיקת ביצוע ההכתרות.
 
@@ -397,7 +397,8 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             assertBrowser(initialKingDebug.symbol === "♚" && initialKingDebug.classes.includes("white-piece"), "המלך הלבן אינו מוצג בגוף בהיר ב-e1: " + JSON.stringify(initialKingDebug)); // בודק שהסמל בעל הצורה המלאה נצבע לפי צד הלבן.
             assertBrowser(initialKingDebug.color === "rgb(255, 249, 237)", "צבע המלך הלבן אינו צבע השנהב שנקבע בעיצוב: " + JSON.stringify(initialKingDebug)); // מוודא ש-CSS אכן צובע את הכלי בלבן.
             assertBrowser(await page.locator("#square-0-4 .chess-piece").textContent() === "♚", "המלך השחור אינו ב-e8"); // בודק את מיקום המלך השחור.
-            assertBrowser(await page.locator("#square-6-4 .chess-piece").textContent() === "♙", "חייל הלבן אינו ב-e2"); // בודק את מיקום חייל הפתיחה.
+            const initialPawn = await page.locator("#square-6-4 .chess-piece").evaluate((element) => ({ symbol: element.textContent.trim(), classes: element.className, color: getComputedStyle(element).color })); // קורא את צורת סמל החייל ואת צבעו בפועל.
+            assertBrowser(initialPawn.symbol === "♟" && initialPawn.classes.includes("white-piece") && initialPawn.color === "rgb(255, 249, 237)", "החייל הלבן אינו מוצג בצבע הנכון ב-e2: " + JSON.stringify(initialPawn)); // מוודא שסמל אחיד מקבל צבע שנהב בצד הלבן.
             assertBrowser(await page.locator("#start-game").isVisible(), "כפתור התחלת משחק לא מופיע"); // מוודא שאפשר להתחיל.
         }); // מסיים בדיקת טעינה.
 
@@ -442,7 +443,7 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             const castledRook = await page.locator("#square-7-5 .chess-piece").evaluate((element) => ({ symbol: element.textContent.trim(), classes: element.className, color: getComputedStyle(element).color })); // קורא את הסמל והצבע של הצריח אחרי הצרחה.
             assertBrowser(castledKing.symbol === "♚" && castledKing.classes.includes("white-piece"), "המלך לא הגיע ל-g1 או איבד צבע לבן בהצרחה: " + JSON.stringify(castledKing)); // בודק מיקום ואת צבע המלך.
             assertBrowser(castledRook.symbol === "♜" && castledRook.classes.includes("white-piece"), "הצריח לא עבר ל-f1 או איבד צבע לבן: " + JSON.stringify(castledRook)); // בודק מיקום ואת צבע הצריח.
-            assertBrowser((await page.locator("#white-capture-score").textContent()).trim() === "+3", "ניקוד הכלים השבויים לא זיהה את הפרש שנלקח"); // בודק ששווי הפרש שנשבה הוא שלוש נקודות.
+            assertBrowser((await page.locator("#white-capture-score").textContent()).trim() === "0", "הפרש הניקוד לא שיקף לכידות שוות של פרש ורץ"); // שני הצדדים לכדו כלי בשווי שלוש נקודות ולכן ההפרש צריך להיות אפס.
         }); // מסיים בדיקת פתיחה והצרחה.
 
         await browserTest("מט מלא דרך הממשק וחסימת מהלכים לאחר סיום", async () => { // בודק שסיום משחק מוצג וחוסם תנועה נוספת.
