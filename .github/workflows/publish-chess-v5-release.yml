@@ -13,11 +13,15 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
-      - name: Publish the standalone game as a Release asset
+      - name: Create or update the standalone game Release asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create ai-standalone-chess-v5 \
-            dist/AI-STANDALONE-CHESS-LEARNING-v5.html \
-            --title "AI Standalone Chess v5 - Hebrew explained" \
-            --notes "Standalone chess game, with Hebrew explanations in the source code. The file is also tested with the v5 regression suite."
+          if gh release view ai-standalone-chess-v5 >/dev/null 2>&1; then
+            gh release upload ai-standalone-chess-v5 dist/AI-STANDALONE-CHESS-LEARNING-v5.html --clobber
+          else
+            gh release create ai-standalone-chess-v5 \
+              dist/AI-STANDALONE-CHESS-LEARNING-v5.html \
+              --title "AI Standalone Chess v5 - Hebrew explained" \
+              --notes "Standalone chess game, with Hebrew explanations in the source code. The file is also tested with the v5 regression suite."
+          fi
