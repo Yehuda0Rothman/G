@@ -132,7 +132,6 @@ let ponderCache = new Map(); // יכיל את הענפים שהוכנו אחרי
 let totalBaselineWaitMs = 0; // סכום זמן החשיבה הרגיל אחרי מהלך האדם.
 let totalPonderWaitMs = 0; // סכום זמן ההמתנה לאחר שימוש במטמון.
 let totalPreparationMs = 0; // סכום זמן המעבד שהושקע בהכנת הענפים ברקע.
-let totalPreparedMoves = 0; // מספר תגובות האדם שנשמרו.
 let totalPossibleMoves = 0; // מספר תגובות האדם החוקיות שנבדקו.
 
 for (let turn = 0; turn < humanPlan.length; turn += 1) { // משחק רצף של חמישה תורי אדם ומחשב.
@@ -146,7 +145,6 @@ for (let turn = 0; turn < humanPlan.length; turn += 1) { // משחק רצף של
     const rootKey = makeBranchKey(v20, position, counts); // בונה מפתח לעמדה שאליה הגיע תור המחשב.
     const cached = ponderCache.get(rootKey) || null; // בוחר רק את הענף שמתאים למהלך האדם שבוצע.
     const depth = cached ? 4 : 3; // בפגיעה במטמון בודק עומק אחד מעבר לחיפוש הרגיל.
-    const baselineDepth = cached ? 4 : 3; // משווה מול חיפוש קר באותו עומק בדיוק.
     const baseline = measure(v19, position, counts, baselineDepth, null, 3); // מודד את זמן החיפוש הרגיל מאפס.
     const candidate = measure(v20, position, counts, depth, cached, 3); // מודד המשך מהענף השמור או חיפוש רגיל כשאין התאמה.
     assert.ok(candidate.signature[0], "המחשב לא החזיר מהלך חוקי"); // דורש שתמיד יוחזר מהלך.
@@ -159,7 +157,6 @@ for (let turn = 0; turn < humanPlan.length; turn += 1) { // משחק רצף של
     totalPonderWaitMs += candidate.medianMs; // מוסיף זמן המתנה עם חישוב מקדים.
     const savedMs = baseline.medianMs - candidate.medianMs; // מחשב חיסכון בתור הנוכחי.
     if (cached) { // סופר רק פגיעות ממשיות במטמון.
-        totalPreparedMoves += 1; // מגדיל מספר ענפים מוכנים שנבחרו.
     } // מסיים ספירת התאמה.
 
     const aiMove = findMove(position, candidate.signature[0]); // מאמת שהמהלך שנבחר עדיין חוקי בעמדה.
@@ -170,7 +167,6 @@ for (let turn = 0; turn < humanPlan.length; turn += 1) { // משחק רצף של
     const prep = prepareBranches(v20, position, counts, 3, 1600); // מכין מראש תגובות אפשריות לתור האדם הבא בעומק 3.
     ponderCache = prep.branches; // שומר את הענפים המוכנים לסיבוב הבא.
     totalPreparationMs += prep.elapsedMs; // סופר זמן CPU שהושקע בחישוב המקדים.
-    totalPreparedMoves += 0; // משאיר ספירת פגיעות נפרדת ממספר הענפים שנוצרו.
     totalPossibleMoves += prep.totalMoves; // סופר כמה אפשרויות נותחו.
     reports.push({ turn: turn + 1, humanMove: humanUci, cacheHit: Boolean(cached), preparedReplies: prep.prepared + "/" + prep.totalMoves, preparationMs: Number(prep.elapsedMs.toFixed(2)), branchBudgetMs: prep.branchBudget, normalSearchMs: Number(baseline.medianMs.toFixed(2)), ponderSearchMs: Number(candidate.medianMs.toFixed(2)), savedMs: Number(savedMs.toFixed(2)), scoreDelta, baselineMove: baseline.signature[0], ponderMove: candidate.signature[0], depth: candidate.signature[2], nodesNormal: baseline.nodes, nodesPonder: candidate.nodes }); // שומר נתוני תור.
 } // מסיים רצף משחק.
