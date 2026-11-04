@@ -1,0 +1,45 @@
+name: Chess sort-buffer experiment
+
+on:
+  push:
+    branches:
+      - chess-sort-buffer-experiment
+    paths:
+      - "dist/AI-STANDALONE-CHESS-SORT-BUFFER-EXPERIMENT.html"
+      - "tests/chess-full-verify-sort-buffer.cjs"
+      - "tests/chess-sort-buffer-benchmark.cjs"
+      - ".github/workflows/chess-sort-buffer-experiment.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  full-game-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run all chess rules and browser tests
+        run: node tests/chess-full-verify-sort-buffer.cjs
+
+  performance-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare v18 with reusable move-order buffers
+        run: node tests/chess-sort-buffer-benchmark.cjs
