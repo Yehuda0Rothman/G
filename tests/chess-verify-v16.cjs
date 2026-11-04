@@ -1,7 +1,7 @@
 "use strict"; // מפעיל מצב קפדני כדי לזהות טעויות בקוד הבדיקות.
 
 /* // פותח תיעוד קצר של סביבת הבדיקה.
- * הקובץ משווה בין גרסה 16 לגרסה 16: // מסביר מה נבדק.
+ * הקובץ משווה בין גרסה 15 לגרסה 16: // מסביר מה נבדק.
  * אותה עמדה ואותו עומק חייבים להחזיר אותם מהלכים, ציונים ומספר צמתים. // מגדיר תנאי לשמירת התנהגות המנוע.
  */ // מסיים את התיעוד.
 
@@ -90,7 +90,7 @@ recordTest("תחביר JavaScript תקין בשתי הגרסאות", () => { // 
 
 recordTest("רשימות המהלכים החוקיים זהות בחמש עמדות", () => { // מוודא שהדילוג על משבצות ריקות אינו משנה חוקיות.
     for (const fen of fixtures) { // בודק כל עמדה בנפרד.
-        const oldPosition = createPosition(v15, fen); // בונה את העמדה בגרסה 16.
+        const oldPosition = createPosition(v15, fen); // בונה את העמדה בגרסה 15.
         const newPosition = createPosition(v16, fen); // בונה את אותה עמדה בגרסה 16.
         assert.deepEqual(moveKeys(v16, newPosition.generateAllLegalMoves()), moveKeys(v15, oldPosition.generateAllLegalMoves()), "רשימת המהלכים המלאה השתנתה"); // דורש התאמה מלאה בין המהלכים.
         assert.deepEqual(moveKeys(v16, newPosition.generateAllLegalMoves(true)), moveKeys(v15, oldPosition.generateAllLegalMoves(true)), "רשימת המהלכים הטקטיים השתנתה"); // מוודא שגם מסלול ההכאות וההכתרות נשאר זהה.
