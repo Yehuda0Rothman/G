@@ -16,7 +16,7 @@ const EVAL_ITERATIONS = 20000; // קובע כמה הערכות למדוד בכל
 
 function loadApi(file, label) { // טוען מחלקות משחק בקונטקסט נפרד.
     const html = fs.readFileSync(file, "utf8"); // קורא את קובץ המשחק.
-    const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i); // מאתר את קוד JavaScript המוטמע בקובץ.
+    const match = html.match(/<script>([\s\S]*?)<\/script>/i); // מאתר את קוד JavaScript המוטמע בקובץ.
     if (!match) throw new Error("לא נמצא קוד JavaScript בקובץ " + file); // עוצר אם הקובץ אינו מכיל סקריפט.
     const gameModule = { exports: {} }; // מכין מנגנון ייצוא.
     const sandbox = { module: gameModule, exports: gameModule.exports, console, performance, setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, Map, Set, Uint8Array, Uint32Array, Array, Object, String, Number, Boolean, RegExp, Error, TypeError, JSON, Promise }; // מספק לסקריפט את ממשקי JavaScript הנדרשים.
