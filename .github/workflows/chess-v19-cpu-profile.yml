@@ -1,0 +1,26 @@
+name: Chess v19 CPU profile
+
+on:
+  push:
+    branches:
+      - chess-v19-cpu-profile
+    paths:
+      - "tests/chess-cpu-profile-v19.cjs"
+      - ".github/workflows/chess-v19-cpu-profile.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cpu-profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out v19 profile harness
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Profile v19 search hot paths
+        run: node tests/chess-cpu-profile-v19.cjs
