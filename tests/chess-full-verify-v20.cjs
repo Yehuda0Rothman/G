@@ -514,9 +514,10 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             await page.waitForFunction(() => window.__chessWorkerCommands.includes("ponder"), null, { timeout: 5000 }); // מוודא שהמחשב התחיל להכין תגובות מראש.
             await clickMove(page, "g1", "f3"); // מבצע מהלך אנושי שני בעמדה פתוחה.
             await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 4, null, { timeout: 10000 }); // ממתין לתשובת המחשב השנייה.
-            assertBrowser(window.__chessWorkers.length === 1, "נוצר יותר מעובד רקע אחד בין התורות"); // דורש שימוש חוזר באותו Worker.
-            assertBrowser(window.__chessWorkerCommands.filter((command) => command === "search").length === 2, "לא נשלחו שתי בקשות חיפוש לעובד השמור"); // בודק שני חיפושים נפרדים.
-            assertBrowser(window.__chessWorkerCommands.filter((command) => command === "ponder").length >= 1, "לא נשלחה בקשת הכנה מקדימה בין התורות"); // בודק הפעלת Ponder.
+            const workerStats = await page.evaluate(() => ({ workerCount: window.__chessWorkers.length, searchCount: window.__chessWorkerCommands.filter((command) => command === "search").length, ponderCount: window.__chessWorkerCommands.filter((command) => command === "ponder").length })); // קורא את נתוני העובד מתוך הדפדפן.
+            assertBrowser(workerStats.workerCount === 1, "נוצר יותר מעובד רקע אחד בין התורות: " + JSON.stringify(workerStats)); // דורש שימוש חוזר באותו Worker.
+            assertBrowser(workerStats.searchCount === 2, "לא נשלחו שתי בקשות חיפוש לעובד השמור: " + JSON.stringify(workerStats)); // בודק שני חיפושים נפרדים.
+            assertBrowser(workerStats.ponderCount >= 1, "לא נשלחה בקשת הכנה מקדימה בין התורות: " + JSON.stringify(workerStats)); // בודק הפעלת Ponder.
         }); // מסיים בדיקת שימוש חוזר בעובד ובהכנה מקדימה.
 
         await browserTest("המחשב פותח כאשר האדם בוחר לשחק בשחור והלוח מתהפך", async () => { // בודק צד מחשב לבן ואת כיוון הלוח לשחקן השחור.
