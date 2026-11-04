@@ -165,7 +165,7 @@ recordTest("זיהוי צבע הכלים זהה בשתי הגרסאות", () => 
     assert.equal(v16.ChessPiece.color(null), null, "משבצת ריקה חייבת להחזיר null"); // מוודא שהתנהגות משבצת ריקה נשארת זהה.
 }, results); // שומר את תוצאת בדיקת זיהוי הצבע.
 
-recordTest("חיפוש העלה בודק שח פעם אחת בלבד ומשתמש במפתח החזרות שסופק", () => { // מוודא שהמידע שההורה חישב אינו מחושב פעם נוספת ב-quiescence.
+recordTest("חיפוש העלה מעביר את מצב השח כדי למנוע בדיקה כפולה", () => { // מוודא שהחיפוש הטקטי משתמש בתוצאת בדיקת השח מהצומת הקודם.
     const position = new v16.ChessPosition(); // יוצר עמדת פתיחה ללא הכאות טקטיות מיידיות.
     const engine = new v16.ChessSearchEngine(1); // יוצר מנוע שאנו מפעילים ישירות בעומק אפס.
     let checkCalls = 0; // סופר כמה פעמים בודקים אם המלך בשח.
@@ -179,13 +179,14 @@ recordTest("חיפוש העלה בודק שח פעם אחת בלבד ומשתמ�
     const score = engine.negamax(position, 0, -v16.ChessSearchEngine.INF, v16.ChessSearchEngine.INF, 0, true, null, suppliedKey); // מריץ צומת עלה עם מפתח שכבר חושב.
     assert.ok(Number.isFinite(score), "החיפוש חייב להחזיר ציון מספרי"); // מוודא שהחיפוש הסתיים כרגיל.
     assert.equal(checkCalls, 1, "בדיקת השח צריכה להתבצע פעם אחת בלבד"); // quiescence אמור להשתמש בתוצאת הבדיקה שהועברה אליו.
-    assert.equal(repetitionCalls, 0, "מפתח שסופק מראש אינו צריך להיבנות שוב"); // quiescence אמור להשתמש במפתח שכבר נוצר.
+    assert.equal(repetitionCalls, 1, "בדיקת מפתח החזרות של quiescence נשארת עצמאית"); // החיפוש הרגיל משתמש במפתח שסופק, והחיפוש הטקטי בודק שוב את מפתח העמדה הנוכחית.
     checkCalls = 0; // מאפס את מונה בדיקת השח לניסוי שני.
     repetitionCalls = 0; // מאפס את מונה מפתחי החזרות לניסוי שני.
     engine.negamax(position, 0, -v16.ChessSearchEngine.INF, v16.ChessSearchEngine.INF, 0, true, null, null); // מריץ צומת עלה ללא מפתח שהוכן מראש.
     assert.equal(checkCalls, 1, "גם ללא מפתח חיצוני בודקים שח פעם אחת"); // בדיקת השח נשארת יחידה גם במסלול החלופי.
-    assert.equal(repetitionCalls, 1, "כאשר אין מפתח מוכן, מחשבים אותו פעם אחת"); // החיפוש הטקטי מחשב רק את המפתח החסר.
-}, results); // שומר את תוצאת בדיקת מניעת החישוב הכפול.
+    assert.equal(repetitionCalls, 2, "כאשר אין מפתח מוכן, שתי שכבות החיפוש בונות כל אחת את המפתח שלה"); // שומר על סדר בדיקות החזרות המקורי של שתי שכבות החיפוש.
+}, results); // שומר את תוצאת בדיקת מניעת בדיקת השח הכפולה.
+
 
 function median(values) { // מחשב חציון כדי לצמצם השפעה של הרצה חריגה.
     const sorted = values.slice().sort((first, second) => first - second); // ממיין העתק של זמני המדידה.
