@@ -266,9 +266,30 @@ const positions = [ // חמש עמדות מסוגים שונים, כולל עמ�
     { name: "סיום חיילים וצריח", fen: "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", humanMove: "e2e3" }, // סיום עם מלכים, צריחים וחיילים.
     { name: "מהלך שח שמקבל עדיפות", fen: "4k3/8/8/8/8/8/2Q5/4K3 w - - 0 1", humanMove: "c2e4" } // המלכה מגיעה ל-e4 ונותנת שח למלך e8.
 ]; // מסיים רשימת עמדות.
-const positionResults = positions.map((item) => measurePosition(api22, api23, item.name, item.fen, item.humanMove)); // בודק כל עמדה בנפרד.
+function measureColdEngine(api, position, counts, depth, samples = 3) { // מודד מנוע ללא מטמון Ponder כדי לבודד את השפעת שינוי ה-LMR.
+    const runs = []; // שומר את תוצאות המדידות החוזרות כדי להפחית רעש של מדידת זמן בודדת.
+    for (let sample = 0; sample < samples; sample += 1) runs.push(runSearch(api, position, counts, depth)); // מריץ את אותו חיפוש מאפס בכל דגימה.
+    const sortedTimes = runs.map((run) => run.elapsedMs).sort((a, b) => a - b); // ממיין זמני חיפוש כדי לבחור חציון שאינו מושפע בקלות מריצה חריגה.
+    const representative = runs[0]; // משתמש בתוצאה הראשונה, משום שמספר הצמתים והציון דטרמיניסטיים באותה עמדה ועומק.
+    return { move: representative.result[0] ? uci(representative.result[0]) : null, score: representative.result[1], depth: representative.completedDepth, nodes: representative.nodes, medianMs: sortedTimes[Math.floor(sortedTimes.length / 2)] }; // מחזיר מהלך, ציון, עומק, מספר מצבים וחציון זמן.
+} // מסיים מדידה קרה של מנוע.
+
+const coldComparisons = positions.map((item) => { // משווה V22 ל-V23 באותו עומק וללא הכנה מקדימה, כדי למדוד רק את שינוי ה-LMR.
+    const position = parseFen(api23, item.fen); // טוען עמדה חדשה ונקייה להשוואה.
+    const counts = new Map(); // יוצר מונה חזרות נפרד לשני המנועים.
+    registerPosition(position, counts); // רושם את העמדה הראשית לפני החיפוש.
+    const baseline = measureColdEngine(api22, position, counts, 4, 3); // מודד V22 בעומק 4 בשלוש ריצות, בלי מטמון Ponder.
+    const candidate = measureColdEngine(api23, position, counts, 4, 3); // מודד V23 באותה עמדה, באותו עומק ובלי מטמון Ponder.
+    const scoreDelta = candidate.score - baseline.score; // מחשב את ההבדל בציון מנקודת המבט של הצד שבתור.
+    assert.ok(candidate.move && findMove(position, candidate.move), item.name + ": V23 החזירה מהלך לא חוקי"); // מוודא שהמהלך שבחר V23 מופיע ברשימת המהלכים החוקיים.
+    assert.ok(baseline.depth === 4 || Math.abs(baseline.score) > api22.ChessSearchEngine.MATE - 128, item.name + ": V22 לא השלימה עומק 4"); // דורש עומק מלא או הוכחת מט שמאפשרת עצירה מוקדמת.
+    assert.ok(candidate.depth === 4 || Math.abs(candidate.score) > api23.ChessSearchEngine.MATE - 128, item.name + ": V23 לא השלימה עומק 4"); // בודק אותו תנאי גם ב-V23.
+    assert.ok(Math.abs(scoreDelta) <= 300, item.name + ": שינוי ה-LMR גרם לסטיית ציון גדולה מדי: " + scoreDelta); // מגביל הבדל גדול בהערכה בין שתי הגרסאות.
+    return { name: item.name, depth: candidate.depth, v22Move: baseline.move, v23Move: candidate.move, v22Score: baseline.score, v23Score: candidate.score, scoreDelta, v22Nodes: baseline.nodes, v23Nodes: candidate.nodes, nodesChangePercent: Number(((candidate.nodes - baseline.nodes) / Math.max(1, baseline.nodes) * 100).toFixed(1)), v22MedianMs: Number(baseline.medianMs.toFixed(2)), v23MedianMs: Number(candidate.medianMs.toFixed(2)) }; // מחזיר השוואה מבודדת של המנועים.
+}); // מסיים השוואת חיפוש קר בכל העמדות.
+const positionResults = positions.map((item) => measurePosition(api22, api23, item.name, item.fen, item.humanMove)); // בודק כל עמדה בנפרד עם חישוב מקדים.
 const fullGame = runFullGame(api22, api23); // מפעיל משחק מלא בין שני הצדדים.
-const report = { positions: positionResults, fullGame }; // מרכז תוצאות עמדות ומשחק.
+const report = { coldComparisons, positions: positionResults, fullGame }; // מרכז השוואה קרה, עמדות Ponder ומשחק מלא בדוח אחד.
 console.log(JSON.stringify(report, null, 2)); // מדפיס דוח מלא.
 assert.ok(fullGame.completed, "המשחק לא הגיע לסיום תקני בתוך 80 מהלכים"); // דורש משחק מלא עד מט, פט או תיקו אוטומטי.
 assert.ok(fullGame.cacheHits >= 3, "במשחק המלא לא נעשה שימוש מספק במטמון"); // מוודא שהחישוב המקדים שימש בפועל.
