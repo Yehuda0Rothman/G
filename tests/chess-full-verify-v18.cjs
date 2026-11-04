@@ -380,7 +380,9 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
         await page.goto("http://127.0.0.1:4173", { waitUntil: "load" }); // טוען את המשחק מהשרת המקומי.
         await browserTest("טעינה ראשונית, 64 משבצות וסידור כלי פתיחה", async () => { // בודק שהלוח והכלים הראשוניים נבנו בדפדפן.
             assertBrowser(await page.locator("#chessboard .square").count() === 64, "הלוח לא מכיל 64 משבצות"); // דורש לוח מלא.
-            assertBrowser((await page.locator("#square-7-4 .chess-piece").textContent()).trim() === "♔", "המלך הלבן אינו ב-e1"); // בודק את מיקום המלך הלבן.
+            const initialKingDebug = await page.locator("#square-7-4").evaluate((element) => ({ html: element.innerHTML, label: element.getAttribute("aria-label"), text: element.textContent })); // אוסף את תוכן משבצת e1 כדי לאבחן כשל במיקום הכלי או בסמל.
+            console.log("אבחון משבצת e1 בטעינה: " + JSON.stringify(initialKingDebug)); // מציג את ה-DOM האמיתי של משבצת המלך ביומן ההרצה.
+            assertBrowser((await page.locator("#square-7-4 .chess-piece").textContent() || "").trim() === "♔", "המלך הלבן אינו ב-e1; תוכן משבצת: " + JSON.stringify(initialKingDebug)); // בודק את מיקום המלך ומוסיף אבחון במקרה של כשל.
             assertBrowser(await page.locator("#square-0-4 .chess-piece").textContent() === "♚", "המלך השחור אינו ב-e8"); // בודק את מיקום המלך השחור.
             assertBrowser(await page.locator("#square-6-4 .chess-piece").textContent() === "♙", "חייל הלבן אינו ב-e2"); // בודק את מיקום חייל הפתיחה.
             assertBrowser(await page.locator("#start-game").isVisible(), "כפתור התחלת משחק לא מופיע"); // מוודא שאפשר להתחיל.
