@@ -15,7 +15,7 @@ permissions:
 jobs:
   full-game:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     steps:
       - name: Check out v18 test branch
         uses: actions/checkout@v4
