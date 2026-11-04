@@ -2946,8 +2946,12 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
         if (depth <= 0) { // בעומק אפס מעבירים את הטיפול הטקטי ל-quiescence, שאחראי גם על מט ותיקו.
             const inCheck = position.isInCheck(position.turn); // בודק שח פעם אחת בלבד לפני המעבר לחיפוש הטקטי.
             const leafMoves = inCheck ? (suppliedMoves || position.generateAllLegalMoves()) : null; // יוצר רשימת התחמקויות מלאה רק אם המלך בשח.
-            return this.quiescence(position, alpha, beta, ply, 8, leafMoves, previousMoveSquare, suppliedRepetitionKey, inCheck); // מעביר את המהלכים, מפתח העמדה ומצב השח שכבר חושבו כדי למנוע חישובים כפולים.
-        } // מסיים מעבר לחיפוש הטקטי; הוא יבדוק מט, תיקו וחזרות פעם אחת בלבד.
+            if (inCheck && !leafMoves.length) return -ChessSearchEngine.MATE + ply; // מזהה מט לפני בדיקת כללי תיקו אוטומטיים.
+            if (position.isInsufficientMaterial() || position.halfmoveClock >= 150) return 0; // בודק תיקו אוטומטי אחרי שלילת מט.
+            const repetitionKey = suppliedRepetitionKey || this.repetitionKey(position, leafMoves); // משתמש במפתח שההורה הכין, או מחשב אותו אם לא נמסר.
+            if ((this.pathCounts.get(repetitionKey) || 0) >= 3) return 0; // עוצר חזרה משולשת לפני החיפוש הטקטי.
+            return this.quiescence(position, alpha, beta, ply, 8, leafMoves, previousMoveSquare, inCheck); // מעביר את מצב השח שכבר חושב כדי למנוע בדיקת איום כפולה.
+        } // מסיים טיפול בעלה החיפוש; בדיקת השח אינה חוזרת בתוך quiescence.
         const inCheck = position.isInCheck(position.turn); // האם המלך של הצד שבתור נמצא בשח.
         const legalMoves = suppliedMoves || position.generateAllLegalMoves(); // משתמש ברשימה שחושבה בהורה או מחשב אותה פעם אחת בלבד.
         if (!legalMoves.length) return inCheck ? -ChessSearchEngine.MATE + ply : 0; // אם אין מהלכים חוקיים, מזהה מט כאשר המלך בשח ואחרת פט.
@@ -3027,14 +3031,14 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
 
     // Quiescence מונע הערכה באמצע רצף הכאות: הוא ממשיך הכאות והכתרות, ובודק את כל ההתחמקויות אם המלך בשח.
     // בדומה ל-Stockfish, הוא אינו סורק מהלכים שקטים שנותנים שח; החיפוש הראשי כבר בודק מהלכים שקטים בעומק הרגיל.
-    quiescence(position, alpha, beta, ply, remaining, suppliedMoves = null, previousMoveSquare = -1, suppliedRepetitionKey = null, knownInCheck = null) { // ממשיך חיפוש טקטי; מקבל גם מפתח עמדה ומצב שח שכבר חושבו כדי לא לחשב אותם שוב.
+    quiescence(position, alpha, beta, ply, remaining, suppliedMoves = null, previousMoveSquare = -1, knownInCheck = null) { // ממשיך חיפוש טקטי; מקבל את מצב השח שכבר חושב כדי לא לבדוק אותו שוב.
         this.nodes += 1; // מגדיל את מונה המצבים.
         this.checkTime(); // שומר על מגבלת הזמן גם ברצף טקטי ארוך.
         const inCheck = knownInCheck ?? position.isInCheck(position.turn); // משתמש בתוצאת בדיקת השח שהתקבלה מההורה; רק אם לא נמסרה תוצאה מבצע בדיקה חדשה.
         const moves = inCheck ? (suppliedMoves || position.generateAllLegalMoves()) : suppliedMoves; // בשח חייבים את כל התגובות החוקיות.
         if (inCheck && !moves.length) return -ChessSearchEngine.MATE + ply; // הסבר: אין התחמקות חוקית משח, לכן זו שחור/לבן במט; ply מעדיף מט מהיר ודוחה מט מאוחר.
         if (position.isInsufficientMaterial() || position.halfmoveClock >= 150) return 0; // תיקו אוטומטי לפי חוסר חומר או 75 מהלכים.
-        const repetitionKey = suppliedRepetitionKey ?? this.repetitionKey(position, moves); // משתמש במפתח שההורה כבר חישב; אם לא נמסר מפתח, מחשב אותו כאן פעם אחת.
+        const repetitionKey = this.repetitionKey(position, moves); // מחשב את מפתח החזרות בעמדה הנוכחית כדי לשמור על בדיקה עצמאית ומדויקת.
         if ((this.pathCounts.get(repetitionKey) || 0) >= 3) return 0; // עוצר חזרה משולשת גם בתוך Quiescence.
 
         const standPat = inCheck ? -ChessSearchEngine.INF : this.evaluate(position); // אסור להשתמש ב-stand pat כאשר המלך בשח.
@@ -3097,7 +3101,7 @@ let score; // הסבר: מכריז על ציון המהלך הנוכחי; בהמ
                 if (deltaPruningCandidate && !position.isInCheck(position.turn)) continue; // מדלג רק על הכאה חלשה שאינה נותנת שח; continue עדיין מפעיל את finally ומשחזר את הלוח.
                 childKey = this.repetitionKey(position); // מחשב מפתח לעמדה שאחרי המהלך, לרבות EP חוקי.
                 this.pushPath(childKey); // כולל גם רצפי הכאות/התחמקויות במעקב החזרות.
-                const score = -this.quiescence(position, -beta, -alpha, ply + 1, remaining - 1, null, moveDestinationSquare, childKey); // ממשיך לעמדה החדשה; מעביר את מפתח הילד שכבר חושב כדי למנוע חישוב חזרות כפול.
+                const score = -this.quiescence(position, -beta, -alpha, ply + 1, remaining - 1, null, moveDestinationSquare); // ממשיך לעמדה החדשה, מקטין את תקציב החיפוש ושומר את יעד המהלך הקודם להגנת הכאה חוזרת.
                 if (score > best) best = score; // שומר את התגובה הטובה ביותר.
                 if (score > alpha) alpha = score; // משפר את הגבול התחתון.
             } finally { // הסבר: מסיים את try ופותח finally; הפקודות כאן יתבצעו תמיד, גם אם החיפוש נכשל או הופסק.
