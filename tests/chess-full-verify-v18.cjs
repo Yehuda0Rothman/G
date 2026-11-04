@@ -366,7 +366,13 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
         response.end(html); // שולח את כל מסמך המשחק לדפדפן.
     }); // מסיים יצירת שרת מקומי.
     await new Promise((resolve) => server.listen(4173, "127.0.0.1", resolve)); // ממתין עד שהשרת המקומי מאזין.
-    const browser = await chromium.launch({ headless: true }); // מפעיל Chromium במצב ללא חלון.
+    let browser; // שומר הפניה לדפדפן רק לאחר שההפעלה הצליחה.
+    try { // מגן גם על שלב פתיחת הדפדפן מפני השארת שרת פתוח.
+        browser = await chromium.launch({ headless: true }); // מפעיל Chromium במצב ללא חלון.
+    } catch (error) { // תופס בעיית התקנה או הפעלה של Chromium.
+        await new Promise((resolve) => server.close(resolve)); // סוגר את השרת המקומי אם הדפדפן לא הצליח להיפתח.
+        throw error; // מעביר את התקלה לשכבת ההרצה כדי לסמן את הבדיקה כנכשלת.
+    } // מסיים טיפול בכשל פתיחת הדפדפן.
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }); // פותח חלון בדיקה רחב.
     const pageErrors = []; // שומר שגיאות JavaScript בלתי מטופלות בדפדפן.
     page.on("pageerror", (error) => pageErrors.push(error.message)); // אוסף כל שגיאת דף שמתרחשת בזמן הבדיקה.
@@ -482,6 +488,11 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
     } // מסיים ניקוי.
 } // מסיים את חבילת בדיקות הדפדפן.
 
+const globalWatchdog = setTimeout(() => { // מונע מתהליך בדיקה שנתקע להמשיך בלי גבול.
+    console.error("הבדיקות חרגו משתי דקות; התהליך נעצר כדי למנוע ריצה תקועה."); // מסביר מדוע התהליך מסומן כנכשל.
+    process.exit(2); // עוצר את תהליך Node.js עם קוד כשל ברור.
+}, 120000); // קובע מגבלת זמן של שתי דקות לכל חבילת הבדיקות.
+
 async function main() { // מפעיל את כל הבדיקות ברצף ומחזיר קוד הצלחה או כישלון.
     console.log("מתחיל בדיקה מקיפה של AI Standalone Chess v18."); // מציג התחלת הרצה.
     test("מבנה FEN בסיסי ומפתח עמדה", () => { // בודק טעינה מחדש של עמדת שחמט מתוך מחרוזת.
@@ -508,4 +519,4 @@ async function main() { // מפעיל את כל הבדיקות ברצף ומחז
 main().catch((error) => { // תופס כשל כללי בהפעלת סביבת הבדיקה.
     console.error("שגיאה בהרצת חבילת הבדיקות: " + (error.stack || error.message)); // מדפיס את השגיאה הכללית.
     process.exitCode = 1; // מחזיר קוד כשל למערכת ההרצה.
-}); // מסיים הפעלת main.
+}).finally(() => clearTimeout(globalWatchdog)); // מבטל את מגבלת הזמן אם כל הבדיקות הסתיימו.
