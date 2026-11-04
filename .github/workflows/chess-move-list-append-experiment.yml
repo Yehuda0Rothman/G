@@ -1,0 +1,45 @@
+name: Chess move-list append experiment
+
+on:
+  push:
+    branches:
+      - chess-move-list-append-experiment
+    paths:
+      - "dist/AI-STANDALONE-CHESS-MOVE-LIST-APPEND-EXPERIMENT.html"
+      - "tests/chess-full-verify-move-list-append.cjs"
+      - "tests/chess-move-list-append-benchmark.cjs"
+      - ".github/workflows/chess-move-list-append-experiment.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  full-game-verification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run full game tests
+        run: node tests/chess-full-verify-move-list-append.cjs
+
+  performance-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare v18 with loop-based list append
+        run: node tests/chess-move-list-append-benchmark.cjs
