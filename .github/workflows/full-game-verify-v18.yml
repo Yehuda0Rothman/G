@@ -1,0 +1,31 @@
+name: Full game verification for AI Standalone Chess v18
+
+on:
+  push:
+    branches:
+      - full-game-v18-check
+    paths:
+      - "tests/chess-full-verify-v18.cjs"
+      - ".github/workflows/full-game-verify-v18.yml"
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v18.html"
+
+permissions:
+  contents: read
+
+jobs:
+  full-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out v18 test branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run core and real-browser tests
+        run: node tests/chess-full-verify-v18.cjs
