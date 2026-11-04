@@ -53,16 +53,23 @@ function prepareBranches(api, position, counts, maxDepth, totalBudgetMs = 1600) 
     const start = performance.now(); // מתחיל מדידת זמן הכנה.
     const base = position.clone(); // שומר עמדה עצמאית שלא תשתנה בסימולציה.
     const humanMoves = base.generateAllLegalMoves(); // מייצר את כל תגובות האדם החוקיות.
-    const priority = (move) => { // נותן קדימות טקטית בלי לפסול מהלכים אחרים.
+    const priority = (move) => { // נותן קדימות להכאות, הכתרות ומהלכים שנותנים שח בלי לפסול מהלכים אחרים.
         const attacker = base.board[move.from.row][move.from.col]; // הכלי שמבצע את המהלך.
-        const victim = move.enPassant ? "p" : base.board[move.to.row][move.to.col]; // הכלי שנלכד.
+        const victim = move.enPassant ? "p" : base.board[move.to.row][move.to.col]; // הכלי שנלכד; בהכאה דרך הילוכו מדובר בחייל.
         let score = 0; // מתחיל ציון סדר.
-        if (victim) score += 12000 + api.ChessSearchEngine.VALUES[api.ChessPiece.type(victim)] * 10 - api.ChessSearchEngine.VALUES[api.ChessPiece.type(attacker)]; // מקדים הכאות לפי ערך הכלים.
-        if (move.promotion) score += 11000 + api.ChessSearchEngine.VALUES[move.promotion] - 100; // מקדים הכתרות.
+        if (victim) score += 12000 + api.ChessSearchEngine.VALUES[api.ChessPiece.type(victim)] * 10 - api.ChessSearchEngine.VALUES[api.ChessPiece.type(attacker)]; // מקדים הכאות לפי ערך הכלי הנלכד והכלי התוקף.
+        if (move.promotion) score += 11000 + api.ChessSearchEngine.VALUES[move.promotion] - 100; // מקדים הכתרות לפי ערך הכלי שמתקבל.
         if (move.castle) score += 90; // נותן בונוס קל להצרחה.
-        return score; // מחזיר ציון מיון בלבד.
+        const undo = base.makeMove(move); // מבצע מהלך זמני כדי לזהות אם הוא נותן שח.
+        let givesCheck = false; // שומר האם המלך של היריב נמצא בשח אחרי המהלך.
+        try { givesCheck = base.isInCheck(base.turn); } // בודק את הצד הבא בתור לאחר שהמהלך החליף את התור.
+        finally { base.unmakeMove(move, undo); } // משחזר את העמדה גם במקרה של שגיאה.
+        if (givesCheck) score += 40000; // מקדים מהלך שח לפני כל מהלך שאינו שח.
+        return score; // מחזיר ציון לסדר ההכנה בלבד.
     }; // מסיים דירוג.
-    humanMoves.sort((a, b) => priority(b) - priority(a)); // בודק הכאות והכתרות קודם.
+    const rankedMoves = humanMoves.map((move, originalIndex) => ({ move, score: priority(move), originalIndex })); // מחשב ציון פעם אחת לכל מהלך ושומר את הסדר המקורי.
+    rankedMoves.sort((a, b) => (b.score - a.score) || (a.originalIndex - b.originalIndex)); // ממיין מהציון הגבוה לנמוך ושומר על סדר יציב בשוויון.
+    for (let index = 0; index < rankedMoves.length; index += 1) humanMoves[index] = rankedMoves[index].move; // מעדכן את המערך המקורי כדי לא לשנות את המשך מנגנון ההכנה.
     const deadline = performance.now() + Math.max(0, totalBudgetMs); // מגביל את כל ההכנה במועד סיום אחד.
     const branches = new Map(); // שומר תוצאה נפרדת לכל עמדה אפשרית.
     let maxTableSize = 0; // עוקב אחרי שיא גודל המטמון בכל ענף.
@@ -131,13 +138,13 @@ function measure(api, position, counts, depth, cached, samples = 3) { // מוד�
 function compareWorkerSyntax(api) { // בודק שקוד עובד הרקע המוטמע תקין תחבירית.
     const game = new api.ChessGame(null); // יוצר מנהל משחק ללא ממשק.
     const source = game.workerSource(); // מפיק את קוד העובד בפורמט שבו הדפדפן יקבל אותו.
-    new vm.Script(source, { filename: "v21-ponder-worker.js" }); // בודק תחביר מלא של העובד.
+    new vm.Script(source, { filename: "v22-ponder-worker.js" }); // בודק תחביר מלא של העובד.
 } // מסיים בדיקת תחביר עובד.
 
-const v19 = loadGame("v22"); // טוען מנוע בסיס ללא חישוב מקדים.
-const v21 = loadGame("v21"); // טוען מנוע מועמד עם המשך חישוב.
-compareWorkerSyntax(v21); // מוודא שקוד עובד הרקע של V22 תקין.
-const position = new v21.ChessPosition(); // מתחיל משחק פתיחה.
+const v21 = loadGame("v21"); // טוען מנוע בסיס ללא חישוב מקדים.
+const v22 = loadGame("v22"); // טוען מנוע מועמד עם המשך חישוב.
+compareWorkerSyntax(v22); // מוודא שקוד עובד הרקע של V22 תקין.
+const position = new v22.ChessPosition(); // מתחיל משחק פתיחה.
 const counts = new Map(); // מאתחל מונה חזרות.
 registerPosition(position, counts); // רושם את עמדת הפתיחה.
 const humanPlan = ["e2e4", "g1f3", "f1c4", "d2d3", "c2c3"]; // קו אנושי קבוע שמדמה משחק מתמשך.
@@ -156,11 +163,11 @@ for (let turn = 0; turn < humanPlan.length; turn += 1) { // משחק רצף של
     position.makeMove(humanMove); // מבצע את מהלך האדם.
     registerPosition(position, counts); // מעדכן את היסטוריית החזרות.
 
-    const rootKey = makeBranchKey(v21, position, counts); // בונה מפתח לעמדה שאליה הגיע תור המחשב.
+    const rootKey = makeBranchKey(v22, position, counts); // בונה מפתח לעמדה שאליה הגיע תור המחשב.
     const cached = ponderCache.get(rootKey) || null; // בוחר רק את הענף שמתאים למהלך האדם שבוצע.
     const depth = cached ? 4 : 3; // בפגיעה במטמון בודק עומק אחד מעבר לחיפוש הרגיל.
-    const baseline = measure(v19, position, counts, depth, null, 3); // מודד את זמן החיפוש הרגיל מאפס באותו עומק של המועמד.
-    const candidate = measure(v21, position, counts, depth, cached, 3); // מודד המשך מהענף השמור או חיפוש רגיל כשאין התאמה.
+    const baseline = measure(v21, position, counts, depth, null, 3); // מודד את זמן החיפוש הרגיל מאפס באותו עומק של המועמד.
+    const candidate = measure(v22, position, counts, depth, cached, 3); // מודד המשך מהענף השמור או חיפוש רגיל כשאין התאמה.
     assert.ok(candidate.signature[0], "המחשב לא החזיר מהלך חוקי"); // דורש שתמיד יוחזר מהלך.
     assert.equal(candidate.signature[2], depth, "המנוע לא השלים את העומק שהוגדר"); // דורש השלמת עומק מלא בבדיקה ללא מגבלת זמן.
     const scoreDelta = cached ? candidate.signature[1] - baseline.signature[1] : 0; // מודד שינוי בציון שנובע מסדר חיפוש שונה עם טבלת מצבים חמה.
@@ -178,7 +185,7 @@ for (let turn = 0; turn < humanPlan.length; turn += 1) { // משחק רצף של
     position.makeMove(aiMove); // מבצע את מהלך המחשב כדי להמשיך במשחק.
     registerPosition(position, counts); // מעדכן היסטוריית חזרות אחרי מהלך המחשב.
 
-    const prep = prepareBranches(v21, position, counts, 3, 1600); // מכין מראש תגובות אפשריות לתור האדם הבא בעומק 3.
+    const prep = prepareBranches(v22, position, counts, 3, 1600); // מכין מראש תגובות אפשריות לתור האדם הבא בעומק 3.
     ponderCache = prep.branches; // שומר את הענפים המוכנים לסיבוב הבא.
     totalPreparationMs += prep.elapsedMs; // סופר זמן CPU שהושקע בחישוב המקדים.
     totalPossibleMoves += prep.totalMoves; // סופר כמה אפשרויות נותחו.
