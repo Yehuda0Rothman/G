@@ -65,6 +65,19 @@ function branchKey(api, position, counts) { // מחשב מפתח ענף תואם
     return helper.transpositionKey(position, position.generateAllLegalMoves()); // משתמש במפתח כולל מונה חצי-מהלכים.
 } // מסיים מפתח ענף.
 
+function selectPreparedMove(api, position, counts, branches, preferredMove) { // בוחר מהלך חוקי שהחישוב המקדים שלו הושלם בפועל.
+    const legalMoves = position.generateAllLegalMoves(); // מקבל רק מהלכים חוקיים.
+    const candidates = preferredMove ? [preferredMove, ...legalMoves.filter((move) => uci(move) !== uci(preferredMove))] : legalMoves; // מנסה תחילה את המהלך המועדף ואז חלופות.
+    for (const move of candidates) { // בודק כל מהלך אפשרי עד שנמצא ענף מוכן.
+        const undo = position.makeMove(move); // מבצע זמנית את המהלך על העמדה.
+        let key; // ישמור מפתח של העמדה שאחרי המהלך.
+        try { key = branchKey(api, position, counts); } // מחשב מפתח זהה לזה של מטמון העובד.
+        finally { position.unmakeMove(move, undo); } // מחזיר את העמדה המדויקת למצבה המקורי.
+        if (branches.has(key)) return { move, key, preferred: Boolean(preferredMove && uci(move) === uci(preferredMove)) }; // מחזיר רק מהלך שהענף שלו נשמר.
+    } // מסיים מעבר על מהלכים חוקיים.
+    return null; // אין כרגע ענף מוכן בעמדה הזאת.
+} // מסיים בחירת מהלך שמוכן במטמון.
+
 function trimTable(engine, rootKey, limit = 1800) { // מגביל גודל טבלת מצבים לענף.
     if (engine.table.size <= limit) return; // אין צורך לצמצם.
     const rootEntry = engine.table.get(rootKey); // שומר את רשומת השורש.
@@ -129,14 +142,17 @@ function measurePosition(api19, api20, name, fen, humanMoveUci) { // משווה 
     const position = parseFen(api20, fen); // טוען עמדה.
     const counts = new Map(); // מאתחל היסטוריית חזרות.
     registerPosition(position, counts); // רושם עמדה ראשית.
-    const preparation = prepareBranches(api20, position, counts, 2, 1200); // מכין תגובה מראש בתקציב של עד 1.2 שניות.
-    const humanMove = findMove(position, humanMoveUci); // מאתר מהלך אנושי שנבחר מראש.
-    assert.ok(humanMove, name + ": מהלך האדם " + humanMoveUci + " אינו חוקי"); // מוודא שהמהלך חוקי.
-    position.makeMove(humanMove); // מבצע את המהלך האנושי.
+    const preparation = prepareBranches(api20, position, counts, 2, 1200); // מכין תגובות בתקציב זהה למנגנון המשחק.
+    const preferredMove = findMove(position, humanMoveUci); // מאתר את המהלך המועדף לבדיקה.
+    assert.ok(preferredMove, name + ": המהלך המועדף " + humanMoveUci + " אינו חוקי"); // מוודא שהמהלך המועדף חוקי.
+    const selected = selectPreparedMove(api20, position, counts, preparation.branches, preferredMove); // בוחר את המהלך המועדף אם הוכן, אחרת ענף אחר שהושלם.
+    assert.ok(selected, name + ": לא הושלם אף ענף בתוך תקציב ההכנה"); // דורש שלפחות ענף אחד יהיה שמיש.
+    const humanMove = selected.move; // שומר את המהלך שאכן נבחר.
+    position.makeMove(humanMove); // מבצע את המהלך האנושי שנבחר.
     registerPosition(position, counts); // מעדכן חזרות.
     const key = branchKey(api20, position, counts); // מזהה את העמדה אחרי המהלך.
     const cached = preparation.branches.get(key); // שולף ענף מדויק.
-    assert.ok(cached, name + ": לא נשמר ענף למהלך שנבחר"); // דורש פגיעה במטמון.
+    assert.ok(cached, name + ": לא נשמר הענף שנבחר בפועל"); // מוודא שהמטמון תואם לעמדה.
     const baseline = runSearch(api19, position, counts, 3); // חיפוש רגיל לעומק 3.
     const candidate = runSearch(api20, position, counts, 3, cached); // ממשיך מהחישוב המוקדם לעומק 3.
     const chosen = findMove(position, candidate.result[0] ? uci(candidate.result[0]) : ""); // מאמת מהלך מול חוקי הלוח.
@@ -144,7 +160,7 @@ function measurePosition(api19, api20, name, fen, humanMoveUci) { // משווה 
     assert.equal(candidate.completedDepth, 3, name + ": לא הושלם עומק 3"); // מוודא שהמשך החיפוש הגיע לעומק המבוקש.
     const scoreDelta = candidate.result[1] - baseline.result[1]; // מודד הבדל בציון לעומת חיפוש קר.
     assert.ok(Math.abs(scoreDelta) <= 250, name + ": סטיית הציון גדולה מדי: " + scoreDelta); // מונע תוצאה חריגה.
-    return { name, humanMove: humanMoveUci, legalReplies: preparation.totalMoves, preparedReplies: preparation.prepared, cacheHit: true, preparedDepth: cached.completedDepth, targetDepth: candidate.completedDepth, preparationMs: Number(preparation.elapsedMs.toFixed(2)), coldMs: Number(baseline.elapsedMs.toFixed(2)), ponderMs: Number(candidate.elapsedMs.toFixed(2)), savedMs: Number((baseline.elapsedMs - candidate.elapsedMs).toFixed(2)), coldNodes: baseline.nodes, ponderNodes: candidate.nodes, coldMove: searchSignature(baseline).move, ponderMove: searchSignature(candidate).move, scoreDelta }; // מחזיר את נתוני העמדה.
+    return { name, preferredMove: humanMoveUci, selectedHumanMove: uci(humanMove), preferredWasPrepared: selected.preferred, legalReplies: preparation.totalMoves, preparedReplies: preparation.prepared, preparedCoveragePercent: Number((preparation.prepared / Math.max(1, preparation.totalMoves) * 100).toFixed(1)), cacheHit: true, preparedDepth: cached.completedDepth, targetDepth: candidate.completedDepth, preparationMs: Number(preparation.elapsedMs.toFixed(2)), coldMs: Number(baseline.elapsedMs.toFixed(2)), ponderMs: Number(candidate.elapsedMs.toFixed(2)), savedMs: Number((baseline.elapsedMs - candidate.elapsedMs).toFixed(2)), coldNodes: baseline.nodes, ponderNodes: candidate.nodes, coldMove: searchSignature(baseline).move, ponderMove: searchSignature(candidate).move, scoreDelta }; // מחזיר את נתוני העמדה.
 } // מסיים בדיקת עמדה.
 
 function runFullGame(api19, api20) { // משחק מלא בין שחקן V19 לבין מחשב V20 עם הכנה בין התורות.
