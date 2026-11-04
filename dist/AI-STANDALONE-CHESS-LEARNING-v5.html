@@ -997,7 +997,8 @@ button, select { /* משפר את התנהגות הפקדים במגע. */
 
 .capture-summary { /* מאגד את הכלים השבויים ואת הפרש הנקודות באזור גמיש אחד. */
     display: flex; /* מסדר את רשימת הכלים ואת הניקוד זה לצד זה. */
-    align-items: center; /* ממרכז את השבויים ואת הניקוד בגובה השורה. */    justify-content: flex-end; /* מצמיד את האזור לקצה הפנוי בכרטיס השחקן. */
+    align-items: center; /* ממרכז את השבויים ואת הניקוד בגובה השורה. */
+    justify-content: flex-end; /* מצמיד את האזור לקצה הפנוי בכרטיס השחקן. */
     flex-wrap: wrap; /* מעביר תוכן לשורה נוספת כשאין מספיק רוחב. */
     gap: 0.35rem 0.6rem; /* משאיר מרווח קטן בין השבויים לבין הניקוד ובין שורות. */
     min-width: 0; /* מאפשר לאזור להתכווץ בתוך כרטיס השחקן. */
@@ -1996,7 +1997,8 @@ class ChessPosition { // מגדיר את המחלקה ChessPosition ואת תח�
     updateCastlingRights(move, movingPiece, captured) { // מעדכן זכויות הצרחה אחרי תנועת מלך, תנועת צריח או הכאת צריח.
         const movingColor = ChessPiece.color(movingPiece); // מזהה את צבע הכלי שזז.
         const movingType = ChessPiece.type(movingPiece); // מזהה את סוג הכלי שזז.
-        if (movingType === PIECE_TYPES.KING) { // מלך שזז מאבד את שתי זכויות ההצרחה שלו.            const kingSide = movingColor === COLORS.WHITE ? CASTLING_RIGHTS.WHITE_KING : CASTLING_RIGHTS.BLACK_KING; // בוחר את זכות ההצרחה הקצרה של צבע המלך.
+        if (movingType === PIECE_TYPES.KING) { // מלך שזז מאבד את שתי זכויות ההצרחה שלו.
+            const kingSide = movingColor === COLORS.WHITE ? CASTLING_RIGHTS.WHITE_KING : CASTLING_RIGHTS.BLACK_KING; // בוחר את זכות ההצרחה הקצרה של צבע המלך.
             const queenSide = movingColor === COLORS.WHITE ? CASTLING_RIGHTS.WHITE_QUEEN : CASTLING_RIGHTS.BLACK_QUEEN; // בוחר את זכות ההצרחה הארוכה של צבע המלך.
             this.castling[kingSide] = false; // מבטל הצרחה קצרה.
             this.castling[queenSide] = false; // מבטל הצרחה ארוכה.
@@ -2995,7 +2997,8 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
         const moves = inCheck ? (suppliedMoves || position.generateAllLegalMoves()) : suppliedMoves; // בשח חייבים את כל התגובות החוקיות.
         if (inCheck && !moves.length) return -ChessSearchEngine.MATE + ply; // הסבר: אין התחמקות חוקית משח, לכן זו שחור/לבן במט; ply מעדיף מט מהיר ודוחה מט מאוחר.
         if (position.isInsufficientMaterial() || position.halfmoveClock >= 150) return 0; // תיקו אוטומטי לפי חוסר חומר או 75 מהלכים.
-        const repetitionKey = this.repetitionKey(position, moves); // משתמש באותו מפתח כמו בחיפוש הראשי.        if ((this.pathCounts.get(repetitionKey) || 0) >= 3) return 0; // עוצר חזרה משולשת גם בתוך Quiescence.
+        const repetitionKey = this.repetitionKey(position, moves); // משתמש באותו מפתח כמו בחיפוש הראשי.
+        if ((this.pathCounts.get(repetitionKey) || 0) >= 3) return 0; // עוצר חזרה משולשת גם בתוך Quiescence.
 
         const standPat = inCheck ? -ChessSearchEngine.INF : this.evaluate(position); // אסור להשתמש ב-stand pat כאשר המלך בשח.
         if (!inCheck) { // רק עמדה שאינה בשח יכולה לעצור לפי הערכה סטטית.
@@ -3994,7 +3997,8 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש מהמשחק הר�
     } // מסיים את העדכון המחזורי.
 
     /**
-     * מסיים מהלך חוקי שנבחר ומעדכן את כל תוצאותיו.     * סדר הפעולות חשוב: ביצוע -> יצירת תשובות ליריב -> בדיקת שח/מט/תיקו -> ציור מחדש.
+     * מסיים מהלך חוקי שנבחר ומעדכן את כל תוצאותיו.
+     * סדר הפעולות חשוב: ביצוע -> יצירת תשובות ליריב -> בדיקת שח/מט/תיקו -> ציור מחדש.
      */
     commitMove(move, source = "human") { // מסיים מהלך אנושי או מהלך מחשב דרך אותו מנגנון חוקים והיסטוריה.
         if (this.history.isReviewing() || !this.settleClock()) return; // מאפשר לבצע מהלך רק בעמדה הנוכחית וכשנשאר זמן למשחק.
