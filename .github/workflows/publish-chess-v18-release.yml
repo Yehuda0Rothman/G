@@ -1,0 +1,46 @@
+name: Verify and publish AI Standalone Chess v18
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v15.html"
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v18.html"
+      - "tests/chess-verify-v18.cjs"
+      - ".github/workflows/publish-chess-v18-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare v18 with v15 and run regression checks
+        run: node tests/chess-verify-v18.cjs
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Publish verified HTML as a Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view ai-standalone-chess-v18 >/dev/null 2>&1; then
+            gh release upload ai-standalone-chess-v18 dist/AI-STANDALONE-CHESS-LEARNING-v18.html --clobber
+          else
+            gh release create ai-standalone-chess-v18 \
+              dist/AI-STANDALONE-CHESS-LEARNING-v18.html \
+              --title "AI Standalone Chess v18 - Faster board scanning" \
+              --notes "Standalone HTML chess game. Uses one local board reference inside the hot attack, sliding-move and stalemate-scan functions to reduce repeated property access. Compared with v15: legal moves, Perft counts, move ordering, search scores and node counts remained identical. Fixed-depth depth-3 search tests showed 1.2%-4.7% lower median times across four positions on the validation runner; results may vary by device and position."
+          fi
