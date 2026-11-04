@@ -147,7 +147,7 @@ test("Perft — עמדה חמישית עם הכתרה וקידום חייל עד
 }); // מסיים בדיקה חמישית.
 
 test("Perft — עמדה שישית עם כלים רבים עד עומק 3", () => { // בודק מיקום אמצע משחק צפוף עם כל סוגי הכלים.
-    expectedPerft("r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP2PPP/R2Q1RK1 w - - 0 10", [1, 2, 3], [46, 2079, 89890], "עמדה שישית"); // משווה לתוצאות הייחוס.
+    expectedPerft("r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10", [1, 2, 3], [46, 2079, 89890], "עמדה שישית"); // משווה לתוצאות הייחוס.
 }); // מסיים בדיקה שישית.
 
 test("תנועת חייל כפולה, תנועה קדימה והכאה אלכסונית", () => { // בודק את שלושת סוגי הפעולה הבסיסיים של חייל.
@@ -211,7 +211,7 @@ test("מלך וצריח מרותקים אינם יכולים להשאיר את �
 }); // מסיים בדיקת ריתוק.
 
 test("המלך לא יכול לנחות במשבצת שמותקפת בידי היריב", () => { // בודק חסימת תנועת מלך אל אזור מסוכן.
-    const position = parseFen("k7/8/8/8/8/8/4r3/4K3 w - - 0 1"); // מציב צריח שחור שמגן על e1 ועל משבצות סמוכות.
+    const position = parseFen("k7/8/8/8/8/8/7r/4K3 w - - 0 1"); // מציב צריח שחור ב-h2 שתוקף את e2 לאורך השורה השנייה.
     assert.equal(findMove(position, "e1e2"), undefined, "המלך נכנס למשבצת מותקפת"); // מוודא שתנועת המלך נדחית.
 }); // מסיים בדיקת הגנת המלך.
 
@@ -335,7 +335,7 @@ function assertBrowser(condition, message) { // מספק בדיקת תנאי פ�
 } // מסיים בדיקת דפדפן.
 
 async function startNoClock(page) { // מתחיל משחק דרך הכפתורים כפי שמשתמש היה עושה.
-    await page.locator('input[name="time-control"][value="0"]').check(); // בוחר משחק ללא שעון כדי שהבדיקות לא יהיו תלויות במשך הריצה.
+    await page.locator("label.time-option").filter({ hasText: "ללא שעון" }).click(); // לוחץ על התווית הגלויה של אפשרות ללא שעון, גם כשה-radio עצמו מוסתר בעיצוב.
     await page.locator("#start-game").click(); // לוחץ על תחילת משחק.
     await page.locator("#new-game").waitFor({ state: "visible" }); // מוודא שהמשחק התחיל ושכפתור משחק חדש מופיע.
 } // מסיים התחלת משחק ללא שעון.
@@ -380,7 +380,7 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
         await page.goto("http://127.0.0.1:4173", { waitUntil: "load" }); // טוען את המשחק מהשרת המקומי.
         await browserTest("טעינה ראשונית, 64 משבצות וסידור כלי פתיחה", async () => { // בודק שהלוח והכלים הראשוניים נבנו בדפדפן.
             assertBrowser(await page.locator("#chessboard .square").count() === 64, "הלוח לא מכיל 64 משבצות"); // דורש לוח מלא.
-            assertBrowser(await page.locator("#square-7-4 .chess-piece").textContent() === "♔", "המלך הלבן אינו ב-e1"); // בודק את מיקום המלך הלבן.
+            assertBrowser((await page.locator("#square-7-4 .chess-piece").textContent()).trim() === "♔", "המלך הלבן אינו ב-e1"); // בודק את מיקום המלך הלבן.
             assertBrowser(await page.locator("#square-0-4 .chess-piece").textContent() === "♚", "המלך השחור אינו ב-e8"); // בודק את מיקום המלך השחור.
             assertBrowser(await page.locator("#square-6-4 .chess-piece").textContent() === "♙", "חייל הלבן אינו ב-e2"); // בודק את מיקום חייל הפתיחה.
             assertBrowser(await page.locator("#start-game").isVisible(), "כפתור התחלת משחק לא מופיע"); // מוודא שאפשר להתחיל.
