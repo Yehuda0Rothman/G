@@ -1417,15 +1417,9 @@ button, select { /* משפר את התנהגות הפקדים במגע. */
                                       <option value="w" selected>לבן — אני פותח</option> <!-- פותח את רכיב option שמכיל את התוכן או הפקדים הבאים. -->
                                       <option value="b">שחור — המחשב פותח</option> <!-- פותח את רכיב option שמכיל את התוכן או הפקדים הבאים. -->
                                   </select> <!-- סוגר את תיבת בחירת סוג המשחק. -->
-                                  <label class="opponent-label" for="ai-level">רמת המחשב</label> <!-- פותח את רכיב label שמכיל את התוכן או הפקדים הבאים. -->
-                                  <select id="ai-level" class="opponent-select"> <!-- פותח את רכיב select שמכיל את התוכן או הפקדים הבאים. -->
-                                      <option value="beginner">1 — מתחיל · 0.25 שניות</option> <!-- רמה 1 מקצה למנוע רבע שנייה לחשיבה. -->
-                                      <option value="easy">2 — קל · 0.5 שניות</option> <!-- רמה 2 מקצה למנוע חצי שנייה לחשיבה. -->
-                                      <option value="normal" selected>3 — בינוני · 1 שנייה</option> <!-- רמה 3 מקצה למנוע שנייה אחת לחשיבה. -->
-                                      <option value="strong">4 — חזק · 2.5 שניות</option> <!-- רמה 4 מקצה למנוע שתי שניות וחצי לחשיבה. -->
-                                      <option value="maximum">5 — מקסימלי · 6 שניות</option> <!-- רמה 5 מקצה למנוע שש שניות לחשיבה. -->
-                                  </select> <!-- סוגר את תיבת בחירת סוג המשחק. -->
-                                  <p class="opponent-note">רמות הקושי נבדלות בזמן החשיבה בלבד. המנוע מעמיק בהדרגה עד תום תקציב הזמן; גבול העומק הטכני משותף לכל הרמות.</p> <!-- מסביר שהזמן קובע את רמת הקושי ושגבול העומק הוא אמצעי בטיחות אחיד. -->
+                                  <label class="opponent-label" for="ai-time-ms">זמן חשיבה למהלך (מילישניות)</label> <!-- מתאר את זמן החשיבה שהמשתמש יכול לקבוע בעצמו. -->
+                                  <input id="ai-time-ms" class="opponent-select" type="number" min="50" max="120000" step="50" value="1000" inputmode="numeric" /> <!-- מאפשר לבחור זמן חשיבה מדויק בין 50 מילישניות לשתי דקות. -->
+                                  <p class="opponent-note">הזמן שנבחר מוקצה לכל מהלך של המחשב. לדוגמה: 1000 = שנייה אחת, 5000 = חמש שניות.</p> <!-- מסביר את יחידת הזמן ואת משמעות הערך שהמשתמש מזין. -->
                               </div> <!-- סוגר את אזור בחירת סוג המשחק. -->
                           </div> <!-- סוגר את תגית div. -->
                           <fieldset id="time-settings"> <!-- פותח את רכיב fieldset שמכיל את התוכן או הפקדים הבאים. -->
@@ -3328,7 +3322,10 @@ class ChessView { // מגדיר את המחלקה ChessView ואת תחום הא
         const mode = this.document.getElementById("game-mode")?.value || "local"; // ברירת המחדל היא משחק מקומי לשני שחקנים.
         this.game.gameMode = mode === "computer" ? "computer" : "local"; // מאמת את מצב המשחק מול שתי האפשרויות המותרות.
         this.game.humanColor = this.document.getElementById("human-color")?.value === COLORS.BLACK ? COLORS.BLACK : COLORS.WHITE; // שומר אם האדם משחק בלבן או בשחור.
-        this.game.aiDifficulty = this.document.getElementById("ai-level")?.value || "normal"; // קורא את רמת המחשב שנבחרה.
+        const timeInput = this.document.getElementById("ai-time-ms"); // מאתר את שדה זמן החשיבה שהמשתמש מילא במילישניות.
+        const requestedTime = Number(timeInput?.value); // ממיר את הטקסט שבשדה למספר כדי לחשב איתו זמן.
+        this.game.aiTimeMs = timeInput?.value.trim() && Number.isFinite(requestedTime) ? Math.min(120000, Math.max(50, Math.round(requestedTime))) : 1000; // מגביל את הזמן ל-50 עד 120000 מילישניות; ערך ריק או לא תקין חוזר לברירת מחדל של שנייה.
+        if (timeInput) timeInput.value = String(this.game.aiTimeMs); // מציג בשדה את הערך התקין שנשמר בפועל.
         this.game.aiSide = this.game.gameMode === "computer" ? ChessPiece.opposite(this.game.humanColor) : null; // קובע את צבע המחשב כצבע שמול האדם.
         this.focusedSquare = this.isBoardFlipped() ? { row: 1, col: 4 } : { row: 6, col: 4 }; // מציב את נקודת הכניסה למקלדת בחייל e7 של השחור או e2 של הלבן, לפי כיוון הלוח.
     } // מסיים קריאת הגדרות היריב.
@@ -3358,7 +3355,7 @@ class ChessView { // מגדיר את המחלקה ChessView ואת תחום הא
         if (modeSelect && computerOptions) { // בודק שהרכיבים קיימים גם בגרסאות מסמך ישנות.
             modeSelect.disabled = this.game.clock.started; // נועל את סוג המשחק אחרי תחילת המשחק.
             computerOptions.hidden = modeSelect.value !== "computer"; // מציג צבע ורמת קושי רק במצב נגד המחשב.
-            for (const id of ["human-color", "ai-level"]) { // עובר על שתי הגדרות המחשב.
+            for (const id of ["human-color", "ai-time-ms"]) { // מאפשר לערוך צבע וזמן חשיבה רק לפני תחילת המשחק.
                 const control = this.document.getElementById(id); // מוצא את הפקד הנוכחי.
                 if (control) control.disabled = this.game.clock.started; // מונע שינוי הגדרות באמצע משחק.
             } // מסיים נעילת אפשרויות המחשב.
@@ -3814,7 +3811,7 @@ class ChessGame { // מגדיר את המחלקה ChessGame ואת תחום הא
         this.gameMode = "local"; // ברירת המחדל משאירה את המשחק לשני שחקנים.
         this.humanColor = COLORS.WHITE; // ברירת המחדל של צבע האדם היא לבן.
         this.aiSide = null; // נשאר ללא צד מחשב עד לבחירת מצב מתאים.
-        this.aiDifficulty = "normal"; // מגדיר רמת חיפוש רגילה כברירת מחדל.
+        this.aiTimeMs = 1000; // מגדיר זמן חשיבה התחלתי של שנייה אחת למהלך, עד שהמשתמש יבחר ערך אחר.
         this.aiWorker = null; // ישמור עובד חיפוש פעיל אם הדפדפן תומך ב-Web Workers.
         this.aiWorkerUrl = null; // ישמור כתובת זמנית לקוד העובד המקומי.
         this.aiRequestId = 0; // מזהה בקשה מונע מתשובת חיפוש ישנה להזיז כלי במשחק חדש.
@@ -3826,17 +3823,9 @@ class ChessGame { // מגדיר את המחלקה ChessGame ואת תחום הא
         return this.gameMode === "computer" && this.aiSide === this.state.turn; // אמת רק במצב נגד מחשב וכשהצבע שלו בתור.
     } // מסיים בדיקת תור המחשב.
 
-    searchDepthLimit() { // מחזיר גבול בטיחות אחיד לכל הרמות; הוא אינו משמש לקביעת רמת הקושי.
-        return ChessSearchEngine.MAX_DEPTH; // כל רמה רשאית להעמיק עד אותו גבול, והזמן הוא שקובע מתי החיפוש ייעצר.
-    } // מסיים החזרת גבול החיפוש המשותף.
-
-    searchTimeLimit() { // מחזיר את תקציב זמן החשיבה במילישניות לפי רמת הקושי שנבחרה.
-        if (this.aiDifficulty === "beginner") return 250; // ברמת מתחיל מגביל את זמן החיפוש של המחשב לרבע שנייה כדי להגיב מהר.
-        if (this.aiDifficulty === "easy") return 500; // ברמה קלה מקצה למנוע חצי שנייה לחשוב על כל מהלך.
-        if (this.aiDifficulty === "normal") return 1000; // ברמה רגילה מקצה למנוע שנייה אחת לכל חיפוש.
-        if (this.aiDifficulty === "strong") return 2500; // ברמה חזקה מקצה למנוע שתיים וחצי שניות לכל חיפוש.
-        return 6000; // אם נבחרה הרמה החזקה ביותר, מקצה שש שניות לחשיבה על מהלך.
-    } // הסבר: סוגר את המתודה searchTimeLimit; כל הפקודות שבתוכו הסתיימו.
+    searchTimeLimit() { // מחזיר את זמן החשיבה שהמשתמש הגדיר במילישניות.
+        return this.aiTimeMs; // משתמש בזמן המדויק שנבחר במקום בטבלת רמות קושי קבועה.
+    } // מסיים החזרת זמן החשיבה שנבחר.
 
     workerSource() { // יוצר קוד Worker מקומי כדי לחשב בלי להקפיא את ממשק המשחק.
         return `"use strict"; // מפעיל מצב קפדני בעובד.
@@ -3929,8 +3918,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה בלב�
                 return; // לא מתחיל חיפוש על עמדה שאינה המצב הפעיל של המשחק.
             } // מסיים את הבדיקה של מצב הצפייה.
             try { // מגן מפני שגיאה גם במסלול החיפוש החלופי.
-                const fallbackDepth = maxDepth; // שומר על אותו גבול עומק טכני כמו בעובד הרקע; רמת הקושי אינה מפחיתה עומק.
-                const engine = new ChessSearchEngine(fallbackDepth, positionCounts, timeLimitMs); // מגביל גם את זמן החיפוש המקומי.
+                const engine = new ChessSearchEngine(maxDepth, positionCounts, timeLimitMs); // משתמש בגבול העומק ובזמן החשיבה שקיבל החיפוש הרגיל.
                 const [move, , depth, nodes, elapsedMs] = engine.search(new ChessPosition(position), (nextDepth, nextNodes) => this.computerProgress(requestId, nextDepth, nextNodes)); // מריץ חיפוש על עותק העמדה; הציון אינו מוצג.
                 this.finishComputerSearch(requestId, move, depth, nodes, elapsedMs); // מאמת ומבצע את המהלך שנמצא.
             } catch (error) { // תופס שגיאה כדי לא להשאיר את המשחק במצב חשיבה.
@@ -3950,7 +3938,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה בלב�
         this.state.selectedMoves = []; // מנקה יעדים מסומנים.
         this.state.hint = "המחשב מחשב את המהלך שלו…"; // מציג הודעת חשיבה.
         this.view.render(); // מציג את ההודעה לפני תחילת החיפוש.
-        const maxDepth = this.searchDepthLimit(); // קורא את עומק החיפוש המרבי לפי הרמה.
+        const maxDepth = ChessSearchEngine.MAX_DEPTH; // קורא את עומק החיפוש המרבי לפי הרמה.
         const timeLimitMs = this.searchTimeLimit(); // קובע גם תקציב זמן לכל מהלך.
         const position = this.state.clone(); // יוצר עותק מלא של העמדה הנוכחית.
         const positionCounts = new Map(this.state.positionCounts); // מעתיק את מונה החזרות של המשחק.
