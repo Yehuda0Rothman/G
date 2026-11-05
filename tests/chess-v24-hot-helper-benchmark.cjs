@@ -63,6 +63,7 @@ const variants = [ // כל וריאציה משנה מתודה אחת בלבד ל
     { name: "מקור", setup: () => {} }, // נקודת ייחוס ללא שינוי.
     { name: "color-lookup", setup: (api) => { api.ChessPiece.color = function (piece) { if (!piece) return null; const code = piece.charCodeAt(0); return colorLookup[code] || (code < 97 ? api.COLORS.WHITE : api.COLORS.BLACK); }; } }, // בודק טבלת צבעים עם fallback ששומר על התנהגות הקוד עבור תווים לא מוכרים.
     { name: "type-lookup", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? (typeLookup[piece] || piece.toLowerCase()) : null; }; } }, // בודק טבלת סוגים עם fallback ששומר על התנהגות הקוד עבור תווים לא מוכרים.
+    { name: "inside-literal-bounds", setup: (api) => { api.ChessPosition.inside = function (row, col) { return row >= 0 && row <= 7 && col >= 0 && col <= 7; }; } }, // בודק החלפת בדיקת BOARD_SIZE בבדיקת גבול קבועה, בלי לשנות את התוצאה גם בקלטים לא שלמים.
 ]; // מסיים את הווריאציות.
 
 const positions = [ // משתמש באותן ארבע עמדות כדי להשוות לכל התוצאות הקודמות.
@@ -76,6 +77,11 @@ const DEPTH = 5; // קובע עומק קבוע לכל הגרסאות.
 const REPEATS = 9; // מודד תשע חזרות אחרי חימום כדי לצמצם רעש.
 const apis = new Map(variants.map((variant) => [variant.name, loadApi("v24-frequency-" + variant.name)])); // טוען כל מנוע פעם אחת כדי לאפשר ל-V8 להתחמם באופן עקבי.
 for (const variant of variants) variant.setup(apis.get(variant.name)); // מחיל שינוי יחיד בכל סביבה, בלי לגעת במנוע המקורי.
+
+const boundaryInputs = [-100000, -8, -1, -0.5, 0, 0.25, 1, 6.999, 7, 7.999, 8, 100000, NaN, Infinity, -Infinity, null, undefined, "0", "7", "8"]; // בודק גם ערכים גבוליים וערכי JavaScript שאינם מספר שלם רגיל.
+const insideBaseApi = apis.get("מקור"); // שומר את בדיקת הגבולות המקורית כנקודת ייחוס.
+const insideCandidateApi = apis.get("inside-literal-bounds"); // שומר את בדיקת הגבולות החלופית.
+for (const row of boundaryInputs) for (const col of boundaryInputs) assert.equal(insideCandidateApi.ChessPosition.inside(row, col), insideBaseApi.ChessPosition.inside(row, col), "בדיקת הגבולות החלופית שינתה תוצאה עבור " + String(row) + "," + String(col)); // דורש שקילות בכל צירופי הקלט לפני מדידת מהירות.
 
 function run(variantName, fen) { // מריץ חיפוש מלא בגרסה שנבחרה ובעמדה שנבחרה.
     const api = apis.get(variantName); // שולף את סביבת המנוע המתאימה.
