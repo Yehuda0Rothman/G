@@ -15,6 +15,7 @@ on:
       - "tests/chess-v24-sort-repeat-benchmark.cjs"
       - "tests/chess-v24-aspiration-repeat-benchmark.cjs"
       - "tests/chess-v24-material-same-context-diagnostic.cjs"
+      - "tests/chess-v24-ponder-response-benchmark.cjs"
       - ".github/workflows/verify-chess-v24.yml"
 
 permissions:
@@ -45,6 +46,8 @@ jobs:
         run: node tests/chess-v24-engine-optimization-benchmark.cjs
       - name: Compare Ponder runtime and allocations
         run: node tests/chess-v24-ponder-benchmark.cjs
+      - name: Compare actual move response with and without Ponder
+        run: node tests/chess-v24-ponder-response-benchmark.cjs
       - name: Confirm sort optimization across repeated runs
         run: node tests/chess-v24-sort-repeat-benchmark.cjs
       - name: Compare aspiration windows across repeated runs
