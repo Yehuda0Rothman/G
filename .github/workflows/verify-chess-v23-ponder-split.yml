@@ -9,6 +9,7 @@ on:
       - "dist/AI-STANDALONE-CHESS-V23-WITHOUT-PONDER.html"
       - "tests/chess-v23-with-ponder-verify.cjs"
       - "tests/chess-v23-without-ponder-verify.cjs"
+      - "tests/chess-v23-pruning-benchmark.cjs"
       - ".github/workflows/verify-chess-v23-ponder-split.yml"
   pull_request:
     branches:
@@ -18,6 +19,7 @@ on:
       - "dist/AI-STANDALONE-CHESS-V23-WITHOUT-PONDER.html"
       - "tests/chess-v23-with-ponder-verify.cjs"
       - "tests/chess-v23-without-ponder-verify.cjs"
+      - "tests/chess-v23-pruning-benchmark.cjs"
       - ".github/workflows/verify-chess-v23-ponder-split.yml"
 
 permissions:
