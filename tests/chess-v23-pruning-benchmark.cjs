@@ -1,6 +1,6 @@
 "use strict"; // מפעיל מצב JavaScript קפדני כדי לזהות שגיאות במקום להמשיך איתן בשקט.
 
-/* משווה את תרומת שלושת מנגנוני החיפוש האופציונליים: Null Move, LMR ו-Delta Pruning. */
+/* משווה את תרומת שני מנגנוני הגיזום שנשארו: Null Move ו-LMR. */
 
 const assert = require("node:assert/strict"); // מאפשר לוודא שכל גרסת מנוע מחזירה מהלך חוקי.
 const fs = require("node:fs"); // קורא את קובץ המשחק שממנו נלקח מנוע החיפוש.
@@ -70,7 +70,6 @@ const variants = [ // מגדיר את המנוע המקורי ואת שלוש ג
     { name: "מלא", source: originalSource }, // שומר את כל מנגנוני החיפוש כפי שהם כיום.
     { name: "ללא Null Move", source: replaceExactlyOnce(originalSource, /if \(allowNull && depth >= 3 && !inCheck && this\.hasNullMoveMaterial\(position\)\) \{/, "if (false) {", "Null Move") }, // מבטל רק את ניסיון הדילוג על תור.
     { name: "ללא LMR", source: replaceExactlyOnce(originalSource, /const reduce = canReduce && !givesCheck \? 1 \+ \(index >= 10 && depth >= 5 \? 1 : 0\) : 0;/, "const reduce = 0;", "LMR") }, // מבטל רק הפחתת עומק למהלכים שקטים מאוחרים.
-    { name: "ללא Delta Pruning", source: replaceExactlyOnce(originalSource, /const deltaPruningCandidate = [^;\n]+;/, "const deltaPruningCandidate = false;", "Delta Pruning") }, // מבטל רק סינון הכאות חלשות בחיפוש Quiescence.
 ]; // מסיים הגדרת וריאציות.
 
 const depth = 5; // מחפש עד עומק חמש בכל מנוע, ללא מגבלת זמן, כדי להשוות את אותה משימה.
