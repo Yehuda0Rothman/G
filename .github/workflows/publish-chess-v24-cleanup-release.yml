@@ -35,6 +35,7 @@ jobs:
             echo "The successful verification run does not match the expected cleanup commit."
             exit 1
           fi
+          git fetch --no-tags --depth=1 origin "$VERIFIED_HEAD_SHA"
           for FILE in \
             dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html \
             tests/chess-v24-with-ponder-verify.cjs \
