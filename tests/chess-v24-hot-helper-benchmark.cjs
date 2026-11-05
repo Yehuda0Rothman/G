@@ -63,7 +63,7 @@ const variants = [ // כל וריאציה משנה מתודה אחת בלבד ל
     { name: "מקור", setup: () => {} }, // נקודת ייחוס ללא שינוי.
     { name: "color-lookup", setup: (api) => { api.ChessPiece.color = function (piece) { if (!piece) return null; const code = piece.charCodeAt(0); return colorLookup[code] || (code < 97 ? api.COLORS.WHITE : api.COLORS.BLACK); }; } }, // בודק טבלת צבעים עם fallback ששומר על התנהגות הקוד עבור תווים לא מוכרים.
     { name: "type-lookup", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? (typeLookup[piece] || piece.toLowerCase()) : null; }; } }, // בודק טבלת סוגים עם fallback ששומר על התנהגות הקוד עבור תווים לא מוכרים.
-    { name: "inside-literal-bounds", setup: (api) => { api.ChessPosition.inside = function (row, col) { return row >= 0 && row <= 7 && col >= 0 && col <= 7; }; } }, // בודק החלפת בדיקת BOARD_SIZE בבדיקת גבול קבועה, בלי לשנות את התוצאה גם בקלטים לא שלמים.
+    { name: "inside-literal-bounds", setup: (api) => { api.ChessPosition.inside = function (row, col) { return row >= 0 && row < 8 && col >= 0 && col < 8; }; } }, // בודק החלפת בדיקת BOARD_SIZE בבדיקת גבול קבועה, בלי לשנות את התוצאה גם בקלטים לא שלמים.
 ]; // מסיים את הווריאציות.
 
 const positions = [ // משתמש באותן ארבע עמדות כדי להשוות לכל התוצאות הקודמות.
