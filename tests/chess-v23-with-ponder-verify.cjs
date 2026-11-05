@@ -45,6 +45,15 @@ function test(name, body) { // מריץ בדיקה אחת ומאפשר להמש�
     } // מסיים טיפול בתוצאה.
 } // מסיים את פונקציית בדיקה.
 
+// בודק שלקובץ העצמאי יש סמל שחמט שאינו תלוי בקובץ חיצוני.
+test("לשונית הדפדפן מציגה סמל שחמט עצמאי", () => { // מגדיר בדיקה נפרדת לסמל שמופיע לצד שם הדף.
+    const faviconMatch = html.match(/<link\\s+rel="icon"\\s+type="image\\/svg\\+xml"\\s+href="(data:image\\/svg\\+xml,[^"]+)"\\s*\\/?>/i); // מאתר את קישור הסמל ומוודא שהוא מוטמע בתוך קובץ ה-HTML.
+    assert.ok(faviconMatch, "לא הוגדר סמל לשונית עצמאי בפורמט SVG"); // נכשל אם אין סמל לשונית או שהוא תלוי בקובץ חיצוני.
+    const faviconSvg = decodeURIComponent(faviconMatch[1].slice("data:image/svg+xml,".length)); // מפענח את נתוני ה-SVG מתוך כתובת הנתונים.
+    assert.match(faviconSvg, /<svg\\b/i, "נתוני הסמל אינם מכילים תג SVG"); // בודק שכתובת הסמל מכילה מסמך SVG.
+    assert.ok(faviconSvg.includes("♞"), "סמל לשונית השחמט אינו מכיל סוס"); // מוודא שהסמל כולל צורת כלי שחמט.
+}); // מסיים את בדיקת סמל הלשונית.
+
 function parseFen(fen, target = new api.ChessPosition()) { // בונה עמדה מלאה ממחרוזת FEN.
     const parts = fen.split(" "); // מפריד לוח, תור, הצרחות, יעד הכאה ומונים.
     assert.equal(parts.length, 6, "מחרוזת FEN חייבת להכיל שישה חלקים"); // מוודא שמבנה המחרוזת מלא.
