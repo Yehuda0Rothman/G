@@ -1,4 +1,4 @@
-name: Verify Chess V24
+name: Verify Chess V24 (Ponder)
 
 on:
   push:
