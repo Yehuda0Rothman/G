@@ -85,7 +85,7 @@ function inlineTargetDecode(sourceText) { // בודק פענוח ישיר של �
     );
     result = replaceEvery(result,
         '                    if (adjacent && ChessPiece.type(adjacent) === PIECE_TYPES.PAWN && ChessPiece.color(adjacent) !== color) { // מוודא שהכלי הסמוך אכן חייל של היריב.',
-        '                    const adjacentCode = adjacent ? adjacent.charCodeAt(0) : 0; // קורא את קוד התו פעם אחת, ורק אם יש כלי סמוך.\\n                    if (adjacent && ChessPiece.TYPE_BY_CODE[adjacentCode] === PIECE_TYPES.PAWN && (adjacentCode < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) { // בודק סוג וצבע דרך קוד התו בלי שתי קריאות מתודה.',
+        '                    const adjacentCode = adjacent ? adjacent.charCodeAt(0) : 0; // קורא את קוד התו פעם אחת, ורק אם יש כלי סמוך.\n                    if (adjacent && ChessPiece.TYPE_BY_CODE[adjacentCode] === PIECE_TYPES.PAWN && (adjacentCode < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) { // בודק סוג וצבע דרך קוד התו בלי שתי קריאות מתודה.',
         "target decode en passant"
     );
     return result; // מחזיר גרסה שבה בדיקות היעד מפענחות את התו ישירות.
@@ -94,7 +94,7 @@ function inlineTargetDecode(sourceText) { // בודק פענוח ישיר של �
 function inlineMoveOrderType(sourceText) { // בודק פענוח סוגי כלים ישירות בדירוג הכאות.
     return replaceEvery(sourceText,
         '        if (victim) score += 12000 + ChessSearchEngine.VALUES[ChessPiece.type(victim)] * 10 - ChessSearchEngine.VALUES[ChessPiece.type(attacker)]; // אם יש כלי שנלכד, מעניק בונוס גדול ומעדיף ללכוד כלי יקר בעזרת כלי זול; זהו סדר הכאות מסוג MVV-LVA.',
-        '        if (victim) { // אם יש הכאה, מפענח את שני סוגי הכלים פעם אחת.\\n            const victimType = ChessPiece.TYPE_BY_CODE[victim.charCodeAt(0)] || victim.toLowerCase(); // מזהה את סוג הכלי שנלכד בלי קריאה למתודת type.\\n            const attackerType = ChessPiece.TYPE_BY_CODE[attacker.charCodeAt(0)] || attacker.toLowerCase(); // מזהה את סוג הכלי המכה בלי קריאה למתודת type.\\n            score += 12000 + ChessSearchEngine.VALUES[victimType] * 10 - ChessSearchEngine.VALUES[attackerType]; // שומר בדיוק את נוסחת MVV-LVA המקורית.\\n        } // מסיים ניקוד הכאה לאחר פענוח סוגי הכלים.',
+        '        if (victim) { // אם יש הכאה, מפענח את שני סוגי הכלים פעם אחת.\n            const victimType = ChessPiece.TYPE_BY_CODE[victim.charCodeAt(0)] || victim.toLowerCase(); // מזהה את סוג הכלי שנלכד בלי קריאה למתודת type.\n            const attackerType = ChessPiece.TYPE_BY_CODE[attacker.charCodeAt(0)] || attacker.toLowerCase(); // מזהה את סוג הכלי המכה בלי קריאה למתודת type.\n            score += 12000 + ChessSearchEngine.VALUES[victimType] * 10 - ChessSearchEngine.VALUES[attackerType]; // שומר בדיוק את נוסחת MVV-LVA המקורית.\n        } // מסיים ניקוד הכאה לאחר פענוח סוגי הכלים.',
         "move order type decode"
     );
 } // מסיים פענוח ישיר בדירוג הכאות.
