@@ -82,7 +82,7 @@ async function runPonder(file, label, fen, budgetMs) { // מפעיל הכנה מ
     `, context, { timeout: 30000 }); // מתקין מדידה בלי לשנות את קובץ המשחק.
 
     const startedAt = performance.now(); // מתחיל למדוד רק אחרי שהקוד נטען והמדדים מוכנים.
-    self.onmessage({ data: ["ponder", 1, positionData, positionCounts, 64] }); // שולח פקודת הכנה כמו המשחק.
+    self.onmessage({ data: ["ponder", 1, positionData, positionCounts, 64, budgetMs] }); // שולח פקודת הכנה כמו המשחק.
     await Promise.race([finished, new Promise((_, reject) => setTimeout(() => reject(new Error(label + " חרג מעשר שניות")), 10000))]); // ממתין להשלמה או לכשל.
     const elapsedMs = performance.now() - startedAt; // מודד את משך ההכנה הכולל.
     const cachedBranches = vm.runInContext("ponderBranches.size", context); // קורא כמה ענפים נשמרו לשימוש בתור הבא.
