@@ -18,9 +18,9 @@ vm.runInContext(match[1], context, { filename: "V24-same-context-material-diagno
 const api = gameModule.exports; // שומר גישה למחלקות V24 שהוגדרו באותו הקשר JavaScript.
 
 const v23Html = fs.readFileSync(path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V23-WITHOUT-PONDER.html"), "utf8"); // קורא את המקור שמכיל את המימוש הקודם.
-const v23Match = v23Html.match(/<script>([\\s\\S]*?)<\\/script>/i); // שולף JavaScript מ-V23.
+const v23Match = v23Html.match(/<script>([\s\S]*?)<\/script>/i); // שולף JavaScript מ-V23.
 assert.ok(v23Match, "לא נמצא קוד JavaScript ב-V23"); // מוודא שקובץ ההשוואה תקין.
-const oldMethodMatch = v23Match[1].match(/    isInsufficientMaterial\\(\\) \\{[\\s\\S]*?\\n    \\}/); // שולף את המתודה המקורית לפני השיפור.
+const oldMethodMatch = v23Match[1].match(/    isInsufficientMaterial\(\) \{[\s\S]*?\n    \}/); // שולף את המתודה המקורית לפני השיפור.
 assert.ok(oldMethodMatch, "לא נמצאה בדיקת חוסר החומר הישנה ב-V23"); // מוודא שאפשר להשוות למימוש הקודם.
 vm.runInContext("globalThis.__oldMaterialCheck = ({" + oldMethodMatch[0] + "}).isInsufficientMaterial;", context, { timeout: 5000 }); // יוצר את המתודה הישנה באותו הקשר JavaScript של המנוע החדש.
 const OLD_METHOD = vm.runInContext("globalThis.__oldMaterialCheck", context); // שולף את המימוש הישן מאותו realm.
