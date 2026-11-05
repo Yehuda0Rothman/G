@@ -62,7 +62,8 @@ jobs:
                 const p = d.file.getLineAndCharacterOfPosition(d.start);
                 location = (p.line + 1) + ':' + (p.character + 1);
               }
-              entries.push({code, message, location});
+              const sourceLine = d.file && d.start !== undefined ? d.file.text.split('\\n')[p.line] : '';
+              entries.push({code, message, location, sourceLine});
             }
             console.log('TOTAL', diagnostics.length);
             console.log('COUNTS', JSON.stringify(codes));
