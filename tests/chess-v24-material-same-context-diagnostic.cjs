@@ -85,7 +85,7 @@ function fullSearch(method, fen) { // מודד חיפוש מלא כשהמנוע 
 
 const directLoops = 400000; // קובע מספר חזרות גדול כדי שהבדלי זמן זעירים יהיו מדידים.
 const directRepeats = 9; // מודד תשע פעמים כל מתודה אחרי חימום.
-const searchRepeats = 7; // מודד שבע פעמים כל חיפוש אחרי חימום.
+const searchRepeats = 21; // משתמש ב-21 חזרות מלאות כדי לצמצם רעש מדידה בחיפושים קצרים.
 
 for (const info of positions) { // בודק כל עמדה בנפרד.
     const position = parseFen(info.fen); // יוצר עמדה למדידת המתודה המבודדת.
