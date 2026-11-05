@@ -80,9 +80,9 @@ async function runCase(label, info, budgetMs, usePonder) { // משתמש באו�
     vm.runInContext(workerSource, context, { filename: label + "-worker.js", timeout: 30000 }); // טוען את קוד ה-Worker.
     let preparationMs = 0; // ישמור את משך ההכנה, המתרחשת בזמן תור האדם.
     if (usePonder) { // מפעיל הכנה מקדימה רק במצב הניסוי עם Ponder.
-        vm.runInContext("const originalPrepareForBenchmark = preparePonder; preparePonder = async (...args) => { await originalPrepareForBenchmark(...args); self.postMessage(['PONDER_DONE']); };", context, { timeout: 5000 }); // מוסיף סימון סיום בלי לשנות את חישוב הענפים.
+        vm.runInContext("const originalPrepareForBenchmark = preparePonder; preparePonder = async (...args) => { const work = originalPrepareForBenchmark(...args); await new Promise((resolve) => setTimeout(resolve, " + budgetMs + ")); ponderGeneration += 1; await work; self.postMessage(['PONDER_DONE']); };", context, { timeout: 5000 }); // מוסיף סימון סיום בלי לשנות את חישוב הענפים.
         const startedPrepare = performance.now(); // מתחיל מדידת זמן ההכנה בנפרד מזמן תגובת המחשב.
-        self.onmessage({ data: ["ponder", 1, rootData, rootCounts, 64, budgetMs] }); // שולח ל-Worker הכנה לכל מהלך חוקי של האדם.
+        self.onmessage({ data: ["ponder", 1, rootData, rootCounts, 64] }); // שולח ל-Worker הכנה לכל מהלך חוקי של האדם.
         await waitForSignal(ponderDone, "הכנת Ponder"); // ממתין עד שהענפים נשמרו או התקבלה שגיאה.
         preparationMs = performance.now() - startedPrepare; // מודד כמה זמן נמשכה ההכנה ברקע.
     } // מסיים הכנה מקדימה; בגרסה בלי Ponder לא מבוצעת עבודה זו.
