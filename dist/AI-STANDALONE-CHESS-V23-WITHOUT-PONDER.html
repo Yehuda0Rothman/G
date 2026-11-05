@@ -1418,13 +1418,13 @@ button, select { /* משפר את התנהגות הפקדים במגע. */
                                   </select> <!-- סוגר את תיבת בחירת סוג המשחק. -->
                                   <label class="opponent-label" for="ai-level">רמת המחשב</label> <!-- פותח את רכיב label שמכיל את התוכן או הפקדים הבאים. -->
                                   <select id="ai-level" class="opponent-select"> <!-- פותח את רכיב select שמכיל את התוכן או הפקדים הבאים. -->
-                                      <option value="beginner">1 — מתחיל · עומק 1</option> <!-- רמה 1 מחפשת עד חצי-מהלך אחד. -->
-                                      <option value="easy">2 — קל · עומק 2</option> <!-- רמה 2 מחפשת עד שני חצאי-מהלכים. -->
-                                      <option value="normal" selected>3 — בינוני · עומק 3</option> <!-- רמה 3 מחפשת עד שלושה חצאי-מהלכים. -->
-                                      <option value="strong">4 — חזק · עומק 5</option> <!-- רמה 4 מחפשת עד חמישה חצאי-מהלכים. -->
-                                      <option value="maximum">5 — מקסימלי · עומק 15</option> <!-- רמה 5 מחפשת עד 15 חצאי-מהלכים. -->
+                                      <option value="beginner">1 — מתחיל · 0.25 שניות</option> <!-- רמה 1 מקצה למנוע רבע שנייה לחשיבה. -->
+                                      <option value="easy">2 — קל · 0.5 שניות</option> <!-- רמה 2 מקצה למנוע חצי שנייה לחשיבה. -->
+                                      <option value="normal" selected>3 — בינוני · 1 שנייה</option> <!-- רמה 3 מקצה למנוע שנייה אחת לחשיבה. -->
+                                      <option value="strong">4 — חזק · 2.5 שניות</option> <!-- רמה 4 מקצה למנוע שתי שניות וחצי לחשיבה. -->
+                                      <option value="maximum">5 — מקסימלי · 6 שניות</option> <!-- רמה 5 מקצה למנוע שש שניות לחשיבה. -->
                                   </select> <!-- סוגר את תיבת בחירת סוג המשחק. -->
-                                  <p class="opponent-note">כל רמה מוגבלת לעומק חיפוש מרבי. המנוע משתמש בהעמקה איטרטיבית ומשלים את העומק עד המספר שנבחר. ברמה החמישית הגבול הוא 15 חצאי-מהלכים.</p> <!-- מסביר שהמגבלה היא עומק החיפוש ולא זמן. -->
+                                  <p class="opponent-note">רמות הקושי נבדלות בזמן החשיבה בלבד. המנוע מעמיק בהדרגה עד תום תקציב הזמן; גבול העומק הטכני משותף לכל הרמות.</p> <!-- מסביר שהזמן קובע את רמת הקושי ושגבול העומק הוא אמצעי בטיחות אחיד. -->
                               </div> <!-- סוגר את אזור בחירת סוג המשחק. -->
                           </div> <!-- סוגר את תגית div. -->
                           <fieldset id="time-settings"> <!-- פותח את רכיב fieldset שמכיל את התוכן או הפקדים הבאים. -->
@@ -2552,7 +2552,7 @@ zobristLo: this.zobristLo, // הסבר: שומר את החצי התחתון של
 class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש של המחשב.
     static MATE = 100000; // מגדיר ציון מיוחד שמייצג מט.
     static INF = 1000000; // מגדיר גבול מספרי רחב שמשמש את חלונות החיפוש.
-    static MAX_DEPTH = 15; // קובע את עומק החיפוש המרבי שמותר לכל אחת מהרמות.
+    static MAX_DEPTH = 64; // גבול בטיחות טכני משותף לכל הרמות; רמת הקושי נקבעת לפי זמן החשיבה בלבד.
     static QUIESCENCE_FUTILITY_MARGIN = 306; // מרווח ביטחון של 306 נקודות חומר, בהשראת סינון החיפוש הטקטי של Stockfish 19.
     static TT_CAPACITY = 140000; // מגביל את זיכרון המטמון בלי למחוק את כל התוצאות בבת אחת.
     static VALUES = { p: 100, n: 320, b: 335, r: 500, q: 900, k: 0 }; // מגדיר את ערך החומר של כל כלי ביחידות מאית־רגל.
@@ -2584,7 +2584,7 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
      * @param {Map<string, number>} positionCounts מספר ההופעות של כל עמדה במשחק.
      */
     constructor(maxDepth = 3, positionCounts = new Map(), timeLimitMs = 0, tableCapacity = ChessSearchEngine.TT_CAPACITY) { // מקבל עומק, היסטוריית חזרות, תקציב זמן וגודל מטמון מותאם.
-        this.maxDepth = Math.min(maxDepth, ChessSearchEngine.MAX_DEPTH); // מגביל את עומק החיפוש לערך המרבי המותר, גם אם התקבלה בקשה לעומק גדול יותר.
+        this.maxDepth = Math.min(maxDepth, ChessSearchEngine.MAX_DEPTH); // מוודא שהחיפוש אינו עובר את גבול הבטיחות המשותף, שאינו משתנה בין רמות הקושי.
         this.timeLimitMs = Number.isFinite(timeLimitMs) ? Math.max(0, timeLimitMs) : 0; // מקבל רק זמן חשיבה מספרי וסופי; זמן שלילי נהפך לאפס, שפירושו שאין מגבלת זמן.
         this.deadline = Infinity; // מאתחל ללא מועד עצירה; search יקבע מועד אמיתי בתחילת החיפוש אם הוגבלה לו זמן.
 
@@ -3825,13 +3825,9 @@ class ChessGame { // מגדיר את המחלקה ChessGame ואת תחום הא
         return this.gameMode === "computer" && this.aiSide === this.state.turn; // אמת רק במצב נגד מחשב וכשהצבע שלו בתור.
     } // מסיים בדיקת תור המחשב.
 
-    searchDepthLimit() { // מחזיר את עומק החיפוש המרבי לפי אחת מחמש הרמות.
-        if (this.aiDifficulty === "beginner") return 1; // רמה 1 בודקת מהלך אחד קדימה בלבד.
-        if (this.aiDifficulty === "easy") return 2; // רמה 2 בודקת עד שני חצאי-מהלכים.
-        if (this.aiDifficulty === "normal") return 3; // רמה 3 בודקת עד שלושה חצאי-מהלכים.
-        if (this.aiDifficulty === "strong") return 5; // רמה 4 בודקת עד חמישה חצאי-מהלכים.
-        return 15; // רמה 5 בודקת עד 15 חצאי-מהלכים, בכפוף למורכבות החיפוש.
-    } // מסיים בחירת עומק החיפוש.
+    searchDepthLimit() { // מחזיר גבול בטיחות אחיד לכל הרמות; הוא אינו משמש לקביעת רמת הקושי.
+        return ChessSearchEngine.MAX_DEPTH; // כל רמה רשאית להעמיק עד אותו גבול, והזמן הוא שקובע מתי החיפוש ייעצר.
+    } // מסיים החזרת גבול החיפוש המשותף.
 
     searchTimeLimit() { // מחזיר את תקציב זמן החשיבה במילישניות לפי רמת הקושי שנבחרה.
         if (this.aiDifficulty === "beginner") return 250; // ברמת מתחיל מגביל את זמן החיפוש של המחשב לרבע שנייה כדי להגיב מהר.
@@ -3921,7 +3917,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה בלב�
         } // מסיים הצגת נתוני החיפוש.
     } // מסיים קבלת מהלך מחשב.
 
-    runComputerFallback(requestId, position, positionCounts, maxDepth, timeLimitMs = 1400) { // מפעיל חיפוש חלופי כשהדפדפן אינו מאפשר עובד רקע.
+    runComputerFallback(requestId, position, positionCounts, maxDepth, timeLimitMs = this.searchTimeLimit()) { // מפעיל חיפוש חלופי עם אותו תקציב זמן שנבחר לרמת הקושי, כשהדפדפן אינו מאפשר עובד רקע.
         if (!this.view.window) { this.aiThinking = false; return; } // מפסיק אם אין חלון דפדפן.
         this.view.window.setTimeout(() => { // דוחה את החיפוש כדי שהדפדפן יצייר תחילה את הודעת החשיבה.
             if (requestId !== this.aiRequestId || !this.isComputerTurn()) return; // מתעלם מבקשה ישנה או מתור שכבר אינו שייך למחשב.
@@ -3932,8 +3928,8 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה בלב�
                 return; // לא מתחיל חיפוש על עמדה שאינה המצב הפעיל של המשחק.
             } // מסיים את הבדיקה של מצב הצפייה.
             try { // מגן מפני שגיאה גם במסלול החיפוש החלופי.
-                const fallbackDepth = Math.min(maxDepth, 5); // מגביל חיפוש מקומי כדי לשמור על תגובתיות הדפדפן.
-                const engine = new ChessSearchEngine(fallbackDepth, positionCounts, Math.min(timeLimitMs, 1400)); // מגביל גם את זמן החיפוש המקומי.
+                const fallbackDepth = maxDepth; // שומר על אותו גבול עומק טכני כמו בעובד הרקע; רמת הקושי אינה מפחיתה עומק.
+                const engine = new ChessSearchEngine(fallbackDepth, positionCounts, timeLimitMs); // מגביל גם את זמן החיפוש המקומי.
                 const [move, , depth, nodes, elapsedMs] = engine.search(new ChessPosition(position), (nextDepth, nextNodes) => this.computerProgress(requestId, nextDepth, nextNodes)); // מריץ חיפוש על עותק העמדה; הציון אינו מוצג.
                 this.finishComputerSearch(requestId, move, depth, nodes, elapsedMs); // מאמת ומבצע את המהלך שנמצא.
             } catch (error) { // תופס שגיאה כדי לא להשאיר את המשחק במצב חשיבה.
@@ -3978,7 +3974,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה בלב�
                         this.aiWorker = null; // מאפשר ליצור עובד חדש בתור הבא.
                         if (this.isComputerTurn() && this.aiThinking) { // מפעיל חלופה רק אם נכשל חיפוש מהלך פעיל.
                             this.aiThinking = false; // משחרר את נעילת החשיבה.
-                            this.state.hint = `עובד החיפוש נכשל (${message[2]}); עובר לחיפוש מקומי שמוגבל לעומק 5.`; // מסביר את המעבר לחיפוש חלופי.
+                            this.state.hint = `עובד החיפוש נכשל (${message[2]}); עובר לחיפוש מקומי לפי תקציב הזמן שנבחר.`; // מסביר את המעבר לחיפוש חלופי.
                             this.view.renderStatus(); // מציג את ההודעה.
                             this.runComputerFallback(requestId, position, positionCounts, maxDepth, timeLimitMs); // מריץ חיפוש מקומי.
                         } // מסיים טיפול בשגיאה בזמן חשיבת המחשב.
