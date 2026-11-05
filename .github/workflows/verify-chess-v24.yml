@@ -1,0 +1,38 @@
+name: Verify Chess V24
+
+on:
+  push:
+    branches:
+      - chess-v24-ponder-optimization
+    paths:
+      - "dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html"
+      - "dist/AI-STANDALONE-CHESS-V24-WITHOUT-PONDER.html"
+      - "tests/chess-v24-with-ponder-verify.cjs"
+      - "tests/chess-v24-without-ponder-verify.cjs"
+      - "tests/chess-v24-pruning-benchmark.cjs"
+      - ".github/workflows/verify-chess-v24.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-both-variants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out V24 experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify V24 with Ponder
+        run: node tests/chess-v24-with-ponder-verify.cjs
+      - name: Verify V24 without Ponder
+        run: node tests/chess-v24-without-ponder-verify.cjs
+      - name: Benchmark pruning techniques
+        run: node tests/chess-v24-pruning-benchmark.cjs
