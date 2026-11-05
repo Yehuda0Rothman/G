@@ -2578,14 +2578,12 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
      * @param {number} maxDepth עומק החיפוש המרבי ברמות של חצאי-מהלכים.
      * @param {Map<string, number>} positionCounts מספר ההופעות של כל עמדה במשחק.
      */
-    constructor(maxDepth = 3, positionCounts = new Map(), timeLimitMs = 0, tableCapacity = ChessSearchEngine.TT_CAPACITY) { // מקבל עומק, היסטוריית חזרות, תקציב זמן וגודל מטמון מותאם.
+    constructor(maxDepth = 3, positionCounts = new Map(), timeLimitMs = 0) { // מקבל עומק בטיחות, היסטוריית חזרות ותקציב זמן לחיפוש.
         this.maxDepth = Math.min(maxDepth, ChessSearchEngine.MAX_DEPTH); // מוודא שהחיפוש אינו עובר את גבול הבטיחות המשותף, שאינו משתנה בין רמות הקושי.
         this.timeLimitMs = Number.isFinite(timeLimitMs) ? Math.max(0, timeLimitMs) : 0; // מקבל רק זמן חשיבה מספרי וסופי; זמן שלילי נהפך לאפס, שפירושו שאין מגבלת זמן.
         this.deadline = Infinity; // מאתחל ללא מועד עצירה; search יקבע מועד אמיתי בתחילת החיפוש אם הוגבלה לו זמן.
 
-        // מטמון המצבים משמש את החיפוש הרגיל בעמדה הנוכחית ונשמר לאורך עומקי ההעמקה של אותה הפעלה.
-        this.tableCapacity = Number.isInteger(tableCapacity) ? Math.max(1, Math.min(ChessSearchEngine.TT_CAPACITY, tableCapacity)) : ChessSearchEngine.TT_CAPACITY; // מוודא שקיבולת המטמון היא מספר שלם בטווח המותר.
-        this.protectedTableKey = null; // מאפשר למסלול חיפוש שמגדיר מפתח שורש להגן עליו מפני פינוי מהמטמון.
+        // מטמון המצבים נשמר לאורך עומקי ההעמקה ומוגבל בקיבולת קבועה.
         this.pathCounts = new Map(positionCounts); // יוצר עותק עצמאי אחד כדי שהחיפוש לא ישנה את מונה החזרות של המשחק.
         this.table = new Map(); // יוצר מפה ריקה שתשמש טבלת מצבים ותשמור תוצאות של עמדות שכבר נותחו.
         this.killers = new Int32Array(128 * 2); // שני מהלכי Killer מספריים לכל ply, ללא מערכי משנה והקצאות מחרוזת.
@@ -3141,13 +3139,10 @@ let score; // הסבר: מכריז על ציון המהלך הנוכחי; בהמ
         const bound = score <= alpha ? "upper" : score >= beta ? "lower" : "exact"; // סוג הגבול של התוצאה: מדויק, תחתון או עליון.
         const existing = this.table.get(key); // בודק אם כבר קיימת תוצאה לאותה עמדה.
         if (existing && existing.depth > depth && bound !== "exact") return; // לא מחליף מידע עמוק יותר בתוצאה רדודה וחלקית.
-        if (!existing && this.table.size >= this.tableCapacity) { // מפנה תא רק כאשר המטמון של המנוע המסוים הגיע לקיבולת שהוגדרה לו.
-            let oldestKey; // ישמור את הרשומה הוותיקה ביותר שאינה שורש מוגן.
-            for (const candidateKey of this.table.keys()) { // עובר לפי סדר הכנסה, מהישן לחדש.
-                if (candidateKey !== this.protectedTableKey) { oldestKey = candidateKey; break; } // משאיר את שורש הענף במטמון ומפנה את הרשומה הישנה הבאה.
-            } // מסיים איתור רשומה שאפשר לפנות.
-            if (oldestKey !== undefined) this.table.delete(oldestKey); // מפנה מקום בלי לבנות מערך ביניים ובלי למחוק את שורש הענף.
-        } // מסיים פינוי נקודתי; המטמון נשאר בגבול הקיבולת גם במהלך החיפוש.
+        if (!existing && this.table.size >= ChessSearchEngine.TT_CAPACITY) { // מפנה את הרשומה הוותיקה ביותר כשהמטמון מגיע לקיבולת הקבועה.
+            const oldestKey = this.table.keys().next().value; // Map שומרת את סדר ההכנסה, ולכן האיבר הראשון הוא הוותיק ביותר.
+            if (oldestKey !== undefined) this.table.delete(oldestKey); // מפנה מקום לרשומה החדשה בלי ליצור מערך ביניים.
+        } // מסיים פינוי רשומה ישנה.
         this.table.set(key, { depth, score: normalized, bound, bestMove: ChessSearchEngine.moveCode(bestMove) }); // שומר/מעדכן רשומה אחת עם קוד מהלך מספרי.
     } // מסיים את storeTT לאחר שמירת תוצאת החיפוש במטמון.
 } // מסיים את המחלקה ChessSearchEngine; אחריה מתחיל קוד ניהול המשחק.
