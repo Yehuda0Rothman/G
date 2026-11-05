@@ -385,7 +385,7 @@ test("רשימת מהלכי שורש מוכנה מונעת יצירה כפולה
 
 test("זמן החשיבה נקבע ישירות לפי מספר המילישניות של המשתמש", () => { // מוודא שכל ערך זמן תקין נשמר בלי לבחור רמת קושי קבועה.
     const game = new api.ChessGame(null); // יוצר מנהל משחק ללא DOM.
-    for (const milliseconds of [50, 375, 1375, 5000, 120000]) { // בודק ערכים קצרים, לא עגולים, ארוכים ואת הגבול העליון.
+    for (const milliseconds of [1, 10, 49, 50, 375, 1375, 5000, 120000]) { // בודק ערכים קצרים, לא עגולים, ארוכים ואת הגבול העליון.
         game.aiTimeMs = milliseconds; // מגדיר את זמן החשיבה שהמשתמש בחר.
         assert.equal(game.searchTimeLimit(), milliseconds, "זמן החשיבה לא נשמר: " + milliseconds); // מוודא שהמנוע מקבל בדיוק את מספר המילישניות שנבחר.
     } // מסיים בדיקת כל ערכי הזמן.
@@ -560,6 +560,20 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             assertBrowser(sentBudget === 1375, "המנוע לא קיבל את זמן החשיבה שהמשתמש הזין: " + sentBudget); // מוודא ש-1375 מילישניות הגיעו למנוע ללא שינוי.
             assertBrowser(await page.locator("#square-4-4 .chess-piece").count() === 1, "המהלך של האדם נעלם אחרי תשובת המחשב"); // בודק שהמהלך האנושי נשאר על הלוח.
         }); // מסיים בדיקת זמן החשיבה והתגובה.
+
+        await browserTest("אפשר להגדיר זמן חשיבה של מילישנייה אחת", async () => { // בודק שגם הערך המזערי החדש עובר מהשדה אל עובד המנוע ללא עיגול.
+            await page.reload({ waitUntil: "load" }); // טוען משחק נקי עם שדה זמן ברירת מחדל.
+            await page.locator("#game-mode").selectOption("computer"); // בוחר משחק נגד המחשב.
+            await page.locator("#human-color").selectOption("w"); // מגדיר שהאדם משחק בלבן.
+            const minimum = await page.locator("#ai-time-ms").getAttribute("min"); // קורא את הגבול התחתון שמוצהר בשדה.
+            assertBrowser(minimum === "1", "שדה זמן החשיבה עדיין חוסם ערכים מתחת ל-50 מילישניות: " + minimum); // דורש שהדפדפן יאפשר מילישנייה אחת.
+            await page.locator("#ai-time-ms").fill("1"); // מזין את הזמן הקצר ביותר האפשרי.
+            await startNoClock(page); // מתחיל משחק ללא שעון שחמט.
+            await clickMove(page, "e2", "e4"); // מבצע מהלך אנושי כדי להפעיל חיפוש מחשב.
+            await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 2, null, { timeout: 10000 }); // ממתין לתשובת המחשב גם כשהתקציב קצר מאוד.
+            const sentBudget = await page.evaluate(() => window.__chessSearchMessages.find((message) => message[0] === "search")?.[5]); // קורא את התקציב שנשלח בפועל לעובד.
+            assertBrowser(sentBudget === 1, "המנוע לא קיבל תקציב של מילישנייה אחת: " + sentBudget); // מוודא שלא קיימת הגבלה נסתרת ל-50 מילישניות.
+        }); // מסיים בדיקת זמן חשיבה מינימלי.
 
         await browserTest("עובד חיפוש אחד נשמר ומשמש בשני תורי מחשב ללא הכנה מקדימה", async () => { // בודק שהעובד נשמר בין תורות, אך נשלחות רק פקודות חיפוש ולא פקודות Ponder.
             await page.addInitScript(() => { // מתקין מעקב לפני טעינת המשחק.
