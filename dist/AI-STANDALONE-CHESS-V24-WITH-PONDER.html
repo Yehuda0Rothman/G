@@ -3839,7 +3839,7 @@ let ponderGeneration = 0; // מאפשר לבטל הכנה קודמת מיד כש
  * כל תגובה מקבלת מקטע של עד 85 מילישניות בכל סבב; כך נשמרת תגובתיות בלי לוותר על זמן החישוב.
  * לכל ענף מנוע ומטמון מוגבלים משלו, וההעמקה ממשיכה מהעומק האחרון שהושלם.
  */
-async function preparePonder(requestId, positionData, positionCounts, maxDepth) { // מנתח מראש את תגובות המחשב למהלכים חוקיים של האדם.
+async function preparePonder(positionData, positionCounts, maxDepth) { // מנתח מראש את תגובות המחשב למהלכים חוקיים של האדם.
     const generation = ++ponderGeneration; // מזהה את ההכנה כדי שאפשר יהיה לבטל אותה ברגע שמגיע מהלך אמיתי.
     ponderBranches.clear(); // מוחק ענפים ישנים שאינם שייכים לעמדה הנוכחית.
     const position = new ChessPosition(positionData); // יוצר עמדה עצמאית שאותה נזיז ונחזיר בין הענפים.
@@ -3908,7 +3908,7 @@ async function preparePonder(requestId, positionData, positionCounts, maxDepth) 
 self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או בקשת הכנה מקדימה.
     const data = event.data; // קורא את הודעת העובד.
     if (data[0] === "ponder") { // מתחיל הכנת ענפים בזמן שהאדם חושב.
-        preparePonder(data[1], data[2], data[3], data[4]).catch((error) => self.postMessage([data[1], 2, String(error && error.message || error)])); // מדווח שגיאת הכנה בלי להשאיר הבטחה לא מטופלת.
+        preparePonder(data[2], data[3], data[4]).catch((error) => self.postMessage([data[1], 2, String(error && error.message || error)])); // מדווח שגיאת הכנה בלי להשאיר הבטחה לא מטופלת.
         return; // לא מתחיל חיפוש רגיל באותה הודעה.
     } // מסיים זיהוי בקשת הכנה.
     if (data[0] !== "search") return; // מתעלם מהודעות שאינן פקודות מוכרות.
