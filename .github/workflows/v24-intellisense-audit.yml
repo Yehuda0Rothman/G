@@ -58,11 +58,12 @@ jobs:
               const key = code + ' ' + message;
               messages.set(key, (messages.get(key) || 0) + 1);
               let location = '';
+              let sourceLine = '';
               if (d.file && d.start !== undefined) {
                 const p = d.file.getLineAndCharacterOfPosition(d.start);
                 location = (p.line + 1) + ':' + (p.character + 1);
+                sourceLine = d.file.text.split('\\n')[p.line] || '';
               }
-              const sourceLine = d.file && d.start !== undefined ? d.file.text.split('\\n')[p.line] : '';
               entries.push({code, message, location, sourceLine});
             }
             console.log('TOTAL', diagnostics.length);
