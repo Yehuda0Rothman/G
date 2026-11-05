@@ -61,4 +61,4 @@ jobs:
             --rule 'no-self-assign: warn' \
             --rule 'no-sparse-arrays: warn' \
             --rule 'no-unsafe-optional-chaining: warn' \
-            --rule 'no-useless-concat: warn'
+            --rule 'no-useless-concat: warn' \\\n            --rule 'no-collapsible-if: warn' \\\n            --rule 'no-else-return: warn' \\\n            --rule 'no-unneeded-ternary: warn' \\\n            --rule 'complexity: [\"warn\", 15]' \\\n            --rule 'max-depth: [\"warn\", 5]' \\\n            --rule 'max-statements: [\"warn\", 45]'
