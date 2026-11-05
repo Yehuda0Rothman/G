@@ -1,0 +1,56 @@
+name: Temporary V24 IntelliSense audit
+
+on:
+  push:
+    branches:
+      - chess-v24-intellisense-audit
+    paths:
+      - ".github/workflows/v24-intellisense-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install TypeScript
+        run: npm install --no-save typescript@5.8.3
+      - name: Extract inline JavaScript and run TypeScript diagnostics
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { spawnSync } = require('node:child_process');
+          const html = fs.readFileSync('dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html', 'utf8');
+          const match = html.match(/<script\\b[^>]*>([\\s\\S]*?)<\\/script\\s*>/i);
+          if (!match) throw new Error('Could not find the inline script.');
+          fs.writeFileSync('/tmp/v24-intellisense-audit.js', match[1]);
+          const tsc = require.resolve('typescript/bin/tsc');
+          const args = [
+            tsc, '--allowJs', '--checkJs', '--noEmit',
+            '--target', 'ES2022', '--module', 'none',
+            '--lib', 'ES2022,DOM', '--skipLibCheck', '--pretty', 'false',
+            '/tmp/v24-intellisense-audit.js'
+          ];
+          const run = spawnSync(process.execPath, args, { encoding: 'utf8' });
+          const output = (run.stdout || '') + (run.stderr || '');
+          const diagnostics = output.split(/\\r?\\n/).filter(line => /error TS\\d+:/.test(line));
+          const counts = {};
+          for (const line of diagnostics) {
+            const code = (line.match(/error TS(\\d+):/) || [])[1] || 'unknown';
+            counts[code] = (counts[code] || 0) + 1;
+          }
+          console.log('=== V24 TypeScript / IntelliSense audit ===');
+          console.log('TypeScript version:', require('typescript').version);
+          console.log('JavaScript lines checked:', match[1].split(/\\r?\\n/).length);
+          console.log('Total diagnostics:', diagnostics.length);
+          console.log('Counts by TS code:', JSON.stringify(counts));
+          console.log('--- All diagnostics ---');
+          console.log(diagnostics.join('\\n') || 'No diagnostics.');
+          if (run.error) throw run.error;
+          NODE
