@@ -13,8 +13,9 @@ const match = html.match(/<script>([\s\S]*?)<\/script>/i); // שולף את Java
 assert.ok(match, "לא נמצא קוד JavaScript במשחק"); // עוצר אם קובץ המשחק אינו תקין.
 const gameModule = { exports: {} }; // יוצר אובייקט ייצוא למחלקות המשחק.
 const sandbox = { module: gameModule, exports: gameModule.exports, console, performance, setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, Map, Set, Uint8Array, Uint32Array, Int8Array, Int16Array, Array, Object, String, Number, Boolean, RegExp, Error, TypeError, JSON, Promise }; // מספק את ממשקי הדפדפן וה-JavaScript שהמנוע צריך.
-vm.runInNewContext(match[1], sandbox, { filename: "V24-same-context-material-diagnostic.js", timeout: 30000 }); // טוען פעם אחת בלבד את כל מנוע V24.
-const api = gameModule.exports; // שומר גישה למחלקות V24 באותה סביבת הרצה.
+const context = vm.createContext(sandbox); // יוצר הקשר יחיד שבו גם המנוע וגם שתי פונקציות הבדיקה יורצו.
+vm.runInContext(match[1], context, { filename: "V24-same-context-material-diagnostic.js", timeout: 30000 }); // טוען פעם אחת בלבד את כל מנוע V24 לתוך ההקשר.
+const api = gameModule.exports; // שומר גישה למחלקות V24 שהוגדרו באותו הקשר JavaScript.
 
 const OLD_METHOD = api.ChessPosition.prototype.isInsufficientMaterial; // שומר את המימוש הקודם שמותקן כעת ב-V24.
 const FAST_METHOD_SOURCE = String.raw`function isInsufficientMaterial() { // בודק תיקו מחוסר חומר ויוצא ברגע שנמצא כלי שמוכיח שיש די חומר.
@@ -41,8 +42,8 @@ const FAST_METHOD_SOURCE = String.raw`function isInsufficientMaterial() { // ב�
     } // מסיים את סריקת השורות.
     return true; // מלכים בלבד, פרש יחיד, רץ יחיד או רצים על אותו צבע.
 }`; // שומר את גרסת היציאה המוקדמת בלי לשנות קבצי משחק.
-const fastFactory = vm.runInNewContext("(" + FAST_METHOD_SOURCE + ")", { ChessPiece: api.ChessPiece, PIECE_TYPES: api.PIECE_TYPES, BOARD_SIZE: api.BOARD_SIZE }, { timeout: 5000 }); // יוצר את המתודה החדשה עם אותם קבועים ואותה מחלקת כלים של V24.
-const FAST_METHOD = fastFactory; // שומר את הפונקציה החדשה להשוואה.
+vm.runInContext("globalThis.__fastMaterialCheck = (" + FAST_METHOD_SOURCE + ");", context, { timeout: 5000 }); // יוצר את המתודה החדשה באותו הקשר שבו נוצרה מחלקת ChessPosition.
+const FAST_METHOD = vm.runInContext("globalThis.__fastMaterialCheck", context); // שולף את הפונקציה מאותו realm כדי למנוע האטה מלאכותית בין הקשרים.
 
 function parseFen(fen) { // בונה עמדה מלאה ממחרוזת FEN.
     const parts = fen.split(" "); // מפריד בין הלוח, התור, ההצרחות והמונים.
