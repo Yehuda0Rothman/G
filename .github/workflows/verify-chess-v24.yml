@@ -12,6 +12,7 @@ on:
       - "tests/chess-v24-pruning-benchmark.cjs"
       - "tests/chess-v24-engine-optimization-benchmark.cjs"
       - "tests/chess-v24-ponder-benchmark.cjs"
+      - "tests/chess-v24-sort-repeat-benchmark.cjs"
       - ".github/workflows/verify-chess-v24.yml"
 
 permissions:
@@ -42,3 +43,5 @@ jobs:
         run: node tests/chess-v24-engine-optimization-benchmark.cjs
       - name: Compare Ponder runtime and allocations
         run: node tests/chess-v24-ponder-benchmark.cjs
+      - name: Confirm sort optimization across repeated runs
+        run: node tests/chess-v24-sort-repeat-benchmark.cjs
