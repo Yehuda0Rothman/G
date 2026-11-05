@@ -20,14 +20,34 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Extract the embedded JavaScript
+      - name: Extract main JavaScript and generated Worker JavaScript
         run: |
-          node -e 'const fs=require("node:fs"); const html=fs.readFileSync("dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html","utf8"); const start=html.indexOf("<script>")+8; const end=html.indexOf("</script>",start); if(start<8||end<0) throw new Error("Embedded script not found"); fs.writeFileSync(process.env.RUNNER_TEMP+"/chess-v24.js",html.slice(start,end));'
+          node <<'NODE'
+          const fs = require("node:fs");
+          const vm = require("node:vm");
+          const html = fs.readFileSync("dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html", "utf8");
+          const start = html.indexOf("<script>") + 8;
+          const end = html.indexOf("</script>", start);
+          if (start < 8 || end < 0) throw new Error("Embedded script not found");
+          const script = html.slice(start, end);
+          fs.writeFileSync(process.env.RUNNER_TEMP + "/chess-v24.js", script);
+
+          const moduleObject = { exports: {} };
+          const sandbox = { module: moduleObject, exports: moduleObject.exports, console, performance };
+          vm.runInNewContext(script, sandbox, { timeout: 5000 });
+          const Game = moduleObject.exports.ChessGame;
+          if (!Game || typeof Game.prototype.workerSource !== "function") {
+            throw new Error("Could not obtain the generated Worker source");
+          }
+          const workerSource = Game.prototype.workerSource.call({});
+          fs.writeFileSync(process.env.RUNNER_TEMP + "/chess-v24-worker.js", workerSource);
+          console.log("Main JavaScript and generated Worker JavaScript extracted successfully.");
+          NODE
       - name: Install ESLint
-        run: npm install --no-save --package-lock=false eslint@9
-      - name: Find unused and suspicious constructs
+        run: npm install --no-save --package-lock=false eslint@9.39.5
+      - name: Find unused and suspicious constructs in both execution contexts
         run: |
-          npx eslint "$RUNNER_TEMP/chess-v24.js" --no-config-lookup --no-warn-ignored --format stylish \
+          npx eslint "$RUNNER_TEMP/chess-v24.js" "$RUNNER_TEMP/chess-v24-worker.js" --no-config-lookup --no-warn-ignored --format stylish \
             --rule 'no-unused-vars: ["warn", {"args":"none","vars":"all","caughtErrors":"none","ignoreRestSiblings":true}]' \
             --rule 'no-unreachable: warn' \
             --rule 'no-constant-condition: warn' \
