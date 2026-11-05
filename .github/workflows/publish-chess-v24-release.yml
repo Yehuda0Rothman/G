@@ -1,0 +1,67 @@
+name: Verify and publish AI Standalone Chess V24
+
+on:
+  push:
+    branches:
+      - chess-v24-ponder-optimization
+    paths:
+      - "dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html"
+      - "tests/chess-v24-with-ponder-verify.cjs"
+      - "tests/chess-v24-pruning-benchmark.cjs"
+      - "tests/chess-v24-engine-optimization-benchmark.cjs"
+      - "tests/chess-v24-ponder-benchmark.cjs"
+      - "tests/chess-v24-sort-repeat-benchmark.cjs"
+      - "tests/chess-v24-aspiration-repeat-benchmark.cjs"
+      - "tests/chess-v24-material-same-context-diagnostic.cjs"
+      - "tests/chess-v24-ponder-response-benchmark.cjs"
+      - ".github/workflows/publish-chess-v24-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out V24 experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright@1.64.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify V24 with Ponder
+        run: node tests/chess-v24-with-ponder-verify.cjs
+      - name: Benchmark pruning techniques
+        run: node tests/chess-v24-pruning-benchmark.cjs
+      - name: Benchmark search bottlenecks
+        run: node tests/chess-v24-engine-optimization-benchmark.cjs
+      - name: Compare Ponder runtime and allocations
+        run: node tests/chess-v24-ponder-benchmark.cjs
+      - name: Compare actual move response with and without Ponder
+        run: node tests/chess-v24-ponder-response-benchmark.cjs
+      - name: Confirm sort optimization across repeated runs
+        run: node tests/chess-v24-sort-repeat-benchmark.cjs
+      - name: Compare aspiration windows across repeated runs
+        run: node tests/chess-v24-aspiration-repeat-benchmark.cjs
+      - name: Diagnose material check slowdown in one engine context
+        run: node tests/chess-v24-material-same-context-diagnostic.cjs
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out verified V24
+        uses: actions/checkout@v4
+      - name: Publish verified HTML as a Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create ai-standalone-chess-v24 \
+            dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html \
+            --title "AI Standalone Chess V24 - Ponder" \
+            --notes "Standalone HTML chess game, V24 with Ponder. Published from the chess-v24-ponder-optimization branch after the V24 verification and benchmark suite completed successfully."
