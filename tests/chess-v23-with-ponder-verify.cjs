@@ -339,7 +339,7 @@ test("מנוע המחשב מחזיר מהלך חוקי בעומק חיפוש ר�
     assert.ok(result[3] > 0, "המנוע לא בדק אף עמדה"); // מוודא שהתבצע חיפוש בפועל.
 }); // מסיים בדיקת מנוע.
 
-test("כל רמות הקושי מוגדרות עם עומק ותקציב זמן מתאימים", () => { // בודק את חמש רמות המחשב בלי להפעיל חיפוש ארוך.
+test("חמש רמות הקושי נבדלות בתקציב זמן בלבד", () => { // בודק שהזמן משתנה בין הרמות וגבול העומק נשאר משותף.
     const game = new api.ChessGame(null); // יוצר מנהל משחק ללא DOM.
     const expected = { beginner: [64, 250], easy: [64, 500], normal: [64, 1000], strong: [64, 2500], expert: [64, 6000] }; // מוודא שכל הרמות משתמשות באותו גבול בטיחות ושונות רק בתקציב הזמן.
     for (const [level, values] of Object.entries(expected)) { // עובר על כל רמת קושי.
@@ -347,6 +347,21 @@ test("כל רמות הקושי מוגדרות עם עומק ותקציב זמן 
         assert.deepEqual([game.searchDepthLimit(), game.searchTimeLimit()], values, "הגדרת רמה שגויה: " + level); // מוודא שהעומק זהה בכל הרמות ורק זמן החשיבה משתנה.
     } // מסיים את בדיקת רמות הקושי.
 }); // מסיים בדיקת רמות קושי.
+
+test("חיפוש המנוע נעצר לפי תקציב הזמן שנבחר", () => { // מוודא שחיפוש של רבע שנייה ממשיך להעמיק עד שתם הזמן ולא נעצר בעומק של רמה מסוימת.
+    const position = new api.ChessPosition(); // יוצר עמדה רגילה שבה יש מספיק מהלכים להמשך חיפוש.
+    const budgetMs = 250; // בוחר את תקציב הזמן של רמת המתחיל.
+    const timer = require("node:perf_hooks").performance; // משתמש בשעון מונוטוני למדידת משך החיפוש בפועל.
+    const startedAt = timer.now(); // שומר את זמן תחילת החיפוש.
+    const engine = new api.ChessSearchEngine(api.ChessSearchEngine.MAX_DEPTH, new Map(), budgetMs); // נותן למנוע את גבול הבטיחות המשותף ואת תקציב הזמן בלבד.
+    const [move, , depth, , reportedElapsed] = engine.search(position); // מחפש מהלך ושומר את העומק שהושלם ואת זמן החיפוש המדווח.
+    const actualElapsed = timer.now() - startedAt; // מודד מבחוץ כמה זמן החיפוש ארך בפועל.
+    const legal = position.generateAllLegalMoves().some((candidate) => api.ChessSearchEngine.moveKey(candidate) === api.ChessSearchEngine.moveKey(move)); // מוודא שהמהלך שהוחזר חוקי בעמדה המקורית.
+    assert.ok(legal, "החיפוש בזמן מוגבל לא החזיר מהלך חוקי"); // דורש תוצאה חוקית גם כאשר הזמן מסתיים באמצע העמקה.
+    assert.ok(depth > 0 && depth <= api.ChessSearchEngine.MAX_DEPTH, "העומק שהוחזר חרג מגבול הבטיחות"); // בודק שנשמר עומק שהושלם ושלא עברנו את הגבול הטכני.
+    assert.ok(actualElapsed >= 200 && actualElapsed < 3000, "החיפוש לא נעצר בסמוך לתקציב הזמן: " + actualElapsed.toFixed(1) + "ms"); // מאפשר סטייה עקב בדיקת שעון תקופתית אך מונע חיפוש בלתי מוגבל.
+    assert.ok(reportedElapsed >= 200, "המנוע דיווח על סיום מוקדם מדי"); // מוודא שגם זמן החיפוש הפנימי משקף את תקציב הזמן.
+}); // מסיים בדיקת עצירה לפי זמן.
 
 test("היסטוריית מהלכים משחזרת עמדה קודמת וחוזרת למצב הנוכחי", () => { // בודק עיון בהיסטוריה בלי למחוק מהלכים.
     const game = newCoreGame(); // פותח משחק חדש.
