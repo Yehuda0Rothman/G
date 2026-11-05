@@ -3839,6 +3839,7 @@ let ponderGeneration = 0; // מאפשר לבטל הכנה קודמת מיד כש
 async function preparePonder(requestId, positionData, positionCounts, maxDepth, totalBudgetMs) { // מנתח מראש את תגובות המחשב למהלכים חוקיים של האדם.
     const generation = ++ponderGeneration; // מזהה את ההכנה כדי שאפשר יהיה לבטל אותה ברגע שמגיע מהלך אמיתי.
     ponderBranches.clear(); // מוחק ענפים ישנים שאינם שייכים לעמדה הנוכחית.
+    if (totalBudgetMs < 50) return; // מתחת ל-50 מילישניות אין זמן אפילו לחיפוש ענף שימושי; מדלג על יצירת רשימות המהלכים וחוסך עבודה מיותרת.
     const position = new ChessPosition(positionData); // יוצר עמדה עצמאית שאותה נזיז ונחזיר בין הענפים.
     const humanMoves = position.generateAllLegalMoves(); // יוצר פעם אחת את כל המהלכים האפשריים של האדם.
 
