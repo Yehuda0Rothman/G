@@ -85,7 +85,7 @@ async function runPonder(file, label, fen, budgetMs) { // מפעיל הכנה מ
     self.onmessage({ data: ["ponder", 1, positionData, positionCounts, 64, budgetMs] }); // שולח פקודת הכנה כמו המשחק.
     await Promise.race([finished, new Promise((_, reject) => setTimeout(() => reject(new Error(label + " חרג מעשר שניות")), 10000))]); // ממתין להשלמה או לכשל.
     const elapsedMs = performance.now() - startedAt; // מודד את משך ההכנה הכולל.
-    const cachedBranches = vm.runInContext("ponderBranches.size", context); // קורא כמה ענפים נשמרו לשימוש בתור הבא.
+    const cachedBranches = vm.runInContext("Array.from(ponderBranches.values()).filter((branch) => branch.completedDepth > 0).length", context); // סופר רק ענפים שהשלימו עומק ויכולים לשמש בחיפוש האמיתי.
     return { label, elapsedMs: Math.round(elapsedMs), cachedBranches, ...metrics, nodesPerSearchSecond: Math.round(metrics.nodes / Math.max(1, metrics.searchMs) * 1000), messages: messages.length }; // מחזיר מדדים להשוואה.
 } // מסיים הרצת Ponder.
 
