@@ -8,6 +8,7 @@ on:
       - ".github/workflows/publish-chess-v24-cleanup-release.yml"
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
