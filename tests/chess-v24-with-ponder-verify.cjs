@@ -438,7 +438,8 @@ test("Ponder אינו מעתיק עמדה לכל ענף וממחזר את מהל
     assert.doesNotMatch(ponderCode, /position\.clone\(\)/, "Ponder עדיין מעתיק את הלוח בכל ענף"); // דורש שימוש באותו לוח עם make/unmake.
     assert.match(ponderCode, /branch\.engine\.search\(position, null, branch\.childMoves\)/, "Ponder לא ממשיך את אותו מנוע וממחזר את רשימת המהלכים"); // דורש שמירת מנוע ורשימת תגובות בין סבבים.
     assert.match(ponderCode, /while \(generation === ponderGeneration && unfinishedBranches > 0\)/, "Ponder אינו ממשיך בסבבים עד לביטול או להשלמת הענפים"); // דורש חישוב מתמשך במקום מעבר יחיד.
-    assert.match(ponderCode, /new ChessSearchEngine\(maxDepth, branchPathCounts, 85, PONDER_TABLE_LIMIT, true\)/, "מקטע Ponder אינו מוגבל בזמן או בזיכרון"); // דורש מקטע קצר לכל ענף ומטמון מוגבל.
+    assert.match(ponderCode, /new ChessSearchEngine\(maxDepth, branchPathCounts, branchBudget, PONDER_TABLE_LIMIT, true\)/, "מקטע Ponder אינו מוגבל בזמן או בזיכרון"); // דורש מקטע קצר לכל ענף ומטמון מוגבל.
+    assert.match(ponderCode, /Math\.max\(15, Math\.min\(85, Math\.floor\(1000 \/ Math\.max\(1, humanMoves\.length\)\)\)\)/, "חלוקת הזמן אינה מתחשבת במספר הענפים"); // דורש חלוקת מקטעים שמאפשרת לעבור על כל התגובות בסבבים קצרים.
     assert.doesNotMatch(ponderCode, /totalBudgetMs|const deadline =/, "נשארה תקרת זמן כוללת להכנה המקדימה"); // מוודא שהחישוב אינו מסתיים לפי זמן החשיבה שהוגדר למחשב.
     assert.doesNotMatch(ponderCode, /new ChessSearchEngine\(1, positionCounts, 0\)/, "נשאר מנוע עזר רק לצורך מפתח עמדה"); // מוודא שמפתח הענף מחושב ישירות.
     assert.match(ponderCode, /branchPathCounts = new Map\(positionCounts\)/, "לא נוצר עותק היסטוריה יחיד"); // דורש העתקה אחת במקום אחת לכל ענף.
