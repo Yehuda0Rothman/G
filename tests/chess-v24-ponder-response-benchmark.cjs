@@ -53,7 +53,7 @@ function waitForSignal(promise, label, timeoutMs = 15000) { // ממתין לאי
     return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label + " לא הסתיים בתוך " + timeoutMs + " מילישניות")), timeoutMs); })]).finally(() => clearTimeout(timer)); // מבטל את השעון כשהאירוע הושלם או נכשל.
 } // מסיים המתנה מוגבלת.
 
-async function runCase(label, info, budgetMs, usePonder) { // משתמש באותו Worker ומדליק או מדלג על הכנת ענף כדי לבודד את תרומת Ponder.
+async function runCase(label, info, ponderThinkMs, aiTimeMs, usePonder) { // משתמש באותו Worker ומדליק או מדלג על הכנת ענף כדי לבודד את תרומת Ponder.
     const api = loadGame(WITH_PONDER_FILE, label); // טוען את אותו קובץ משחק לשני מצבי הבדיקה.
     const root = parseFen(api, info.fen); // בונה את העמדה שבה האדם עומד לשחק.
     const humanMove = root.generateAllLegalMoves().find((move) => uci(api, move) === info.humanMove); // מאתר את המהלך האנושי שבחרנו לבדיקה.
@@ -80,7 +80,7 @@ async function runCase(label, info, budgetMs, usePonder) { // משתמש באו�
     vm.runInContext(workerSource, context, { filename: label + "-worker.js", timeout: 30000 }); // טוען את קוד ה-Worker.
     let preparationMs = 0; // ישמור את משך ההכנה, המתרחשת בזמן תור האדם.
     if (usePonder) { // מפעיל הכנה מקדימה רק במצב הניסוי עם Ponder.
-        vm.runInContext("const originalPrepareForBenchmark = preparePonder; preparePonder = async (...args) => { const work = originalPrepareForBenchmark(...args); await new Promise((resolve) => setTimeout(resolve, " + budgetMs + ")); ponderGeneration += 1; await work; self.postMessage(['PONDER_DONE']); };", context, { timeout: 5000 }); // מוסיף סימון סיום בלי לשנות את חישוב הענפים.
+        vm.runInContext("const originalPrepareForBenchmark = preparePonder; preparePonder = async (...args) => { const work = originalPrepareForBenchmark(...args); await new Promise((resolve) => setTimeout(resolve, " + ponderThinkMs + ")); ponderGeneration += 1; await work; self.postMessage(['PONDER_DONE']); };", context, { timeout: 5000 }); // מוסיף סימון סיום בלי לשנות את חישוב הענפים.
         const startedPrepare = performance.now(); // מתחיל מדידת זמן ההכנה בנפרד מזמן תגובת המחשב.
         self.onmessage({ data: ["ponder", 1, rootData, rootCounts, 64] }); // שולח ל-Worker הכנה לכל מהלך חוקי של האדם.
         await waitForSignal(ponderDone, "הכנת Ponder"); // ממתין עד שהענפים נשמרו או התקבלה שגיאה.
@@ -88,7 +88,7 @@ async function runCase(label, info, budgetMs, usePonder) { // משתמש באו�
     } // מסיים הכנה מקדימה; בגרסה בלי Ponder לא מבוצעת עבודה זו.
     const beforeSearchMessages = messages.length; // שומר את מספר ההודעות לפני חיפוש התגובה.
     const startedSearch = performance.now(); // מתחיל למדוד את הזמן מרגע שהאדם מסיים את המהלך.
-    self.onmessage({ data: ["search", 2, childData, childCounts, 64, budgetMs] }); // מבקש מהמנוע לבחור תגובה למהלך האדם בתקציב זהה.
+    self.onmessage({ data: ["search", 2, childData, childCounts, 64, aiTimeMs] }); // מבקש מהמנוע לבחור תגובה למהלך האדם בתקציב זהה.
     const responseWallMs = performance.now() - startedSearch; // מודד זמן בפועל עד שה-Worker מחזיר את תגובת המחשב.
     const response = messages.slice(beforeSearchMessages).find((message) => message[1] === 1); // שולף את הודעת התוצאה הסופית ולא עדכוני התקדמות.
     assert.ok(response, "לא התקבלה תגובת מחשב ב-" + info.name + " (" + label + ")"); // דורש תוצאה אמיתית.
@@ -107,16 +107,17 @@ async function main() { // מריץ את שתי הגרסאות באותם תרח
         { name: "פתיחה — e2e4", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", humanMove: "e2e4" }, // בודק מהלך אנושי נפוץ בפתיחה.
         { name: "מרכז סגור — d4c5", fen: "r2q1rk1/pp2bppp/2n1pn2/2bp4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 9", humanMove: "d4c5" }, // בודק הכאה שמקבלת עדיפות בהכנה המקדימה.
     ]; // מסיים רשימת תרחישים.
-    const budgets = [1, 250, 1000]; // משווה זמן קצר וזמן חשיבה רגיל של שנייה אחת.
+    const ponderThinkTimes = [1000, 3000]; // בודק הכנה של שנייה ושלוש שניות בנפרד מזמן התגובה של המחשב.
+    const aiTimeMs = 1000; // שומר תקציב תגובה זהה של שנייה אחת בכל ההשוואות.
     const repeats = 3; // חוזר שלוש פעמים כדי לחשב חציון ולא להסתמך על הרצה אחת.
     for (const info of cases) { // עובר על כל תרחיש.
-        for (const budgetMs of budgets) { // משווה תקציב זמן זהה לשתי הגרסאות.
+        for (const ponderThinkMs of ponderThinkTimes) { // משנה רק את משך החשיבה המקדימה בזמן שהאדם חושב.
             const withPonder = []; // אוסף תוצאות עם Ponder.
             const withoutPonder = []; // אוסף תוצאות בלי Ponder.
             for (let round = 0; round < repeats; round += 1) { // מריץ שלוש חזרות.
                 const order = round % 2 === 0 ? ["ponder", "plain"] : ["plain", "ponder"]; // מחליף סדר כדי לצמצם הטיית חימום.
                 for (const variant of order) { // מריץ את אחת הגרסאות.
-                    const result = variant === "ponder" ? await runCase("עם Ponder", info, budgetMs, true) : await runCase("בלי Ponder", info, budgetMs, false); // מריץ את אותו מנוע ואותו Worker עם הכנה או בלעדיה.
+                    const result = variant === "ponder" ? await runCase("עם Ponder", info, ponderThinkMs, aiTimeMs, true) : await runCase("בלי Ponder", info, ponderThinkMs, aiTimeMs, false); // מריץ את אותו מנוע ואותו Worker עם הכנה או בלעדיה.
                     (variant === "ponder" ? withPonder : withoutPonder).push(result); // שומר את תוצאת החזרה.
                 } // מסיים את שתי הגרסאות בסבב.
             } // מסיים את שלוש החזרות.
@@ -125,13 +126,13 @@ async function main() { // מריץ את שתי הגרסאות באותם תרח
             const ponderDepth = median(withPonder.map((result) => result.depth)); // מחשב עומק טיפוסי עם Ponder.
             const plainDepth = median(withoutPonder.map((result) => result.depth)); // מחשב עומק טיפוסי בלי Ponder.
             const ponderCached = withPonder.filter((result) => result.ponderUsed).length; // סופר כמה הכנות אכן שימשו לתשובה.
-            console.log("Ponder comparison — " + info.name + " — " + budgetMs + "ms"); // מציג את התרחיש והתקציב.
+            console.log("Ponder comparison — " + info.name + " — opponent thinks " + ponderThinkMs + "ms; AI budget " + aiTimeMs + "ms"); // מציג את התרחיש והתקציב.
             console.log(JSON.stringify({ variant: "עם Ponder", medianResponseMs: Number(ponderMedianMs.toFixed(1)), medianDepth: ponderDepth, cachedResponses: ponderCached + "/" + repeats, samples: withPonder })); // מדווח זמן תגובה ועומק אחרי הכנה.
             console.log(JSON.stringify({ variant: "בלי Ponder", medianResponseMs: Number(plainMedianMs.toFixed(1)), medianDepth: plainDepth, cachedResponses: "0/" + repeats, samples: withoutPonder })); // מדווח נקודת ייחוס ללא הכנה.
             console.log(JSON.stringify({ responseTimeSavedPercent: Number(((plainMedianMs - ponderMedianMs) / plainMedianMs * 100).toFixed(2)), depthDifference: ponderDepth - plainDepth, preparationMedianMs: Number(median(withPonder.map((result) => result.preparationMs)).toFixed(1)) })); // מחשב חיסכון בזמן תגובה, הפרש עומק ועלות ההכנה.
         } // מסיים תקציבי זמן.
     } // מסיים את כל התרחישים.
-    console.log("Ponder response benchmark completed: same positions, same human moves, same time budgets, three alternating repetitions."); // מאשר שהשוואת התגובה הושלמה.
+    console.log("Ponder response benchmark completed: same positions and moves, separate opponent think windows, fixed AI response budget, three alternating repetitions."); // מאשר שהשוואת התגובה הושלמה.
 } // מסיים main.
 
 main().catch((error) => { // מטפל בכשל שלא נתפס קודם.
