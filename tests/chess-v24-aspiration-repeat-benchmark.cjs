@@ -8,7 +8,7 @@ const path = require("node:path"); // בונה נתיב קובץ.
 const vm = require("node:vm"); // טוען מנועים בסביבות מבודדות.
 const { performance } = require("node:perf_hooks"); // מודד זמני חיפוש.
 
-const html = fs.readFileSync(path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V24-WITHOUT-PONDER.html"), "utf8"); // קורא את קובץ המשחק.
+const html = fs.readFileSync(path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V24-WITH-PONDER.html"), "utf8"); // קורא את קובץ המשחק.
 const match = html.match(/<script>([\s\S]*?)<\/script>/i); // שולף את קוד המנוע.
 assert.ok(match, "לא נמצא קוד JavaScript במשחק"); // מאמת שהקובץ תקין.
 
