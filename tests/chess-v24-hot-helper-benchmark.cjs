@@ -53,17 +53,14 @@ function median(values) { // מחשב חציון מתוך מדידות הזמן.
     return sorted[Math.floor(sorted.length / 2)]; // מחזיר את המדידה האמצעית.
 } // מסיים חישוב חציון.
 
-const colorLookup = new Array(128); // מכין טבלת צבעים לפי קוד התו של כלי שחמט.
-for (const piece of ["P", "N", "B", "R", "Q", "K"]) colorLookup[piece.charCodeAt(0)] = "w"; // ממלא את קודי הכלים הלבנים.
-for (const piece of ["p", "n", "b", "r", "q", "k"]) colorLookup[piece.charCodeAt(0)] = "b"; // ממלא את קודי הכלים השחורים.
-
 const typeLookup = Object.freeze({ P: "p", N: "n", B: "b", R: "r", Q: "q", K: "k", p: "p", n: "n", b: "b", r: "r", q: "q", k: "k" }); // ממפה את 12 קודי הכלים לסוג שלהם באות קטנה.
+const typeCodeLookup = new Array(128); // מכין טבלת סוגים מקבילה לפי קוד ASCII של הכלי.
+for (const [piece, type] of Object.entries(typeLookup)) typeCodeLookup[piece.charCodeAt(0)] = type; // ממלא את טבלת הסוגים לפי קוד התו.
 
-const variants = [ // כל וריאציה משנה מתודה אחת בלבד לעומת מנוע הבסיס.
+const variants = [ // משווה שתי חלופות ממוקדות לזיהוי סוג כלי מול המימוש המקורי.
     { name: "מקור", setup: () => {} }, // נקודת ייחוס ללא שינוי.
-    { name: "color-lookup", setup: (api) => { api.ChessPiece.color = function (piece) { if (!piece) return null; const code = piece.charCodeAt(0); return colorLookup[code] || (code < 97 ? api.COLORS.WHITE : api.COLORS.BLACK); }; } }, // בודק טבלת צבעים עם fallback ששומר על התנהגות הקוד עבור תווים לא מוכרים.
-    { name: "type-lookup", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? (typeLookup[piece] || piece.toLowerCase()) : null; }; } }, // בודק טבלת סוגים עם fallback ששומר על התנהגות הקוד עבור תווים לא מוכרים.
-    { name: "inside-literal-bounds", setup: (api) => { api.ChessPosition.inside = function (row, col) { return row >= 0 && row < 8 && col >= 0 && col < 8; }; } }, // בודק החלפת בדיקת BOARD_SIZE בבדיקת גבול קבועה, בלי לשנות את התוצאה גם בקלטים לא שלמים.
+    { name: "type-lookup-object", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? (typeLookup[piece] || piece.toLowerCase()) : null; }; } }, // בודק גישה למילון אובייקט עם fallback ששומר על התנהגות הקוד.
+    { name: "type-lookup-charcode", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? (typeCodeLookup[piece.charCodeAt(0)] || piece.toLowerCase()) : null; }; } }, // בודק טבלת מערך לפי קוד תו עם אותו fallback.
 ]; // מסיים את הווריאציות.
 
 const positions = [ // משתמש באותן ארבע עמדות כדי להשוות לכל התוצאות הקודמות.
@@ -74,14 +71,16 @@ const positions = [ // משתמש באותן ארבע עמדות כדי להשו
 ]; // מסיים רשימת העמדות.
 
 const DEPTH = 5; // קובע עומק קבוע לכל הגרסאות.
-const REPEATS = 9; // מודד תשע חזרות אחרי חימום כדי לצמצם רעש.
+const REPEATS = 21; // מודד תשע חזרות אחרי חימום כדי לצמצם רעש.
 const apis = new Map(variants.map((variant) => [variant.name, loadApi("v24-frequency-" + variant.name)])); // טוען כל מנוע פעם אחת כדי לאפשר ל-V8 להתחמם באופן עקבי.
 for (const variant of variants) variant.setup(apis.get(variant.name)); // מחיל שינוי יחיד בכל סביבה, בלי לגעת במנוע המקורי.
 
-const boundaryInputs = [-100000, -8, -1, -0.5, 0, 0.25, 1, 6.999, 7, 7.999, 8, 100000, NaN, Infinity, -Infinity, null, undefined, "0", "7", "8"]; // בודק גם ערכים גבוליים וערכי JavaScript שאינם מספר שלם רגיל.
-const insideBaseApi = apis.get("מקור"); // שומר את בדיקת הגבולות המקורית כנקודת ייחוס.
-const insideCandidateApi = apis.get("inside-literal-bounds"); // שומר את בדיקת הגבולות החלופית.
-for (const row of boundaryInputs) for (const col of boundaryInputs) assert.equal(insideCandidateApi.ChessPosition.inside(row, col), insideBaseApi.ChessPosition.inside(row, col), "בדיקת הגבולות החלופית שינתה תוצאה עבור " + String(row) + "," + String(col)); // דורש שקילות בכל צירופי הקלט לפני מדידת מהירות.
+const typeInputs = [null, undefined, "", "P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k", "X", "?", "abc"]; // בודק את 12 סוגי הכלים וגם מחרוזות חריגות.
+const referenceType = apis.get("מקור").ChessPiece.type; // שומר את המתודה המקורית להשוואת התשובות.
+for (const variant of variants.slice(1)) { // בודק כל חלופה לפני מדידת הזמן.
+    const candidateType = apis.get(variant.name).ChessPiece.type; // שולף את המימוש החלופי.
+    for (const piece of typeInputs) assert.equal(candidateType(piece), referenceType(piece), variant.name + " שינה את סוג הכלי עבור " + String(piece)); // דורש את אותה תוצאה בכל הקלטים.
+} // מסיים בדיקת שקילות לזיהוי סוג הכלי.
 
 function run(variantName, fen) { // מריץ חיפוש מלא בגרסה שנבחרה ובעמדה שנבחרה.
     const api = apis.get(variantName); // שולף את סביבת המנוע המתאימה.
@@ -102,7 +101,7 @@ for (const position of positions) { // בודק כל עמדה בנפרד.
     } // מסיים אימות חימום.
 
     const samples = new Map(variants.map((variant) => [variant.name, []])); // מכין מערך זמנים לכל גרסה.
-    for (let round = 0; round < REPEATS; round += 1) { // מבצע תשע חזרות מלאות.
+    for (let round = 0; round < REPEATS; round += 1) { // מבצע 21 חזרות מלאות.
         const order = round % 2 === 0 ? variants : variants.slice().reverse(); // מחליף את סדר הגרסאות בכל סבב כדי להפחית הטיית חימום וסדר.
         for (const variant of order) { // מודד גרסה אחת.
             const result = run(variant.name, position.fen); // מריץ את החיפוש.
