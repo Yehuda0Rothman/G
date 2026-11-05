@@ -154,5 +154,5 @@ for (const info of positions) { // מריץ מדידה נפרדת לכל עמד�
 } // מסיים מדידה לכל העמדות.
 
 const overall = [...aggregate.entries()].sort((a, b) => b[1] - a[1]); // מדרג את הפעולות לפי סך הקריאות בכל העמדות.
-console.log("PROFILE_TOTAL " + JSON.stringify({ positions: positions.length, depth: DEPTH, totalNodes, topOperations: overall.slice(0, 30).map(([operation, calls]) => ({ operation, calls })) })); // מדפיס את 30 הפעולות התכופות ביותר בסך הכול.
+console.log("PROFILE_TOTAL " + JSON.stringify({ positions: positions.length, depth: DEPTH, totalNodes, topOperations: overall.slice(0, 30).map(([operation, calls]) => ({ operation, calls })), keyOperations: ["ChessSearchEngine.search", "ChessSearchEngine.searchRoot", "ChessSearchEngine.negamax", "ChessSearchEngine.quiescence", "ChessSearchEngine.evaluate", "ChessSearchEngine.orderedMoves", "ChessSearchEngine.checkTime", "ChessPosition.generateAllLegalMoves", "ChessPosition.hasAnyLegalMove", "ChessPosition.makeMove", "ChessPosition.unmakeMove", "ChessPosition.isSquareAttacked"].map((operation) => ({ operation, calls: aggregate.get(operation) || 0 })) })); // מדפיס את 30 הפעולות התכופות ביותר בסך הכול.
 console.log("PROFILE_OK: כל הריצות השלימו עומק זהה, החזירו מהלך חוקי, והפיקו אותם צמתים, ציונים ומהלכים כמו ריצת הבסיס."); // מאשר שהמדידה לא שינתה את תוצאת החיפוש.
