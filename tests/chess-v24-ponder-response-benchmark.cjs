@@ -107,7 +107,7 @@ async function main() { // מריץ את שתי הגרסאות באותם תרח
         { name: "פתיחה — e2e4", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", humanMove: "e2e4" }, // בודק מהלך אנושי נפוץ בפתיחה.
         { name: "מרכז סגור — d4c5", fen: "r2q1rk1/pp2bppp/2n1pn2/2bp4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 9", humanMove: "d4c5" }, // בודק הכאה שמקבלת עדיפות בהכנה המקדימה.
     ]; // מסיים רשימת תרחישים.
-    const budgets = [250, 1000]; // משווה זמן קצר וזמן חשיבה רגיל של שנייה אחת.
+    const budgets = [1, 250, 1000]; // משווה זמן קצר וזמן חשיבה רגיל של שנייה אחת.
     const repeats = 3; // חוזר שלוש פעמים כדי לחשב חציון ולא להסתמך על הרצה אחת.
     for (const info of cases) { // עובר על כל תרחיש.
         for (const budgetMs of budgets) { // משווה תקציב זמן זהה לשתי הגרסאות.
