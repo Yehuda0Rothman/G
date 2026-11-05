@@ -27,9 +27,13 @@ jobs:
           const fs = require('node:fs');
           const { spawnSync } = require('node:child_process');
           const html = fs.readFileSync('dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html', 'utf8');
-          const match = html.match(/<script\b[^>]*>([\s\S]*?)<\\/script\s*>/i);
-          if (!match) throw new Error('Could not find the inline script.');
-          fs.writeFileSync('/tmp/v24-intellisense-audit.js', match[1]);
+          const openTag = '<script>';
+          const closeTag = '</script>';
+          const start = html.indexOf(openTag);
+          const end = html.indexOf(closeTag, start + openTag.length);
+          if (start < 0 || end < 0) throw new Error('Could not find the inline script.');
+          const js = html.slice(start + openTag.length, end);
+          fs.writeFileSync('/tmp/v24-intellisense-audit.js', js);
           const tsc = require.resolve('typescript/bin/tsc');
           const args = [
             tsc, '--allowJs', '--checkJs', '--noEmit',
@@ -39,15 +43,15 @@ jobs:
           ];
           const run = spawnSync(process.execPath, args, { encoding: 'utf8' });
           const output = (run.stdout || '') + (run.stderr || '');
-          const diagnostics = output.split(/\\r?\\n/).filter(line => /error TS\d+:/.test(line));
+          const diagnostics = output.split('\n').filter(line => line.includes('error TS'));
           const counts = {};
           for (const line of diagnostics) {
-            const code = (line.match(/error TS(\d+):/) || [])[1] || 'unknown';
+            const code = (line.split('error TS')[1] || '').split(':')[0] || 'unknown';
             counts[code] = (counts[code] || 0) + 1;
           }
           console.log('=== V24 TypeScript / IntelliSense audit ===');
           console.log('TypeScript version:', require('typescript').version);
-          console.log('JavaScript lines checked:', match[1].split(/\\r?\\n/).length);
+          console.log('JavaScript lines checked:', js.split('\n').length);
           console.log('Total diagnostics:', diagnostics.length);
           console.log('Counts by TS code:', JSON.stringify(counts));
           console.log('--- All diagnostics ---');
