@@ -348,14 +348,13 @@ test("מנוע המחשב מחזיר מהלך חוקי בעומק חיפוש ר�
     assert.ok(result[3] > 0, "המנוע לא בדק אף עמדה"); // מוודא שהתבצע חיפוש בפועל.
 }); // מסיים בדיקת מנוע.
 
-test("חמש רמות הקושי נבדלות בתקציב זמן בלבד", () => { // בודק שהזמן משתנה בין הרמות וגבול העומק נשאר משותף.
+test("זמן החשיבה נקבע ישירות לפי מספר המילישניות של המשתמש", () => { // מוודא שכל ערך זמן תקין נשמר בלי לבחור רמת קושי קבועה.
     const game = new api.ChessGame(null); // יוצר מנהל משחק ללא DOM.
-    const expected = { beginner: [64, 250], easy: [64, 500], normal: [64, 1000], strong: [64, 2500], expert: [64, 6000] }; // מוודא שכל הרמות משתמשות באותו גבול בטיחות ושונות רק בתקציב הזמן.
-    for (const [level, values] of Object.entries(expected)) { // עובר על כל רמת קושי.
-        game.aiDifficulty = level; // בוחר את רמת הקושי.
-        assert.deepEqual([game.searchDepthLimit(), game.searchTimeLimit()], values, "הגדרת רמה שגויה: " + level); // מוודא שהעומק זהה בכל הרמות ורק זמן החשיבה משתנה.
-    } // מסיים את בדיקת רמות הקושי.
-}); // מסיים בדיקת רמות קושי.
+    for (const milliseconds of [50, 375, 1375, 5000, 120000]) { // בודק ערכים קצרים, לא עגולים, ארוכים ואת הגבול העליון.
+        game.aiTimeMs = milliseconds; // מגדיר את זמן החשיבה שהמשתמש בחר.
+        assert.equal(game.searchTimeLimit(), milliseconds, "זמן החשיבה לא נשמר: " + milliseconds); // מוודא שהמנוע מקבל בדיוק את מספר המילישניות שנבחר.
+    } // מסיים בדיקת כל ערכי הזמן.
+}); // מסיים בדיקת זמן החשיבה הידני.
 
 test("חיפוש המנוע נעצר לפי תקציב הזמן שנבחר", () => { // מוודא שחיפוש של רבע שנייה ממשיך להעמיק עד שתם הזמן ולא נעצר בעומק של רמה מסוימת.
     const position = new api.ChessPosition(); // יוצר עמדה רגילה שבה יש מספיק מהלכים להמשך חיפוש.
@@ -498,17 +497,34 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             assertBrowser(await page.locator("#square-7-4").count() === 1 && await page.locator("#chessboard").getAttribute("aria-readonly") === "true", "הלוח לא עבר למצב קריאה בלבד לאחר מט"); // בודק שהלוח עדיין קיים לאחר הסיום.
         }); // מסיים בדיקת מט בממשק.
 
-        await browserTest("הפעלת מחשב כשהאדם לבן וקבלת מהלך מהמנוע", async () => { // בודק שמנוע המחשב מגיב אחרי מהלך של האדם.
-            await page.reload({ waitUntil: "load" }); // טוען משחק נקי.
+        await browserTest("הגדרת זמן חשיבה מדויק במילישניות והחזרת מהלך מחשב חוקי", async () => { // בודק שהזמן שהמשתמש מזין נשלח למנוע לצד בקשת החיפוש.
+            await page.addInitScript(() => { // מתקין מעקב לפני טעינת המשחק כדי לתפוס את ההודעה לעובד.
+                const NativeWorker = window.Worker; // שומר את בנאי העובד המקורי.
+                window.__chessSearchMessages = []; // שומר את כל ההודעות שנשלחות למנוע לצורך אימות תקציב הזמן.
+                window.Worker = new Proxy(NativeWorker, { // עוטף יצירת עובד בלי לשנות את החישוב שלו.
+                    construct(target, args) { // מופעל כשמנהל המשחק יוצר עובד חיפוש.
+                        const worker = Reflect.construct(target, args); // יוצר את העובד המקורי.
+                        const postMessage = worker.postMessage.bind(worker); // שומר את פעולת השליחה המקורית.
+                        worker.postMessage = (message, ...rest) => { // מתעד הודעה לפני העברתה לעובד.
+                            if (Array.isArray(message)) window.__chessSearchMessages.push(message); // שומר את מערך הפרמטרים כדי לבדוק את זמן החשיבה.
+                            return postMessage(message, ...rest); // מעביר את אותה הודעה למנוע בלי לשנותה.
+                        }; // מסיים עטיפת שליחת הודעה.
+                        return worker; // מחזיר את העובד הפעיל למשחק.
+                    } // מסיים מעקב אחר יצירת עובד.
+                }); // מסיים את עטיפת הבנאי.
+            }); // מסיים התקנת מעקב.
+            await page.reload({ waitUntil: "load" }); // טוען משחק נקי עם מעקב העובד.
             await page.locator("#game-mode").selectOption("computer"); // בוחר משחק נגד המחשב.
             await page.locator("#human-color").selectOption("w"); // מגדיר שהמשתמש משחק בלבן.
-            await page.locator("#ai-level").selectOption("beginner"); // בוחר רמה מהירה לצורך בדיקת התגובה.
+            await page.locator("#ai-time-ms").fill("1375"); // מזין זמן לא עגול כדי לוודא שהערך נשמר בדיוק ולא מעוגל לרמה מוכנה.
             await startNoClock(page); // מתחיל את המשחק.
             await clickMove(page, "e2", "e4"); // מבצע מהלך ראשון של האדם.
             await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 2, null, { timeout: 10000 }); // ממתין לתשובת המחשב עד עשר שניות.
             assertBrowser((await page.locator("#move-count").textContent()).trim() === "2", "המחשב לא ביצע מהלך אחד אחרי מהלך המשתמש"); // מוודא שהמחשב השיב בדיוק מהלך אחד.
+            const sentBudget = await page.evaluate(() => window.__chessSearchMessages.find((message) => message[0] === "search")?.[5]); // שולף את תקציב המילישניות שנשלח בהודעת search.
+            assertBrowser(sentBudget === 1375, "המנוע לא קיבל את זמן החשיבה שהמשתמש הזין: " + sentBudget); // מוודא ש-1375 מילישניות הגיעו למנוע ללא שינוי.
             assertBrowser(await page.locator("#square-4-4 .chess-piece").count() === 1, "המהלך של האדם נעלם אחרי תשובת המחשב"); // בודק שהמהלך האנושי נשאר על הלוח.
-        }); // מסיים בדיקת מחשב.
+        }); // מסיים בדיקת זמן החשיבה והתגובה.
 
         await browserTest("עובד חיפוש אחד נשמר ומשמש בשני תורי מחשב ללא הכנה מקדימה", async () => { // בודק שהעובד נשמר בין תורות, אך נשלחות רק פקודות חיפוש ולא פקודות Ponder.
             await page.addInitScript(() => { // מתקין מעקב לפני טעינת המשחק.
@@ -531,7 +547,7 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             await page.reload({ waitUntil: "load" }); // טוען משחק נקי עם המעקב.
             await page.locator("#game-mode").selectOption("computer"); // בוחר משחק נגד מחשב.
             await page.locator("#human-color").selectOption("w"); // מגדיר שהמשתמש משחק בלבן.
-            await page.locator("#ai-level").selectOption("beginner"); // בוחר רמה מהירה כדי להשלים שני תורים בזמן בדיקה.
+            await page.locator("#ai-time-ms").fill("250"); // מקצה 250 מילישניות לכל מהלך בבדיקה.
             await startNoClock(page); // מתחיל ללא שעון כדי שהבדיקה תהיה יציבה.
             await clickMove(page, "e2", "e4"); // מבצע את המהלך הראשון של האדם.
             await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 2, null, { timeout: 10000 }); // ממתין לתשובת המחשב הראשונה.
@@ -548,7 +564,7 @@ async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ 
             await page.reload({ waitUntil: "load" }); // טוען מצב משחק חדש.
             await page.locator("#game-mode").selectOption("computer"); // בוחר משחק נגד מחשב.
             await page.locator("#human-color").selectOption("b"); // מגדיר שהמשתמש משחק בשחור.
-            await page.locator("#ai-level").selectOption("beginner"); // שומר על רמת חיפוש מהירה.
+            await page.locator("#ai-time-ms").fill("250"); // מקצה 250 מילישניות כדי להשלים את בדיקת הפתיחה במהירות.
             await startNoClock(page); // מתחיל משחק.
             await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 1, null, { timeout: 10000 }); // ממתין למהלך הפתיחה של המחשב הלבן.
             assertBrowser((await page.locator("#move-count").textContent()).trim() === "1", "המחשב לא פתח במהלך אחד"); // בודק שהמחשב פתח.
