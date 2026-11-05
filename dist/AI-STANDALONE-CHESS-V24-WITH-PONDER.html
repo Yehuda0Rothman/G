@@ -1493,9 +1493,8 @@ button, select { /* משפר את התנהגות הפקדים במגע. */
           </section> <!-- סוגר את תיבת בחירת ההכתרה. -->
       </div> <!-- סוגר את שכבת הרקע של ההכתרה. -->
       <!--
-      טעינת JavaScript בסוף body מבטיחה שכל רכיבי ה-HTML כבר קיימים
-      לפני שהקוד מנסה למצוא אותם ולחבר אליהם פעולות לחיצה.
-      העיצוב והקוד נטענים משני קבצים מקומיים נפרדים באותה תיקייה, ולכן אין צורך באינטרנט.
+      קוד המשחק מוטמע בסוף body, אחרי רכיבי ה-HTML,
+      כדי שכל הרכיבים יהיו זמינים לפני אתחול המשחק.
     -->
       <script>
 
@@ -1526,7 +1525,6 @@ const CASTLING_RIGHTS = Object.freeze({ // מרכז את שמות זכויות �
     BLACK_QUEEN: "bQ", // זכות הצרחה ארוכה של השחור.
 }); // מסיים את שמות זכויות ההצרחה.
 
-"use strict"; // מפעיל מצב קפדני בקובץ פרטי הכלים.
 
 class ChessPiece { // מגדיר את המחלקה ChessPiece ואת תחום האחריות שלה.
     static VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9 }; // קובע ניקוד לשבויים: חייל אחת, פרש ורץ שלוש, צריח חמש ומלכה תשע.
@@ -1596,7 +1594,6 @@ class ChessPiece { // מגדיר את המחלקה ChessPiece ואת תחום ה
 
 /* חלק 2: עמדה עצמאית בלוח, חוקי התנועה ובדיקת חוקיות. */
 
-"use strict"; // מפעיל מצב קפדני בקובץ חוקי הלוח.
 
 class ChessPosition { // מגדיר את המחלקה ChessPosition ואת תחום האחריות שלה.
     static FILES = ["a", "b", "c", "d", "e", "f", "g", "h"]; // שומר במערך את שמות העמודות; האינדקס 0 מתאים ל-a והאינדקס 7 ל-h.
@@ -2526,7 +2523,6 @@ zobristLo: this.zobristLo, // הסבר: שומר את החצי התחתון של
     } // מסיים את בדיקת חוסר החומר של צד מסוים.
 } // מסיים את המחלקה ChessPosition.
 
-"use strict"; // מפעיל מצב קפדני בקובץ מנוע החיפוש.
 
 /*
  * מילון קצר לקריאת מנוע החיפוש:
@@ -3139,7 +3135,6 @@ let score; // הסבר: מכריז על ציון המהלך הנוכחי; בהמ
     } // מסיים את storeTT לאחר שמירת תוצאת החיפוש במטמון.
 } // מסיים את המחלקה ChessSearchEngine; אחריה מתחיל קוד ניהול המשחק.
 
-"use strict"; // מפעיל מצב קפדני בקובץ מצב המשחק.
 
 class ChessState extends ChessPosition { // מגדיר את המחלקה ChessState ואת תחום האחריות שלה.
     constructor() { // מכין משחק חדש עם עמדה ראשונית ונתוני משחק נפרדים.
@@ -3191,7 +3186,6 @@ class ChessState extends ChessPosition { // מגדיר את המחלקה ChessSt
 
 /* חלק 4: שמירת עמדות ודפדוף בהיסטוריה בלי לשנות את המשחק הפעיל. */
 
-"use strict"; // מפעיל מצב קפדני בקובץ היסטוריית המהלכים.
 
 class MoveHistory { // מגדיר את המחלקה MoveHistory ואת תחום האחריות שלה.
     constructor(game) { // מקבל את מצב המשחק שממנו מתחילים לתעד.
@@ -3229,7 +3223,6 @@ class MoveHistory { // מגדיר את המחלקה MoveHistory ואת תחום 
 
 /* חלק 5: מדידת זמן, לולאת העדכון ושני שעוני השחקנים. */
 
-"use strict"; // מפעיל מצב קפדני בקובץ השעונים.
 
 class ChessClock { // מגדיר את המחלקה ChessClock ואת תחום האחריות שלה.
     constructor(seconds = 600, increment = 0) { // יוצר שעון נפרד למשחק, עם זמן ותוספת שנמדדים בשניות.
@@ -3281,7 +3274,6 @@ class ChessClock { // מגדיר את המחלקה ChessClock ואת תחום ה
 
 /* חלק 6: ציור, רכיבי HTML, חלון הכתרה וניווט נגיש במקלדת. */
 
-"use strict"; // מפעיל מצב קפדני בקובץ תצוגת המשחק.
 
 class ChessView { // מגדיר את המחלקה ChessView ואת תחום האחריות שלה.
     constructor(game, documentRoot) { // מקבל את מנהל המשחק ואת המסמך שבו יוצג הממשק.
@@ -3791,7 +3783,6 @@ class ChessView { // מגדיר את המחלקה ChessView ואת תחום הא
 
 /* חלק 7: מנהל המשחק מחבר בין הלוח, ההיסטוריה, השעון והתצוגה. */
 
-"use strict"; // מפעיל מצב קפדני בקובץ מנהל המשחק.
 
 class ChessGame { // מגדיר את המחלקה ChessGame ואת תחום האחריות שלה.
     constructor(documentRoot = null) { // יוצר משחק עצמאי, עם מסמך להצגה או ללא ממשק לצורך בדיקות.
@@ -3814,10 +3805,6 @@ class ChessGame { // מגדיר את המחלקה ChessGame ואת תחום הא
     isComputerTurn() { // בודק אם התור הנוכחי שייך למחשב.
         return this.gameMode === "computer" && this.aiSide === this.state.turn; // אמת רק במצב נגד מחשב וכשהצבע שלו בתור.
     } // מסיים בדיקת תור המחשב.
-
-    searchTimeLimit() { // מחזיר את זמן החשיבה שהמשתמש הגדיר במילישניות.
-        return this.aiTimeMs; // משתמש בזמן המדויק שנבחר במקום בטבלת רמות קושי קבועה.
-    } // מסיים החזרת זמן החשיבה שנבחר.
 
     workerSource() { // יוצר קוד Worker מקומי כדי לחשב בלי להקפיא את ממשק המשחק.
         return `"use strict"; // מפעיל מצב קפדני בעובד.
@@ -3946,7 +3933,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
 
     computerProgress(requestId, depth, nodes) { // מציג את התקדמות החיפוש בשני מספרים נפרדים.
         if (requestId !== this.aiRequestId || !this.isComputerTurn()) return; // מתעלם מעדכון ישן או מעדכון שאינו בתור המחשב.
-        this.state.hint = `המחשב חושב — עומק ${depth}, נבדקו ${nodes.toLocaleString("he-IL")} מצבים; תקציב עד ${(this.searchTimeLimit() / 1000).toFixed(2)} שניות.`; // מציג התקדמות ואת תקציב הזמן לרמת הקושי.
+        this.state.hint = `המחשב חושב — עומק ${depth}, נבדקו ${nodes.toLocaleString("he-IL")} מצבים; תקציב עד ${(this.aiTimeMs / 1000).toFixed(2)} שניות.`; // מציג התקדמות ואת תקציב הזמן לרמת הקושי.
         this.view.renderStatus(); // מעדכן רק את כרטיס המצב.
     } // מסיים עדכון התקדמות.
 
@@ -3975,14 +3962,14 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         } // מסיים בדיקת התאמת מהלך.
         this.commitMove(legalMove, "computer"); // מבצע את המהלך במנגנון המשחק הרגיל.
         if (this.state.gameOver) this.cancelComputerSearch(); // משחרר את העובד כשהמשחק הסתיים.
-        else if (this.aiWorker && !this.isComputerTurn()) this.aiWorker.postMessage(["ponder", requestId, this.state.clone(), new Map(this.state.positionCounts), ChessSearchEngine.MAX_DEPTH, this.searchTimeLimit()]); // מקצה להכנה המקדימה את תקציב הזמן של רמת הקושי הנבחרת.
+        else if (this.aiWorker && !this.isComputerTurn()) this.aiWorker.postMessage(["ponder", requestId, this.state.clone(), new Map(this.state.positionCounts), ChessSearchEngine.MAX_DEPTH, this.aiTimeMs]); // מקצה להכנה המקדימה את תקציב הזמן של רמת הקושי הנבחרת.
         if (!this.state.gameOver && !this.isComputerTurn()) { // מציג נתוני חיפוש אחרי תור המחשב.
             this.state.hint = `המחשב חיפש לעומק ${depth}, בדק ${nodes.toLocaleString("he-IL")} מצבים במשך ${(elapsedMs / 1000).toFixed(2)} שניות${ponderUsed ? `; המשך מחישוב מקדים בעומק ${preparedDepth}` : ""}.`; // מציג זמן, מספר מצבים והאם נעשה שימוש בחישוב המקדים.
             this.view.renderStatus(); // מרענן את הודעת המצב בלי לבנות את הלוח מחדש.
         } // מסיים הצגת נתוני החיפוש.
     } // מסיים קבלת מהלך מחשב.
 
-    runComputerFallback(requestId, position, positionCounts, maxDepth, timeLimitMs = this.searchTimeLimit()) { // מפעיל חיפוש חלופי עם אותו תקציב זמן שנבחר לרמת הקושי, כשהדפדפן אינו מאפשר עובד רקע.
+    runComputerFallback(requestId, position, positionCounts, maxDepth, timeLimitMs = this.aiTimeMs) { // מפעיל חיפוש חלופי עם אותו תקציב זמן שנבחר לרמת הקושי, כשהדפדפן אינו מאפשר עובד רקע.
         if (!this.view.window) { this.aiThinking = false; return; } // מפסיק אם אין חלון דפדפן.
         this.view.window.setTimeout(() => { // דוחה את החיפוש כדי שהדפדפן יצייר תחילה את הודעת החשיבה.
             if (requestId !== this.aiRequestId || !this.isComputerTurn()) return; // מתעלם מבקשה ישנה או מתור שכבר אינו שייך למחשב.
@@ -4013,7 +4000,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         this.state.hint = "המחשב מחשב את המהלך שלו…"; // מציג הודעת חשיבה.
         this.view.render(); // מציג את ההודעה לפני תחילת החיפוש.
         const maxDepth = ChessSearchEngine.MAX_DEPTH; // קורא את עומק החיפוש המרבי לפי הרמה.
-        const timeLimitMs = this.searchTimeLimit(); // קובע גם תקציב זמן לכל מהלך.
+        const timeLimitMs = this.aiTimeMs; // קובע גם תקציב זמן לכל מהלך.
         const position = this.state.clone(); // יוצר עותק מלא של העמדה הנוכחית.
         const positionCounts = new Map(this.state.positionCounts); // מעתיק את מונה החזרות של המשחק.
         const url = this.ensureAIWorkerUrl(); // מנסה ליצור כתובת לעובד הרקע.
@@ -4355,6 +4342,6 @@ if (typeof module !== "undefined" && module.exports) { // מאפשר להריץ 
         CASTLING_RIGHTS, // שמות זכויות ההצרחה.
     }; // מסיים את רשימת המחלקות המיוצאות.
 } // מסיים את הייצוא לבדיקות.
-</script> <!-- קוד המשחק מוטמע בקובץ העצמאי. --> <!-- טוען את מנהל המשחק ומפעיל אותו לאחר שכל המחלקות קיימות. --> <!-- טוען את קובץ הקוד JavaScript שמכיל את כל הלוגיקה של המשחק. -->
+</script>
   </body> <!-- סוגר את גוף הדף. -->
 <!-- סוגר את מסמך ה-HTML; זהו סוף הקובץ. --> </html>
