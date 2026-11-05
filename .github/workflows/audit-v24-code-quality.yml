@@ -22,7 +22,7 @@ jobs:
           node-version: 22
       - name: Extract the embedded JavaScript
         run: |
-          node -e 'const fs=require("node:fs"); const html=fs.readFileSync("dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html","utf8"); const match=html.match(/<script>([\\s\\S]*?)<\\/script>/i); if(!match) throw new Error("Embedded script not found"); fs.writeFileSync(process.env.RUNNER_TEMP+"/chess-v24.js",match[1]);'
+          node -e 'const fs=require("node:fs"); const html=fs.readFileSync("dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html","utf8"); const start=html.indexOf("<script>")+8; const end=html.indexOf("</script>",start); if(start<8||end<0) throw new Error("Embedded script not found"); fs.writeFileSync(process.env.RUNNER_TEMP+"/chess-v24.js",html.slice(start,end));'
       - name: Install ESLint
         run: npm install --no-save --package-lock=false eslint@9
       - name: Find unused and suspicious constructs
