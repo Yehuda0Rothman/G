@@ -181,6 +181,47 @@ test("הכאה דרך הילוכו מסירה את החייל הנכון", () =>
     assert.equal(position.board[2][3], "P", "החייל הלבן לא הגיע ל-d6"); // בודק שמשבצת d6 מכילה את החייל הלבן.
 }); // מסיים בדיקת הכאה דרך הילוכו.
 
+test("makeMove ו-unmakeMove משחזרים הכאה דרך הילוכו ואת מפתח Zobrist", () => { // בודק את מסלול החיפוש הזמני, ולא רק את עדכון הלוח הקבוע.
+    const position = parseFen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1"); // יוצר עמדה שבה הלבן יכול להכות את החייל השחור ב-d5 דרך d6.
+    const beforeBoard = position.board.map((row) => row.slice()); // שומר עותק של כל משבצות הלוח לפני המהלך.
+    const beforeTurn = position.turn; // שומר את הצד שהיה בתור.
+    const beforeEnPassant = { ...position.enPassant }; // שומר את יעד ההכאה דרך הילוכו.
+    const beforeHalfmove = position.halfmoveClock; // שומר את מונה חצאי-המהלכים.
+    const beforeFullmove = position.fullmoveNumber; // שומר את מספר המהלך המלא.
+    const beforeKey = position.positionKey(); // מחשב ושומר את מפתח Zobrist לפני המהלך.
+    const move = findMove(position, "e5d6"); // מאתר את ההכאה החוקית דרך הילוכו.
+    assert.ok(move && move.enPassant, "לא נוצר מהלך הכאה דרך הילוכו"); // מוודא שזה אכן מהלך EP.
+    const undo = position.makeMove(move); // מבצע את המהלך במסלול שבו משתמש מנוע החיפוש.
+    assert.equal(position.board[3][4], null, "החייל הלבן לא יצא מ-e5"); // מוודא שמשבצת המוצא התרוקנה.
+    assert.equal(position.board[3][3], null, "החייל השחור ב-d5 לא הוסר"); // מוודא שהחייל שנלכד הוסר ממשבצת סמוכה.
+    assert.equal(position.board[2][3], "P", "החייל הלבן לא הגיע ל-d6"); // מוודא שהחייל הגיע ליעד דרך-הילוכו.
+    assert.equal(position.halfmoveClock, 0, "מונה חצאי-המהלכים לא התאפס אחרי הכאה"); // הכאה חייבת לאפס את המונה.
+    assert.equal(position.enPassant, null, "יעד דרך-הילוכו נשאר פעיל אחרי המהלך"); // אפשרות EP קודמת פגה אחרי המהלך.
+    const expectedChild = parseFen("4k3/8/3P4/8/8/8/8/4K3 b - - 0 1"); // בונה את אותה עמדה צפויה באופן עצמאי מ-FEN.
+    assert.equal(position.positionKey(), expectedChild.positionKey(), "מפתח Zobrist לאחר EP אינו תואם לעמדה שנוצרה"); // בודק שמפתח הכלים, התור והזכויות עודכנו לפי הלוח.
+    position.unmakeMove(move, undo); // מבטל את המהלך הזמני ומחזיר את העמדה לשורש.
+    assert.deepEqual(position.board, beforeBoard, "הלוח לא שוחזר במלואו אחרי unmakeMove"); // דורש שכל כלי יחזור למשבצת המקורית.
+    assert.equal(position.turn, beforeTurn, "התור לא שוחזר"); // בודק את הצד שבתור.
+    assert.deepEqual(position.enPassant, beforeEnPassant, "יעד דרך-הילוכו לא שוחזר"); // בודק שחזור מידע זמני.
+    assert.equal(position.halfmoveClock, beforeHalfmove, "מונה חצאי-המהלכים לא שוחזר"); // בודק שחזור מונה.
+    assert.equal(position.fullmoveNumber, beforeFullmove, "מספר המהלך המלא לא שוחזר"); // בודק שחזור מונה מהלכים.
+    assert.equal(position.positionKey(), beforeKey, "מפתח Zobrist לא חזר בדיוק לערך המקורי"); // מוודא שהמפתח שוחזר ללא סטייה.
+}); // מסיים בדיקת שחזור מלא של הכאה דרך הילוכו.
+
+test("Quiescence מבחין בין מט לפט ואינו מחזיר ציון stand-pat במט", () => { // מוודא שחיפוש השקט מזהה נכון את שני מקרי הסיום.
+    const engine = new api.ChessSearchEngine(1); // יוצר מנוע בדיקה קטן ללא מגבלת זמן.
+    const checkmate = parseFen("rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 2"); // טוען את עמדת המט לאחר Fool's Mate.
+    assert.equal(checkmate.isInCheck("w"), true, "עמדת המט אינה מסומנת כשח"); // מוודא שהמלך באמת בשח.
+    assert.equal(checkmate.generateAllLegalMoves().length, 0, "לעמדה שאמורה להיות מט יש מהלך חוקי"); // מוודא שאין התחמקות.
+    const mateScore = engine.quiescence(checkmate, -api.ChessSearchEngine.INF, api.ChessSearchEngine.INF, 0, 1); // מריץ Quiescence ישירות על עמדת המט.
+    assert.equal(mateScore, -api.ChessSearchEngine.MATE, "Quiescence לא החזיר ציון מט כאשר המלך בשח ואין התחמקות"); // דורש החזרת ציון מט ולא הערכה סטטית.
+    const stalemate = parseFen("7k/5K2/6Q1/8/8/8/R7/8 b - - 0 1"); // טוען את עמדת הפט שנבדקה גם במשחק המלא.
+    assert.equal(stalemate.isInCheck("b"), false, "עמדת הפט מסומנת בטעות כשח"); // מוודא שהמלך אינו מאוים.
+    assert.equal(stalemate.generateAllLegalMoves().length, 0, "לעמדת הפט יש מהלך חוקי"); // מוודא שאין מהלך, אך אין שח.
+    const stalemateScore = engine.quiescence(stalemate, -api.ChessSearchEngine.INF, api.ChessSearchEngine.INF, 0, 1); // מריץ Quiescence על עמדת פט.
+    assert.equal(stalemateScore, 0, "Quiescence לא החזיר תיקו בעמדת פט"); // פט חייב להחזיר אפס ולא beta או stand-pat.
+}); // מסיים בדיקות Quiescence למט ולפט.
+
 test("הכאה דרך הילוכו אסורה אם היא חושפת את המלך לשח", () => { // בודק מקרה קצה שבו ההכאה פותחת קו צריח אל המלך.
     const position = parseFen("k7/8/8/4KPpr/8/8/8/8 w - g6 0 1"); // מציב מלך לבן, חיילים וצריח שחוסם את קו האיום.
     assert.equal(findMove(position, "f5g6"), undefined, "התקבלה הכאה דרך הילוכו שחושפת את המלך לשח"); // דורש שהמהלך הבלתי חוקי יוסר.
