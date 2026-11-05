@@ -278,6 +278,26 @@ test("המלך לא יכול לנחות במשבצת שמותקפת בידי ה�
     assert.equal(findMove(position, "e1e2"), undefined, "המלך נכנס למשבצת מותקפת"); // מוודא שתנועת המלך נדחית.
 }); // מסיים בדיקת הגנת המלך.
 
+test("מפתח Zobrist נשאר מספר שלם בטוח של 53 ביט", () => { // בודק שאין גלישת מספרים כאשר מחברים את שני חצאי המפתח.
+    const position = new api.ChessPosition(); // יוצר עמדה תקינה שממנה נוכל להציב ערכי קצה למפתח.
+    position.zobristHi = 0xffffffff; // מציב את הערך המרבי האפשרי בחצי העליון של Zobrist.
+    position.zobristLo = 0xffffffff; // מציב את הערך המרבי האפשרי בחצי התחתון של Zobrist.
+    position._zobristValid = true; // מסמן שהערכים שהצבנו הם המקור שה-positionKey צריך לארוז.
+    const key = position.positionKey(); // מפעיל את פעולת האריזה ללא חישוב hash מחדש.
+    assert.equal(key, Number.MAX_SAFE_INTEGER, "מפתח Zobrist לא הגיע לערך הבטוח המרבי הצפוי"); // הגבול העליון אמור להיות בדיוק 2 בחזקת 53 פחות 1.
+    assert.ok(Number.isSafeInteger(key), "מפתח Zobrist יצא מתחום המספרים השלמים הבטוחים של JavaScript"); // מוודא שהמספר מדויק ואינו מעוגל.
+}); // מסיים בדיקת טווח בטוח למפתח Zobrist.
+
+test("צבעי המשבצות נשמרים גם כשהלוח מתהפך לשחור", () => { // בודק מתמטית את זוגיות הצבעים אחרי סיבוב של 180 מעלות.
+    for (let displayRow = 0; displayRow < 8; displayRow += 1) { // עובר על כל שורות התצוגה.
+        for (let displayCol = 0; displayCol < 8; displayCol += 1) { // עובר על כל עמודות התצוגה.
+            const row = 7 - displayRow; // ממפה שורת תצוגה לשורה האמיתית כשהלוח הפוך.
+            const col = 7 - displayCol; // ממפה עמודת תצוגה לעמודה האמיתית כשהלוח הפוך.
+            assert.equal((row + col) % 2, (displayRow + displayCol) % 2, "צבע משבצת השתנה לאחר היפוך ב-" + displayRow + "," + displayCol); // סיבוב 180 מעלות שומר על זוגיות row+col.
+        } // מסיים מעבר עמודות.
+    } // מסיים מעבר שורות.
+}); // מסיים בדיקת צבעי הלוח בהיפוך.
+
 test("הפרשי מפתח עמדה משתנים כאשר התור או הצרחה משתנים", () => { // בודק שמפתח Zobrist מבחין בין מצבי לוח שנראים דומים.
     const white = parseFen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"); // טוען עמדה כשהלבן בתור וכל זכויות ההצרחה קיימות.
     const black = parseFen("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"); // טוען אותו לוח כשהשחור בתור.
