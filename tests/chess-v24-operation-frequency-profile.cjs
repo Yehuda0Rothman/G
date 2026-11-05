@@ -120,6 +120,7 @@ const positions = [ // בוחר כמה סוגי עמדות כדי שהמסקנה
 
 const DEPTH = 5; // משתמש באותו עומק לכל העמדות כדי שמספר הקריאות יהיה בר-השוואה.
 const aggregate = new Map(); // אוסף את כל הקריאות מכל העמדות לצורך דירוג כללי.
+let totalNodes = 0; // צובר את מספר הצמתים של כל ריצות החיפוש.
 
 for (const info of positions) { // מריץ מדידה נפרדת לכל עמדה.
     const baselineApi = loadEngine("v24-profile-baseline-" + info.name); // טוען מנוע נקי שאינו עטוף במוני ספירה.
@@ -146,11 +147,12 @@ for (const info of positions) { // מריץ מדידה נפרדת לכל עמד�
 
     const legal = position.generateAllLegalMoves().some((candidate) => moveName(api, candidate) === moveName(api, move)); // בודק שהמהלך שנבחר חוקי בעמדה המקורית.
     assert.ok(legal, info.name + ": המנוע החזיר מהלך שאינו חוקי"); // עוצר אם המהלך אינו חוקי.
+    totalNodes += nodes; // מוסיף את צומתי החיפוש של העמדה לסכום הכולל.
     const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]); // ממיין את הפעולות לפי מספר הפעמים שבוצעו.
     for (const [key, value] of counts) addCount(aggregate, key, value); // מוסיף את הספירות של העמדה לסיכום הכללי.
     console.log("PROFILE_POSITION " + JSON.stringify({ position: info.name, depth: completedDepth, nodes, move: moveName(api, move), score, baselineElapsedMs: Number(baselineElapsedMs.toFixed(2)), measuredElapsedMs: Number(measuredElapsedMs.toFixed(2)), topOperations: ranked.slice(0, 15).map(([operation, calls]) => ({ operation, calls })) })); // מדפיס את 15 הפעולות התכופות ביותר בעמדה זו.
 } // מסיים מדידה לכל העמדות.
 
 const overall = [...aggregate.entries()].sort((a, b) => b[1] - a[1]); // מדרג את הפעולות לפי סך הקריאות בכל העמדות.
-console.log("PROFILE_TOTAL " + JSON.stringify({ positions: positions.length, depth: DEPTH, totalNodes: positions.reduce((sum, info) => sum, 0), topOperations: overall.slice(0, 30).map(([operation, calls]) => ({ operation, calls })) })); // מדפיס את 30 הפעולות התכופות ביותר בסך הכול.
+console.log("PROFILE_TOTAL " + JSON.stringify({ positions: positions.length, depth: DEPTH, totalNodes, topOperations: overall.slice(0, 30).map(([operation, calls]) => ({ operation, calls })) })); // מדפיס את 30 הפעולות התכופות ביותר בסך הכול.
 console.log("PROFILE_OK: כל הריצות השלימו עומק זהה, החזירו מהלך חוקי, והפיקו אותם צמתים, ציונים ומהלכים כמו ריצת הבסיס."); // מאשר שהמדידה לא שינתה את תוצאת החיפוש.
