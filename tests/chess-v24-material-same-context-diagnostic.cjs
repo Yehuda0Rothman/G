@@ -8,7 +8,7 @@ const path = require("node:path"); // בונה נתיב לקובץ.
 const vm = require("node:vm"); // טוען את קוד המשחק בסביבת JavaScript מבודדת.
 const { performance } = require("node:perf_hooks"); // מודד זמנים ברזולוציה גבוהה.
 
-const html = fs.readFileSync(path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V24-WITHOUT-PONDER.html"), "utf8"); // קורא את גרסת V24 הנוכחית.
+const html = fs.readFileSync(path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V24-WITH-PONDER.html"), "utf8"); // קורא את גרסת V24 הנוכחית.
 const match = html.match(/<script>([\s\S]*?)<\/script>/i); // שולף את JavaScript שמוטמע בקובץ.
 assert.ok(match, "לא נמצא קוד JavaScript במשחק"); // עוצר אם קובץ המשחק אינו תקין.
 const gameModule = { exports: {} }; // יוצר אובייקט ייצוא למחלקות המשחק.
