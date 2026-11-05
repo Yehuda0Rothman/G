@@ -46,7 +46,7 @@ function passCachedSlidingColor(sourceText) { // בודק העברת צבע שכ
     result = replaceEvery(
         result,
         'const color = ChessPiece.color(board[row][col]); // מגלה את צבע הכלי שנמצא במשבצת המוצא.',
-        'const color = movingColor || ChessPiece.color(board[row][col]); // משתמש בצבע שהתקבל מהקורא, או מחשב אותו כשקוראים למתודה ללא צבע.',
+        'const color = movingColor; // משתמש בצבע שכבר חושב ב-generatePseudoMoves; כל הקריאות הפנימיות מעבירות אותו במפורש.',
         "cached-sliding-color body"
     );
     result = replaceEvery(result,
