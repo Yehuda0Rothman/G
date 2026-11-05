@@ -67,12 +67,44 @@ function passCachedSlidingColor(sourceText) { // בודק העברת צבע שכ
     return result; // מחזיר את העותק שבו צבע הכלי מועבר במקום להיקרא מחדש.
 } // מסיים וריאציית העברת צבע.
 
-const variants = [ // משווה בסיס ושתי אופטימיזציות בנפרד ואת שילובן.
+function inlineTargetDecode(sourceText) { // בודק פענוח ישיר של צבע וסוג הכלי ביעד במקום קריאות color/type.
+    let result = replaceEvery(sourceText,
+        'if (ChessPiece.color(target) !== color) {',
+        'if ((target.charCodeAt(0) < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) {',
+        "target decode sliding"
+    );
+    result = replaceEvery(result,
+        'if (target && ChessPiece.color(target) !== color) {',
+        'if (target && (target.charCodeAt(0) < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) {',
+        "target decode pawn"
+    );
+    result = replaceEvery(result,
+        'if ((!target || ChessPiece.color(target) !== color) && (!tacticalOnly || Boolean(target))) {',
+        'if ((!target || (target.charCodeAt(0) < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) && (!tacticalOnly || Boolean(target))) {',
+        "target decode leaper"
+    );
+    result = replaceEvery(result,
+        '                    if (adjacent && ChessPiece.type(adjacent) === PIECE_TYPES.PAWN && ChessPiece.color(adjacent) !== color) { // מוודא שהכלי הסמוך אכן חייל של היריב.',
+        '                    const adjacentCode = adjacent ? adjacent.charCodeAt(0) : 0; // קורא את קוד התו פעם אחת, ורק אם יש כלי סמוך.\\n                    if (adjacent && ChessPiece.TYPE_BY_CODE[adjacentCode] === PIECE_TYPES.PAWN && (adjacentCode < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) { // בודק סוג וצבע דרך קוד התו בלי שתי קריאות מתודה.',
+        "target decode en passant"
+    );
+    return result; // מחזיר גרסה שבה בדיקות היעד מפענחות את התו ישירות.
+} // מסיים פענוח ישיר של כלי יעד.
+
+function inlineMoveOrderType(sourceText) { // בודק פענוח סוגי כלים ישירות בדירוג הכאות.
+    return replaceEvery(sourceText,
+        '        if (victim) score += 12000 + ChessSearchEngine.VALUES[ChessPiece.type(victim)] * 10 - ChessSearchEngine.VALUES[ChessPiece.type(attacker)]; // אם יש כלי שנלכד, מעניק בונוס גדול ומעדיף ללכוד כלי יקר בעזרת כלי זול; זהו סדר הכאות מסוג MVV-LVA.',
+        '        if (victim) { // אם יש הכאה, מפענח את שני סוגי הכלים פעם אחת.\\n            const victimType = ChessPiece.TYPE_BY_CODE[victim.charCodeAt(0)] || victim.toLowerCase(); // מזהה את סוג הכלי שנלכד בלי קריאה למתודת type.\\n            const attackerType = ChessPiece.TYPE_BY_CODE[attacker.charCodeAt(0)] || attacker.toLowerCase(); // מזהה את סוג הכלי המכה בלי קריאה למתודת type.\\n            score += 12000 + ChessSearchEngine.VALUES[victimType] * 10 - ChessSearchEngine.VALUES[attackerType]; // שומר בדיוק את נוסחת MVV-LVA המקורית.\\n        } // מסיים ניקוד הכאה לאחר פענוח סוגי הכלים.',
+        "move order type decode"
+    );
+} // מסיים פענוח ישיר בדירוג הכאות.
+
+const variants = [ // משווה פענוח יעדים ופענוח דירוג הכאות בנפרד, ואז את שילובם.
     { name: "מקור-נוכחי", transform: (value) => value }, // מריץ את קובץ המשחק ללא שינוי כקו בסיס.
-    { name: "פענוח-צבע-וסוג-ביחד", transform: inlinePieceDecode }, // מבטל שתי קריאות מתודה ומחשב את שני הנתונים מקריאת תו אחת.
-    { name: "העברת-צבע-לסריקה", transform: passCachedSlidingColor }, // מעביר לצריחים/רצים/מלכות צבע שכבר חושב.
-    { name: "שילוב-שני-השינויים", transform: (value) => passCachedSlidingColor(inlinePieceDecode(value)) }, // בודק אם שני השינויים משלימים זה את זה.
-]; // מסיים את הווריאציות.
+    { name: "פענוח-יעדי-כלים-ישיר", transform: inlineTargetDecode }, // מחליף קריאות צבע/סוג של כלי יעד בפענוח קוד תו.
+    { name: "פענוח-סוגים-בדירוג-הכאות", transform: inlineMoveOrderType }, // מפענח את סוג הכלי התוקף והנתקף פעם אחת בכל ניקוד הכאה.
+    { name: "שילוב-פענוח-חם", transform: (value) => inlineMoveOrderType(passCachedSlidingColor(inlinePieceDecode(inlineTargetDecode(value)))) }, // בודק שילוב של פענוח ישיר בכל האזורים שנמצאו חמים.
+
 
 const positions = [ // משתמש באותן ארבע עמדות כדי להשוות לכל התוצאות הקודמות.
     { name: "פתיחה", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" }, // בודק פתיחה רגילה.
