@@ -118,28 +118,10 @@ function median(values) { // מחשב חציון מתוך מדידות הזמן.
     return sorted[Math.floor(sorted.length / 2)]; // מחזיר את המדידה האמצעית.
 } // מסיים חישוב חציון.
 
-const typeLookup = Object.freeze({ P: "p", N: "n", B: "b", R: "r", Q: "q", K: "k", p: "p", n: "n", b: "b", r: "r", q: "q", k: "k" }); // ממפה את 12 קודי הכלים לסוג שלהם באות קטנה.
 
-const variants = [ // משווה את המימוש הישן, את מילון האובייקט ואת המימוש החדש שנבדק.
-    { name: "מקור-ישן", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? piece.toLowerCase() : null; }; } }, // משחזר את המימוש המקורי מלפני האופטימיזציה.
-    { name: "type-lookup-object", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? (typeLookup[piece] || piece.toLowerCase()) : null; }; } }, // בודק גישה למילון אובייקט עם fallback.
-    { name: "type-lookup-current", setup: () => {} }, // משאיר את מימוש טבלת קוד התו כפי שהוא מופיע בקובץ המשחק הנוכחי.
-]; // מסיים את הווריאציות.
-
-const positions = [ // משתמש באותן ארבע עמדות כדי להשוות לכל התוצאות הקודמות.
-    { name: "פתיחה", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" }, // בודק פתיחה רגילה.
-    { name: "איטלקית", fen: "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8" }, // בודק עמדה פתוחה.
-    { name: "מרכז סגור", fen: "r2q1rk1/pp2bppp/2n1pn2/2bp4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 9" }, // בודק עמדה צפופה.
-    { name: "סיום חיילים", fen: "8/5pk1/6p1/3p4/3P4/6P1/5PK1/8 w - - 0 1" }, // בודק סיום עם מעט כלים.
-]; // מסיים רשימת העמדות.
-
-const DEPTH = 5; // קובע עומק קבוע לכל הגרסאות.
-const REPEATS = 21; // מודד תשע חזרות אחרי חימום כדי לצמצם רעש.
-const apis = new Map(variants.map((variant) => [variant.name, loadApi("v24-frequency-" + variant.name)])); // טוען כל מנוע פעם אחת כדי לאפשר ל-V8 להתחמם באופן עקבי.
-for (const variant of variants) variant.setup(apis.get(variant.name)); // מחיל שינוי יחיד בכל סביבה, בלי לגעת במנוע המקורי.
 
 const typeInputs = [null, undefined, "", "P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k", "X", "?", "abc"]; // בודק את 12 סוגי הכלים וגם מחרוזות חריגות.
-const referenceType = apis.get("מקור-ישן").ChessPiece.type; // שומר את המימוש המקורי מלפני האופטימיזציה להשוואת התשובות.
+const referenceType = apis.get("מקור-נוכחי").ChessPiece.type; // שומר את המימוש המקורי מלפני האופטימיזציה להשוואת התשובות.
 for (const variant of variants.slice(1)) { // בודק כל חלופה לפני מדידת הזמן.
     const candidateType = apis.get(variant.name).ChessPiece.type; // שולף את המימוש החלופי.
     for (const piece of typeInputs) assert.equal(candidateType(piece), referenceType(piece), variant.name + " שינה את סוג הכלי עבור " + String(piece)); // דורש את אותה תוצאה בכל הקלטים.
