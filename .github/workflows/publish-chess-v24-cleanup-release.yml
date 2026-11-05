@@ -21,8 +21,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          RUN_ID=42110331708
-          VERIFIED_HEAD_SHA=eca6eb78d4412072c742b70799169a3767ad9d32
+          RUN_ID=42113960204
+          VERIFIED_HEAD_SHA=599577d28ac787ea6cc57084b392776785e7aee8
           STATUS=$(gh run view "$RUN_ID" --json status --jq '.status')
           CONCLUSION=$(gh run view "$RUN_ID" --json conclusion --jq '.conclusion')
           HEAD_SHA=$(gh run view "$RUN_ID" --json headSha --jq '.headSha')
