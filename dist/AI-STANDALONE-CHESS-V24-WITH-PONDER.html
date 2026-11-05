@@ -2476,34 +2476,30 @@ zobristLo: this.zobristLo, // הסבר: שומר את החצי התחתון של
      * בודק מצבים בסיסיים שבהם אין שום אפשרות להגיע למט:
      * מלך מול מלך, מלך ורץ/פרש מול מלך, או מלכים ורצים בלבד, כשכל הרצים נעים על אותו צבע משבצות.
      */
-    isInsufficientMaterial() { // בודק חוסר חומר ללא הקצאת מערכים, אובייקטים או Set בכל צומת חיפוש.
-        let count = 0; // מספר הכלים שאינם מלכים.
-        let loneType = null; // סוג הכלי היחיד אם נשאר בדיוק אחד.
-        let allBishops = true; // האם כל הכלים שאינם מלכים הם רצים.
-        let bishopColorMask = 0; // ביט לכל צבע משבצת שעליו עומד רץ.
-        for (let row = 0; row < BOARD_SIZE; row += 1) { // סורק את שמונה שורות הלוח.
-            const boardRow = this.board[row]; // שומר הפניה לשורה לצמצום גישות חוזרות.
-            for (let col = 0; col < BOARD_SIZE; col += 1) { // סורק את שמונה העמודות.
+    isInsufficientMaterial() { // בודק תיקו מחוסר חומר; מפסיק מיד כשנמצא כלי שמוכיח שיש די חומר.
+        let loneKnight = false; // זוכר אם נמצא פרש יחיד; פרש נוסף כבר שולל את מצב חוסר החומר.
+        let bishopColorMask = 0; // שומר בביטים את צבעי המשבצות שעליהן נמצאו רצים.
+        for (let row = 0; row < BOARD_SIZE; row += 1) { // סורק את הלוח עד שאפשר לקבוע את התוצאה.
+            const boardRow = this.board[row]; // שומר הפניה לשורה כדי לצמצם גישות חוזרות.
+            for (let col = 0; col < BOARD_SIZE; col += 1) { // עובר על המשבצות בשורה.
                 const piece = boardRow[col]; // קורא את הכלי במשבצת.
-                if (!piece) continue; // מתעלם ממשבצת ריקה.
-                const type = ChessPiece.type(piece); // מחשב את סוג הכלי פעם אחת בלבד.
-                if (type === PIECE_TYPES.KING) continue; // מלכים אינם נחשבים לצורך בדיקת חוסר חומר.
-                count += 1; // מגדיל את מספר הכלים שאינם מלכים.
-                if (count === 1) { // שומר את סוג הכלי היחיד עד שנמצא כלי נוסף.
-                    loneType = type; // זוכר אם הכלי היחיד הוא רץ, פרש או סוג אחר.
-                    allBishops = type === PIECE_TYPES.BISHOP; // רק רץ יחיד יכול להמשיך למקרה של רצים בלבד.
-                    if (allBishops) bishopColorMask = 1 << ((row + col) & 1); // שומר את צבע המשבצת של הרץ הראשון.
-                    continue; // ממשיך לסריקה כדי לוודא שאין כלי נוסף.
-                } // מסיים שמירת פרטי הכלי הראשון שאינו מלך; הסריקה נמשכת כדי לוודא אם נשאר כלי נוסף.
-                if (!allBishops || type !== PIECE_TYPES.BISHOP) return false; // שני כלים ומעלה עם כלי שאינו רץ אינם מקרה חוסר חומר מוכר כאן.
-                const colorBit = 1 << ((row + col) & 1); // מחשב את צבע המשבצת של הרץ הנוכחי.
-                if (!(bishopColorMask & colorBit)) return false; // רצים על שני צבעי משבצות אינם מקרה חוסר חומר מוכר.
-            } // מסיים בדיקה של כל העמודות בשורה הנוכחית.
-        } // מסיים סריקה של כל שורות הלוח לאחר שנבדקו הכלים שאינם מלכים.
-        if (count === 0) return true; // מלך מול מלך.
-        if (count === 1) return loneType === PIECE_TYPES.BISHOP || loneType === PIECE_TYPES.KNIGHT; // מלך מול מלך ורץ או פרש.
-        return allBishops; // שני רצים או יותר נחשבים כאן לחוסר חומר רק אם כולם על אותו צבע משבצות.
-    } // מסיים בדיקת חוסר חומר; במצבים רגילים היציאה מתבצעת כבר במשבצת הכלי הראשונה.
+                if (!piece) continue; // מדלג על משבצת ריקה.
+                const type = ChessPiece.type(piece); // מזהה את סוג הכלי פעם אחת.
+                if (type === PIECE_TYPES.KING) continue; // מלכים אינם משנים את בדיקת החומר.
+                if (type !== PIECE_TYPES.BISHOP && type !== PIECE_TYPES.KNIGHT) return false; // חייל, צריח או מלכה מוכיחים שיש חומר מספיק; אין צורך לסרוק את יתר הלוח.
+                if (type === PIECE_TYPES.KNIGHT) { // מטפל בפרש.
+                    if (loneKnight || bishopColorMask) return false; // פרש נוסף או רץ לצד פרש שוללים חוסר חומר.
+                    loneKnight = true; // שומר שהפרש היחיד נמצא עד כה.
+                    continue; // ממשיך רק כדי לוודא שלא קיים כלי נוסף.
+                } // מסיים טיפול בפרש.
+                if (loneKnight) return false; // רץ לצד פרש אינו מקרה חוסר חומר בסיסי.
+                const colorBit = 1 << ((row + col) & 1); // מחשב את צבע המשבצת של הרץ.
+                if (bishopColorMask && !(bishopColorMask & colorBit)) return false; // רצים על שני צבעי משבצות יכולים לשתף פעולה למט.
+                bishopColorMask |= colorBit; // שומר את צבע המשבצת של הרץ.
+            } // מסיים סריקת העמודות בשורה הנוכחית.
+        } // מסיים את סריקת הלוח.
+        return true; // מלכים בלבד, פרש יחיד, רץ יחיד או רצים על אותו צבע אינם יכולים לכפות מט.
+    } // מסיים בדיקת חוסר חומר עם יציאה מוקדמת. // מסיים בדיקת חוסר חומר; במצבים רגילים היציאה מתבצעת כבר במשבצת הכלי הראשונה.
 
     /** בודק חוסר חומר למט עבור צד מסוים; אינו פותר כל עמדה מתה שנובעת ממיקום הכלים. */
     hasNoMatingMaterial(color) { // בודק אם סוגי הכלים מוכיחים שהצד הנתון אינו יכול לתת מט.
