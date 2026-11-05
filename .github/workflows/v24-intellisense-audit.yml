@@ -34,22 +34,23 @@ jobs:
           if (start < 0 || end < 0) throw new Error('Could not find the inline script.');
           const js = html.slice(start + openTag.length, end);
           fs.writeFileSync('/tmp/v24-intellisense-audit.js', js);
+          fs.writeFileSync('/tmp/v24-intellisense-audit.ts', js);
           fs.mkdirSync('/tmp/v24-empty-types', { recursive: true });
           const tsc = require.resolve('typescript/bin/tsc');
           const profiles = [
-            { name: 'editor-like (checkJs)', extra: [] },
-            { name: 'strict browser (checkJs + strict + no ambient @types)', extra: ['--strict', '--typeRoots', '/tmp/v24-empty-types'] }
+            { name: 'JavaScript checkJs', file: '/tmp/v24-intellisense-audit.js', extra: [] },
+            { name: 'JavaScript strict checkJs', file: '/tmp/v24-intellisense-audit.js', extra: ['--strict', '--typeRoots', '/tmp/v24-empty-types'] },
+            { name: 'TypeScript strict interpretation', file: '/tmp/v24-intellisense-audit.ts', extra: ['--strict', '--typeRoots', '/tmp/v24-empty-types'] }
           ];
           console.log('=== V24 TypeScript / IntelliSense audit ===');
           console.log('TypeScript version:', require('typescript').version);
           console.log('JavaScript lines checked:', js.split('\n').length);
           for (const profile of profiles) {
             const args = [
-              tsc, '--allowJs', '--checkJs', '--noEmit',
-              '--target', 'ES2022', '--module', 'none',
+              tsc, '--noEmit', '--target', 'ES2022', '--module', 'none',
               '--lib', 'ES2022,DOM', '--skipLibCheck', '--pretty', 'false',
-              ...profile.extra,
-              '/tmp/v24-intellisense-audit.js'
+              ...(profile.file.endsWith('.js') ? ['--allowJs', '--checkJs'] : []),
+              ...profile.extra, profile.file
             ];
             const run = spawnSync(process.execPath, args, { encoding: 'utf8' });
             const output = (run.stdout || '') + (run.stderr || '');
@@ -62,7 +63,8 @@ jobs:
             console.log('--- Profile:', profile.name, '---');
             console.log('Total diagnostics:', diagnostics.length);
             console.log('Counts by TS code:', JSON.stringify(counts));
-            console.log(diagnostics.join('\n') || 'No diagnostics.');
+            console.log('Key diagnostics:', diagnostics.filter(line => /module|document|fifty|repetition|kingCache/.test(line)).join('\n') || 'None in selected categories.');
+            console.log('First 25 diagnostics:', diagnostics.slice(0, 25).join('\n'));
             if (run.error) throw run.error;
           }
           NODE
