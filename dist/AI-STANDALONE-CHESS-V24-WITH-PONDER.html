@@ -3835,15 +3835,13 @@ let ponderBranches = new Map(); // שומר תוצאת חיפוש נפרדת ל�
 let ponderGeneration = 0; // מאפשר לבטל הכנה קודמת מיד כשמתקבל מהלך אמיתי או מתחיל חישוב חדש.
 
 /*
- * הכנה מקדימה עובדת תחת שלושה גבולות:
- * 1. מהלכים טקטיים (הכאות והכתרות) נבדקים קודם, כי הם תגובות אנושיות נפוצות ומשמעותיות.
- * 2. כל הענפים חולקים מועד סיום אחד; עומס של עמדה מסועפת לא יכול לחרוג מתקציב ההכנה כולו.
- * 3. לכל ענף Map פרטי ומטמון מוגבל; היסטוריית החזרות מבודדת בלי להעתיק אותה פעמיים.
+ * Ponder ממשיך כל עוד היריב חושב, ומפסיק רק כשמגיעה בקשת חיפוש חדשה או שהעובד נסגר.
+ * כל תגובה מקבלת מקטע של עד 85 מילישניות בכל סבב; כך נשמרת תגובתיות בלי לוותר על זמן החישוב.
+ * לכל ענף מנוע ומטמון מוגבלים משלו, וההעמקה ממשיכה מהעומק האחרון שהושלם.
  */
-async function preparePonder(requestId, positionData, positionCounts, maxDepth, totalBudgetMs) { // מנתח מראש את תגובות המחשב למהלכים חוקיים של האדם.
+async function preparePonder(requestId, positionData, positionCounts, maxDepth) { // מנתח מראש את תגובות המחשב למהלכים חוקיים של האדם.
     const generation = ++ponderGeneration; // מזהה את ההכנה כדי שאפשר יהיה לבטל אותה ברגע שמגיע מהלך אמיתי.
     ponderBranches.clear(); // מוחק ענפים ישנים שאינם שייכים לעמדה הנוכחית.
-    if (totalBudgetMs < 50) return; // מתחת ל-50 מילישניות אין זמן אפילו לחיפוש ענף שימושי; מדלג על יצירת רשימות המהלכים וחוסך עבודה מיותרת.
     const position = new ChessPosition(positionData); // יוצר עמדה עצמאית שאותה נזיז ונחזיר בין הענפים.
     const humanMoves = position.generateAllLegalMoves(); // יוצר פעם אחת את כל המהלכים האפשריים של האדם.
 
@@ -3863,44 +3861,53 @@ async function preparePonder(requestId, positionData, positionCounts, maxDepth, 
     rankedMoves.sort((a, b) => b.score - a.score); // ממיין מהחשוב לפחות חשוב; מיון JavaScript שומר סדר בשוויון.
     for (let i = 0; i < rankedMoves.length; i += 1) humanMoves[i] = rankedMoves[i].move; // מעדכן את רשימת המהלכים בלי ליצור מערך שני של מהלכים.
 
-    const deadline = performance.now() + Math.max(0, totalBudgetMs); // קובע תקציב זמן משותף לכל הענפים.
-    const branchPathCounts = new Map(positionCounts); // מעתיק את היסטוריית החזרות פעם אחת, ומשתמש בה מחדש בכל ענף.
-    for (let index = 0; index < humanMoves.length; index += 1) { // עובר על המהלכים לפי סדר העדיפות.
-        if (generation !== ponderGeneration) return; // מפסיק אם כבר התקבל מהלך חדש.
-        const remainingMs = deadline - performance.now(); // מחשב את הזמן שנותר להכנה.
-        if (remainingMs < 15) break; // לא פותח ענף חדש אם אין זמן לחיפוש שימושי.
-        const remainingBranches = humanMoves.length - index; // סופר את הענפים שעדיין לא נבדקו.
-        const branchBudget = Math.max(15, Math.min(85, Math.floor(remainingMs / Math.max(1, remainingBranches)))); // מחלק את הזמן שנותר, עד 85 מילישניות לענף.
-
-        const humanMove = humanMoves[index]; // שולף את המהלך הבא.
-        const undo = position.makeMove(humanMove); // מזיז את אותו לוח במקום להקצות עותק חדש לכל ענף.
-        const repetitionKey = position.positionKey(); // מזהה את העמדה שנוצרה אחרי מהלך האדם.
-        const previousCount = branchPathCounts.get(repetitionKey) || 0; // שומר את מספר ההופעות הקודם כדי לשחזר אותו.
-        branchPathCounts.set(repetitionKey, previousCount + 1); // מוסיף את העמדה להיסטוריית החזרות של הענף.
-        let engine = null; // ישמור מנוע רק אם נותרו מהלכים חוקיים למחשב.
-        let branchKey = null; // ישמור מפתח למטמון של הענף.
-        try { // מבטיח שחזור לוח והיסטוריה גם אם חיפוש ענף נכשל.
-            const childMoves = position.generateAllLegalMoves(); // יוצר את תגובות המחשב פעם אחת, ומשתמש בהן גם לבדיקת סיום.
-            if (childMoves.length) { // מדלג על עמדה שבה המשחק כבר הסתיים במט או בפט.
-                engine = new ChessSearchEngine(maxDepth, branchPathCounts, branchBudget, PONDER_TABLE_LIMIT, true); // יוצר מנוע עם מטמון מוגבל שמשתף את מפת החזרות.
-                branchKey = ChessSearchEngine.transpositionKey(position); // מזהה את הענף בלי ליצור מנוע עזר.
-                engine.protectedTableKey = branchKey; // מגן על רשומת השורש מפני פינוי כשהמטמון הקטן מתמלא.
-                engine.search(position, null, childMoves); // ממחזר את רשימת המהלכים שכבר נוצרה ומונע יצירה כפולה.
-            } // מסיים חיפוש רק בענף שיש בו תגובה חוקית.
-        } finally { // משחזר את שני המשאבים שהשתנו בענף.
-            if (previousCount) branchPathCounts.set(repetitionKey, previousCount); else branchPathCounts.delete(repetitionKey); // מחזיר את מונה החזרות למצבו לפני הענף.
-            position.unmakeMove(humanMove, undo); // מחזיר את הלוח לעמדת האדם המקורית.
-        } // מסיים שחזור הענף.
-        if (generation !== ponderGeneration) return; // לא שומר תוצאה אם ההכנה בוטלה.
-        if (engine && engine.completedDepth > 0) ponderBranches.set(branchKey, { table: engine.table, bestMove: engine.bestMove, bestScore: engine.bestScore, completedDepth: engine.completedDepth }); // שומר רק ענף שהשלים לפחות עומק אחד.
-        if (engine) await new Promise((resolve) => setTimeout(resolve, 0)); // מפנה את תור האירועים כדי שמהלך אמיתי יוכל לעצור את ההכנה.
-    } // מסיים מעבר על המהלכים עד שתם הזמן או שההכנה בוטלה.
+    const branchPathCounts = new Map(positionCounts); // מעתיק את היסטוריית החזרות פעם אחת ומשתמש בה בכל הענפים.
+    let unfinishedBranches = humanMoves.length; // סופר כמה תגובות עדיין לא הגיעו לעומק המרבי.
+    while (generation === ponderGeneration && unfinishedBranches > 0) { // חוזר על התגובות עד שהיריב זז או שכל הענפים הגיעו לעומק המרבי.
+        for (let index = 0; index < humanMoves.length; index += 1) { // עובר בסדר העדיפות על כל הענפים שעדיין לא הושלמו.
+            if (generation !== ponderGeneration) return; // מפסיק מיד כשמגיעה בקשת מהלך אמיתית.
+            const humanMove = humanMoves[index]; // שולף את המהלך הבא.
+            const undo = position.makeMove(humanMove); // מזיז את אותו לוח במקום להקצות עותק חדש לכל ענף.
+            const repetitionKey = position.positionKey(); // מזהה את העמדה שנוצרה אחרי מהלך האדם.
+            const previousCount = branchPathCounts.get(repetitionKey) || 0; // שומר את מספר ההופעות הקודם כדי לשחזר אותו.
+            branchPathCounts.set(repetitionKey, previousCount + 1); // מוסיף את העמדה להיסטוריית החזרות של הענף.
+            let branch = null; // ישמור את המנוע והמטמון המתמשכים של הענף.
+            try { // מבטיח שחזור לוח והיסטוריה גם אם חיפוש ענף נכשל.
+                const branchKey = ChessSearchEngine.transpositionKey(position); // מזהה את הענף כדי לשלוף את המנוע שכבר עבד עליו.
+                branch = ponderBranches.get(branchKey) || null; // ממשיך מנוע קודם אם הענף כבר נבדק בסבב קודם.
+                if (!branch) { // יוצר מצב ענף רק בפעם הראשונה שבה מגיעים אליו.
+                    const childMoves = position.generateAllLegalMoves(); // יוצר פעם אחת את תגובות המחשב בעמדה הזאת.
+                    if (childMoves.length) { // פותח חיפוש רק אם נותר למחשב מהלך חוקי.
+                        const engine = new ChessSearchEngine(maxDepth, branchPathCounts, 85, PONDER_TABLE_LIMIT, true); // מקצה עד 85 מילישניות למקטע ומגביל את המטמון של הענף.
+                        engine.protectedTableKey = branchKey; // מגן על רשומת השורש מפני פינוי כשהמטמון הקטן מתמלא.
+                        branch = { engine, childMoves, table: engine.table, bestMove: engine.bestMove, bestScore: engine.bestScore, completedDepth: engine.completedDepth, done: false }; // שומר מנוע חי כדי שהסבב הבא ימשיך מאותו עומק.
+                    } else branch = { done: true }; // מסמן עמדה שבה המשחק הסתיים כענף שאין צורך להמשיך לחשב.
+                    ponderBranches.set(branchKey, branch); // שומר את מצב הענף כדי שלא ייווצר מנוע חדש בכל סבב.
+                    if (branch.done) unfinishedBranches -= 1; // מפחית ענף שהסתיים במט או בפט.
+                } // מסיים יצירה ראשונית של הענף.
+                if (!branch.done) { // מדלג על ענף שכבר הגיע לעומק המרבי או הסתיים.
+                    branch.engine.search(position, null, branch.childMoves); // מעמיק את אותו ענף וממחזר את רשימת המהלכים שכבר נוצרה.
+                    branch.table = branch.engine.table; // מעדכן את טבלת המצבים שהתרחבה במהלך המקטע.
+                    branch.bestMove = branch.engine.bestMove; // שומר את המהלך הטוב ביותר שהתגלה עד כה.
+                    branch.bestScore = branch.engine.bestScore; // שומר את הציון האחרון שהושלם.
+                    branch.completedDepth = branch.engine.completedDepth; // מעדכן את העומק שהושלם במלואו.
+                    if (branch.completedDepth > 0) ponderBranches.set(branchKey, branch); // הופך את החישוב לזמין אם היריב יבחר במהלך הזה.
+                    if (branch.completedDepth >= maxDepth) { branch.done = true; unfinishedBranches -= 1; } // מפסיק להקצות זמן לענף שהגיע לגבול העומק הטכני.
+                } // מסיים מקטע חיפוש לענף.
+            } finally { // משחזר את הלוח והיסטוריית החזרות גם אם החיפוש נעצר או נכשל.
+                if (previousCount) branchPathCounts.set(repetitionKey, previousCount); else branchPathCounts.delete(repetitionKey); // מחזיר את מונה החזרות למצבו לפני הענף.
+                position.unmakeMove(humanMove, undo); // מחזיר את הלוח לעמדת האדם המקורית.
+            } // מסיים שחזור הענף.
+            if (generation !== ponderGeneration) return; // לא ממשיך סבב אחרי שהתקבלה בקשת חיפוש חדשה.
+            if (branch && branch.engine) await new Promise((resolve) => setTimeout(resolve, 0)); // מפנה את תור האירועים כדי שאפשר יהיה לבטל את ההכנה במהירות.
+        } // מסיים מעבר אחד על כל המהלכים האפשריים.
+    } // מסיים רק כשאין עוד ענף להעמיק או שההכנה בוטלה.
 } // מסיים הכנה מקדימה.
 
 self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או בקשת הכנה מקדימה.
     const data = event.data; // קורא את הודעת העובד.
     if (data[0] === "ponder") { // מתחיל הכנת ענפים בזמן שהאדם חושב.
-        preparePonder(data[1], data[2], data[3], data[4], data[5]).catch((error) => self.postMessage([data[1], 2, String(error && error.message || error)])); // מדווח שגיאת הכנה בלי להשאיר הבטחה לא מטופלת.
+        preparePonder(data[1], data[2], data[3], data[4]).catch((error) => self.postMessage([data[1], 2, String(error && error.message || error)])); // מדווח שגיאת הכנה בלי להשאיר הבטחה לא מטופלת.
         return; // לא מתחיל חיפוש רגיל באותה הודעה.
     } // מסיים זיהוי בקשת הכנה.
     if (data[0] !== "search") return; // מתעלם מהודעות שאינן פקודות מוכרות.
@@ -3909,7 +3916,8 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
     try { // מגן על העובד מפני שגיאות בבניית העמדה או בחיפוש.
         const position = new ChessPosition(positionData); // בונה את העמדה העדכנית.
         const branchKey = ChessSearchEngine.transpositionKey(position); // מזהה את העמדה בלי לייצר רשימת מהלכים או מנוע עזר נוסף.
-        const cached = ponderBranches.get(branchKey) || null; // שולף רק את הענף שתואם לעמדה המדויקת.
+        const prepared = ponderBranches.get(branchKey) || null; // שולף את החישוב המקדים ששייך לעמדה המדויקת.
+        const cached = prepared && prepared.completedDepth > 0 ? prepared : null; // משתמש רק בענף שהשלים עומק אחד לפחות.
         ponderBranches.clear(); // משחרר את הענפים שלא נבחרו.
         const targetDepth = cached ? Math.min(ChessSearchEngine.MAX_DEPTH, maxDepth + 1) : maxDepth; // מוסיף עומק אחד רק כאשר נמצא חישוב מקדים מתאים.
         const engine = new ChessSearchEngine(targetDepth, positionCounts, timeLimitMs); // יוצר מנוע עם מגבלת הזמן הרגילה של המשחק.
@@ -3974,7 +3982,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         } // מסיים בדיקת התאמת מהלך.
         this.commitMove(legalMove, "computer"); // מבצע את המהלך במנגנון המשחק הרגיל.
         if (this.state.gameOver) this.cancelComputerSearch(); // משחרר את העובד כשהמשחק הסתיים.
-        else if (this.aiWorker && !this.isComputerTurn()) this.aiWorker.postMessage(["ponder", requestId, this.state.clone(), new Map(this.state.positionCounts), ChessSearchEngine.MAX_DEPTH, this.aiTimeMs]); // מקצה להכנה המקדימה את תקציב הזמן של רמת הקושי הנבחרת.
+        else if (this.aiWorker && !this.isComputerTurn()) this.aiWorker.postMessage(["ponder", requestId, this.state.clone(), new Map(this.state.positionCounts), ChessSearchEngine.MAX_DEPTH]); // מקצה להכנה המקדימה את תקציב הזמן של רמת הקושי הנבחרת.
         if (!this.state.gameOver && !this.isComputerTurn()) { // מציג נתוני חיפוש אחרי תור המחשב.
             this.state.hint = `המחשב חיפש לעומק ${depth}, בדק ${nodes.toLocaleString("he-IL")} מצבים במשך ${(elapsedMs / 1000).toFixed(2)} שניות${ponderUsed ? `; המשך מחישוב מקדים בעומק ${preparedDepth}` : ""}.`; // מציג זמן, מספר מצבים והאם נעשה שימוש בחישוב המקדים.
             this.view.renderStatus(); // מרענן את הודעת המצב בלי לבנות את הלוח מחדש.
