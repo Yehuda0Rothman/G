@@ -145,7 +145,7 @@ for (const info of positions) { // מריץ מדידה נפרדת לכל עמד�
     assert.equal(score, baselineScore, info.name + ": ספירת הפעולות שינתה את ציון המהלך"); // מוודא שהציון נשאר זהה.
     assert.equal(nodes, baselineNodes, info.name + ": ספירת הפעולות שינתה את מספר הצמתים"); // מוודא שמבנה החיפוש נשאר זהה.
 
-    const legal = position.generateAllLegalMoves().some((candidate) => moveName(api, candidate) === moveName(api, move)); // בודק שהמהלך שנבחר חוקי בעמדה המקורית.
+    const legal = baselinePosition.generateAllLegalMoves().some((candidate) => moveName(baselineApi, candidate) === moveName(api, move)); // בודק חוקיות בעותק הבסיס שאינו עטוף, כדי לא להוסיף קריאות בדיקה לספירות.
     assert.ok(legal, info.name + ": המנוע החזיר מהלך שאינו חוקי"); // עוצר אם המהלך אינו חוקי.
     totalNodes += nodes; // מוסיף את צומתי החיפוש של העמדה לסכום הכולל.
     const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]); // ממיין את הפעולות לפי מספר הפעמים שבוצעו.
