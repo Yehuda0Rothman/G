@@ -71,7 +71,10 @@ jobs:
               [...messages.entries()].sort((a,b)=>b[1]-a[1]).slice(0,45)
             ));
             console.log('NON_ROUTINE_TYPES', JSON.stringify(
-              entries.filter(x=>!['7006','7008','7005','7022','7023','7034','7053','2339','2551'].includes(x.code)).slice(0,80)
+              entries.filter(x=>['2322','2345','2349','2532','2551','2554','2580'].includes(x.code))
+            ));
+            if (file.endsWith('.ts')) console.log('ALL_TS2339_GROUPS', JSON.stringify(
+              [...messages.entries()].filter(([key])=>key.startsWith('2339 ')).sort((a,b)=>b[1]-a[1])
             ));
             return diagnostics.length;
           }
