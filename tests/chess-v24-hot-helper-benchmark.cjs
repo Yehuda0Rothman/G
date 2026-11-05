@@ -104,7 +104,7 @@ const variants = [ // משווה פענוח יעדים ופענוח דירוג �
     { name: "פענוח-יעדי-כלים-ישיר", transform: inlineTargetDecode }, // מחליף קריאות צבע/סוג של כלי יעד בפענוח קוד תו.
     { name: "פענוח-סוגים-בדירוג-הכאות", transform: inlineMoveOrderType }, // מפענח את סוג הכלי התוקף והנתקף פעם אחת בכל ניקוד הכאה.
     { name: "שילוב-פענוח-חם", transform: (value) => inlineMoveOrderType(passCachedSlidingColor(inlinePieceDecode(inlineTargetDecode(value)))) }, // בודק שילוב של פענוח ישיר בכל האזורים שנמצאו חמים.
-
+]; // מסיים את הווריאציות.
 
 const positions = [ // משתמש באותן ארבע עמדות כדי להשוות לכל התוצאות הקודמות.
     { name: "פתיחה", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" }, // בודק פתיחה רגילה.
