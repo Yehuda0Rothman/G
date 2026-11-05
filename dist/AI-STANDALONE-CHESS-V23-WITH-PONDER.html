@@ -2548,7 +2548,6 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
     static MATE = 100000; // מגדיר ציון מיוחד שמייצג מט.
     static INF = 1000000; // מגדיר גבול מספרי רחב שמשמש את חלונות החיפוש.
     static MAX_DEPTH = 64; // גבול בטיחות טכני משותף לכל הרמות; רמת הקושי נקבעת לפי זמן החשיבה בלבד.
-    static QUIESCENCE_FUTILITY_MARGIN = 306; // מרווח ביטחון של 306 נקודות חומר, בהשראת סינון החיפוש הטקטי של Stockfish 19.
     static TT_CAPACITY = 140000; // מגביל את זיכרון המטמון בלי למחוק את כל התוצאות בבת אחת.
     static VALUES = { p: 100, n: 320, b: 335, r: 500, q: 900, k: 0 }; // מגדיר את ערך החומר של כל כלי ביחידות מאית־רגל.
     static PIECE_INDEX = Object.freeze({ P: 0, N: 1, B: 2, R: 3, Q: 4, K: 5, p: 6, n: 7, b: 8, r: 9, q: 10, k: 11 }); // הסבר: יוצר מיפוי קבוע מכל אחד מ־12 קודי הכלים לאינדקס בין 0 ל־11; כך טבלת Zobrist יודעת לאתר מפתח לכל כלי.
@@ -2914,7 +2913,6 @@ onProgress(depth, this.nodes, result.score, Math.round(performance.now() - this.
         for (let index = 0; index < moves.length; index += 1) { // בודק את המהלכים לפי הסדר שנקבע; האינדקס מאפשר לזהות את המהלך הראשון ולהפעיל עליו חיפוש מלא.
             this.checkTime(true); // בודק מיד אם תם תקציב הזמן, בלי להמתין לבדיקת הצמתים התקופתית.
             const move = moves[index]; // שולף את המועמד הנוכחי לפי הסדר שקבע מנגנון המיון.
-            const moveDestinationSquare = move.to.row * BOARD_SIZE + move.to.col; // מקודד את משבצת היעד למספר יחיד, כדי שחיפוש ההמשך יוכל לזהות הכאה חוזרת לאותה משבצת.
             const undo = position.makeMove(move); // הסבר: פותח אובייקט שחזור. השדות הבאים שומרים את כל הנתונים שהמהלך עשוי לשנות כדי שאפשר יהיה להחזירם במדויק.
             let childKey = null; // מתחיל ללא מפתח לילד; לאחר ביצוע המהלך יחושב מפתח העמדה החדשה לצורך זיהוי חזרות.
             try { // מפעיל מהלך זמני ובודק את העמדה החדשה; finally בהמשך יחזיר את הלוח גם אם תתרחש יציאה מוקדמת.
@@ -2922,10 +2920,10 @@ onProgress(depth, this.nodes, result.score, Math.round(performance.now() - this.
                 childKey = this.repetitionKey(position, childMoves); // מחשב מפתח חזרה לעמדת הילד אחרי שהמהלך בוצע; המפתח משמש לזהות עמדה שכבר הופיעה במסלול.
                 this.pushPath(childKey); // מוסיף את מפתח העמדה החדשה למונה החזרות של מסלול החיפוש לפני ניתוח התגובות שלה.
 let score; // הסבר: מכריז על ציון המהלך הנוכחי; בהמשך החיפוש יישמר בו הציון שהתקבל מהעמדה שאחרי המהלך.
-                if (index === 0) score = -this.negamax(position, depth - 1, -beta, -alpha, 1, true, childMoves, childKey, moveDestinationSquare); // המהלך הראשון נבדק בחלון אלפא־בטא מלא; הוא קובע רף אמין שלפיו אפשר לבדוק את שאר המועמדים בזול יותר.
+                if (index === 0) score = -this.negamax(position, depth - 1, -beta, -alpha, 1, true, childMoves, childKey); // המהלך הראשון נבדק בחלון אלפא־בטא מלא; הוא קובע רף אמין שלפיו אפשר לבדוק את שאר המועמדים בזול יותר.
                 else { // המהלך הראשון כבר נבדק בחלון מלא; שאר המהלכים מתחילים בחלון צר לפי שיטת PVS.
-                    score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, 1, true, childMoves, childKey, moveDestinationSquare); // בודק את הילד בחלון צר ברוחב נקודה אחת; כך אפשר לזהות במהירות אם הוא שווה בדיקה מלאה.
-                    if (score > alpha && score < beta) score = -this.negamax(position, depth - 1, -beta, -alpha, 1, true, childMoves, childKey, moveDestinationSquare); // אם בדיקת החלון הצר מצביעה על שיפור שאינו חיתוך, בודקים שוב בחלון מלא כדי לקבל ציון מדויק יותר.
+                    score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, 1, true, childMoves, childKey); // בודק את הילד בחלון צר ברוחב נקודה אחת; כך אפשר לזהות במהירות אם הוא שווה בדיקה מלאה.
+                    if (score > alpha && score < beta) score = -this.negamax(position, depth - 1, -beta, -alpha, 1, true, childMoves, childKey); // אם בדיקת החלון הצר מצביעה על שיפור שאינו חיתוך, בודקים שוב בחלון מלא כדי לקבל ציון מדויק יותר.
                 } // מסיים את הענף של PVS עבור מהלך שאינו הראשון, כולל בדיקה חוזרת בחלון מלא אם נדרשה.
                 if (score > bestScore) { bestScore = score; bestMove = move; } // אם המהלך הנוכחי טוב מכל מה שנבדק עד כה, שומרים גם את הציון וגם את המהלך שהשיג אותו.
                 if (score > alpha) alpha = score; // מעלה את אלפא כשנמצא מהלך שמשפר את התוצאה המובטחת לצד שמבצע את החיפוש.
@@ -2940,7 +2938,7 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
     } // הסבר: סוגר את המתודה searchRoot; כל הפקודות שבתוכו הסתיימו.
 
     // Negamax הופך את סימן הציון בכל מעבר ליריב; alpha ו־beta מצמצמים את טווח התוצאות שעדיין יכול לשנות את הבחירה.
-    negamax(position, depth, alpha, beta, ply, allowNull, suppliedMoves = null, suppliedRepetitionKey = null, previousMoveSquare = -1) { // מקבל רשימות, מפתח עמדה ומשבצת יעד של המהלך הקודם כדי לצמצם חישוב ולשמור על הכאות חוזרות.
+    negamax(position, depth, alpha, beta, ply, allowNull, suppliedMoves = null, suppliedRepetitionKey = null) { // מחפש בעומק נתון ומשתמש במהלכים ובמפתח חזרה שההורה הכין אם סופקו.
         this.nodes += 1; // מגדיל את מונה המצבים בכל כניסה לצומת חיפוש.
         this.checkTime(); // בודק אם עבר מועד העצירה; המתודה מבצעת בדיקה תקופתית כדי לא להוסיף בדיקת שעון לכל פעולה קטנה.
         if (depth <= 0) { // בעלה החיפוש אין צורך ברשימת מהלכים מלאה אם המלך אינו בשח.
@@ -2950,7 +2948,7 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
             if (position.isInsufficientMaterial() || position.halfmoveClock >= 150) return 0; // בודק תיקו אוטומטי אחרי שלילת מט.
             const repetitionKey = suppliedRepetitionKey || this.repetitionKey(position, leafMoves); // משתמש במפתח שההורה הכין או בודק הכאה דרך הילוכו בלי רשימה מלאה.
             if ((this.pathCounts.get(repetitionKey) || 0) >= 3) return 0; // שומר על בדיקת חזרה משולשת גם בעלה החיפוש.
-            return this.quiescence(position, alpha, beta, ply, 8, leafMoves, previousMoveSquare); // ממשיך לחיפוש הכאות והכתרות ומעביר את יעד המהלך הקודם כדי להגן על הכאה חוזרת.
+            return this.quiescence(position, alpha, beta, ply, 8, leafMoves); // ממשיך לחיפוש הכאות והכתרות כדי לא להעריך עמדה באמצע רצף טקטי.
         } // מסיים טיפול מיוחד בעלה החיפוש.
         const inCheck = position.isInCheck(position.turn); // האם המלך של הצד שבתור נמצא בשח.
         const legalMoves = suppliedMoves || position.generateAllLegalMoves(); // משתמש ברשימה שחושבה בהורה או מחשב אותה פעם אחת בלבד.
@@ -2980,7 +2978,7 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
             const reduction = 2 + Math.floor(depth / 5); // מספר שכבות שמקצרים במהלך דמה או מהלך מאוחר.
 let nullScore; // הסבר: מכריז על הציון שיחזור מחיפוש מהלך הדמה; הציון יחליט אם ניתן לגזום את הענף הנוכחי.
             try { // מפעיל מהלך זמני ובודק את העמדה החדשה; finally בהמשך יחזיר את הלוח גם אם תתרחש יציאה מוקדמת.
-                nullScore = -this.negamax(position, depth - 1 - reduction, -beta, -beta + 1, ply + 1, false, null, null, previousMoveSquare); // מחשב את ציון מהלך הדמה על אותה עמדה.
+                nullScore = -this.negamax(position, depth - 1 - reduction, -beta, -beta + 1, ply + 1, false, null, null); // מחשב את ציון מהלך הדמה על אותה עמדה.
             } finally { // הסבר: מסיים את try ופותח finally; הפקודות כאן יתבצעו תמיד, גם אם החיפוש נכשל או הופסק.
                 position.unmakeNullMove(nullUndo); // משחזר תור, EP, מונים ו-hash גם אם החיפוש נעצר בזמן.
             } // מסיים את finally של מהלך הדמה; התור, יעד דרך־הילוכו והמפתח מוחזרים לפני המשך החיפוש.
@@ -2992,7 +2990,6 @@ let nullScore; // הסבר: מכריז על הציון שיחזור מחיפוש
         let bestScore = -ChessSearchEngine.INF; // מציב נקודת התחלה נמוכה מכל ציון אפשרי, כדי שהמהלך החוקי הראשון יוכל לעדכן את התוצאה.
         for (let index = 0; index < moves.length; index += 1) { // בודק את המהלכים לפי הסדר שנקבע; האינדקס מאפשר לזהות את המהלך הראשון ולהפעיל עליו חיפוש מלא.
             const move = moves[index]; // שולף את המועמד הנוכחי לפי הסדר שקבע מנגנון המיון.
-            const moveDestinationSquare = move.to.row * BOARD_SIZE + move.to.col; // מקודד את משבצת היעד ומעביר אותה לחיפוש הילד לצורך הגנה על הכאה חוזרת.
             const movingSide = position.turn; // שומר את צבע הצד שבחר במהלך לפני makeMove שמחליף את התור.
             const capture = this.isCapture(position, move); // בודק אם המהלך לוכד כלי, כולל הכאה דרך הילוכו; המידע משמש להחלטה אם אפשר להפחית עומק.
             const quiet = !capture && !move.promotion; // מסמן מהלך שקט: לא נלכד בו כלי והוא אינו הכתרה; מהלכים כאלה עשויים להתאים להפחתת עומק.
@@ -3007,11 +3004,11 @@ let nullScore; // הסבר: מכריז על הציון שיחזור מחיפוש
                 childKey = this.repetitionKey(position, nextMoves); // שומר מפתח של העמדה החדשה כדי לספור חזרות בזמן הירידה לענף החיפוש.
                 this.pushPath(childKey); // מוסיף את מפתח העמדה החדשה למונה החזרות של מסלול החיפוש לפני ניתוח התגובות שלה.
 let score; // הסבר: מכריז על ציון המהלך הנוכחי; בהמשך החיפוש יישמר בו הציון שהתקבל מהעמדה שאחרי המהלך.
-                if (index === 0) score = -this.negamax(position, childDepth, -beta, -alpha, ply + 1, true, nextMoves, childKey, moveDestinationSquare); // המהלך הראשון בצומת נבדק בעומק שנקבע לו ובחלון מלא; תוצאתו משמשת בסיס להשוואה מול שאר המהלכים.
+                if (index === 0) score = -this.negamax(position, childDepth, -beta, -alpha, ply + 1, true, nextMoves, childKey); // המהלך הראשון בצומת נבדק בעומק שנקבע לו ובחלון מלא; תוצאתו משמשת בסיס להשוואה מול שאר המהלכים.
                 else { // המהלך קיבל תוצאה מבטיחה בבדיקה המקוצרת; כעת מחשבים אותו שוב בעומק ובחלון מלאים.
-                    score = -this.negamax(position, childDepth, -alpha - 1, -alpha, ply + 1, true, nextMoves, childKey, moveDestinationSquare); // מבצע בדיקת חלון צר בעומק הילד, כדי לברר אם המהלך עשוי לשפר את אלפא לפני חיפוש יקר יותר.
+                    score = -this.negamax(position, childDepth, -alpha - 1, -alpha, ply + 1, true, nextMoves, childKey); // מבצע בדיקת חלון צר בעומק הילד, כדי לברר אם המהלך עשוי לשפר את אלפא לפני חיפוש יקר יותר.
                     if (score > alpha && (reduce > 0 || score < beta)) { // אם מהלך שהופחת בעומק נראה טוב, או שהציון בחלון הצר אינו חיתוך, מבצעים חיפוש חוזר בעומק מלא.
-                        score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1, true, nextMoves, childKey, moveDestinationSquare); // מבצע חיפוש חוזר בעומק מלא ובחלון המלא לאחר שהבדיקה המקוצרת הראתה שהמהלך עשוי להיות טוב.
+                        score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1, true, nextMoves, childKey); // מבצע חיפוש חוזר בעומק מלא ובחלון המלא לאחר שהבדיקה המקוצרת הראתה שהמהלך עשוי להיות טוב.
                     } // מסיים בדיקה חוזרת בעומק מלא; אם התנאי לא התקיים, נשארת תוצאת חלון ה־PVS הצר.
                 } // מסיים טיפול בכל המהלכים שאינם הראשונים לאחר בדיקת PVS.
                 if (score > bestScore) { bestScore = score; bestMove = move; } // אם המהלך הנוכחי טוב מכל מה שנבדק עד כה, שומרים גם את הציון וגם את המהלך שהשיג אותו.
@@ -3033,7 +3030,7 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
 
     // Quiescence מונע הערכה באמצע רצף הכאות: הוא ממשיך הכאות והכתרות, ובודק את כל ההתחמקויות אם המלך בשח.
     // בדומה ל-Stockfish, הוא אינו סורק מהלכים שקטים שנותנים שח; החיפוש הראשי כבר בודק מהלכים שקטים בעומק הרגיל.
-    quiescence(position, alpha, beta, ply, remaining, suppliedMoves = null, previousMoveSquare = -1) { // ממשיך רק הכאות והכתרות; בשח בודק את כל ההתחמקויות, ושומר את יעד המהלך הקודם להגנת הכאות חוזרות.
+    quiescence(position, alpha, beta, ply, remaining, suppliedMoves = null) { // ממשיך הכאות והכתרות ובודק את כל ההתחמקויות האפשריות כאשר המלך בשח.
         this.nodes += 1; // מגדיל את מונה המצבים.
         this.checkTime(); // שומר על מגבלת הזמן גם ברצף טקטי ארוך.
         const inCheck = position.isInCheck(position.turn); // בודק אם המלך של הצד שבתור נמצא בשח.
@@ -3092,18 +3089,12 @@ let score; // הסבר: מכריז על ציון המהלך הנוכחי; בהמ
         } // מסיים את מסלול הטיפול בשח; כשאין שח, ממשיכים למסלול הרגיל של הכאות והכתרות.
         let best = inCheck ? -ChessSearchEngine.INF : standPat; // בשח מתחילים ממינוס אינסוף כי חייבים לבחור תגובה.
         for (const move of ordered) { // בודק כל הכאה או הכתרה לפי הסדר שנקבע; בעמדה שבה המלך בשח נבדקו כל ההתחמקויות קודם לכן.
-            const capturedPiece = move.enPassant ? "p" : position.board[move.to.row][move.to.col]; // מזהה את הכלי שיילכד לפני ביצוע המהלך; בהכאה דרך הילוכו הכלי שנלכד הוא תמיד חייל.
-            const capturedValue = capturedPiece ? ChessSearchEngine.VALUES[ChessPiece.type(capturedPiece)] : 0; // ממיר את הכלי הנלכד לערך החומר שלו; מהלך ללא הכאה מקבל אפס.
-            const moveDestinationSquare = move.to.row * BOARD_SIZE + move.to.col; // מקודד את יעד המהלך כדי להשוות אותו ליעד המהלך הקודם.
-            const isRecapture = moveDestinationSquare === previousMoveSquare; // מזהה הכאה חוזרת לאותה משבצת שאליה הגיע המהלך הקודם, ומגן עליה מפני סינון.
-            const deltaPruningCandidate = !inCheck && !move.promotion && !isRecapture && capturedValue > 0 && standPat + capturedValue + ChessSearchEngine.QUIESCENCE_FUTILITY_MARGIN <= alpha; // מסמן רק הכאה חלשה שאינה שח, הכתרה או הכאה חוזרת.
             const undo = position.makeMove(move); // מבצע זמנית את המהלך.
             let childKey = null; // שומר את מפתח העמדה החדשה לצורך זיהוי חזרה במסלול.
             try { // מפעיל מהלך זמני ובודק את העמדה החדשה; finally בהמשך יחזיר את הלוח גם אם תתרחש יציאה מוקדמת.
-                if (deltaPruningCandidate && !position.isInCheck(position.turn)) continue; // מדלג רק על הכאה חלשה שאינה נותנת שח; continue עדיין מפעיל את finally ומשחזר את הלוח.
                 childKey = this.repetitionKey(position); // מחשב מפתח לעמדה שאחרי המהלך, לרבות EP חוקי.
                 this.pushPath(childKey); // כולל גם רצפי הכאות/התחמקויות במעקב החזרות.
-                const score = -this.quiescence(position, -beta, -alpha, ply + 1, remaining - 1, null, moveDestinationSquare); // ממשיך מהעמדה החדשה, מקטין את תקציב החיפוש ושומר את יעד המהלך הנוכחי להגנת הכאה חוזרת.
+                const score = -this.quiescence(position, -beta, -alpha, ply + 1, remaining - 1, null); // ממשיך מהעמדה החדשה, מקטין את תקציב החיפוש ושומר את יעד המהלך הנוכחי להגנת הכאה חוזרת.
                 if (score > best) best = score; // שומר את התגובה הטובה ביותר.
                 if (score > alpha) alpha = score; // משפר את הגבול התחתון.
             } finally { // הסבר: מסיים את try ופותח finally; הפקודות כאן יתבצעו תמיד, גם אם החיפוש נכשל או הופסק.
