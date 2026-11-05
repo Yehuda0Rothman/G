@@ -139,7 +139,7 @@ function run(variantName, fen) { // מריץ חיפוש מלא בגרסה שנב
 for (const position of positions) { // בודק כל עמדה בנפרד.
     const warmResults = new Map(); // שומר תוצאת חימום עבור כל גרסה.
     for (const variant of variants) warmResults.set(variant.name, run(variant.name, position.fen)); // מריץ חיפוש חימום בכל גרסה.
-    const baseline = warmResults.get("מקור-ישן"); // מגדיר את מנוע הבסיס כנקודת השוואה.
+    const baseline = warmResults.get("מקור-נוכחי"); // מגדיר את מנוע הבסיס כנקודת השוואה.
     for (const variant of variants) { // מאמת את כל הווריאציות מול מנוע הבסיס.
         const result = warmResults.get(variant.name); // שולף תוצאת חימום.
         assert.deepEqual({ move: result.move, score: result.score, depth: result.depth, nodes: result.nodes }, { move: baseline.move, score: baseline.score, depth: baseline.depth, nodes: baseline.nodes }, variant.name + " שינה את תוצאת החיפוש ב-" + position.name); // דורש מהלך, ציון, עומק ומספר צמתים זהים.
@@ -155,7 +155,7 @@ for (const position of positions) { // בודק כל עמדה בנפרד.
         } // מסיים מדידת גרסה.
     } // מסיים חזרות לעמדה.
 
-    const baseMedian = median(samples.get("מקור-ישן")); // מחשב חציון של מנוע הבסיס.
+    const baseMedian = median(samples.get("מקור-נוכחי")); // מחשב חציון של מנוע הבסיס.
     console.log("OP_PROFILE_COMPARE " + JSON.stringify({ position: position.name, depth: DEPTH, repeats: REPEATS, nodes: baseline.nodes, move: baseline.move, score: baseline.score, variants: variants.map((variant) => { const value = median(samples.get(variant.name)); return { name: variant.name, medianMs: Number(value.toFixed(2)), savedPercent: Number(((baseMedian - value) / baseMedian * 100).toFixed(2)) }; }) })); // מדפיס השוואת חציון וזמן שנחסך בכל עמדה.
 } // מסיים את כל העמדות.
 
