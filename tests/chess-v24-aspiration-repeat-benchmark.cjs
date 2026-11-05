@@ -60,7 +60,7 @@ const windows = [ // מגדיר ארבעה מצבי חלון.
     { name: "מלא", code: originalSource.replace("let window = depth >= 3 ? 45 : ChessSearchEngine.INF;", "let window = ChessSearchEngine.INF;") }, // בלי Aspiration.
 ]; // מסיים חלונות.
 
-for (const variant of windows) assert.notEqual(variant.code, originalSource, "לא בוצע שינוי חלון עבור " + variant.name); // מוודא שתבניות השינוי נמצאו.
+for (const variant of windows.slice(1)) assert.notEqual(variant.code, originalSource, "לא בוצע שינוי חלון עבור " + variant.name); // מוודא שכל וריאציה שאינה נקודת הייחוס שינתה את חלון החיפוש.
 const positions = [ // בודק פתיחה, אמצע פתוח, מרכז סגור וסיום.
     { name: "פתיחה", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" }, // 20 מהלכים חוקיים.
     { name: "איטלקית", fen: "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8" }, // עמדה פתוחה.
@@ -71,7 +71,8 @@ const repeats = 5; // חמש חזרות לכל חלון.
 
 for (const positionInfo of positions) { // בודק כל עמדה.
     const samples = new Map(windows.map((variant) => [variant.name, []])); // מכין מערך זמני לכל חלון.
-    const results = new Map(); // שומר מהלך וציון של כל חלון.
+    const results = new Map(); // שומר תוצאת חיפוש קבועה לכל חלון.
+    let crossWindowBaseline = null; // שומר את המהלך והציון של חלון הבסיס להשוואה בין החלונות.
     const apis = new Map(windows.map((variant) => [variant.name, loadApi(variant.code, "aspiration-" + variant.name)])); // טוען כל חלון פעם אחת בסביבה נפרדת.
     for (let round = 0; round < repeats + 1; round += 1) { // מריץ חימום ועוד חמש חזרות.
         const order = round % 2 ? windows.slice().reverse() : windows; // הופך סדר לסירוגין כדי להפחית הטיית חימום.
@@ -84,8 +85,11 @@ for (const positionInfo of positions) { // בודק כל עמדה.
             const elapsedMs = performance.now() - startedAt; // עוצר מדידת זמן.
             assert.equal(depth, 5, variant.name + " לא השלים עומק 5 ב-" + positionInfo.name); // מבטיח שכל הגרסאות השלימו אותו עומק.
             const result = { move: moveName(api, move), score, depth, nodes }; // שומר תוצאת חיפוש שאינה תלויה בזמן.
-            if (results.has(variant.name)) assert.deepEqual(result, results.get(variant.name), variant.name + " אינו עקבי בין חזרות ב-" + positionInfo.name); // מוודא שהמהלך, הציון והצמתים אינם משתנים בין חזרות.
-            else results.set(variant.name, result); // שומר את תוצאת החיפוש הראשונה.
+            const comparableResult = { move: result.move, score: result.score, depth: result.depth }; // משאיר רק נתונים שאמורים להיות זהים גם בין חלונות שונים.
+            if (crossWindowBaseline) assert.deepEqual(comparableResult, crossWindowBaseline, variant.name + " שינה את המהלך או הציון ב-" + positionInfo.name); // מוודא שכל חלונות החיפוש מסיימים באותו מהלך ובאותו ציון.
+            else crossWindowBaseline = comparableResult; // שומר את תוצאת חלון 45 כנקודת הייחוס.
+            if (results.has(variant.name)) assert.deepEqual(result, results.get(variant.name), variant.name + " אינו עקבי בין חזרות ב-" + positionInfo.name); // מוודא שהמהלך, הציון, העומק ומספר הצמתים קבועים בכל חלון.
+            else results.set(variant.name, result); // שומר את תוצאת החיפוש הראשונה עבור החלון.
             if (round > 0) samples.get(variant.name).push(elapsedMs); // שומר חמש חזרות אחרי החימום.
         } // מסיים סבב חלונות.
     } // מסיים חימום וחזרות.
@@ -96,4 +100,4 @@ for (const positionInfo of positions) { // בודק כל עמדה.
         console.log(JSON.stringify({ window: variant.name, ...results.get(variant.name), medianMs: Number(time.toFixed(2)), savedPercent: Number(((baseMs - time) / baseMs * 100).toFixed(2)) })); // מדווח חציון ושיפור מול ברירת המחדל.
     } // מסיים הצגת חלונות.
 } // מסיים את כל העמדות.
-console.log("בדיקת Aspiration הושלמה: כל החלונות החזירו אותה תוצאת חיפוש בכל חמש חזרות."); // מאשר עקביות.
+console.log("בדיקת Aspiration הושלמה: כל החלונות החזירו אותו מהלך וציון, וכל חלון היה עקבי בחמש חזרות."); // מאשר עקביות.
