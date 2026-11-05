@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - chess-v24-ponder-optimization
+      - chess-v24-cleanup-2026-11-05
     paths:
       - ".github/workflows/audit-v24-code-quality.yml"
 
