@@ -3801,10 +3801,6 @@ class ChessGame { // מגדיר את המחלקה ChessGame ואת תחום הא
         return this.gameMode === "computer" && this.aiSide === this.state.turn; // אמת רק במצב נגד מחשב וכשהצבע שלו בתור.
     } // מסיים בדיקת תור המחשב.
 
-    searchTimeLimit() { // מחזיר את זמן החשיבה שהמשתמש הגדיר במילישניות.
-        return this.aiTimeMs; // מחזיר את הערך שהוגדר בלי להמיר או לעגל אותו.
-    } // מסיים החזרת זמן החשיבה שנבחר.
-
     workerSource() { // יוצר קוד Worker מקומי כדי לחשב בלי להקפיא את ממשק המשחק.
         return `"use strict"; // מפעיל מצב קפדני בעובד.
 const COLORS = Object.freeze({ WHITE: "w", BLACK: "b" }); // מגדיר צבעים גם בהקשר העצמאי של עובד החיפוש.
@@ -3932,7 +3928,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
 
     computerProgress(requestId, depth, nodes) { // מציג את התקדמות החיפוש בשני מספרים נפרדים.
         if (requestId !== this.aiRequestId || !this.isComputerTurn()) return; // מתעלם מעדכון ישן או מעדכון שאינו בתור המחשב.
-        this.state.hint = `המחשב חושב — עומק ${depth}, נבדקו ${nodes.toLocaleString("he-IL")} מצבים; תקציב עד ${(this.searchTimeLimit() / 1000).toFixed(2)} שניות.`; // מציג התקדמות ואת תקציב הזמן לרמת הקושי.
+        this.state.hint = `המחשב חושב — עומק ${depth}, נבדקו ${nodes.toLocaleString("he-IL")} מצבים; תקציב עד ${(this.aiTimeMs / 1000).toFixed(2)} שניות.`; // מציג התקדמות ואת תקציב הזמן לרמת הקושי.
         this.view.renderStatus(); // מעדכן רק את כרטיס המצב.
     } // מסיים עדכון התקדמות.
 
@@ -3961,14 +3957,14 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         } // מסיים בדיקת התאמת מהלך.
         this.commitMove(legalMove, "computer"); // מבצע את המהלך במנגנון המשחק הרגיל.
         if (this.state.gameOver) this.cancelComputerSearch(); // משחרר את העובד כשהמשחק הסתיים.
-        else if (this.aiWorker && !this.isComputerTurn()) this.aiWorker.postMessage(["ponder", requestId, this.state.clone(), new Map(this.state.positionCounts), ChessSearchEngine.MAX_DEPTH, this.searchTimeLimit()]); // מקצה להכנה המקדימה את תקציב הזמן של רמת הקושי הנבחרת.
+        else if (this.aiWorker && !this.isComputerTurn()) this.aiWorker.postMessage(["ponder", requestId, this.state.clone(), new Map(this.state.positionCounts), ChessSearchEngine.MAX_DEPTH, this.aiTimeMs]); // מקצה להכנה המקדימה את תקציב הזמן של רמת הקושי הנבחרת.
         if (!this.state.gameOver && !this.isComputerTurn()) { // מציג נתוני חיפוש אחרי תור המחשב.
             this.state.hint = `המחשב חיפש לעומק ${depth}, בדק ${nodes.toLocaleString("he-IL")} מצבים במשך ${(elapsedMs / 1000).toFixed(2)} שניות${ponderUsed ? `; המשך מחישוב מקדים בעומק ${preparedDepth}` : ""}.`; // מציג זמן, מספר מצבים והאם נעשה שימוש בחישוב המקדים.
             this.view.renderStatus(); // מרענן את הודעת המצב בלי לבנות את הלוח מחדש.
         } // מסיים הצגת נתוני החיפוש.
     } // מסיים קבלת מהלך מחשב.
 
-    runComputerFallback(requestId, position, positionCounts, maxDepth, timeLimitMs = this.searchTimeLimit()) { // מפעיל חיפוש חלופי עם אותו תקציב זמן שנבחר לרמת הקושי, כשהדפדפן אינו מאפשר עובד רקע.
+    runComputerFallback(requestId, position, positionCounts, maxDepth, timeLimitMs = this.aiTimeMs) { // מפעיל חיפוש חלופי עם אותו תקציב זמן שנבחר לרמת הקושי, כשהדפדפן אינו מאפשר עובד רקע.
         if (!this.view.window) { this.aiThinking = false; return; } // מפסיק אם אין חלון דפדפן.
         this.view.window.setTimeout(() => { // דוחה את החיפוש כדי שהדפדפן יצייר תחילה את הודעת החשיבה.
             if (requestId !== this.aiRequestId || !this.isComputerTurn()) return; // מתעלם מבקשה ישנה או מתור שכבר אינו שייך למחשב.
@@ -3999,7 +3995,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         this.state.hint = "המחשב מחשב את המהלך שלו…"; // מציג הודעת חשיבה.
         this.view.render(); // מציג את ההודעה לפני תחילת החיפוש.
         const maxDepth = ChessSearchEngine.MAX_DEPTH; // קורא את עומק החיפוש המרבי לפי הרמה.
-        const timeLimitMs = this.searchTimeLimit(); // קובע גם תקציב זמן לכל מהלך.
+        const timeLimitMs = this.aiTimeMs; // קובע גם תקציב זמן לכל מהלך.
         const position = this.state.clone(); // יוצר עותק מלא של העמדה הנוכחית.
         const positionCounts = new Map(this.state.positionCounts); // מעתיק את מונה החזרות של המשחק.
         const url = this.ensureAIWorkerUrl(); // מנסה ליצור כתובת לעובד הרקע.
