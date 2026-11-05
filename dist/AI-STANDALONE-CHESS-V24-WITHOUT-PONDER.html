@@ -1418,7 +1418,7 @@ button, select { /* משפר את התנהגות הפקדים במגע. */
                                       <option value="b">שחור — המחשב פותח</option> <!-- פותח את רכיב option שמכיל את התוכן או הפקדים הבאים. -->
                                   </select> <!-- סוגר את תיבת בחירת סוג המשחק. -->
                                   <label class="opponent-label" for="ai-time-ms">זמן חשיבה למהלך (מילישניות)</label> <!-- מתאר את זמן החשיבה שהמשתמש יכול לקבוע בעצמו. -->
-                                  <input id="ai-time-ms" class="opponent-select" type="number" min="50" max="120000" step="1" value="1000" inputmode="numeric" /> <!-- מאפשר לבחור זמן חשיבה מדויק בין 50 מילישניות לשתי דקות. -->
+                                  <input id="ai-time-ms" class="opponent-select" type="number" min="1" max="120000" step="1" value="1000" inputmode="numeric" /> <!-- מאפשר לבחור זמן חשיבה מדויק בין מילישנייה אחת לשתי דקות. -->
                                   <p class="opponent-note">הזמן שנבחר מוקצה לכל מהלך של המחשב. לדוגמה: 1000 = שנייה אחת, 5000 = חמש שניות.</p> <!-- מסביר את יחידת הזמן ואת משמעות הערך שהמשתמש מזין. -->
                               </div> <!-- סוגר את אזור בחירת סוג המשחק. -->
                           </div> <!-- סוגר את תגית div. -->
@@ -3310,7 +3310,7 @@ class ChessView { // מגדיר את המחלקה ChessView ואת תחום הא
         this.game.humanColor = this.document.getElementById("human-color")?.value === COLORS.BLACK ? COLORS.BLACK : COLORS.WHITE; // שומר אם האדם משחק בלבן או בשחור.
         const timeInput = this.document.getElementById("ai-time-ms"); // מאתר את שדה זמן החשיבה שהמשתמש מילא במילישניות.
         const requestedTime = Number(timeInput?.value); // ממיר את הטקסט שבשדה למספר כדי לחשב איתו זמן.
-        this.game.aiTimeMs = timeInput?.value.trim() && Number.isFinite(requestedTime) ? Math.min(120000, Math.max(50, Math.round(requestedTime))) : 1000; // מגביל את הזמן ל-50 עד 120000 מילישניות; ערך ריק או לא תקין חוזר לברירת מחדל של שנייה.
+        this.game.aiTimeMs = timeInput?.value.trim() && Number.isFinite(requestedTime) ? Math.min(120000, Math.max(1, Math.round(requestedTime))) : 1000; // מגביל את הזמן ל-1 עד 120000 מילישניות; ערך ריק או לא תקין חוזר לברירת מחדל של שנייה.
         if (timeInput) timeInput.value = String(this.game.aiTimeMs); // מציג בשדה את הערך התקין שנשמר בפועל.
         this.game.aiSide = this.game.gameMode === "computer" ? ChessPiece.opposite(this.game.humanColor) : null; // קובע את צבע המחשב כצבע שמול האדם.
         this.focusedSquare = this.isBoardFlipped() ? { row: 1, col: 4 } : { row: 6, col: 4 }; // מציב את נקודת הכניסה למקלדת בחייל e7 של השחור או e2 של הלבן, לפי כיוון הלוח.
