@@ -42,3 +42,5 @@ jobs:
         run: node tests/chess-v23-with-ponder-verify.cjs
       - name: Verify the version without Ponder
         run: node tests/chess-v23-without-ponder-verify.cjs
+      - name: Benchmark optional pruning techniques
+        run: node tests/chess-v23-pruning-benchmark.cjs
