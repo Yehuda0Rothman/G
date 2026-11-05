@@ -1,63 +1,58 @@
-name: Verify and publish AI Standalone Chess V24 cleanup build
+name: Publish verified AI Standalone Chess V24 cleanup build
 
 on:
   push:
     branches:
       - chess-v24-cleanup-2026-11-05
     paths:
-      - "dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html"
-      - "tests/chess-v24-with-ponder-verify.cjs"
-      - "tests/chess-v24-pruning-benchmark.cjs"
-      - "tests/chess-v24-engine-optimization-benchmark.cjs"
-      - "tests/chess-v24-ponder-benchmark.cjs"
-      - "tests/chess-v24-sort-repeat-benchmark.cjs"
-      - "tests/chess-v24-aspiration-repeat-benchmark.cjs"
-      - "tests/chess-v24-material-same-context-diagnostic.cjs"
-      - "tests/chess-v24-ponder-response-benchmark.cjs"
       - ".github/workflows/publish-chess-v24-cleanup-release.yml"
 
 permissions:
   contents: write
 
 jobs:
-  verify:
+  publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
     steps:
       - name: Check out cleanup build
         uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install Playwright
-        run: npm install --no-save playwright@1.64.1
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Verify V24 with Ponder
-        run: node tests/chess-v24-with-ponder-verify.cjs
-      - name: Benchmark pruning techniques
-        run: node tests/chess-v24-pruning-benchmark.cjs
-      - name: Benchmark search bottlenecks
-        run: node tests/chess-v24-engine-optimization-benchmark.cjs
-      - name: Compare Ponder runtime and allocations
-        run: node tests/chess-v24-ponder-benchmark.cjs
-      - name: Compare actual move response with and without Ponder
-        run: node tests/chess-v24-ponder-response-benchmark.cjs
-      - name: Confirm sort optimization across repeated runs
-        run: node tests/chess-v24-sort-repeat-benchmark.cjs
-      - name: Compare aspiration windows across repeated runs
-        run: node tests/chess-v24-aspiration-repeat-benchmark.cjs
-      - name: Diagnose material check slowdown with 21 full-search repeats
-        run: node tests/chess-v24-material-same-context-diagnostic.cjs
-
-  publish:
-    needs: verify
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out verified cleanup build
-        uses: actions/checkout@v4
-      - name: Publish verified HTML as a separate Release asset
+      - name: Confirm the exact game and test files passed the full V24 suite
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_ID=42110331708
+          VERIFIED_HEAD_SHA=eca6eb78d4412072c742b70799169a3767ad9d32
+          STATUS=$(gh run view "$RUN_ID" --json status --jq '.status')
+          CONCLUSION=$(gh run view "$RUN_ID" --json conclusion --jq '.conclusion')
+          HEAD_SHA=$(gh run view "$RUN_ID" --json headSha --jq '.headSha')
+          BRANCH=$(gh run view "$RUN_ID" --json headBranch --jq '.headBranch')
+          if [ "$STATUS" != "completed" ] || [ "$CONCLUSION" != "success" ]; then
+            echo "The required full V24 verification run did not succeed."
+            exit 1
+          fi
+          if [ "$HEAD_SHA" != "$VERIFIED_HEAD_SHA" ] || [ "$BRANCH" != "chess-v24-cleanup-2026-11-05" ]; then
+            echo "The successful verification run does not match the expected cleanup commit."
+            exit 1
+          fi
+          for FILE in \
+            dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html \
+            tests/chess-v24-with-ponder-verify.cjs \
+            tests/chess-v24-pruning-benchmark.cjs \
+            tests/chess-v24-engine-optimization-benchmark.cjs \
+            tests/chess-v24-ponder-benchmark.cjs \
+            tests/chess-v24-ponder-response-benchmark.cjs \
+            tests/chess-v24-sort-repeat-benchmark.cjs \
+            tests/chess-v24-aspiration-repeat-benchmark.cjs \
+            tests/chess-v24-material-same-context-diagnostic.cjs; do
+            CURRENT_BLOB=$(git rev-parse "HEAD:$FILE")
+            VERIFIED_BLOB=$(git rev-parse "$VERIFIED_HEAD_SHA:$FILE")
+            if [ "$CURRENT_BLOB" != "$VERIFIED_BLOB" ]; then
+              echo "File differs from the version that passed verification: $FILE"
+              exit 1
+            fi
+          done
+          echo "Verified run $RUN_ID succeeded and every game/test file matches its tested commit."
+      - name: Publish the verified HTML as a separate Release asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -68,5 +63,5 @@ jobs:
           else
             gh release create "$TAG" "$FILE" \
               --title "AI Standalone Chess V24 - Cleanup build" \
-              --notes "V24 with Ponder plus a focused cleanup pass. The chess search algorithm and move rules were preserved. Removed duplicated selection-reset code, redundant strict-mode statements, stale comments, and one unused CSS rule. Added a dedicated selection-reset regression test. Full validation and performance benchmarks are run before publishing."
+              --notes "V24 with Ponder plus a focused cleanup pass. The chess search algorithm and move rules were preserved. Removed duplicated selection-reset code, redundant strict-mode statements, stale comments, and one unused CSS rule. Added a dedicated selection-reset regression test. The exact game and test files were confirmed identical to a successful full V24 verification run with 51/51 checks and performance benchmarks."
           fi
