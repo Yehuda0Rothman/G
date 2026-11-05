@@ -31,17 +31,14 @@ jobs:
           if (start < 8 || end < 0) throw new Error("Embedded script not found");
           const script = html.slice(start, end);
           fs.writeFileSync(process.env.RUNNER_TEMP + "/chess-v24.js", script);
-
           const moduleObject = { exports: {} };
           const sandbox = { module: moduleObject, exports: moduleObject.exports, console, performance };
           vm.runInNewContext(script, sandbox, { timeout: 5000 });
           const Game = moduleObject.exports.ChessGame;
-          if (!Game || typeof Game.prototype.workerSource !== "function") {
-            throw new Error("Could not obtain the generated Worker source");
-          }
+          if (!Game || typeof Game.prototype.workerSource !== "function") throw new Error("Could not obtain generated Worker source");
           const workerSource = Game.prototype.workerSource.call({});
           fs.writeFileSync(process.env.RUNNER_TEMP + "/chess-v24-worker.js", workerSource);
-          console.log("Main JavaScript and generated Worker JavaScript extracted successfully.");
+          console.log("Main and generated Worker JavaScript extracted successfully.");
           NODE
       - name: Install ESLint
         run: npm install --no-save --package-lock=false eslint@9.39.5
@@ -61,4 +58,10 @@ jobs:
             --rule 'no-self-assign: warn' \
             --rule 'no-sparse-arrays: warn' \
             --rule 'no-unsafe-optional-chaining: warn' \
-            --rule 'no-useless-concat: warn' \\\n            --rule 'no-collapsible-if: warn' \\\n            --rule 'no-else-return: warn' \\\n            --rule 'no-unneeded-ternary: warn' \\\n            --rule 'complexity: [\"warn\", 15]' \\\n            --rule 'max-depth: [\"warn\", 5]' \\\n            --rule 'max-statements: [\"warn\", 45]'
+            --rule 'no-useless-concat: warn' \
+            --rule 'no-collapsible-if: warn' \
+            --rule 'no-else-return: warn' \
+            --rule 'no-unneeded-ternary: warn' \
+            --rule 'complexity: ["warn", 15]' \
+            --rule 'max-depth: ["warn", 5]' \
+            --rule 'max-statements: ["warn", 45]'
