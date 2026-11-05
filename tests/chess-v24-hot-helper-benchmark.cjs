@@ -13,13 +13,78 @@ const match = html.match(/<script>([\s\S]*?)<\/script>/i); // שולף את Java
 assert.ok(match, "לא נמצא קוד JavaScript במשחק"); // עוצר אם הקובץ אינו מכיל את המנוע.
 const source = match[1]; // שומר את קוד המקור ללא שינוי.
 
-function loadApi(label) { // טוען גרסת מנוע נקייה עבור וריאציה אחת.
+function loadApi(label, transformedSource = source) { // טוען גרסת מנוע נקייה עבור וריאציה אחת.
     const gameModule = { exports: {} }; // מכין אובייקט ייצוא למחלקות המשחק.
     const sandbox = { module: gameModule, exports: gameModule.exports, console, performance, setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, Map, Set, Uint8Array, Uint32Array, Int8Array, Int16Array, Array, Object, String, Number, Boolean, RegExp, Error, TypeError, JSON, Promise }; // מספק את ממשקי JavaScript שהמנוע דורש.
-    new vm.Script(source, { filename: label + ".js" }); // בודק תחביר לפני ההרצה.
-    vm.runInNewContext(source, sandbox, { filename: label + ".js", timeout: 30000 }); // טוען את קוד המשחק בסביבה מבודדת.
+    new vm.Script(transformedSource, { filename: label + ".js" }); // בודק תחביר לפני ההרצה.
+    vm.runInNewContext(transformedSource, sandbox, { filename: label + ".js", timeout: 30000 }); // טוען את קוד המשחק בסביבה מבודדת.
     return gameModule.exports; // מחזיר גישה למחלקות המנוע.
 } // מסיים טעינת API.
+
+function replaceEvery(sourceText, searchText, replacement, label) { // מחליף את כל המופעים הידועים ומאמת שהניסוי אכן שינה את הקוד.
+    const count = sourceText.split(searchText).length - 1; // סופר כמה עותקים של הקטע קיימים במנוע ובקוד העובד.
+    assert.ok(count > 0, label + ": קטע המקור לא נמצא; הניסוי לא בוצע"); // מונע מצב שבו שינוי שקט לא הוחל.
+    return sourceText.split(searchText).join(replacement); // מחזיר עותק ניסויי בלי לשנות את קובץ המשחק.
+} // מסיים החלפת מקטע מבוקרת.
+
+function inlinePieceDecode(sourceText) { // בודק פענוח צבע וסוג באותו מקום בלי שתי קריאות מתודה.
+    return replaceEvery(
+        sourceText,
+        '        const color = ChessPiece.color(piece); // מחשב את צבע הכלי.\n        const type = ChessPiece.type(piece); // מחשב את סוג הכלי באות קטנה.',
+        '        const pieceCode = piece.charCodeAt(0); // קורא פעם אחת את קוד התו של הכלי.\n        const color = pieceCode < 97 ? COLORS.WHITE : COLORS.BLACK; // מפענח צבע לפי אות גדולה או קטנה בלי קריאה למתודת color.\n        const type = ChessPiece.TYPE_BY_CODE[pieceCode] || piece.toLowerCase(); // מפענח סוג מטבלת קוד התו בלי קריאה למתודת type.',
+        "inline-piece-decode"
+    );
+} // מסיים וריאציית פענוח כלי משולב.
+
+function passCachedSlidingColor(sourceText) { // בודק העברת צבע שכבר חושב אל סריקת הרץ, הצריח והמלכה.
+    let result = replaceEvery(
+        sourceText,
+        'generateSlidingMoves(row, col, directions, tacticalOnly = false) {',
+        'generateSlidingMoves(row, col, directions, tacticalOnly = false, movingColor = null) {',
+        "cached-sliding-color signature"
+    );
+    result = replaceEvery(
+        result,
+        'const color = ChessPiece.color(board[row][col]); // מגלה את צבע הכלי שנמצא במשבצת המוצא.',
+        'const color = movingColor || ChessPiece.color(board[row][col]); // משתמש בצבע שהתקבל מהקורא, או מחשב אותו כשקוראים למתודה ללא צבע.',
+        "cached-sliding-color body"
+    );
+    result = replaceEvery(result,
+        'this.generateSlidingMoves(row, col, ChessPosition.BISHOP_DIRECTIONS, tacticalOnly)',
+        'this.generateSlidingMoves(row, col, ChessPosition.BISHOP_DIRECTIONS, tacticalOnly, color)',
+        "cached-sliding-color bishop call"
+    );
+    result = replaceEvery(result,
+        'this.generateSlidingMoves(row, col, ChessPosition.ROOK_DIRECTIONS, tacticalOnly)',
+        'this.generateSlidingMoves(row, col, ChessPosition.ROOK_DIRECTIONS, tacticalOnly, color)',
+        "cached-sliding-color rook call"
+    );
+    result = replaceEvery(result,
+        '[...ChessPosition.BISHOP_DIRECTIONS, ...ChessPosition.ROOK_DIRECTIONS], tacticalOnly)',
+        '[...ChessPosition.BISHOP_DIRECTIONS, ...ChessPosition.ROOK_DIRECTIONS], tacticalOnly, color)',
+        "cached-sliding-color queen call"
+    );
+    return result; // מחזיר את העותק שבו צבע הכלי מועבר במקום להיקרא מחדש.
+} // מסיים וריאציית העברת צבע.
+
+const variants = [ // משווה בסיס ושתי אופטימיזציות בנפרד ואת שילובן.
+    { name: "מקור-נוכחי", transform: (value) => value }, // מריץ את קובץ המשחק ללא שינוי כקו בסיס.
+    { name: "פענוח-צבע-וסוג-ביחד", transform: inlinePieceDecode }, // מבטל שתי קריאות מתודה ומחשב את שני הנתונים מקריאת תו אחת.
+    { name: "העברת-צבע-לסריקה", transform: passCachedSlidingColor }, // מעביר לצריחים/רצים/מלכות צבע שכבר חושב.
+    { name: "שילוב-שני-השינויים", transform: (value) => passCachedSlidingColor(inlinePieceDecode(value)) }, // בודק אם שני השינויים משלימים זה את זה.
+]; // מסיים את הווריאציות.
+
+const positions = [ // משתמש באותן ארבע עמדות כדי להשוות לכל התוצאות הקודמות.
+    { name: "פתיחה", fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" }, // בודק פתיחה רגילה.
+    { name: "איטלקית", fen: "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPP2PPP/R1BQ1RK1 w - - 0 8" }, // בודק עמדה פתוחה.
+    { name: "מרכז סגור", fen: "r2q1rk1/pp2bppp/2n1pn2/2bp4/3P4/2PBPN2/PP1N1PPP/R1BQ1RK1 w - - 0 9" }, // בודק עמדה צפופה.
+    { name: "סיום חיילים", fen: "8/5pk1/6p1/3p4/3P4/6P1/5PK1/8 w - - 0 1" }, // בודק סיום עם מעט כלים.
+]; // מסיים רשימת העמדות.
+
+const DEPTH = 5; // קובע עומק קבוע לכל הגרסאות.
+const REPEATS = 21; // מודד 21 חזרות כדי לצמצם רעש.
+const apis = new Map(variants.map((variant) => [variant.name, loadApi("v24-frequency-" + variant.name, variant.transform(source))])); // טוען כל מנוע עם שינויו בלבד, בלי לגעת בקובץ המשחק.
+
 
 function parseFen(api, fen) { // בונה לוח מלא ממחרוזת FEN.
     const parts = fen.split(" "); // מפריד לוח, תור, הצרחות, יעד הכאה ומונים.
