@@ -17,33 +17,14 @@ const context = vm.createContext(sandbox); // יוצר הקשר יחיד שבו 
 vm.runInContext(match[1], context, { filename: "V24-same-context-material-diagnostic.js", timeout: 30000 }); // טוען פעם אחת בלבד את כל מנוע V24 לתוך ההקשר.
 const api = gameModule.exports; // שומר גישה למחלקות V24 שהוגדרו באותו הקשר JavaScript.
 
-const OLD_METHOD = api.ChessPosition.prototype.isInsufficientMaterial; // שומר את המימוש הקודם שמותקן כעת ב-V24.
-const FAST_METHOD_SOURCE = String.raw`function isInsufficientMaterial() { // בודק תיקו מחוסר חומר ויוצא ברגע שנמצא כלי שמוכיח שיש די חומר.
-    let loneKnight = false; // זוכר אם נמצא פרש יחיד עד כה.
-    let bishopColorMask = 0; // שומר בביטים את צבעי המשבצות שעליהם נמצאו רצים.
-    for (let row = 0; row < BOARD_SIZE; row += 1) { // סורק את הלוח עד שאפשר לקבוע את התוצאה.
-        const boardRow = this.board[row]; // שומר הפניה לשורת הלוח הנוכחית.
-        for (let col = 0; col < BOARD_SIZE; col += 1) { // עובר על המשבצות בשורה.
-            const piece = boardRow[col]; // קורא את הכלי במשבצת.
-            if (!piece) continue; // מדלג על משבצת ריקה.
-            const type = ChessPiece.type(piece); // מזהה את סוג הכלי.
-            if (type === PIECE_TYPES.KING) continue; // מתעלם ממלכים.
-            if (type !== PIECE_TYPES.BISHOP && type !== PIECE_TYPES.KNIGHT) return false; // חייל, צריח או מלכה שוללים חוסר חומר; אין צורך לסרוק מעבר להם.
-            if (type === PIECE_TYPES.KNIGHT) { // מטפל בפרש.
-                if (loneKnight || bishopColorMask) return false; // פרש נוסף או רץ לצד פרש שוללים חוסר חומר.
-                loneKnight = true; // מסמן שנמצא פרש יחיד.
-                continue; // ממשיך לבדוק שלא קיים כלי נוסף.
-            } // מסיים טיפול בפרש.
-            if (loneKnight) return false; // רץ לצד פרש אינו חוסר חומר בסיסי.
-            const colorBit = 1 << ((row + col) & 1); // מחשב את צבע המשבצת של הרץ.
-            if (bishopColorMask && !(bishopColorMask & colorBit)) return false; // רצים על שני צבעים יכולים לשתף פעולה למט.
-            bishopColorMask |= colorBit; // זוכר את צבע המשבצת של הרץ.
-        } // מסיים את סריקת העמודות.
-    } // מסיים את סריקת השורות.
-    return true; // מלכים בלבד, פרש יחיד, רץ יחיד או רצים על אותו צבע.
-}`; // שומר את גרסת היציאה המוקדמת בלי לשנות קבצי משחק.
-vm.runInContext("globalThis.__fastMaterialCheck = (" + FAST_METHOD_SOURCE + ");", context, { timeout: 5000 }); // יוצר את המתודה החדשה באותו הקשר שבו נוצרה מחלקת ChessPosition.
-const FAST_METHOD = vm.runInContext("globalThis.__fastMaterialCheck", context); // שולף את הפונקציה מאותו realm כדי למנוע האטה מלאכותית בין הקשרים.
+const v23Html = fs.readFileSync(path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V23-WITHOUT-PONDER.html"), "utf8"); // קורא את המקור שמכיל את המימוש הקודם.
+const v23Match = v23Html.match(/<script>([\\s\\S]*?)<\\/script>/i); // שולף JavaScript מ-V23.
+assert.ok(v23Match, "לא נמצא קוד JavaScript ב-V23"); // מוודא שקובץ ההשוואה תקין.
+const oldMethodMatch = v23Match[1].match(/    isInsufficientMaterial\\(\\) \\{[\\s\\S]*?\\n    \\}/); // שולף את המתודה המקורית לפני השיפור.
+assert.ok(oldMethodMatch, "לא נמצאה בדיקת חוסר החומר הישנה ב-V23"); // מוודא שאפשר להשוות למימוש הקודם.
+vm.runInContext("globalThis.__oldMaterialCheck = ({" + oldMethodMatch[0] + "}).isInsufficientMaterial;", context, { timeout: 5000 }); // יוצר את המתודה הישנה באותו הקשר JavaScript של המנוע החדש.
+const OLD_METHOD = vm.runInContext("globalThis.__oldMaterialCheck", context); // שולף את המימוש הישן מאותו realm.
+const FAST_METHOD = api.ChessPosition.prototype.isInsufficientMaterial; // שומר את המימוש המהיר שנטען מקובץ V24.
 
 function parseFen(fen) { // בונה עמדה מלאה ממחרוזת FEN.
     const parts = fen.split(" "); // מפריד בין הלוח, התור, ההצרחות והמונים.
@@ -146,5 +127,5 @@ for (const info of positions) { // בודק כל עמדה בנפרד.
     console.log("חיפוש מלא — " + info.name + " " + JSON.stringify({ ...expected, oldMedianMs: Number(oldSearchMedian.toFixed(2)), fastMedianMs: Number(fastSearchMedian.toFixed(2)), timeSavedPercent: Number(((oldSearchMedian - fastSearchMedian) / oldSearchMedian * 100).toFixed(2)) })); // מדווח תוצאה וזמן של חיפוש אמיתי.
 } // מסיים את כל עמדות הבדיקה.
 
-api.ChessPosition.prototype.isInsufficientMaterial = OLD_METHOD; // משאיר את המימוש הישן במנוע לאחר המדידה.
+api.ChessPosition.prototype.isInsufficientMaterial = FAST_METHOD; // משאיר את המימוש המהיר של V24 במנוע לאחר המדידה.
 console.log("אבחון הסתיים: שתי המתודות נבדקו באותה סביבת V24, והתוצאות בכל חיפוש אומתו כזהות."); // מאשר שהאבחון הושלם בתנאי השוואה שקולים.
