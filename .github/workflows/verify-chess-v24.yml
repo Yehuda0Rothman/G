@@ -14,6 +14,7 @@ on:
       - "tests/chess-v24-ponder-benchmark.cjs"
       - "tests/chess-v24-sort-repeat-benchmark.cjs"
       - "tests/chess-v24-aspiration-repeat-benchmark.cjs"
+      - "tests/chess-v24-material-check-benchmark.cjs"
       - ".github/workflows/verify-chess-v24.yml"
 
 permissions:
@@ -48,3 +49,5 @@ jobs:
         run: node tests/chess-v24-sort-repeat-benchmark.cjs
       - name: Compare aspiration windows across repeated runs
         run: node tests/chess-v24-aspiration-repeat-benchmark.cjs
+      - name: Measure insufficient material early exit
+        run: node tests/chess-v24-material-check-benchmark.cjs
