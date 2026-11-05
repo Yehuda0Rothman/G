@@ -49,7 +49,7 @@ async function runPonder(file, label, fen, budgetMs) { // מפעיל הכנה מ
     const positionCounts = new Map([[position.positionKey(), 1]]); // מאתחל היסטוריית חזרות עם העמדה הנוכחית.
     const workerSource = new api.ChessGame(null).workerSource(); // מפיק את קוד ה-Worker העצמאי של אותה גרסה.
     const messages = []; // שומר הודעות Worker כדי לזהות הצלחה או שגיאה.
-    const metrics = { clones: 0, moveLists: 0, searches: 0, nodes: 0, searchMs: 0 }; // אוסף פעולות שמייצגות הקצאות ועבודת מנוע.
+    const metrics = { clones: 0, moveLists: 0, rootRegenerations: 0, searches: 0, nodes: 0, searchMs: 0, branchResults: [] }; // אוסף פעולות שמייצגות הקצאות ועבודת מנוע.
     let finish; // ישמור את פעולת השלמת ההכנה.
     let fail; // ישמור פעולת כשל במקרה של שגיאת Worker.
     const finished = new Promise((resolve, reject) => { finish = resolve; fail = reject; }); // מאפשר להמתין לסיום אסינכרוני בלי לנחש משך קבוע.
@@ -69,10 +69,12 @@ async function runPonder(file, label, fen, budgetMs) { // מפעיל הכנה מ
         const originalSearch = ChessSearchEngine.prototype.search; // שומר את מנוע החיפוש המקורי.
         ChessSearchEngine.prototype.search = function (...args) { // עוטף כל חיפוש בענף.
             const started = performance.now(); // מתחיל מדידת זמן חיפוש ענף.
+            if (!args[2]) metrics.rootRegenerations += 1; // סופר אם החיפוש יצר מחדש את רשימת השורש במקום למחזר אותה.
             const result = originalSearch.apply(this, args); // מריץ את החיפוש המקורי ללא שינוי פרמטרים.
             metrics.searches += 1; // סופר ענפים שנכנסו לחיפוש.
             metrics.nodes += result[3] || 0; // מחבר את מספר המצבים שנבדקו.
             metrics.searchMs += performance.now() - started; // מחבר זמן מנוע נטו.
+            metrics.branchResults.push({ depth: result[2], nodes: result[3], score: result[1], elapsedMs: result[4] }); // שומר תוצאה לכל ענף כדי לאתר הבדלים בין העמדות.
             return result; // מחזיר את התוצאה המקורית.
         }; // מסיים עטיפת מנוע חיפוש.
         const originalPrepare = preparePonder; // שומר את פונקציית ההכנה המקורית.
@@ -97,13 +99,14 @@ async function main() { // מריץ השוואה של שתי גרסאות בכמ
         const before = await runPonder(files.v23, "V23", position.fen, 450); // מודד הכנה מקדימה בגרסה הקודמת.
         const after = await runPonder(files.v24, "V24", position.fen, 450); // מודד אותה הכנה בגרסה החדשה ובאותו תקציב.
         assert.ok(before.searches > 0 && after.searches > 0, "אחת הגרסאות לא חיפשה ענפים ב-" + position.name); // מוודא ששתי הגרסאות ביצעו חישוב אמיתי.
+        assert.equal(before.rootRegenerations, before.searches, "V23 לא יצרה מחדש רשימת שורש לכל ענף כצפוי"); // מאמת את מספר יצירות הרשימה הכפולות בגרסה הקודמת.
         assert.equal(after.clones, 0, "V24 עדיין מעתיקה לוחות בענפי Ponder"); // דורש שהגרסה החדשה לא תעתיק לוח לכל מהלך אדם.
-        assert.ok(after.moveLists < before.moveLists, "V24 לא צמצמה יצירת רשימות מהלכים ב-" + position.name); // דורש חיסכון מדיד ביצירת רשימות.
+        assert.equal(after.rootRegenerations, 0, "V24 עדיין מייצרת מחדש את רשימת השורש בכל חיפוש"); // דורש מחזור רשימת מהלכים מוכנה.
         assert.ok(after.cachedBranches > 0, "V24 לא שמרה ענפי Ponder שניתן למחזר"); // דורש שההכנה אכן תשמור תוצאות.
         console.log("השוואת Ponder — " + position.name); // מציג את שם העמדה.
         console.log("V23 " + JSON.stringify(before)); // מדפיס מדדי גרסה קודמת.
         console.log("V24 " + JSON.stringify(after)); // מדפיס מדדי הגרסה החדשה.
-        console.log("חיסכון ביצירת רשימות: " + (before.moveLists - after.moveLists) + "; חיסכון בהעתקות לוח: " + before.clones + "."); // מציג פעולות שנחסכו במפורש.
+        console.log("V23 יצרה מחדש " + before.rootRegenerations + " רשימות שורש והעתיקה " + before.clones + " לוחות; V24 חסכה את כל הפעולות האלה."); // מציג רק פעולות שנמדדו במישרין.
     } // מסיים השוואה לעמדה.
     console.log("השוואת Ponder הושלמה: אותו תקציב זמן, שתי עמדות, ומהלכי ענף נשמרו לשימוש."); // מאשר סיום ניסוי.
 } // מסיים main.
