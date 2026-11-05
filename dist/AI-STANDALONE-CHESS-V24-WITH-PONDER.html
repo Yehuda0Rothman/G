@@ -3157,6 +3157,11 @@ class ChessState extends ChessPosition { // מגדיר את המחלקה ChessSt
         this.positionCounts.set(this.positionKey([]), 1); // רושם את עמדת הפתיחה פעם אחת לצורך ספירת חזרות.
     } // מסיים את בניית מצב המשחק.
 
+    clearSelection() { // מאפס יחד את בחירת הכלי ואת רשימת היעדים שסומנו.
+        this.selected = null; // מסיר את הכלי שנבחר.
+        this.selectedMoves = []; // מסיר את כל יעדי המהלך ששויכו לבחירה הקודמת.
+    } // מסיים איפוס בחירת הכלי והיעדים.
+
     /**
      * לפי סעיפים 9.2 ו-9.3 בחוקי FIDE, חזרה משולשת ו-50 מהלכים מאפשרים בקשה ולא סיום כפוי.
      * בקשה יכולה להסתמך על העמדה הנוכחית או על מהלך שהשחקן מצהיר עליו לפני ביצועו.
@@ -4004,8 +4009,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         if (!this.settleClock()) return; // מסיים אם שעון המחשב כבר אזל.
         this.aiThinking = true; // נועל לחיצות בזמן שהמחשב מחשב.
         const requestId = ++this.aiRequestId; // מקצה מזהה חדש לתור החיפוש.
-        this.state.selected = null; // מנקה בחירת כלי קודמת.
-        this.state.selectedMoves = []; // מנקה יעדים מסומנים.
+        this.state.clearSelection(); // מנקה את בחירת הכלי ואת היעדים שסומנו.
         this.state.hint = "המחשב מחשב את המהלך שלו…"; // מציג הודעת חשיבה.
         this.view.render(); // מציג את ההודעה לפני תחילת החיפוש.
         const maxDepth = ChessSearchEngine.MAX_DEPTH; // קורא את עומק החיפוש המרבי לפי הרמה.
@@ -4098,8 +4102,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         this.updateClocks(); // משלים את ספירת הזמן של המשחק הפעיל גם כשעוברים לצפייה במהלך קודם.
         this.history.reviewedPly = target === this.state.moveLog.length ? null : target; // מסמן צפייה בעמדה קודמת, או חזרה למשחק כאשר נבחר המהלך האחרון.
         this.claimingDraw = false; // מבטל מצב בחירת מהלך לבקשת תיקו בעת מעבר בין עמדות.
-        this.state.selected = null; // מבטל בחירת כלי מהתצוגה הקודמת.
-        this.state.selectedMoves = []; // מסיר יעדים שנבחרו לפני המעבר להיסטוריה.
+        this.state.clearSelection(); // מנקה את בחירת הכלי ואת היעדים שסומנו.
         if (!this.state.gameOver) this.state.hint = "בחרו כלי ולאחר מכן משבצת מסומנת."; // מכין הוראת משחק רגילה לחזרה למצב הנוכחי בלי למחוק הודעת סיום.
         this.view.render(); // מעדכן את הלוח, השבויים, כפתורי המעבר ותיאור העמדה המוצגת.
         if (!this.history.isReviewing() && this.isComputerTurn() && !this.aiThinking && this.view.window) { // אם חזרנו למצב הנוכחי ותור המחשב עדיין ממתין, מחדשים את החיפוש.
@@ -4117,8 +4120,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         this.state.gameOver = true; // נועל מהלכים חדשים מכאן והלאה.
         this.state.result = drawn ? "תיקו — אין די כלים למט" : `נגמר הזמן — ${ChessPiece.colorName(winner)} ניצח`; // בוחר תיקו מחוסר חומר או ניצחון של היריב.
         this.state.hint = drawn ? `הזמן של ${ChessPiece.colorName(loser)} נגמר, אך ליריב אין די כלים למט.` : `השעון של ${ChessPiece.colorName(loser)} הגיע לאפס.`; // מסביר לשחקנים מדוע המשחק הסתיים.
-        this.state.selected = null; // מבטל את בחירת הכלי כדי שלא יישאר יעד פעיל.
-        this.state.selectedMoves = []; // מנקה את סימוני המהלכים.
+        this.state.clearSelection(); // מנקה את בחירת הכלי ואת היעדים שסומנו.
         this.state.drawClaims = { current: null, moves: [] }; // מבטל בקשות תיקו ממתינות לאחר סיום המשחק.
         this.claimingDraw = false; // יוצא ממצב בחירת מהלך לבקשת תיקו.
         if (this.pendingPromotion) this.view.closePromotion(); // סוגר הכתרה שלא הושלמה בזמן ומחזיר את הרקע לפעילות.
@@ -4149,8 +4151,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         const result = this.state.applyMove(move); // מבצע את המהלך במצב המשחק הפעיל ושומר את המידע שהמתודה מחזירה.
         if (result.captured) this.state.capturedBy[movingColor].push(result.captured); // אם נלכד כלי, מוסיף אותו לרשימת השבויים של הצד ששיחק.
 
-        this.state.selected = null; // מבטל את בחירת משבצת המוצא לאחר המהלך.
-        this.state.selectedMoves = []; // מרוקן את יעדי הבחירה הישנים כדי שלא יישארו מסומנים.
+        this.state.clearSelection(); // מנקה את בחירת הכלי ואת היעדים שסומנו.
         this.state.lastMove = { from: { ...move.from }, to: { ...move.to } }; // שומר עותקים של המוצא והיעד לצורך סימון המהלך האחרון.
         this.view.focusedSquare = { ...move.to }; // מעביר את מקום המקלדת ליעד המהלך, גם כשהמהלך הושלם דרך חלון הכתרה.
 
@@ -4226,8 +4227,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         this.clock.stop(); // עוצר את שני השעונים ברגע אישור בקשת התיקו.
         this.state.result = `תיקו — ${title}`; // שומר את סיבת התיקו בכותרת המצב.
         this.state.hint = planned ? `${ChessPiece.colorName(this.state.turn)} ביקש תיקו על סמך המהלך המתוכנן ${planned}. המהלך לא בוצע.` : `${ChessPiece.colorName(this.state.turn)} ביקש תיקו לפי ${title}.`; // מבהיר מי ביקש תיקו והאם הבקשה הסתמכה על מהלך שטרם בוצע.
-        this.state.selected = null; // מסיר את בחירת הכלי כי כבר אין מהלך לביצוע.
-        this.state.selectedMoves = []; // מנקה את היעדים המסומנים.
+        this.state.clearSelection(); // מנקה את בחירת הכלי ואת היעדים שסומנו.
         this.state.drawClaims = { current: null, moves: [] }; // מסיר אפשרויות בקשה שנותרו מהמשחק הפעיל.
         this.claimingDraw = false; // יוצא ממצב בחירת המהלך לצורך בקשת תיקו.
         this.view.render(); // מציג את התוצאה ומסתיר את כפתור הבקשה.
@@ -4244,8 +4244,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         } // מסיים את הטיפול בבקשה שמבוססת על העמדה הנוכחית.
         if (!this.claimingDraw && this.state.drawClaims.moves.length === 0) return; // לא מפעיל מצב בקשה כשאין מהלך חוקי שיכול להצדיק אותה.
         this.claimingDraw = !this.claimingDraw; // מחליף בין בחירת מהלך לבקשת תיקו לבין משחק רגיל.
-        this.state.selected = null; // מנקה בחירה קודמת כדי שהיעדים יחושבו לפי המצב החדש.
-        this.state.selectedMoves = []; // מסיר סימונים שאינם מתאימים למצב החדש.
+        this.state.clearSelection(); // מנקה את בחירת הכלי ואת היעדים שסומנו.
         this.state.hint = this.claimingDraw ? "לבקשת תיקו: בחרו כלי ואז יעד מסומן. המהלך לא יבוצע. Esc לביטול." : "בחרו כלי ולאחר מכן משבצת מסומנת."; // מסביר שהבחירה היא הצהרה לצורך תיקו, או מחזיר את הוראת המשחק הרגילה.
         this.view.render(); // מעדכן את הכפתור ואת ההוראות.
         this.view.setBoardFocus(this.view.focusedSquare.row, this.view.focusedSquare.col); // מעביר את המיקוד ללוח כדי שאפשר יהיה לבחור מהלך או להמשיך במשחק.
@@ -4263,8 +4262,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         const piece = this.state.board[row][col]; // קורא את תוכן המשבצת שנלחצה.
 
         if (this.state.selected && this.state.selected.row === row && this.state.selected.col === col) { // בודק אם נלחצה שוב אותה משבצת שכבר נבחרה.
-            this.state.selected = null; // מבטל את הבחירה החוזרת.
-            this.state.selectedMoves = []; // מנקה את רשימת היעדים המסומנים.
+            this.state.clearSelection(); // מנקה את בחירת הכלי ואת היעדים שסומנו.
             this.state.hint = this.claimingDraw ? "לבקשת תיקו: בחרו כלי ואז יעד מסומן. Esc לביטול." : "בחרו כלי ולאחר מכן משבצת מסומנת."; // משאיר הוראה שמתאימה לבקשת תיקו או למשחק רגיל לאחר ביטול הבחירה.
             this.view.render(); // מצייר את הממשק לאחר ביטול הבחירה.
             return; // יוצא מיד כדי שלא לבחור שוב את אותו כלי בהמשך המתודה.
@@ -4306,8 +4304,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         } else if (this.state.selected) { // אם כבר נבחר כלי והלחיצה אינה יעד חוקי, משאיר את הבחירה ואת סימוני היעדים.
             this.state.hint = this.claimingDraw ? "המהלך הזה אינו מאפשר בקשת תיקו. בחרו יעד מסומן." : "היעד הזה אינו חוקי. בחרו משבצת מסומנת או כלי אחר."; // מסביר מדוע היעד לא התקבל בלי לבטל את בחירת הכלי.
         } else { // אם לא נבחר כלי והמשבצת ריקה או שייכת ליריב, מזכיר של מי התור.
-            this.state.selected = null; // מבטל את הבחירה.
-            this.state.selectedMoves = []; // מנקה את היעדים החוקיים הקודמים.
+            this.state.clearSelection(); // מנקה את בחירת הכלי ואת היעדים שסומנו.
             this.state.hint = this.claimingDraw ? "בחרו כלי של הצד שבתור כדי לראות מהלכים שמאפשרים בקשת תיקו." : `כעת תור ${ChessPiece.colorName(this.state.turn)}.`; // מזכיר מה צריך לבחור בהתאם למצב המשחק.
         } // מסיים את הטיפול בבחירה או בלחיצה שאינה על כלי מתאים.
 
