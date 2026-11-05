@@ -1,0 +1,44 @@
+name: Verify Chess V23 Ponder split
+
+on:
+  push:
+    branches:
+      - chess-v23-ponder-split
+    paths:
+      - "dist/AI-STANDALONE-CHESS-V23-WITH-PONDER.html"
+      - "dist/AI-STANDALONE-CHESS-V23-WITHOUT-PONDER.html"
+      - "tests/chess-v23-with-ponder-verify.cjs"
+      - "tests/chess-v23-without-ponder-verify.cjs"
+      - ".github/workflows/verify-chess-v23-ponder-split.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "dist/AI-STANDALONE-CHESS-V23-WITH-PONDER.html"
+      - "dist/AI-STANDALONE-CHESS-V23-WITHOUT-PONDER.html"
+      - "tests/chess-v23-with-ponder-verify.cjs"
+      - "tests/chess-v23-without-ponder-verify.cjs"
+      - ".github/workflows/verify-chess-v23-ponder-split.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-both-variants:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out split experiment
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify the version with Ponder
+        run: node tests/chess-v23-with-ponder-verify.cjs
+      - name: Verify the version without Ponder
+        run: node tests/chess-v23-without-ponder-verify.cjs
