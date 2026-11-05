@@ -114,8 +114,9 @@ const positions = [ // משתמש באותן ארבע עמדות כדי להשו
 ]; // מסיים רשימת העמדות.
 
 const DEPTH = 5; // קובע עומק קבוע לכל הגרסאות.
-const REPEATS = 21; // מודד 21 חזרות כדי לצמצם רעש.
+const REPEATS = 41; // מודד 41 חזרות בכל עמדה כדי לצמצם רעש במדידת החציון.
 const apis = new Map(variants.map((variant) => [variant.name, loadApi("v24-frequency-" + variant.name, variant.transform(source))])); // טוען כל מנוע עם שינויו בלבד, בלי לגעת בקובץ המשחק.
+const aggregateMedians = new Map(variants.map((variant) => [variant.name, []])); // שומר את חציון זמן החיפוש של כל עמדה כדי לחשב יתרון מצטבר בין כל העמדות.
 
 
 function parseFen(api, fen) { // בונה לוח מלא ממחרוזת FEN.
@@ -188,7 +189,14 @@ for (const position of positions) { // בודק כל עמדה בנפרד.
     } // מסיים חזרות לעמדה.
 
     const baseMedian = median(samples.get("מקור-נוכחי")); // מחשב חציון של מנוע הבסיס.
-    console.log("OP_PROFILE_COMPARE " + JSON.stringify({ position: position.name, depth: DEPTH, repeats: REPEATS, nodes: baseline.nodes, move: baseline.move, score: baseline.score, variants: variants.map((variant) => { const value = median(samples.get(variant.name)); return { name: variant.name, medianMs: Number(value.toFixed(2)), savedPercent: Number(((baseMedian - value) / baseMedian * 100).toFixed(2)) }; }) })); // מדפיס השוואת חציון וזמן שנחסך בכל עמדה.
+    const positionResults = variants.map((variant) => { // מסכם חציון אחד לכל גרסה בעמדה הנוכחית.
+        const value = median(samples.get(variant.name)); // מחשב את חציון זמן החיפוש של הגרסה.
+        aggregateMedians.get(variant.name).push(value); // שומר את החציון כדי לחשב בסוף את התוצאה המצטברת.
+        return { name: variant.name, medianMs: Number(value.toFixed(2)), savedPercent: Number(((baseMedian - value) / baseMedian * 100).toFixed(2)) }; // מחזיר השוואה מול הבסיס.
+    }); // מסיים איסוף תוצאות העמדה.
+    console.log("OP_PROFILE_COMPARE " + JSON.stringify({ position: position.name, depth: DEPTH, repeats: REPEATS, nodes: baseline.nodes, move: baseline.move, score: baseline.score, variants: positionResults })); // מדפיס השוואת חציון וזמן שנחסך בכל עמדה.
 } // מסיים את כל העמדות.
 
+const aggregateBaseline = aggregateMedians.get("מקור-נוכחי").reduce((sum, value) => sum + value, 0); // מחבר את חציוני כל העמדות בקו הבסיס.
+console.log("OP_PROFILE_AGGREGATE " + JSON.stringify({ depth: DEPTH, repeatsPerPosition: REPEATS, positions: positions.length, variants: variants.map((variant) => { const totalMs = aggregateMedians.get(variant.name).reduce((sum, value) => sum + value, 0); return { name: variant.name, summedPositionMediansMs: Number(totalMs.toFixed(2)), savedMs: Number((aggregateBaseline - totalMs).toFixed(2)), savedPercent: Number(((aggregateBaseline - totalMs) / aggregateBaseline * 100).toFixed(2)) }; }) })); // מציג הכרעה מצטברת לפי סכום חציוני זמני העמדות, ולא דורש ניצחון בכל עמדה בנפרד.
 console.log("OP_PROFILE_COMPARE_OK: כל החלופות החזירו את אותו מהלך, ציון, עומק ומספר צמתים כמו מנוע הבסיס בכל החזרות."); // מאשר שהמדידה הושלמה ללא שינוי בהתנהגות השחמט.
