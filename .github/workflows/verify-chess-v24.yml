@@ -10,6 +10,8 @@ on:
       - "tests/chess-v24-with-ponder-verify.cjs"
       - "tests/chess-v24-without-ponder-verify.cjs"
       - "tests/chess-v24-pruning-benchmark.cjs"
+      - "tests/chess-v24-engine-optimization-benchmark.cjs"
+      - "tests/chess-v24-ponder-benchmark.cjs"
       - ".github/workflows/verify-chess-v24.yml"
 
 permissions:
@@ -36,3 +38,7 @@ jobs:
         run: node tests/chess-v24-without-ponder-verify.cjs
       - name: Benchmark pruning techniques
         run: node tests/chess-v24-pruning-benchmark.cjs
+      - name: Benchmark search bottlenecks
+        run: node tests/chess-v24-engine-optimization-benchmark.cjs
+      - name: Compare Ponder runtime and allocations
+        run: node tests/chess-v24-ponder-benchmark.cjs
