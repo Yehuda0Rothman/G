@@ -10,7 +10,6 @@ const { performance } = require("node:perf_hooks"); // מודד את זמן הה
 
 const ROOT = path.join(__dirname, ".."); // שומר את נתיב תיקיית הפרויקט.
 const WITH_PONDER_FILE = path.join(ROOT, "dist", "AI-STANDALONE-CHESS-V24-WITH-PONDER.html"); // מגדיר את קובץ הגרסה עם Ponder.
-const WITHOUT_PONDER_FILE = path.join(ROOT, "dist", "AI-STANDALONE-CHESS-V24-WITHOUT-PONDER.html"); // מגדיר את קובץ הביקורת ללא Ponder.
 
 function loadGame(file, label) { // טוען את מחלקות המשחק בלי להפעיל ממשק דפדפן.
     const html = fs.readFileSync(file, "utf8"); // קורא את קובץ ה-HTML.
@@ -54,8 +53,8 @@ function waitForSignal(promise, label, timeoutMs = 15000) { // ממתין לאי
     return Promise.race([promise, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(label + " לא הסתיים בתוך " + timeoutMs + " מילישניות")), timeoutMs); })]).finally(() => clearTimeout(timer)); // מבטל את השעון כשהאירוע הושלם או נכשל.
 } // מסיים המתנה מוגבלת.
 
-async function runCase(file, label, info, budgetMs) { // מכין ענף אופציונלי ואז מודד כמה מהר המחשב מגיב למהלך האדם.
-    const api = loadGame(file, label); // טוען גרסה נקייה של המשחק.
+async function runCase(label, info, budgetMs, usePonder) { // משתמש באותו Worker ומדליק או מדלג על הכנת ענף כדי לבודד את תרומת Ponder.
+    const api = loadGame(WITH_PONDER_FILE, label); // טוען את אותו קובץ משחק לשני מצבי הבדיקה.
     const root = parseFen(api, info.fen); // בונה את העמדה שבה האדם עומד לשחק.
     const humanMove = root.generateAllLegalMoves().find((move) => uci(api, move) === info.humanMove); // מאתר את המהלך האנושי שבחרנו לבדיקה.
     assert.ok(humanMove, "המהלך " + info.humanMove + " אינו חוקי בעמדה " + info.name); // מוודא שהעמדה והמהלך תואמים.
@@ -80,7 +79,7 @@ async function runCase(file, label, info, budgetMs) { // מכין ענף אופ�
     const context = vm.createContext({ self, performance, setTimeout, clearTimeout, console, Promise, Map, Set, Uint8Array, Uint32Array, Int8Array, Int16Array, Array, Object, String, Number, Boolean, RegExp, Error, TypeError, JSON, Math, Date }); // יוצר סביבת Worker מבודדת.
     vm.runInContext(workerSource, context, { filename: label + "-worker.js", timeout: 30000 }); // טוען את קוד ה-Worker.
     let preparationMs = 0; // ישמור את משך ההכנה, המתרחשת בזמן תור האדם.
-    if (label === "עם Ponder") { // מפעיל הכנה מקדימה רק בגרסה שתומכת בה.
+    if (usePonder) { // מפעיל הכנה מקדימה רק במצב הניסוי עם Ponder.
         vm.runInContext("const originalPrepareForBenchmark = preparePonder; preparePonder = async (...args) => { await originalPrepareForBenchmark(...args); self.postMessage(['PONDER_DONE']); };", context, { timeout: 5000 }); // מוסיף סימון סיום בלי לשנות את חישוב הענפים.
         const startedPrepare = performance.now(); // מתחיל מדידת זמן ההכנה בנפרד מזמן תגובת המחשב.
         self.onmessage({ data: ["ponder", 1, rootData, rootCounts, 64, budgetMs] }); // שולח ל-Worker הכנה לכל מהלך חוקי של האדם.
@@ -117,7 +116,7 @@ async function main() { // מריץ את שתי הגרסאות באותם תרח
             for (let round = 0; round < repeats; round += 1) { // מריץ שלוש חזרות.
                 const order = round % 2 === 0 ? ["ponder", "plain"] : ["plain", "ponder"]; // מחליף סדר כדי לצמצם הטיית חימום.
                 for (const variant of order) { // מריץ את אחת הגרסאות.
-                    const result = variant === "ponder" ? await runCase(WITH_PONDER_FILE, "עם Ponder", info, budgetMs) : await runCase(WITHOUT_PONDER_FILE, "בלי Ponder", info, budgetMs); // מריץ את אותו מצב עם או בלי הכנה.
+                    const result = variant === "ponder" ? await runCase("עם Ponder", info, budgetMs, true) : await runCase("בלי Ponder", info, budgetMs, false); // מריץ את אותו מנוע ואותו Worker עם הכנה או בלעדיה.
                     (variant === "ponder" ? withPonder : withoutPonder).push(result); // שומר את תוצאת החזרה.
                 } // מסיים את שתי הגרסאות בסבב.
             } // מסיים את שלוש החזרות.
