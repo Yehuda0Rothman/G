@@ -1829,10 +1829,10 @@ class ChessPosition { // מגדיר את המחלקה ChessPosition ואת תח�
      * יוצר מהלכים לרץ, לצריח או למלכה לאורך כיוון אחד או יותר.
      * הסריקה נעצרת בכלי הראשון: כלי ידידותי חוסם, וכלי יריב שאינו מלך ניתן להכאה.
      */
-    generateSlidingMoves(row, col, directions, tacticalOnly = false) { // יוצר מהלכי קו רגילים או רק הכאות לצורך חיפוש שקט.
+    generateSlidingMoves(row, col, directions, tacticalOnly = false, movingColor) { // מקבל גם את צבע הכלי שכבר חושב ב-generatePseudoMoves, כדי לא לחשבו שוב.
         const board = this.board; // שומר הפניה אחת ללוח, כי סריקת הכיוונים קוראת משבצות רבות.
         const moves = []; // מתחיל מערך ריק שאליו יתווספו המהלכים.
-        const color = ChessPiece.color(board[row][col]); // מגלה את צבע הכלי שנמצא במשבצת המוצא.
+        const color = movingColor; // משתמש בצבע שהתקבל מהקורא; כל הקריאות הפנימיות מעבירות צבע מפורש.
 
         for (const [dr, dc] of directions) { // עובר על כל כיוון מותר ומוציא ממנו שינוי שורה ושינוי עמודה.
             let r = row + dr; // מתחיל בשורת המשבצת הסמוכה בכיוון הנוכחי.
@@ -1929,10 +1929,10 @@ class ChessPosition { // מגדיר את המחלקה ChessPosition ואת תח�
         } // מסיים את ענף הפרש.
 
         // ----- רץ, צריח ומלכה -----
-        if (type === PIECE_TYPES.BISHOP) return this.generateSlidingMoves(row, col, ChessPosition.BISHOP_DIRECTIONS, tacticalOnly); // יוצר לרץ תנועות מלאות או הכאות בלבד.
-        if (type === PIECE_TYPES.ROOK) return this.generateSlidingMoves(row, col, ChessPosition.ROOK_DIRECTIONS, tacticalOnly); // יוצר לצריח תנועות מלאות או הכאות בלבד.
+        if (type === PIECE_TYPES.BISHOP) return this.generateSlidingMoves(row, col, ChessPosition.BISHOP_DIRECTIONS, tacticalOnly, color); // מעביר את צבע הרץ שכבר חושב, וחוסך קריאת color נוספת.
+        if (type === PIECE_TYPES.ROOK) return this.generateSlidingMoves(row, col, ChessPosition.ROOK_DIRECTIONS, tacticalOnly, color); // מעביר את צבע הצריח שכבר חושב, וחוסך קריאת color נוספת.
         if (type === PIECE_TYPES.QUEEN) { // אם הכלי מלכה, מאחד את תנועות הרץ והצריח.
-            return this.generateSlidingMoves(row, col, [...ChessPosition.BISHOP_DIRECTIONS, ...ChessPosition.ROOK_DIRECTIONS], tacticalOnly); // מעביר את מצב הסינון גם למלכה.
+            return this.generateSlidingMoves(row, col, [...ChessPosition.BISHOP_DIRECTIONS, ...ChessPosition.ROOK_DIRECTIONS], tacticalOnly, color); // מעביר גם למלכה את צבעה שכבר חושב, לצד מצב הסינון.
         } // מסיים את ענף המלכה.
 
         // ----- מלך -----
