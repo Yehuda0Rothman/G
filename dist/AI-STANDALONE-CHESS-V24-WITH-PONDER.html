@@ -3862,6 +3862,7 @@ async function preparePonder(requestId, positionData, positionCounts, maxDepth) 
     for (let i = 0; i < rankedMoves.length; i += 1) humanMoves[i] = rankedMoves[i].move; // מעדכן את רשימת המהלכים בלי ליצור מערך שני של מהלכים.
 
     const branchPathCounts = new Map(positionCounts); // מעתיק את היסטוריית החזרות פעם אחת ומשתמש בה בכל הענפים.
+    const branchBudget = Math.max(15, Math.min(85, Math.floor(1000 / Math.max(1, humanMoves.length)))); // מחלק מקטעים כך שסבב שלם יהיה בערך שנייה, עם 15–85 מילישניות לכל ענף.
     let unfinishedBranches = humanMoves.length; // סופר כמה תגובות עדיין לא הגיעו לעומק המרבי.
     while (generation === ponderGeneration && unfinishedBranches > 0) { // חוזר על התגובות עד שהיריב זז או שכל הענפים הגיעו לעומק המרבי.
         for (let index = 0; index < humanMoves.length; index += 1) { // עובר בסדר העדיפות על כל הענפים שעדיין לא הושלמו.
@@ -3878,7 +3879,7 @@ async function preparePonder(requestId, positionData, positionCounts, maxDepth) 
                 if (!branch) { // יוצר מצב ענף רק בפעם הראשונה שבה מגיעים אליו.
                     const childMoves = position.generateAllLegalMoves(); // יוצר פעם אחת את תגובות המחשב בעמדה הזאת.
                     if (childMoves.length) { // פותח חיפוש רק אם נותר למחשב מהלך חוקי.
-                        const engine = new ChessSearchEngine(maxDepth, branchPathCounts, 85, PONDER_TABLE_LIMIT, true); // מקצה עד 85 מילישניות למקטע ומגביל את המטמון של הענף.
+                        const engine = new ChessSearchEngine(maxDepth, branchPathCounts, branchBudget, PONDER_TABLE_LIMIT, true); // מקצה עד 85 מילישניות למקטע ומגביל את המטמון של הענף.
                         engine.protectedTableKey = branchKey; // מגן על רשומת השורש מפני פינוי כשהמטמון הקטן מתמלא.
                         branch = { engine, childMoves, table: engine.table, bestMove: engine.bestMove, bestScore: engine.bestScore, completedDepth: engine.completedDepth, done: false }; // שומר מנוע חי כדי שהסבב הבא ימשיך מאותו עומק.
                     } else branch = { done: true }; // מסמן עמדה שבה המשחק הסתיים כענף שאין צורך להמשיך לחשב.
