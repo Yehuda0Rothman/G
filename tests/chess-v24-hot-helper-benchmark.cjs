@@ -54,13 +54,11 @@ function median(values) { // מחשב חציון מתוך מדידות הזמן.
 } // מסיים חישוב חציון.
 
 const typeLookup = Object.freeze({ P: "p", N: "n", B: "b", R: "r", Q: "q", K: "k", p: "p", n: "n", b: "b", r: "r", q: "q", k: "k" }); // ממפה את 12 קודי הכלים לסוג שלהם באות קטנה.
-const typeCodeLookup = new Array(128); // מכין טבלת סוגים מקבילה לפי קוד ASCII של הכלי.
-for (const [piece, type] of Object.entries(typeLookup)) typeCodeLookup[piece.charCodeAt(0)] = type; // ממלא את טבלת הסוגים לפי קוד התו.
 
-const variants = [ // משווה שתי חלופות ממוקדות לזיהוי סוג כלי מול המימוש המקורי.
-    { name: "מקור", setup: () => {} }, // נקודת ייחוס ללא שינוי.
-    { name: "type-lookup-object", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? (typeLookup[piece] || piece.toLowerCase()) : null; }; } }, // בודק גישה למילון אובייקט עם fallback ששומר על התנהגות הקוד.
-    { name: "type-lookup-charcode", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? (typeCodeLookup[piece.charCodeAt(0)] || piece.toLowerCase()) : null; }; } }, // בודק טבלת מערך לפי קוד תו עם אותו fallback.
+const variants = [ // משווה את המימוש הישן, את מילון האובייקט ואת המימוש החדש שנבדק.
+    { name: "מקור-ישן", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? piece.toLowerCase() : null; }; } }, // משחזר את המימוש המקורי מלפני האופטימיזציה.
+    { name: "type-lookup-object", setup: (api) => { api.ChessPiece.type = function (piece) { return piece ? (typeLookup[piece] || piece.toLowerCase()) : null; }; } }, // בודק גישה למילון אובייקט עם fallback.
+    { name: "type-lookup-current", setup: () => {} }, // משאיר את מימוש טבלת קוד התו כפי שהוא מופיע בקובץ המשחק הנוכחי.
 ]; // מסיים את הווריאציות.
 
 const positions = [ // משתמש באותן ארבע עמדות כדי להשוות לכל התוצאות הקודמות.
@@ -76,7 +74,7 @@ const apis = new Map(variants.map((variant) => [variant.name, loadApi("v24-frequ
 for (const variant of variants) variant.setup(apis.get(variant.name)); // מחיל שינוי יחיד בכל סביבה, בלי לגעת במנוע המקורי.
 
 const typeInputs = [null, undefined, "", "P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k", "X", "?", "abc"]; // בודק את 12 סוגי הכלים וגם מחרוזות חריגות.
-const referenceType = apis.get("מקור").ChessPiece.type; // שומר את המתודה המקורית להשוואת התשובות.
+const referenceType = apis.get("מקור-ישן").ChessPiece.type; // שומר את המימוש המקורי מלפני האופטימיזציה להשוואת התשובות.
 for (const variant of variants.slice(1)) { // בודק כל חלופה לפני מדידת הזמן.
     const candidateType = apis.get(variant.name).ChessPiece.type; // שולף את המימוש החלופי.
     for (const piece of typeInputs) assert.equal(candidateType(piece), referenceType(piece), variant.name + " שינה את סוג הכלי עבור " + String(piece)); // דורש את אותה תוצאה בכל הקלטים.
@@ -94,7 +92,7 @@ function run(variantName, fen) { // מריץ חיפוש מלא בגרסה שנב
 for (const position of positions) { // בודק כל עמדה בנפרד.
     const warmResults = new Map(); // שומר תוצאת חימום עבור כל גרסה.
     for (const variant of variants) warmResults.set(variant.name, run(variant.name, position.fen)); // מריץ חיפוש חימום בכל גרסה.
-    const baseline = warmResults.get("מקור"); // מגדיר את מנוע הבסיס כנקודת השוואה.
+    const baseline = warmResults.get("מקור-ישן"); // מגדיר את מנוע הבסיס כנקודת השוואה.
     for (const variant of variants) { // מאמת את כל הווריאציות מול מנוע הבסיס.
         const result = warmResults.get(variant.name); // שולף תוצאת חימום.
         assert.deepEqual({ move: result.move, score: result.score, depth: result.depth, nodes: result.nodes }, { move: baseline.move, score: baseline.score, depth: baseline.depth, nodes: baseline.nodes }, variant.name + " שינה את תוצאת החיפוש ב-" + position.name); // דורש מהלך, ציון, עומק ומספר צמתים זהים.
@@ -110,7 +108,7 @@ for (const position of positions) { // בודק כל עמדה בנפרד.
         } // מסיים מדידת גרסה.
     } // מסיים חזרות לעמדה.
 
-    const baseMedian = median(samples.get("מקור")); // מחשב חציון של מנוע הבסיס.
+    const baseMedian = median(samples.get("מקור-ישן")); // מחשב חציון של מנוע הבסיס.
     console.log("OP_PROFILE_COMPARE " + JSON.stringify({ position: position.name, depth: DEPTH, repeats: REPEATS, nodes: baseline.nodes, move: baseline.move, score: baseline.score, variants: variants.map((variant) => { const value = median(samples.get(variant.name)); return { name: variant.name, medianMs: Number(value.toFixed(2)), savedPercent: Number(((baseMedian - value) / baseMedian * 100).toFixed(2)) }; }) })); // מדפיס השוואת חציון וזמן שנחסך בכל עמדה.
 } // מסיים את כל העמדות.
 
