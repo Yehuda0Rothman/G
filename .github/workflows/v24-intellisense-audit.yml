@@ -34,27 +34,35 @@ jobs:
           if (start < 0 || end < 0) throw new Error('Could not find the inline script.');
           const js = html.slice(start + openTag.length, end);
           fs.writeFileSync('/tmp/v24-intellisense-audit.js', js);
+          fs.mkdirSync('/tmp/v24-empty-types', { recursive: true });
           const tsc = require.resolve('typescript/bin/tsc');
-          const args = [
-            tsc, '--allowJs', '--checkJs', '--noEmit',
-            '--target', 'ES2022', '--module', 'none',
-            '--lib', 'ES2022,DOM', '--skipLibCheck', '--pretty', 'false',
-            '/tmp/v24-intellisense-audit.js'
+          const profiles = [
+            { name: 'editor-like (checkJs)', extra: [] },
+            { name: 'strict browser (checkJs + strict + no ambient @types)', extra: ['--strict', '--typeRoots', '/tmp/v24-empty-types'] }
           ];
-          const run = spawnSync(process.execPath, args, { encoding: 'utf8' });
-          const output = (run.stdout || '') + (run.stderr || '');
-          const diagnostics = output.split('\n').filter(line => line.includes('error TS'));
-          const counts = {};
-          for (const line of diagnostics) {
-            const code = (line.split('error TS')[1] || '').split(':')[0] || 'unknown';
-            counts[code] = (counts[code] || 0) + 1;
-          }
           console.log('=== V24 TypeScript / IntelliSense audit ===');
           console.log('TypeScript version:', require('typescript').version);
           console.log('JavaScript lines checked:', js.split('\n').length);
-          console.log('Total diagnostics:', diagnostics.length);
-          console.log('Counts by TS code:', JSON.stringify(counts));
-          console.log('--- All diagnostics ---');
-          console.log(diagnostics.join('\n') || 'No diagnostics.');
-          if (run.error) throw run.error;
+          for (const profile of profiles) {
+            const args = [
+              tsc, '--allowJs', '--checkJs', '--noEmit',
+              '--target', 'ES2022', '--module', 'none',
+              '--lib', 'ES2022,DOM', '--skipLibCheck', '--pretty', 'false',
+              ...profile.extra,
+              '/tmp/v24-intellisense-audit.js'
+            ];
+            const run = spawnSync(process.execPath, args, { encoding: 'utf8' });
+            const output = (run.stdout || '') + (run.stderr || '');
+            const diagnostics = output.split('\n').filter(line => line.includes('error TS'));
+            const counts = {};
+            for (const line of diagnostics) {
+              const code = (line.split('error TS')[1] || '').split(':')[0] || 'unknown';
+              counts[code] = (counts[code] || 0) + 1;
+            }
+            console.log('--- Profile:', profile.name, '---');
+            console.log('Total diagnostics:', diagnostics.length);
+            console.log('Counts by TS code:', JSON.stringify(counts));
+            console.log(diagnostics.join('\n') || 'No diagnostics.');
+            if (run.error) throw run.error;
+          }
           NODE
