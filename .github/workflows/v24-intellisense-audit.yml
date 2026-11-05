@@ -20,12 +20,12 @@ jobs:
           node-version: 22
       - name: Install TypeScript
         run: npm install --no-save typescript@5.8.3
-      - name: Extract inline JavaScript and run TypeScript diagnostics
+      - name: Run complete TypeScript diagnostic classification
         shell: bash
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const { spawnSync } = require('node:child_process');
+          const ts = require('typescript');
           const html = fs.readFileSync('dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html', 'utf8');
           const openTag = '<script>';
           const closeTag = '</script>';
@@ -36,35 +36,59 @@ jobs:
           fs.writeFileSync('/tmp/v24-intellisense-audit.js', js);
           fs.writeFileSync('/tmp/v24-intellisense-audit.ts', js);
           fs.mkdirSync('/tmp/v24-empty-types', { recursive: true });
-          const tsc = require.resolve('typescript/bin/tsc');
-          const profiles = [
-            { name: 'JavaScript checkJs', file: '/tmp/v24-intellisense-audit.js', extra: [] },
-            { name: 'JavaScript strict checkJs', file: '/tmp/v24-intellisense-audit.js', extra: ['--strict', '--typeRoots', '/tmp/v24-empty-types'] },
-            { name: 'TypeScript strict interpretation', file: '/tmp/v24-intellisense-audit.ts', extra: ['--strict', '--typeRoots', '/tmp/v24-empty-types'] }
-          ];
-          console.log('=== V24 TypeScript / IntelliSense audit ===');
-          console.log('TypeScript version:', require('typescript').version);
-          console.log('JavaScript lines checked:', js.split('\n').length);
-          for (const profile of profiles) {
-            const args = [
-              tsc, '--noEmit', '--target', 'ES2022', '--module', 'none',
-              '--lib', 'ES2022,DOM', '--skipLibCheck', '--pretty', 'false',
-              ...(profile.file.endsWith('.js') ? ['--allowJs', '--checkJs'] : []),
-              ...profile.extra, profile.file
-            ];
-            const run = spawnSync(process.execPath, args, { encoding: 'utf8' });
-            const output = (run.stdout || '') + (run.stderr || '');
-            const diagnostics = output.split('\n').filter(line => line.includes('error TS'));
-            const counts = {};
-            for (const line of diagnostics) {
-              const code = (line.split('error TS')[1] || '').split(':')[0] || 'unknown';
-              counts[code] = (counts[code] || 0) + 1;
+
+          function diagnose(file, options) {
+            const program = ts.createProgram([file], {
+              noEmit: true,
+              target: ts.ScriptTarget.ES2022,
+              module: ts.ModuleKind.None,
+              lib: ['lib.es2022.d.ts', 'lib.dom.d.ts'],
+              skipLibCheck: true,
+              pretty: false,
+              ...options
+            });
+            const diagnostics = ts.getPreEmitDiagnostics(program);
+            const codes = {};
+            const messages = new Map();
+            const entries = [];
+            for (const d of diagnostics) {
+              const code = String(d.code);
+              codes[code] = (codes[code] || 0) + 1;
+              const message = ts.flattenDiagnosticMessageText(d.messageText, ' ');
+              const key = code + ' ' + message;
+              messages.set(key, (messages.get(key) || 0) + 1);
+              let location = '';
+              if (d.file && d.start !== undefined) {
+                const p = d.file.getLineAndCharacterOfPosition(d.start);
+                location = (p.line + 1) + ':' + (p.character + 1);
+              }
+              entries.push({code, message, location});
             }
-            console.log('--- Profile:', profile.name, '---');
-            console.log('Total diagnostics:', diagnostics.length);
-            console.log('Counts by TS code:', JSON.stringify(counts));
-            console.log('Key diagnostics:', diagnostics.filter(line => /module|document|fifty|repetition|kingCache/.test(line)).join('\n') || 'None in selected categories.');
-            console.log('First 25 diagnostics:', diagnostics.slice(0, 25).join('\n'));
-            if (run.error) throw run.error;
+            console.log('TOTAL', diagnostics.length);
+            console.log('COUNTS', JSON.stringify(codes));
+            console.log('UNIQUE_MESSAGES', messages.size);
+            console.log('TOP_MESSAGES', JSON.stringify(
+              [...messages.entries()].sort((a,b)=>b[1]-a[1]).slice(0,45)
+            ));
+            console.log('NON_ROUTINE_TYPES', JSON.stringify(
+              entries.filter(x=>!['7006','7008','7005','7022','7023','7034','7053','2339','2551'].includes(x.code)).slice(0,80)
+            ));
+            return diagnostics.length;
           }
+
+          console.log('TS_VERSION', ts.version);
+          console.log('JS_LINES', js.split('\n').length);
+          console.log('PROFILE_JS_CHECKJS');
+          diagnose('/tmp/v24-intellisense-audit.js', {
+            allowJs: true, checkJs: true
+          });
+          console.log('PROFILE_JS_STRICT');
+          diagnose('/tmp/v24-intellisense-audit.js', {
+            allowJs: true, checkJs: true, strict: true,
+            typeRoots: ['/tmp/v24-empty-types']
+          });
+          console.log('PROFILE_TS_STRICT');
+          diagnose('/tmp/v24-intellisense-audit.ts', {
+            strict: true, typeRoots: ['/tmp/v24-empty-types']
+          });
           NODE
