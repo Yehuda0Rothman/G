@@ -341,10 +341,10 @@ test("מנוע המחשב מחזיר מהלך חוקי בעומק חיפוש ר�
 
 test("כל רמות הקושי מוגדרות עם עומק ותקציב זמן מתאימים", () => { // בודק את חמש רמות המחשב בלי להפעיל חיפוש ארוך.
     const game = new api.ChessGame(null); // יוצר מנהל משחק ללא DOM.
-    const expected = { beginner: [1, 250], easy: [2, 500], normal: [3, 1000], strong: [5, 2500], expert: [15, 6000] }; // מגדיר את העומק ואת תקציב הזמן הצפויים.
+    const expected = { beginner: [64, 250], easy: [64, 500], normal: [64, 1000], strong: [64, 2500], expert: [64, 6000] }; // מוודא שכל הרמות משתמשות באותו גבול בטיחות ושונות רק בתקציב הזמן.
     for (const [level, values] of Object.entries(expected)) { // עובר על כל רמת קושי.
         game.aiDifficulty = level; // בוחר את רמת הקושי.
-        assert.deepEqual([game.searchDepthLimit(), game.searchTimeLimit()], values, "הגדרת רמה שגויה: " + level); // משווה לעומק ולזמן שנקבעו בקוד.
+        assert.deepEqual([game.searchDepthLimit(), game.searchTimeLimit()], values, "הגדרת רמה שגויה: " + level); // מוודא שהעומק זהה בכל הרמות ורק זמן החשיבה משתנה.
     } // מסיים את בדיקת רמות הקושי.
 }); // מסיים בדיקת רמות קושי.
 
