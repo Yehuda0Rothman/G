@@ -27,80 +27,39 @@ function replaceEvery(sourceText, searchText, replacement, label) { // מחלי�
     return sourceText.split(searchText).join(replacement); // מחזיר עותק ניסויי בלי לשנות את קובץ המשחק.
 } // מסיים החלפת מקטע מבוקרת.
 
-function inlinePieceDecode(sourceText) { // בודק פענוח צבע וסוג באותו מקום בלי שתי קריאות מתודה.
-    return replaceEvery(
-        sourceText,
-        '        const color = ChessPiece.color(piece); // מחשב את צבע הכלי.\n        const type = ChessPiece.type(piece); // מחשב את סוג הכלי באות קטנה.',
-        '        const pieceCode = piece.charCodeAt(0); // קורא פעם אחת את קוד התו של הכלי.\n        const color = pieceCode < 97 ? COLORS.WHITE : COLORS.BLACK; // מפענח צבע לפי אות גדולה או קטנה בלי קריאה למתודת color.\n        const type = ChessPiece.TYPE_BY_CODE[pieceCode] || piece.toLowerCase(); // מפענח סוג מטבלת קוד התו בלי קריאה למתודת type.',
-        "inline-piece-decode"
-    );
-} // מסיים וריאציית פענוח כלי משולב.
-
-function passCachedSlidingColor(sourceText) { // בודק העברת צבע שכבר חושב אל סריקת הרץ, הצריח והמלכה.
+function withoutCachedSlidingColor(sourceText) { // בונה עותק בסיס שמחזיר רק את העברת הצבע, בלי לגעת בקובץ המשחק.
     let result = replaceEvery(
         sourceText,
+        'generateSlidingMoves(row, col, directions, tacticalOnly = false, movingColor) {',
         'generateSlidingMoves(row, col, directions, tacticalOnly = false) {',
-        'generateSlidingMoves(row, col, directions, tacticalOnly = false, movingColor = null) {',
-        "cached-sliding-color signature"
+        "baseline sliding signature"
     );
     result = replaceEvery(
         result,
+        'const color = movingColor; // משתמש בצבע שהתקבל מהקורא; כל הקריאות הפנימיות מעבירות צבע מפורש.',
         'const color = ChessPiece.color(board[row][col]); // מגלה את צבע הכלי שנמצא במשבצת המוצא.',
-        'const color = movingColor; // משתמש בצבע שכבר חושב ב-generatePseudoMoves; כל הקריאות הפנימיות מעבירות אותו במפורש.',
-        "cached-sliding-color body"
+        "baseline sliding color calculation"
     );
     result = replaceEvery(result,
-        'this.generateSlidingMoves(row, col, ChessPosition.BISHOP_DIRECTIONS, tacticalOnly)',
-        'this.generateSlidingMoves(row, col, ChessPosition.BISHOP_DIRECTIONS, tacticalOnly, color)',
-        "cached-sliding-color bishop call"
+        'this.generateSlidingMoves(row, col, ChessPosition.BISHOP_DIRECTIONS, tacticalOnly, color); // מעביר את צבע הרץ שכבר חושב, וחוסך קריאת color נוספת.',
+        'this.generateSlidingMoves(row, col, ChessPosition.BISHOP_DIRECTIONS, tacticalOnly); // יוצר לרץ תנועות מלאות או הכאות בלבד.',
+        "baseline bishop call"
     );
     result = replaceEvery(result,
-        'this.generateSlidingMoves(row, col, ChessPosition.ROOK_DIRECTIONS, tacticalOnly)',
-        'this.generateSlidingMoves(row, col, ChessPosition.ROOK_DIRECTIONS, tacticalOnly, color)',
-        "cached-sliding-color rook call"
+        'this.generateSlidingMoves(row, col, ChessPosition.ROOK_DIRECTIONS, tacticalOnly, color); // מעביר את צבע הצריח שכבר חושב, וחוסך קריאת color נוספת.',
+        'this.generateSlidingMoves(row, col, ChessPosition.ROOK_DIRECTIONS, tacticalOnly); // יוצר לצריח תנועות מלאות או הכאות בלבד.',
+        "baseline rook call"
     );
     result = replaceEvery(result,
-        '[...ChessPosition.BISHOP_DIRECTIONS, ...ChessPosition.ROOK_DIRECTIONS], tacticalOnly)',
-        '[...ChessPosition.BISHOP_DIRECTIONS, ...ChessPosition.ROOK_DIRECTIONS], tacticalOnly, color)',
-        "cached-sliding-color queen call"
+        'this.generateSlidingMoves(row, col, [...ChessPosition.BISHOP_DIRECTIONS, ...ChessPosition.ROOK_DIRECTIONS], tacticalOnly, color); // מעביר גם למלכה את צבעה שכבר חושב, לצד מצב הסינון.',
+        'this.generateSlidingMoves(row, col, [...ChessPosition.BISHOP_DIRECTIONS, ...ChessPosition.ROOK_DIRECTIONS], tacticalOnly); // מעביר את מצב הסינון גם למלכה.',
+        "baseline queen call"
     );
-    return result; // מחזיר את העותק שבו צבע הכלי מועבר במקום להיקרא מחדש.
-} // מסיים וריאציית העברת צבע.
-
-function inlineTargetDecode(sourceText) { // בודק פענוח ישיר של צבע וסוג הכלי ביעד במקום קריאות color/type.
-    let result = replaceEvery(sourceText,
-        'if (ChessPiece.color(target) !== color) {',
-        'if ((target.charCodeAt(0) < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) {',
-        "target decode sliding"
-    );
-    result = replaceEvery(result,
-        'if (target && ChessPiece.color(target) !== color) {',
-        'if (target && (target.charCodeAt(0) < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) {',
-        "target decode pawn"
-    );
-    result = replaceEvery(result,
-        'if ((!target || ChessPiece.color(target) !== color) && (!tacticalOnly || Boolean(target))) {',
-        'if ((!target || (target.charCodeAt(0) < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) && (!tacticalOnly || Boolean(target))) {',
-        "target decode leaper"
-    );
-    result = replaceEvery(result,
-        '                    if (adjacent && ChessPiece.type(adjacent) === PIECE_TYPES.PAWN && ChessPiece.color(adjacent) !== color) { // מוודא שהכלי הסמוך אכן חייל של היריב.',
-        '                    const adjacentCode = adjacent ? adjacent.charCodeAt(0) : 0; // קורא את קוד התו פעם אחת, ורק אם יש כלי סמוך.\n                    if (adjacent && ChessPiece.TYPE_BY_CODE[adjacentCode] === PIECE_TYPES.PAWN && (adjacentCode < 97 ? COLORS.WHITE : COLORS.BLACK) !== color) { // בודק סוג וצבע דרך קוד התו בלי שתי קריאות מתודה.',
-        "target decode en passant"
-    );
-    return result; // מחזיר גרסה שבה בדיקות היעד מפענחות את התו ישירות.
-} // מסיים פענוח ישיר של כלי יעד.
-
-function inlineMoveOrderType(sourceText) { // בודק פענוח סוגי כלים ישירות בדירוג הכאות.
-    return replaceEvery(sourceText,
-        '        if (victim) score += 12000 + ChessSearchEngine.VALUES[ChessPiece.type(victim)] * 10 - ChessSearchEngine.VALUES[ChessPiece.type(attacker)]; // אם יש כלי שנלכד, מעניק בונוס גדול ומעדיף ללכוד כלי יקר בעזרת כלי זול; זהו סדר הכאות מסוג MVV-LVA.',
-        '        if (victim) { // אם יש הכאה, מפענח את שני סוגי הכלים פעם אחת.\n            const victimType = ChessPiece.TYPE_BY_CODE[victim.charCodeAt(0)] || victim.toLowerCase(); // מזהה את סוג הכלי שנלכד בלי קריאה למתודת type.\n            const attackerType = ChessPiece.TYPE_BY_CODE[attacker.charCodeAt(0)] || attacker.toLowerCase(); // מזהה את סוג הכלי המכה בלי קריאה למתודת type.\n            score += 12000 + ChessSearchEngine.VALUES[victimType] * 10 - ChessSearchEngine.VALUES[attackerType]; // שומר בדיוק את נוסחת MVV-LVA המקורית.\n        } // מסיים ניקוד הכאה לאחר פענוח סוגי הכלים.',
-        "move order type decode"
-    );
-} // מסיים פענוח ישיר בדירוג הכאות.
+    return result; // מחזיר מנוע בסיס שבו צבע הכלי מחושב מחדש בתוך סריקת הכלים.
+} // מסיים יצירת גרסת בסיס להשוואה.
 
 const variants = [ // משווה רק בין קוד המקור להעברת צבע שכבר חושב, כדי לבודד את ההשפעה.
-    { name: "מקור-נוכחי", transform: (value) => value }, // קו הבסיס ללא שינוי בקוד המשחק.
+    { name: "ללא-העברת-צבע", transform: (value) => value }, // קו הבסיס ללא שינוי בקוד המשחק.
     { name: "העברת-צבע-לסריקה", transform: passCachedSlidingColor }, // מעביר את צבע הכלי מפונקציית יצירת המהלכים לסריקה הליניארית.
 ]; // מסיים את שתי החלופות המבודדות.
 
@@ -152,7 +111,7 @@ function median(values) { // מחשב חציון מתוך מדידות הזמן.
 
 
 const typeInputs = [null, undefined, "", "P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k", "X", "?", "abc"]; // בודק את 12 סוגי הכלים וגם מחרוזות חריגות.
-const referenceType = apis.get("מקור-נוכחי").ChessPiece.type; // שומר את המימוש המקורי מלפני האופטימיזציה להשוואת התשובות.
+const referenceType = apis.get("ללא-העברת-צבע").ChessPiece.type; // שומר את המימוש המקורי מלפני האופטימיזציה להשוואת התשובות.
 for (const variant of variants.slice(1)) { // בודק כל חלופה לפני מדידת הזמן.
     const candidateType = apis.get(variant.name).ChessPiece.type; // שולף את המימוש החלופי.
     for (const piece of typeInputs) assert.equal(candidateType(piece), referenceType(piece), variant.name + " שינה את סוג הכלי עבור " + String(piece)); // דורש את אותה תוצאה בכל הקלטים.
@@ -170,7 +129,7 @@ function run(variantName, fen) { // מריץ חיפוש מלא בגרסה שנב
 for (const position of positions) { // בודק כל עמדה בנפרד.
     const warmResults = new Map(); // שומר תוצאת חימום עבור כל גרסה.
     for (const variant of variants) warmResults.set(variant.name, run(variant.name, position.fen)); // מריץ חיפוש חימום בכל גרסה.
-    const baseline = warmResults.get("מקור-נוכחי"); // מגדיר את מנוע הבסיס כנקודת השוואה.
+    const baseline = warmResults.get("ללא-העברת-צבע"); // מגדיר את מנוע הבסיס כנקודת השוואה.
     for (const variant of variants) { // מאמת את כל הווריאציות מול מנוע הבסיס.
         const result = warmResults.get(variant.name); // שולף תוצאת חימום.
         assert.deepEqual({ move: result.move, score: result.score, depth: result.depth, nodes: result.nodes }, { move: baseline.move, score: baseline.score, depth: baseline.depth, nodes: baseline.nodes }, variant.name + " שינה את תוצאת החיפוש ב-" + position.name); // דורש מהלך, ציון, עומק ומספר צמתים זהים.
@@ -186,7 +145,7 @@ for (const position of positions) { // בודק כל עמדה בנפרד.
         } // מסיים מדידת גרסה.
     } // מסיים חזרות לעמדה.
 
-    const baseMedian = median(samples.get("מקור-נוכחי")); // מחשב חציון של מנוע הבסיס.
+    const baseMedian = median(samples.get("ללא-העברת-צבע")); // מחשב חציון של מנוע הבסיס.
     const positionResults = variants.map((variant) => { // מסכם חציון אחד לכל גרסה בעמדה הנוכחית.
         const value = median(samples.get(variant.name)); // מחשב את חציון זמן החיפוש של הגרסה.
         aggregateMedians.get(variant.name).push(value); // שומר את החציון כדי לחשב בסוף את התוצאה המצטברת.
@@ -195,6 +154,6 @@ for (const position of positions) { // בודק כל עמדה בנפרד.
     console.log("OP_PROFILE_COMPARE " + JSON.stringify({ position: position.name, depth: DEPTH, repeats: REPEATS, nodes: baseline.nodes, move: baseline.move, score: baseline.score, variants: positionResults })); // מדפיס השוואת חציון וזמן שנחסך בכל עמדה.
 } // מסיים את כל העמדות.
 
-const aggregateBaseline = aggregateMedians.get("מקור-נוכחי").reduce((sum, value) => sum + value, 0); // מחבר את חציוני כל העמדות בקו הבסיס.
+const aggregateBaseline = aggregateMedians.get("ללא-העברת-צבע").reduce((sum, value) => sum + value, 0); // מחבר את חציוני כל העמדות בקו הבסיס.
 console.log("OP_PROFILE_AGGREGATE " + JSON.stringify({ depth: DEPTH, repeatsPerPosition: REPEATS, positions: positions.length, variants: variants.map((variant) => { const totalMs = aggregateMedians.get(variant.name).reduce((sum, value) => sum + value, 0); return { name: variant.name, summedPositionMediansMs: Number(totalMs.toFixed(2)), savedMs: Number((aggregateBaseline - totalMs).toFixed(2)), savedPercent: Number(((aggregateBaseline - totalMs) / aggregateBaseline * 100).toFixed(2)) }; }) })); // מציג הכרעה מצטברת לפי סכום חציוני זמני העמדות, ולא דורש ניצחון בכל עמדה בנפרד.
 console.log("OP_PROFILE_COMPARE_OK: כל החלופות החזירו את אותו מהלך, ציון, עומק ומספר צמתים כמו מנוע הבסיס בכל החזרות."); // מאשר שהמדידה הושלמה ללא שינוי בהתנהגות השחמט.
