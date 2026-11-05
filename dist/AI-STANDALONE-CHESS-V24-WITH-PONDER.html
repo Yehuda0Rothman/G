@@ -3892,7 +3892,7 @@ async function preparePonder(requestId, positionData, positionCounts, maxDepth) 
                     branch.bestScore = branch.engine.bestScore; // שומר את הציון האחרון שהושלם.
                     branch.completedDepth = branch.engine.completedDepth; // מעדכן את העומק שהושלם במלואו.
                     if (branch.completedDepth > 0) ponderBranches.set(branchKey, branch); // הופך את החישוב לזמין אם היריב יבחר במהלך הזה.
-                    if (branch.completedDepth >= maxDepth) { branch.done = true; unfinishedBranches -= 1; } // מפסיק להקצות זמן לענף שהגיע לגבול העומק הטכני.
+                    if (branch.completedDepth >= maxDepth || Math.abs(branch.bestScore) > ChessSearchEngine.MATE - 128) { branch.done = true; unfinishedBranches -= 1; } // מפסיק ענף שהגיע לגבול העומק או הוכיח מט.
                 } // מסיים מקטע חיפוש לענף.
             } finally { // משחזר את הלוח והיסטוריית החזרות גם אם החיפוש נעצר או נכשל.
                 if (previousCount) branchPathCounts.set(repetitionKey, previousCount); else branchPathCounts.delete(repetitionKey); // מחזיר את מונה החזרות למצבו לפני הענף.
@@ -3919,7 +3919,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         const prepared = ponderBranches.get(branchKey) || null; // שולף את החישוב המקדים ששייך לעמדה המדויקת.
         const cached = prepared && prepared.completedDepth > 0 ? prepared : null; // משתמש רק בענף שהשלים עומק אחד לפחות.
         ponderBranches.clear(); // משחרר את הענפים שלא נבחרו.
-        const targetDepth = cached ? Math.min(ChessSearchEngine.MAX_DEPTH, maxDepth + 1) : maxDepth; // מוסיף עומק אחד רק כאשר נמצא חישוב מקדים מתאים.
+        const targetDepth = cached ? (cached.done ? cached.completedDepth : Math.min(ChessSearchEngine.MAX_DEPTH, maxDepth + 1)) : maxDepth; // ממשיך מהעומק הבא, או מחזיר תוצאה שכבר הוכיחה מט/הגיעה לעומק המרבי.
         const engine = new ChessSearchEngine(targetDepth, positionCounts, timeLimitMs); // יוצר מנוע עם מגבלת הזמן הרגילה של המשחק.
         if (cached) { // משחזר את מצב החיפוש של הענף שנבחר.
             engine.table = cached.table; // מעביר את טבלת המצבים שחושבה מראש.
@@ -3982,7 +3982,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         } // מסיים בדיקת התאמת מהלך.
         this.commitMove(legalMove, "computer"); // מבצע את המהלך במנגנון המשחק הרגיל.
         if (this.state.gameOver) this.cancelComputerSearch(); // משחרר את העובד כשהמשחק הסתיים.
-        else if (this.aiWorker && !this.isComputerTurn()) this.aiWorker.postMessage(["ponder", requestId, this.state.clone(), new Map(this.state.positionCounts), ChessSearchEngine.MAX_DEPTH]); // מקצה להכנה המקדימה את תקציב הזמן של רמת הקושי הנבחרת.
+        else if (this.aiWorker && !this.isComputerTurn()) this.aiWorker.postMessage(["ponder", requestId, this.state.clone(), new Map(this.state.positionCounts), ChessSearchEngine.MAX_DEPTH]); // שולח לעובד את העמדה והיסטוריית החזרות כדי שיכין תגובות כל עוד היריב חושב.
         if (!this.state.gameOver && !this.isComputerTurn()) { // מציג נתוני חיפוש אחרי תור המחשב.
             this.state.hint = `המחשב חיפש לעומק ${depth}, בדק ${nodes.toLocaleString("he-IL")} מצבים במשך ${(elapsedMs / 1000).toFixed(2)} שניות${ponderUsed ? `; המשך מחישוב מקדים בעומק ${preparedDepth}` : ""}.`; // מציג זמן, מספר מצבים והאם נעשה שימוש בחישוב המקדים.
             this.view.renderStatus(); // מרענן את הודעת המצב בלי לבנות את הלוח מחדש.
