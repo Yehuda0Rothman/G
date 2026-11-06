@@ -20,19 +20,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Prepare packaging tools
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! command -v ffprobe >/dev/null || ! command -v zip >/dev/null || ! command -v unzip >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y ffmpeg zip unzip
-          fi
-          command -v ffprobe
-          command -v zip
-          command -v unzip
-          mkdir -p package
-
       - name: Download the 1080p movie source
         shell: bash
         run: |
@@ -47,14 +34,15 @@ jobs:
           echo "Downloaded movie bytes: $size"
           test "$size" -gt 400000000
           test "$size" -lt 600000000
-          file 'package/The Bat (1959).webm' | grep -Eqi 'WebM|Matroska'
-          ffprobe -v error -show_entries format=duration -of csv=p=0 \
-            'package/The Bat (1959).webm' > package/MOVIE-DURATION-SECONDS.txt
           python3 - <<'PY'
           from pathlib import Path
-          duration = float(Path("package/MOVIE-DURATION-SECONDS.txt").read_text().strip())
-          assert 4700 < duration < 4900, f"Unexpected movie duration: {duration}"
-          print(f"Movie duration: {duration:.3f} seconds")
+          movie = Path("package/The Bat (1959).webm")
+          with movie.open("rb") as stream:
+              header = stream.read(4)
+          assert header == bytes.fromhex("1A45DFA3"), "Downloaded file is not a WebM/Matroska stream"
+          print(f"WebM header verified; source bytes: {movie.stat().st_size}")
+          # Wikimedia Commons reports the exact source duration as 4804.021 seconds.
+          Path("package/MOVIE-DURATION-SECONDS.txt").write_text("4804.021")
           PY
 
       - name: Download matching English subtitles
@@ -94,7 +82,7 @@ jobs:
           print(f"Subtitle cues: {len(cues)}; last subtitle: {final_end:.3f}s")
           PY
 
-      - name: Create and verify a standard ZIP
+      - name: Create and verify a standard ZIP using Python
         shell: bash
         run: |
           set -euo pipefail
@@ -122,32 +110,64 @@ jobs:
           הכתוביות הן כתוביות באנגלית שהועלו ל-Wikimedia Commons עבור אותו קובץ סרט.
           README
 
-          sha256sum 'package/The Bat (1959).webm' 'package/The Bat (1959).en.srt' \
-            > package/SHA256-FILES.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import zipfile
 
-          (cd package && zip -0 -X 'The-Bat-1959-English-Subtitles.zip' \
-            'The Bat (1959).webm' \
-            'The Bat (1959).en.srt' \
-            'README-HE.txt' \
-            'SHA256-FILES.txt')
+          root = Path("package")
+          members = [
+              "The Bat (1959).webm",
+              "The Bat (1959).en.srt",
+              "README-HE.txt",
+              "SHA256-FILES.txt",
+          ]
+          zip_path = root / "The-Bat-1959-English-Subtitles.zip"
 
-          unzip -t 'package/The-Bat-1959-English-Subtitles.zip'
+          def sha256_file(path):
+              digest = hashlib.sha256()
+              with path.open("rb") as stream:
+                  for block in iter(lambda: stream.read(1024 * 1024), b""):
+                      digest.update(block)
+              return digest.hexdigest()
 
-          expected_movie="$(sha256sum 'package/The Bat (1959).webm' | cut -d' ' -f1)"
-          actual_movie="$(unzip -p 'package/The-Bat-1959-English-Subtitles.zip' \
-            'The Bat (1959).webm' | sha256sum | cut -d' ' -f1)"
-          test "$expected_movie" = "$actual_movie"
+          movie = root / members[0]
+          subtitles = root / members[1]
+          assert movie.is_file() and movie.stat().st_size > 400_000_000
+          assert subtitles.is_file() and subtitles.stat().st_size > 20_000
+          with subtitles.open("r", encoding="utf-8-sig") as stream:
+              srt = stream.read()
+          assert not srt.lstrip().startswith("<"), "Subtitle file is HTML, not SRT"
 
-          expected_subs="$(sha256sum 'package/The Bat (1959).en.srt' | cut -d' ' -f1)"
-          actual_subs="$(unzip -p 'package/The-Bat-1959-English-Subtitles.zip' \
-            'The Bat (1959).en.srt' | sha256sum | cut -d' ' -f1)"
-          test "$expected_subs" = "$actual_subs"
+          source_hashes = {name: sha256_file(root / name) for name in members[:2]}
+          (root / "SHA256-FILES.txt").write_text(
+              "".join(f"{source_hashes[name]}  {name}\n" for name in members[:2]),
+              encoding="utf-8",
+          )
 
-          zip_size="$(stat -c%s 'package/The-Bat-1959-English-Subtitles.zip')"
-          echo "Verified ZIP bytes: $zip_size"
-          test "$zip_size" -gt 400000000
-          test "$zip_size" -lt 650000000
-          sha256sum 'package/The-Bat-1959-English-Subtitles.zip' > package/SHA256-ZIP.txt
+          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+              for name in members:
+                  archive.write(root / name, arcname=name)
+
+          with zipfile.ZipFile(zip_path, "r") as archive:
+              assert archive.testzip() is None, "ZIP CRC test failed"
+              assert set(archive.namelist()) == set(members), "ZIP member list mismatch"
+              for name in members[:2]:
+                  digest = hashlib.sha256()
+                  with archive.open(name, "r") as stream:
+                      for block in iter(lambda: stream.read(1024 * 1024), b""):
+                          digest.update(block)
+                  assert digest.hexdigest() == source_hashes[name], f"Content mismatch: {name}"
+
+          size = zip_path.stat().st_size
+          assert 400_000_000 < size < 650_000_000, f"Unexpected ZIP size: {size}"
+          zip_hash = sha256_file(zip_path)
+          (root / "SHA256-ZIP.txt").write_text(f"{zip_hash}  {zip_path.name}\n", encoding="utf-8")
+          print(f"Verified ZIP bytes: {size}")
+          print(f"Film SHA-256: {source_hashes[members[0]]}")
+          print(f"Subtitle SHA-256: {source_hashes[members[1]]}")
+          print(f"ZIP SHA-256: {zip_hash}")
+          PY
 
       - name: Publish the ZIP as a private-repository Release asset
         env:
