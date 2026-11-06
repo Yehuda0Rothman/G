@@ -72,12 +72,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sfx_module="/usr/lib/p7zip/7zCon.sfx"
-          if [ ! -s "$sfx_module" ]; then
-            sfx_module="$(find /usr -type f -name '7zCon.sfx' -print -quit)"
+          # Fetch the official Windows SFX modules from the current 7-Zip Extra package.
+          extra_url="https://github.com/ip7z/7zip/releases/download/26.05/7z2605-extra.7z"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            "$extra_url" --output package/7z2605-extra.7z
+          mkdir -p package/7zip-extra
+          7z x -y -opackage/7zip-extra package/7z2605-extra.7z >/dev/null
+
+          # Prefer the GUI Windows module; otherwise accept the Windows console module.
+          sfx_module="$(find package/7zip-extra -type f -iname '7z.sfx' -print -quit)"
+          if [ -z "$sfx_module" ]; then
+            sfx_module="$(find package/7zip-extra -type f -iname '7zCon.sfx' -print -quit)"
           fi
           test -n "$sfx_module"
           test -s "$sfx_module"
+          echo "Selected SFX module: $sfx_module"
+          file "$sfx_module"
+          file "$sfx_module" | grep -Eqi 'PE32|MS-DOS executable'
 
           cat > package/sfx-config.txt <<'SFX'
           ;!@Install@!UTF-8!
