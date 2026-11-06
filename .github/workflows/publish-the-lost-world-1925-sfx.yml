@@ -104,8 +104,8 @@ jobs:
           mkdir -p package/lzma-sdk
           7z x -y -opackage/lzma-sdk package/lzma2605.7z >/dev/null
 
-          # 7zS.sfx is the Windows installer SFX module.
-          sfx_module="$(find package/lzma-sdk -type f -iname '7zS.sfx' -print -quit)"
+          # 7zSD.sfx is the Windows installer SFX module.
+          sfx_module="$(find package/lzma-sdk -type f -iname '7zSD.sfx' -print -quit)"
           test -n "$sfx_module"
           test -s "$sfx_module"
           echo "Selected Windows SFX module: $sfx_module"
