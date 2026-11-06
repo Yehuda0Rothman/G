@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y p7zip-full
+          sudo apt-get install -y p7zip-full llvm
           cat > package/Extract-Movie.ps1 <<'PS'
           Add-Type -AssemblyName System.Windows.Forms
           $movie = Join-Path $PSScriptRoot 'The-Lost-World-1925.webm'
@@ -108,7 +108,28 @@ jobs:
           sfx_module="$(find package/lzma-sdk -type f -iname '7zSD.sfx' -print -quit)"
           test -n "$sfx_module"
           test -s "$sfx_module"
-          echo "Selected Windows SFX module: $sfx_module"
+
+          # Embed an explicit asInvoker manifest so Windows does not treat this
+          # self-extractor as an installer that needs UAC elevation.
+          mt_tool="$(find /usr/lib -type f -name llvm-mt -perm -111 -print -quit)"
+          test -n "$mt_tool"
+          cat > package/asInvoker.manifest <<'MANIFEST'
+          <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+          <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+            <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+              <security>
+                <requestedPrivileges>
+                  <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+                </requestedPrivileges>
+              </security>
+            </trustInfo>
+          </assembly>
+          MANIFEST
+          "$mt_tool" -manifest package/asInvoker.manifest "-outputresource:$sfx_module;#1"
+          "$mt_tool" "-inputresource:$sfx_module;#1" -out:package/embedded-sfx-manifest.xml
+          grep -Fq 'level="asInvoker"' package/embedded-sfx-manifest.xml
+
+          echo "Selected Windows SFX module with explicit asInvoker manifest: $sfx_module"
           file "$sfx_module" | tee package/SFX-MODULE-TYPE.txt
           file "$sfx_module" | grep -Eqi 'PE32|MS-DOS executable'
 
