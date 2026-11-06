@@ -24,14 +24,14 @@ jobs:
         with:
           node-version: 22
 
-      - name: Fetch pinned stable V24 baseline
+      - name: Fetch latest pre-V25 V24 baseline
         run: |
-          git fetch --no-tags origin chess-v24-ponder-optimization
+          git fetch --no-tags origin chess-v24-cleanup-2026-11-05
           BASE_SHA=$(git rev-parse FETCH_HEAD)
-          test "$BASE_SHA" = "6793dcaabfc0086d8583f4b8a756510c402908c0"
+          test "$BASE_SHA" = "193c5f55e3b2eed91c6be1af05a97329987e970f"
           git show "$BASE_SHA:dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html" > "$RUNNER_TEMP/chess-v24-stable.html"
           test -s "$RUNNER_TEMP/chess-v24-stable.html"
-          echo "Pinned V24 baseline: $BASE_SHA"
+          echo "Pinned latest V24 baseline: $BASE_SHA"
 
       - name: Run V24 vs V25 self-play tournament
         env:
