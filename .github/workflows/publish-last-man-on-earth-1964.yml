@@ -10,14 +10,15 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: publish-last-man-on-earth-1964
+  cancel-in-progress: true
+
 jobs:
   publish-film:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Check out the repository
-        uses: actions/checkout@v4
-
       - name: Download the color Internet Archive copy
         shell: bash
         run: |
@@ -78,16 +79,16 @@ jobs:
           NOTES
           )
 
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "$asset" --clobber
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" "$asset" \
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
               --title "The Last Man on Earth (1964) - Color" \
               --notes "$notes"
           fi
 
           # Remove the documentary release from the previous, incorrect selection.
           old_tag="tpb-afk-2013"
-          if gh release view "$old_tag" >/dev/null 2>&1; then
-            gh release delete "$old_tag" --yes --cleanup-tag
+          if gh release view "$old_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release delete "$old_tag" --yes --cleanup-tag --repo "$GITHUB_REPOSITORY"
           fi
