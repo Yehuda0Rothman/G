@@ -8,7 +8,7 @@ const { performance } = require("node:perf_hooks"); // מודד זמני חיפ�
 
 const V24_FILE = process.env.CHESS_V24_FILE; // נתיב לגרסת V24 היציבה שה-workflow יוריד.
 const V25_FILE = path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V25-WITH-PONDER.html"); // נתיב לקובץ V25.
-const MOVE_TIME_MS = 250; // מקצה לכל מהלך אותו זמן לשתי הגרסאות.
+const MOVE_TIME_MS = 1000; // מקצה לכל מהלך שנייה אחת לשתי הגרסאות.
 const MAX_DEPTH = 64; // משתמש באותו גבול עומק טכני.
 const MAX_GAME_PLIES = 120; // מונע ממשחק בודד להימשך ללא גבול.
 const SEARCH_TIMEOUT_MS = MOVE_TIME_MS + 10000; // נותן מרווח סביר לסגירת חיפוש.
