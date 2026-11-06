@@ -30,7 +30,7 @@ jobs:
         with:
           name: chess-v24-v25-head-to-head-results
           run-id: 42212911086
-          github-token: \${{ secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
           path: tests/fixtures
 
       - name: Fetch pinned stable V24 baseline
@@ -49,7 +49,7 @@ jobs:
 
       - name: Run tactical and Ponder diagnostics
         env:
-          CHESS_V24_FILE: \${{ runner.temp }}/chess-v24-stable.html
+          CHESS_V24_FILE: ${{ runner.temp }}/chess-v24-stable.html
         run: node tests/chess-v24-v25-tactical-diagnostics.cjs
 
       - name: Upload diagnostic results
