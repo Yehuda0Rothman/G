@@ -1,0 +1,47 @@
+name: Head-to-head chess strength test V24 vs V25
+
+on:
+  push:
+    branches:
+      - chess-v25-strength-benchmark-2026-11-06
+    paths:
+      - tests/chess-v24-v25-head-to-head-benchmark.cjs
+      - .github/workflows/chess-v24-v25-head-to-head.yml
+
+permissions:
+  contents: read
+
+jobs:
+  head-to-head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out isolated benchmark branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch pinned stable V24 baseline
+        run: |
+          git fetch --no-tags origin chess-v24-ponder-optimization
+          BASE_SHA=$(git rev-parse FETCH_HEAD)
+          test "$BASE_SHA" = "6793dcaabfc0086d8583f4b8a756510c402908c0"
+          git show "$BASE_SHA:dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html" > "$RUNNER_TEMP/chess-v24-stable.html"
+          test -s "$RUNNER_TEMP/chess-v24-stable.html"
+          echo "Pinned V24 baseline: $BASE_SHA"
+
+      - name: Run V24 vs V25 self-play tournament
+        env:
+          CHESS_V24_FILE: ${{ runner.temp }}/chess-v24-stable.html
+        run: node tests/chess-v24-v25-head-to-head-benchmark.cjs
+
+      - name: Upload detailed game results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-v24-v25-head-to-head-results
+          path: tests/chess-v24-v25-head-to-head-results.json
+          if-no-files-found: ignore
