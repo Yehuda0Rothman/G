@@ -108,14 +108,32 @@ function findMove(position, uci) { // מאתר מהלך חוקי לפי UCI.
     return position.generateAllLegalMoves().find((move) => move.from.row === from.row && move.from.col === from.col && move.to.row === to.row && move.to.col === to.col && (move.promotion || null) === promotion); // מחזיר מהלך חוקי תואם.
 } // מסיים איתור מהלך.
 
-const OPENINGS = [ // מגוון פתיחות שממנו מתחילים כל זוג משחקים.
+const OPENINGS = [ // 24 עמדות פתיחה שונות; כל עמדה תשוחק פעמיים עם החלפת צבעים.
     { name: "הפתיחה הרגילה", moves: [] }, // העמדה ההתחלתית.
-    { name: "פתיחה איטלקית", moves: ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5"] }, // עמדה איטלקית.
-    { name: "גמביט המלכה", moves: ["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"] }, // מבנה מרכזי.
-    { name: "הגנה סיציליאנית", moves: ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4"] }, // משחק א-סימטרי.
-    { name: "הגנה צרפתית", moves: ["e2e4", "e7e6", "d2d4", "d7d5", "b1c3", "f8b4"] }, // מרכז סגור.
-    { name: "פתיחה אנגלית", moves: ["c2c4", "e7e5", "b1c3", "g8f6", "g2g3", "d7d5"] }, // מבנה צדדי.
-]; // מסיים רשימת פתיחות.
+    { name: "פתיחה איטלקית", moves: ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5"] }, // פיתוח איטלקי קלאסי.
+    { name: "גמביט המלכה", moves: ["d2d4", "d7d5", "c2c4", "e7e6", "b1c3", "g8f6"] }, // מבנה גמביט המלכה הנדחה.
+    { name: "הגנה סיציליאנית", moves: ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4"] }, // מבנה סיציליאני פתוח.
+    { name: "הגנה צרפתית", moves: ["e2e4", "e7e6", "d2d4", "d7d5", "b1c3", "f8b4"] }, // וריאציה עם ריתוק הפרש.
+    { name: "פתיחה אנגלית", moves: ["c2c4", "e7e5", "b1c3", "g8f6", "g2g3", "d7d5"] }, // מבנה אנגלי מול ...e5.
+    { name: "גמביט המלכה המקובל", moves: ["d2d4", "d7d5", "c2c4", "d5c4", "g1f3", "g8f6"] }, // השחור מקבל את הגמביט.
+    { name: "מערך לונדון", moves: ["d2d4", "d7d5", "c1f4", "g8f6", "e2e3", "e7e6"] }, // פיתוח לונדוני יציב.
+    { name: "הגנה הודית של המלך", moves: ["d2d4", "g8f6", "c2c4", "g7g6", "b1c3", "f8g7"] }, // פיאנקטו שחור.
+    { name: "הגנת גרינפלד", moves: ["d2d4", "g8f6", "c2c4", "g7g6", "b1c3", "d7d5"] }, // מאבק מרכזי חד.
+    { name: "פתיחת קטלאנית", moves: ["d2d4", "g8f6", "c2c4", "e7e6", "g2g3", "d7d5"] }, // פיתוח הבישוף ל-g2.
+    { name: "פתיחה ספרדית", moves: ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5", "a7a6"] }, // רוי לופז.
+    { name: "פתיחה סקוטית", moves: ["e2e4", "e7e5", "g1f3", "b8c6", "d2d4", "e5d4"] }, // פתיחת המרכז בסקוטית.
+    { name: "ארבעת הפרשים", moves: ["e2e4", "e7e5", "g1f3", "b8c6", "b1c3", "g8f6"] }, // פיתוח סימטרי של הפרשים.
+    { name: "הגנת פטרוב", moves: ["e2e4", "e7e5", "g1f3", "g8f6", "f3e5", "d7d6"] }, // התקפת פטרוב.
+    { name: "סיציליאנית ניידורף", moves: ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6"] }, // מבנה ניידורף מוקדם.
+    { name: "הדרקון הסיציליאני", moves: ["e2e4", "c7c5", "g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g7g6"] }, // פיאנקטו בהגנה הסיציליאנית.
+    { name: "הגנת קארו-קאן", moves: ["e2e4", "c7c6", "d2d4", "d7d5", "b1c3", "d5e4"] }, // מבנה קארו-קאן.
+    { name: "הגנת פירץ", moves: ["e2e4", "d7d6", "d2d4", "g8f6", "b1c3", "g7g6"] }, // פיתוח פיאנקטו.
+    { name: "הגנה סקנדינבית", moves: ["e2e4", "d7d5", "e4d5", "d8d5", "b1c3", "d5a5"] }, // המלכה יוצאת ל-a5.
+    { name: "הגנת אליוכין", moves: ["e2e4", "g8f6", "e4e5", "f6d5", "d2d4", "d7d6"] }, // הפרש מותקף במרכז.
+    { name: "אנגלית סימטרית", moves: ["c2c4", "c7c5", "b1c3", "b8c6", "g2g3", "g7g6"] }, // מבנה סימטרי באגף המלכה.
+    { name: "פתיחת נימצו-לרסן", moves: ["b2b3", "d7d5", "c1b2", "g8f6", "e2e3", "e7e6"] }, // פיאנקטו מוקדם של הלבן.
+    { name: "הגנה הולנדית", moves: ["d2d4", "f7f5", "g2g3", "g8f6", "f1g2", "e7e6"] }, // מבנה הולנדי.
+]; // מסיים רשימת 24 הפתיחות.
 
 function buildOpening(opening) { // בונה לוח פתיחה והיסטוריית חזרות.
     const position = new rulesApi.ChessPosition(); // יוצר לוח התחלתי.
@@ -149,6 +167,21 @@ function terminalResult(position, counts, plies) { // בודק תנאי סיום
 function freshStats() { // מאתחל מדדים לגרסה.
     return { moves: 0, ponderHits: 0, preparedDepthSum: 0, depthSum: 0, nodesSum: 0, searchMsSum: 0, wins: 0, losses: 0, draws: 0 }; // כולל איכות משחק וניצול Ponder.
 } // מסיים אתחול סטטיסטיקה.
+
+function createSummary(games, totals) { // בונה סיכום מעודכן בכל שלב של הטורניר.
+    const summary = { games: games.length, moveTimeMs: MOVE_TIME_MS, openings: OPENINGS.map((item) => item.name), totals: {} }; // מכין סיכום השוואה.
+    for (const version of ["V24", "V25"]) { // מחשב מדדים מסכמים לכל גרסה.
+        const stat = totals[version]; // שולף סטטיסטיקה.
+        summary.totals[version] = { ...stat, points: stat.wins + stat.draws / 2, scorePercent: Math.round((stat.wins + stat.draws / 2) / Math.max(1, games.length) * 1000) / 10, avgDepth: Math.round(stat.depthSum / Math.max(1, stat.moves) * 100) / 100, avgNodes: Math.round(stat.nodesSum / Math.max(1, stat.moves)), avgSearchMs: Math.round(stat.searchMsSum / Math.max(1, stat.moves)), ponderHitPercent: Math.round(stat.ponderHits / Math.max(1, stat.moves) * 1000) / 10, avgPreparedDepth: Math.round(stat.preparedDepthSum / Math.max(1, stat.ponderHits) * 100) / 100 }; // מחשב נקודות, עומק, צמתים וזמן.
+    } // מסיים חישוב סיכום.
+    return summary; // מחזיר נתוני סיכום עדכניים.
+} // מסיים בניית סיכום.
+
+function saveProgress(games, totals) { // שומר תוצאות גם במהלך הריצה כדי שלא יאבדו משחקים שכבר הסתיימו.
+    const summary = createSummary(games, totals); // בונה סיכום חלקי או סופי.
+    fs.writeFileSync(path.join(__dirname, "chess-v24-v25-head-to-head-results.json"), JSON.stringify({ summary, games }, null, 2)); // שומר את כל הנתונים לקובץ התוצאות.
+    return summary; // מחזיר את הסיכום שנשמר.
+} // מסיים שמירת התקדמות.
 
 async function playGame(opening, whiteVersion, blackVersion, gameNumber, totals) { // מריץ משחק כששתי הגרסאות מתחרות.
     const { position, counts } = buildOpening(opening); // מכין אותה עמדה לכל זוג משחקים.
@@ -203,26 +236,27 @@ async function playGame(opening, whiteVersion, blackVersion, gameNumber, totals)
 async function main() { // מפעיל משחקים עם החלפת צבעים.
     assert.ok(V24_FILE && fs.existsSync(V24_FILE), "קובץ V24 לא נמצא ב-CHESS_V24_FILE"); // מוודא שנקודת הייחוס קיימת.
     assert.ok(fs.existsSync(V25_FILE), "קובץ V25 לא נמצא"); // מוודא שקובץ המטרה קיים.
+    assert.equal(OPENINGS.length, 24, "הניסוי חייב לכלול בדיוק 24 עמדות פתיחה"); // מוודא שהכמות המתוכננת נשמרה.
+    const openingKeys = OPENINGS.map((opening) => buildOpening(opening).position.positionKey()); // בונה ומאמת מראש את כל רצפי הפתיחה.
+    assert.equal(new Set(openingKeys).size, OPENINGS.length, "נמצאו עמדות פתיחה כפולות"); // מוודא שכל עמדות הפתיחה שונות.
     const totals = { V24: freshStats(), V25: freshStats() }; // מאתחל מדדים לשתי הגרסאות.
     const games = []; // ישמור את תוצאות הטורניר.
     let gameNumber = 0; // מאתחל מספר משחק.
-    for (const opening of OPENINGS) { // עובר על שש פתיחות.
+    for (const opening of OPENINGS) { // עובר על 24 עמדות פתיחה שונות.
         gameNumber += 1; // מקדם מספר משחק.
         games.push(await playGame(opening, "V25", "V24", gameNumber, totals)); // V25 משחקת בלבן.
+        saveProgress(games, totals); // שומר תוצאה מלאה מיד לאחר המשחק.
         gameNumber += 1; // מקדם מספר משחק נוסף.
         games.push(await playGame(opening, "V24", "V25", gameNumber, totals)); // מחליפים צבעים באותה פתיחה.
-    } // מסיים את כל הזוגות.
+        saveProgress(games, totals); // שומר תוצאה מלאה מיד לאחר המשחק.
+    } // מסיים 48 משחקים מאוזנים.
     assert.ok(totals.V24.moves && totals.V25.moves, "לא נאספו מהלכים משתי הגרסאות"); // מוודא ששתי הגרסאות שיחקו.
     assert.ok(totals.V24.ponderHits && totals.V25.ponderHits, "Ponder לא הופעל בפועל בשתי הגרסאות"); // מוודא שהמבחן כולל שימוש ב-Ponder.
-    const summary = { games: games.length, moveTimeMs: MOVE_TIME_MS, openings: OPENINGS.map((item) => item.name), totals: {} }; // מכין סיכום השוואה.
-    for (const version of ["V24", "V25"]) { // מחשב מדדים מסכמים.
-        const stat = totals[version]; // שולף סטטיסטיקה.
-        summary.totals[version] = { ...stat, points: stat.wins + stat.draws / 2, scorePercent: Math.round((stat.wins + stat.draws / 2) / games.length * 1000) / 10, avgDepth: Math.round(stat.depthSum / stat.moves * 100) / 100, avgNodes: Math.round(stat.nodesSum / stat.moves), avgSearchMs: Math.round(stat.searchMsSum / stat.moves), ponderHitPercent: Math.round(stat.ponderHits / stat.moves * 1000) / 10, avgPreparedDepth: Math.round(stat.preparedDepthSum / Math.max(1, stat.ponderHits) * 100) / 100 }; // מחשב נקודות, עומק, צמתים וזמן.
-    } // מסיים חישוב סיכום.
+    const summary = saveProgress(games, totals); // שומר ומחזיר את הסיכום הסופי.
     console.log("תוצאות ראש בראש V24 מול V25:"); // מציג כותרת.
     console.log(JSON.stringify(summary, null, 2)); // מדפיס תוצאות מלאות.
     fs.writeFileSync(path.join(__dirname, "chess-v24-v25-head-to-head-results.json"), JSON.stringify({ summary, games }, null, 2)); // שומר תוצאות מלאות להורדה כ-artifact.
-    console.log("הטורניר הסתיים: 12 משחקים, שש פתיחות, החלפת צבעים בכל פתיחה."); // מאשר השלמת הניסוי.
+    console.log("הטורניר הסתיים: 48 משחקים, 24 עמדות פתיחה שונות, החלפת צבעים בכל עמדה."); // מאשר השלמת הניסוי.
 } // מסיים את main.
 
 main().catch((error) => { // מטפל בשגיאה שלא נתפסה.
