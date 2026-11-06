@@ -3,7 +3,7 @@ name: Head-to-head chess strength test V24 vs V25
 on:
   push:
     branches:
-      - chess-v25-strength-benchmark-2026-11-06
+      - chess-v24-v25-benchmark-48-2026-11-06
     paths:
       - tests/chess-v24-v25-head-to-head-benchmark.cjs
       - .github/workflows/chess-v24-v25-head-to-head.yml
@@ -14,7 +14,7 @@ permissions:
 jobs:
   head-to-head:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - name: Check out isolated benchmark branch
         uses: actions/checkout@v4
