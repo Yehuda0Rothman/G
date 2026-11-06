@@ -62,39 +62,61 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y p7zip-full
+          cat > package/Extract-Movie.ps1 <<'PS'
+          Add-Type -AssemblyName System.Windows.Forms
+          $movie = Join-Path $PSScriptRoot 'The-Lost-World-1925.webm'
+          if (-not (Test-Path -LiteralPath $movie)) {
+            [System.Windows.Forms.MessageBox]::Show('The movie file was not found in the extraction package.', 'The Lost World') | Out-Null
+            exit 1
+          }
+          $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
+          $dialog.Description = 'Choose a folder where The Lost World (1925) will be copied.'
+          $dialog.ShowNewFolderButton = $true
+          if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            $destination = Join-Path $dialog.SelectedPath 'The-Lost-World-1925.webm'
+            Copy-Item -LiteralPath $movie -Destination $destination -Force
+            [System.Windows.Forms.MessageBox]::Show(('Movie copied successfully to:' + [Environment]::NewLine + $destination), 'The Lost World') | Out-Null
+          }
+          PS
+
+          cat > package/Extract-Movie.cmd <<'CMD'
+          @echo off
+          powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0Extract-Movie.ps1"
+          exit /b %ERRORLEVEL%
+          CMD
+
           7z a -t7z -mx=0 package/The-Lost-World-1925-payload.7z \
             package/The-Lost-World-1925.webm \
             package/SOURCE-AND-LICENSE.txt \
-            package/SHA256-SOURCE.txt
+            package/SHA256-SOURCE.txt \
+            package/Extract-Movie.ps1 \
+            package/Extract-Movie.cmd
           7z t package/The-Lost-World-1925-payload.7z
 
       - name: Build and verify a Windows self-extracting executable
         shell: bash
         run: |
           set -euo pipefail
-          # Fetch the official Windows SFX modules from the current 7-Zip Extra package.
-          extra_url="https://github.com/ip7z/7zip/releases/download/26.05/7z2605-extra.7z"
+          # The official LZMA SDK contains Windows self-extracting modules.
+          sdk_url="https://github.com/ip7z/7zip/releases/download/26.05/lzma2605.7z"
           curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
-            "$extra_url" --output package/7z2605-extra.7z
-          mkdir -p package/7zip-extra
-          7z x -y -opackage/7zip-extra package/7z2605-extra.7z >/dev/null
+            "$sdk_url" --output package/lzma2605.7z
+          mkdir -p package/lzma-sdk
+          7z x -y -opackage/lzma-sdk package/lzma2605.7z >/dev/null
 
-          # Prefer the GUI Windows module; otherwise accept the Windows console module.
-          sfx_module="$(find package/7zip-extra -type f -iname '7z.sfx' -print -quit)"
-          if [ -z "$sfx_module" ]; then
-            sfx_module="$(find package/7zip-extra -type f -iname '7zCon.sfx' -print -quit)"
-          fi
+          # 7zS.sfx is the Windows installer SFX module.
+          sfx_module="$(find package/lzma-sdk -type f -iname '7zS.sfx' -print -quit)"
           test -n "$sfx_module"
           test -s "$sfx_module"
-          echo "Selected SFX module: $sfx_module"
-          file "$sfx_module"
+          echo "Selected Windows SFX module: $sfx_module"
+          file "$sfx_module" | tee package/SFX-MODULE-TYPE.txt
           file "$sfx_module" | grep -Eqi 'PE32|MS-DOS executable'
 
           cat > package/sfx-config.txt <<'SFX'
           ;!@Install@!UTF-8!
           Title="The Lost World (1925)"
-          BeginPrompt="Extract The Lost World (1925) to a folder you choose?"
-          ExtractTitle="Extracting The Lost World (1925)"
+          BeginPrompt="Choose OK to select a folder for The Lost World (1925)."
+          RunProgram="cmd.exe /c Extract-Movie.cmd"
           ;!@InstallEnd@!
           SFX
 
@@ -122,8 +144,9 @@ jobs:
           notes=$(cat <<'NOTES'
           The Lost World (1925) — Windows self-extracting download
 
-          Run the EXE and choose where to extract the movie. No separate 7-Zip
-          installation is required. This is a genuine 7-Zip self-extracting archive,
+          Run the EXE, confirm the prompt, and choose a destination folder in the folder picker.
+          The included PowerShell helper copies the movie there. No separate 7-Zip
+          installation is required. This is a genuine Windows self-extracting archive,
           not a video file renamed with an EXE extension.
 
           The extracted movie is the unchanged WebM source reused from the existing
