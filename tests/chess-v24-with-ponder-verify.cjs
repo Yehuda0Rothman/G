@@ -429,7 +429,7 @@ test("מנוע המחשב מחזיר מהלך חוקי בעומק חיפוש ר�
     assert.ok(result[3] > 0, "המנוע לא בדק אף עמדה"); // מוודא שהתבצע חיפוש בפועל.
 }); // מסיים בדיקת מנוע.
 
-test("Ponder אינו מעתיק עמדה לכל ענף וממחזר את מהלכי השורש", () => { // בודק שההכנה המקדימה משתמשת בלוח אחד ובמהלכים שכבר יצרה.
+test("Ponder שומר מנוע מלא וממשיך את אותו חיפוש אחרי מהלך היריב", () => { // בודק שההכנה המקדימה משתמשת בלוח אחד ובמהלכים שכבר יצרה.
     const worker = new api.ChessGame(null).workerSource(); // מפיק את קוד העובד העצמאי שבו פועל Ponder.
     const start = worker.indexOf("async function preparePonder("); // מאתר את תחילת פונקציית ההכנה.
     const end = worker.indexOf("self.onmessage", start); // מאתר את סוף פונקציית ההכנה לפני מאזין ההודעות.
@@ -437,12 +437,20 @@ test("Ponder אינו מעתיק עמדה לכל ענף וממחזר את מהל
     const ponderCode = worker.slice(start, end); // מבודד את קוד ההכנה.
     assert.doesNotMatch(ponderCode, /position\.clone\(\)/, "Ponder עדיין מעתיק את הלוח בכל ענף"); // דורש שימוש באותו לוח עם make/unmake.
     assert.match(ponderCode, /branch\.engine\.search\(position, null, branch\.childMoves\)/, "Ponder לא ממשיך את אותו מנוע וממחזר את רשימת המהלכים"); // דורש שמירת מנוע ורשימת תגובות בין סבבים.
+    assert.match(ponderCode, /branch = \{ engine, childMoves, done: false \}/, "מצב הענף אינו שומר את מנוע החיפוש המלא"); // דורש שמירת אותו מנוע ולא העתקת שדות נפרדים בלבד.
+    assert.doesNotMatch(ponderCode, /branch\.(?:table|bestMove|bestScore|completedDepth) =/, "נשארו עותקים נפרדים של שדות המנוע"); // מוודא שכל המצב נשאר בתוך מנוע יחיד.
     assert.match(ponderCode, /while \(generation === ponderGeneration && unfinishedBranches > 0\)/, "Ponder אינו ממשיך בסבבים עד לביטול או להשלמת הענפים"); // דורש חישוב מתמשך במקום מעבר יחיד.
     assert.match(ponderCode, /new ChessSearchEngine\(maxDepth, branchPathCounts, branchBudget, PONDER_TABLE_LIMIT, true\)/, "מקטע Ponder אינו מוגבל בזמן או בזיכרון"); // דורש מקטע קצר לכל ענף ומטמון מוגבל.
     assert.match(ponderCode, /Math\.max\(15, Math\.min\(85, Math\.floor\(1000 \/ Math\.max\(1, humanMoves\.length\)\)\)\)/, "חלוקת הזמן אינה מתחשבת במספר הענפים"); // דורש חלוקת מקטעים שמאפשרת לעבור על כל התגובות בסבבים קצרים.
     assert.doesNotMatch(ponderCode, /totalBudgetMs|const deadline =/, "נשארה תקרת זמן כוללת להכנה המקדימה"); // מוודא שהחישוב אינו מסתיים לפי זמן החשיבה שהוגדר למחשב.
     assert.doesNotMatch(ponderCode, /new ChessSearchEngine\(1, positionCounts, 0\)/, "נשאר מנוע עזר רק לצורך מפתח עמדה"); // מוודא שמפתח הענף מחושב ישירות.
     assert.match(ponderCode, /branchPathCounts = new Map\(positionCounts\)/, "לא נוצר עותק היסטוריה יחיד"); // דורש העתקה אחת במקום אחת לכל ענף.
+    const searchStart = worker.indexOf("const prepared = ponderBranches.get(branchKey)"); // מאתר את הקוד שמוסר את הענף שנבחר לחיפוש האמיתי.
+    const handoffCode = worker.slice(searchStart); // מבודד את העברת מצב Ponder לחיפוש הרגיל.
+    assert.match(handoffCode, /const engine = cached \? cached\.engine : new ChessSearchEngine\(maxDepth, positionCounts, timeLimitMs\)/, "החיפוש האמיתי אינו ממשיך באותו מנוע Ponder"); // דורש שימוש באותו אובייקט מנוע שניתח את תגובת היריב.
+    assert.match(handoffCode, /engine\.pathCounts = new Map\(positionCounts\)/, "היסטוריית החזרות לא מתעדכנת לפי המשחק האמיתי"); // מונע שימוש בהיסטוריית חזרות זמנית של ענף אחר.
+    assert.match(handoffCode, /engine\.tableCapacity = ChessSearchEngine\.TT_CAPACITY/, "טבלת המצבים נשארת מוגבלת לקיבולת Ponder אחרי שהמשחק מתחיל"); // מרחיב את אותה טבלה לקיבולת הרגילה בלי למחוק את הרשומות.
+    assert.doesNotMatch(handoffCode, /engine\.table = cached\.table|engine\.bestMove = cached\.bestMove/, "הקוד עדיין מעתיק רק חלק ממצב המנוע"); // מוודא שהמנוע עצמו מועבר ולא רק חלק מהשדות שלו.
 }); // מסיים בדיקת צמצום הקצאות Ponder.
 
 test("רשימת מהלכי שורש מוכנה מונעת יצירה כפולה בלי לשנות את תוצאת החיפוש", () => { // בודק שמחזור רשימת השורש חוסך יצירה אחת ושומר על אותה תוצאה.
