@@ -20,22 +20,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Download the unchanged Wikimedia Commons source
+      - name: Reuse the existing GitHub Release source file
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p package
-          source_url="https://upload.wikimedia.org/wikipedia/commons/2/2e/The_Lost_World_%281925%29.webm"
-          output="package/The-Lost-World-1925.webm"
+          gh release download the-lost-world-1925 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "The-Lost-World-1925.webm" \
+            --dir package
 
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
-            "$source_url" --output "$output"
-
-          size="$(stat -c%s "$output")"
-          echo "Downloaded bytes: $size"
+          movie="package/The-Lost-World-1925.webm"
+          test -s "$movie"
+          size="$(stat -c%s "$movie")"
+          echo "Reused source bytes: $size"
           test "$size" -gt 500000000
           test "$size" -lt 1900000000
-          file "$output" | grep -Eqi 'WebM|Matroska'
+          file "$movie" | grep -Eqi 'WebM|Matroska'
 
           cat > package/SOURCE-AND-LICENSE.txt <<'CREDITS'
           THE LOST WORLD (1925)
@@ -48,10 +51,10 @@ jobs:
           Original source: Internet Archive item the-lost-world-1925-1080p-blu-ray-x-264
 
           Wikimedia Commons identifies this 1925 U.S. film as public domain in the United States.
-          The movie file inside the archive is an unchanged copy of the Commons source.
+          The movie file in this package is reused unchanged from the existing GitHub Release.
           CREDITS
 
-          sha256sum "$output" > package/SHA256-SOURCE.txt
+          sha256sum "$movie" > package/SHA256-SOURCE.txt
 
       - name: Create and verify the 7z payload
         shell: bash
@@ -105,11 +108,11 @@ jobs:
           The Lost World (1925) — Windows self-extracting download
 
           Run the EXE and choose where to extract the movie. No separate 7-Zip
-          installation is required. The EXE is a genuine 7-Zip SFX executable,
+          installation is required. This is a genuine 7-Zip self-extracting archive,
           not a video file renamed with an EXE extension.
 
-          The extracted movie is the unchanged 1440x1080 WebM source.
-          Source: Wikimedia Commons
+          The extracted movie is the unchanged WebM source reused from the existing
+          GitHub Release asset. Source: Wikimedia Commons
           https://commons.wikimedia.org/wiki/File:The_Lost_World_(1925).webm
 
           Wikimedia Commons identifies this 1925 U.S. film as public domain in the United States.
