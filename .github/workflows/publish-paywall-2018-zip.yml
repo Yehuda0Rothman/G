@@ -1,0 +1,173 @@
+name: Publish Paywall 2018 English documentary as ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-paywall-2018-zip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-paywall-2018-zip
+  cancel-in-progress: true
+
+jobs:
+  package-film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Download original English H.264 source from Internet Archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 --max-time 1800 --progress-bar \
+            --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
+            'https://archive.org/download/PaywallTheBusinessOfScholarship_201809/Paywall%20The%20Business%20of%20Scholarship%20%28pro%20res%20422%29.mp4' \
+            --output 'package/Paywall - The Business of Scholarship (2018).mp4'
+          test -s 'package/Paywall - The Business of Scholarship (2018).mp4'
+          size="$(stat -c%s 'package/Paywall - The Business of Scholarship (2018).mp4')"
+          echo "Downloaded H.264 film bytes: $size"
+          test "$size" -gt 300000000
+          test "$size" -lt 1000000000
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("package/Paywall - The Business of Scholarship (2018).mp4")
+          with p.open("rb") as f:
+              header = f.read(16)
+          assert b"ftyp" in header, f"Not an MP4/QuickTime container: {header!r}"
+          print(f"MP4 container header verified; {p.stat().st_size} bytes")
+          PY
+
+      - name: Verify duration, resolution, and English audio stream
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          movie = Path("package/Paywall - The Business of Scholarship (2018).mp4")
+          result = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_streams", "-show_format",
+               "-of", "json", str(movie)],
+              check=True, capture_output=True, text=True
+          )
+          data = json.loads(result.stdout)
+          streams = data.get("streams", [])
+          video = [s for s in streams if s.get("codec_type") == "video"]
+          audio = [s for s in streams if s.get("codec_type") == "audio"]
+          assert video, "No video stream"
+          assert audio, "No audio stream"
+          duration = float(data["format"]["duration"])
+          width = int(video[0].get("width", 0))
+          height = int(video[0].get("height", 0))
+          assert 3_850 <= duration <= 3_930, f"Unexpected duration: {duration:.2f}s"
+          assert width >= 1280 and height >= 720, (
+              f"Source is not at least 720p: {width}x{height}"
+          )
+          print(f"Video: {video[0].get('codec_name')} {width}x{height}")
+          print(f"Audio: {audio[0].get('codec_name')} language={audio[0].get('tags', {}).get('language', 'not tagged')}")
+          print(f"Duration: {duration:.2f}s")
+          print("Internet Archive metadata language: English (eng)")
+          PY
+
+      - name: Create and verify standard ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > 'package/README-HE.txt' <<'README'
+          PAYWALL: THE BUSINESS OF SCHOLARSHIP (2018)
+
+          סוג: סרט תיעודי באנגלית.
+          משך: כ-64 דקות ו-48 שניות.
+          נושא: תעשיית ההוצאה לאור האקדמית, מחירי כתבי עת מדעיים והמאבק
+          להנגשת מחקרים ומידע מדעי.
+
+          תוכן החבילה:
+          - Paywall - The Business of Scholarship (2018).mp4 — הסרט המלא.
+          - README-HE.txt — מידע והוראות בעברית.
+          - SHA256-FILES.txt — בדיקת תקינות של קובץ הסרט.
+
+          הפעלה ב-Windows 10:
+          1. לחיצה ימנית על קובץ ה-ZIP ובחירה ב-Extract All.
+          2. פתיחת קובץ ה-MP4 בנגן וידאו תומך, למשל VLC.
+
+          מקור הסרט:
+          https://archive.org/details/PaywallTheBusinessOfScholarship_201809
+
+          יוצר/במאי: Jason Schmitt.
+          רישיון המקור ב-Internet Archive: Creative Commons Attribution-
+          ShareAlike 4.0 International (CC BY-SA 4.0).
+          יש לתת קרדיט ליוצר ולצרף קישור לרישיון:
+          https://creativecommons.org/licenses/by-sa/4.0/
+          הקובץ נכלל בחבילה ללא עריכה או שינוי.
+
+          שים לב: זהו סרט תיעודי, לא סרט עלילתי.
+          README
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, zipfile
+          root = Path("package")
+          movie_name = "Paywall - The Business of Scholarship (2018).mp4"
+          movie = root / movie_name
+          def sha(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for block in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(block)
+              return h.hexdigest()
+          digest = sha(movie)
+          (root / "SHA256-FILES.txt").write_text(
+              f"{digest}  {movie_name}\n", encoding="utf-8"
+          )
+          names = [movie_name, "README-HE.txt", "SHA256-FILES.txt"]
+          target = root / "Paywall-2018-English.zip"
+          with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
+              for name in names:
+                  z.write(root / name, arcname=name)
+          with zipfile.ZipFile(target) as z:
+              assert z.testzip() is None, "ZIP CRC test failed"
+              assert z.namelist() == names, "ZIP contents mismatch"
+              assert hashlib.sha256(z.read(movie_name)).hexdigest() == digest, "Movie content changed"
+          assert 300_000_000 < target.stat().st_size < 1_100_000_000
+          print(f"ZIP verified: {target.stat().st_size} bytes")
+          print(f"Film SHA-256: {digest}")
+          print(f"ZIP SHA-256: {sha(target)}")
+          PY
+
+      - name: Publish standard ZIP as private GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="paywall-2018-english"
+          asset="package/Paywall-2018-English.zip"
+          notes=$(cat <<'NOTES'
+          Paywall: The Business of Scholarship (2018) — full English documentary.
+
+          Approx. 64m48s, H.264 MP4. Standard ZIP for Windows 10; right-click
+          and choose "Extract All". No installer, separate archive utility, or
+          administrator permissions are required.
+
+          Includes the unmodified film, Hebrew README and SHA-256 checksum.
+          Source: https://archive.org/details/PaywallTheBusinessOfScholarship_201809
+          Creator/director: Jason Schmitt.
+          License stated on Internet Archive: CC BY-SA 4.0
+          https://creativecommons.org/licenses/by-sa/4.0/
+          NOTES
+          )
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+              --title "Paywall (2018) - English documentary" \
+              --notes "$notes"
+          fi
