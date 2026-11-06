@@ -1,0 +1,109 @@
+name: Publish TPB AFK documentary
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-tpb-afk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-documentary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Wait for the previous unsuitable movie run to finish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_id="42136546261"
+          for attempt in $(seq 1 80); do
+            status="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$run_id" --jq .status)"
+            echo "Previous run status: $status"
+            if [ "$status" = "completed" ]; then
+              break
+            fi
+            sleep 15
+          done
+          test "$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$run_id" --jq .status)" = "completed"
+
+      - name: Remove the unsuitable previous release if it was created
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="night-of-the-living-dead-1968-restored"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release delete "$tag" --yes --cleanup-tag
+          else
+            echo "No unsuitable release was created."
+          fi
+
+      - name: Download the officially shared documentary from Internet Archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p movie
+          identifier="tpb-afk"
+          metadata="movie/archive-metadata.json"
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://archive.org/metadata/$identifier" --output "$metadata"
+          jq -e '.metadata.identifier == "tpb-afk" and (.files | length > 0)' "$metadata" >/dev/null
+
+          # Prefer an original 1080p MP4; otherwise use 720p, without exceeding GitHub's asset limit.
+          filename="$(jq -r '
+            [.files[]
+              | select((.name | ascii_downcase | endswith(".mp4")))
+              | select((.size | tonumber) < 1900000000)]
+            | (map(select(.name | test("1080p"; "i"))) | sort_by(.size | tonumber) | last)
+              // (map(select(.name | test("720p"; "i"))) | sort_by(.size | tonumber) | last)
+            | .name // empty
+          ' "$metadata")"
+          test -n "$filename"
+          echo "Selected source file: $filename"
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            "https://archive.org/download/$identifier/$filename" \
+            --output "movie/TPB-AFK-The-Pirate-Bay-Away-From-Keyboard.mp4"
+
+          size="$(stat -c%s "movie/TPB-AFK-The-Pirate-Bay-Away-From-Keyboard.mp4")"
+          echo "Downloaded bytes: $size"
+          test "$size" -gt 100000000
+          test "$size" -lt 1900000000
+          file "movie/TPB-AFK-The-Pirate-Bay-Away-From-Keyboard.mp4" | grep -qi "ISO Media"
+
+          # Preserve the selected original source name and checksum for provenance.
+          printf '%s\n' "$filename" > movie/SOURCE-FILE.txt
+          sha256sum movie/TPB-AFK-The-Pirate-Bay-Away-From-Keyboard.mp4 > movie/SHA256.txt
+
+      - name: Publish a dedicated GitHub Release with the MP4 asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="tpb-afk-2013"
+          asset="movie/TPB-AFK-The-Pirate-Bay-Away-From-Keyboard.mp4"
+          notes=$(cat <<'NOTES'
+          TPB AFK: The Pirate Bay Away From Keyboard (2013)
+          Feature documentary by Simon Klose. Runtime: approximately 82 minutes.
+
+          The film follows the founders of The Pirate Bay through their Swedish court case and explores the culture and debate around online file sharing.
+
+          Shared unchanged under the Creative Commons Attribution-NonCommercial-NoDerivatives 3.0 license (CC BY-NC-ND 3.0), as stated for the original version by the filmmaker. Non-commercial redistribution only; do not modify this copy.
+
+          Creator / official source: Simon Klose — https://tpbafk.tv/the-film/
+          Source archive item: https://archive.org/details/tpb-afk
+          License: https://creativecommons.org/licenses/by-nc-nd/3.0/
+
+          No endorsement by the filmmaker is implied.
+          NOTES
+          )
+          gh release create "$tag" "$asset" \
+            --title "TPB AFK (2013) - The Pirate Bay Away From Keyboard" \
+            --notes "$notes"
