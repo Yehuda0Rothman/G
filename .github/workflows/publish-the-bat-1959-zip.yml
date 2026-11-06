@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: publish-the-bat-1959-zip
+  group: publish-the-bat-1959-zip-v2
   cancel-in-progress: true
 
 jobs:
