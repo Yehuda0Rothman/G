@@ -1,0 +1,107 @@
+name: Verify and publish AI Standalone Chess V25
+
+on:
+  push:
+    branches:
+      - chess-v25-2026-11-06
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out V25
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install test and audit tools
+        run: npm install --no-save --package-lock=false playwright@1.64.1 eslint@9.39.5
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify V25 game rules and browser interface
+        run: node tests/chess-v25-with-ponder-verify.cjs
+      - name: Benchmark pruning techniques
+        run: node tests/chess-v25-pruning-benchmark.cjs
+      - name: Benchmark search bottlenecks
+        run: node tests/chess-v25-engine-optimization-benchmark.cjs
+      - name: Compare Ponder runtime and allocations
+        run: node tests/chess-v25-ponder-benchmark.cjs
+      - name: Compare actual move response with and without Ponder
+        run: node tests/chess-v25-ponder-response-benchmark.cjs
+      - name: Confirm sort optimization across repeated runs
+        run: node tests/chess-v25-sort-repeat-benchmark.cjs
+      - name: Compare aspiration windows across repeated runs
+        run: node tests/chess-v25-aspiration-repeat-benchmark.cjs
+      - name: Diagnose material check slowdown in one engine context
+        run: node tests/chess-v25-material-same-context-diagnostic.cjs
+      - name: Benchmark hot helper functions
+        run: node tests/chess-v25-hot-helper-benchmark.cjs
+      - name: Profile operation frequency
+        run: node tests/chess-v25-operation-frequency-profile.cjs
+      - name: Audit main and generated Worker JavaScript
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const vm = require("node:vm");
+          const html = fs.readFileSync("dist/AI-STANDALONE-CHESS-V25-WITH-PONDER.html", "utf8");
+          const start = html.indexOf("<script>") + 8;
+          const end = html.indexOf("</script>", start);
+          if (start < 8 || end < 0) throw new Error("Embedded script not found");
+          const script = html.slice(start, end);
+          fs.writeFileSync(process.env.RUNNER_TEMP + "/chess-v25.js", script);
+          const moduleObject = { exports: {} };
+          const sandbox = { module: moduleObject, exports: moduleObject.exports, console, performance };
+          vm.runInNewContext(script, sandbox, { timeout: 5000 });
+          const Game = moduleObject.exports.ChessGame;
+          if (!Game || typeof Game.prototype.workerSource !== "function") throw new Error("Could not obtain generated Worker source");
+          const workerSource = Game.prototype.workerSource.call({});
+          fs.writeFileSync(process.env.RUNNER_TEMP + "/chess-v25-worker.js", workerSource);
+          console.log("Main and generated Worker JavaScript extracted successfully.");
+          NODE
+          npx eslint "$RUNNER_TEMP/chess-v25.js" "$RUNNER_TEMP/chess-v25-worker.js" --no-config-lookup --no-warn-ignored --format stylish \
+            --rule 'no-unused-vars: ["warn", {"args":"none","vars":"all","caughtErrors":"none","ignoreRestSiblings":true}]' \
+            --rule 'no-unreachable: warn' \
+            --rule 'no-constant-condition: warn' \
+            --rule 'no-constant-binary-expression: warn' \
+            --rule 'no-dupe-else-if: warn' \
+            --rule 'no-duplicate-case: warn' \
+            --rule 'no-useless-catch: warn' \
+            --rule 'no-useless-return: warn' \
+            --rule 'no-extra-boolean-cast: warn' \
+            --rule 'no-lone-blocks: warn' \
+            --rule 'no-self-assign: warn' \
+            --rule 'no-sparse-arrays: warn' \
+            --rule 'no-unsafe-optional-chaining: warn' \
+            --rule 'no-useless-concat: warn' \
+            --rule 'no-collapsible-if: warn' \
+            --rule 'no-else-return: warn' \
+            --rule 'no-unneeded-ternary: warn' \
+            --rule 'complexity: ["warn", 15]' \
+            --rule 'max-depth: ["warn", 5]' \
+            --rule 'max-statements: ["warn", 45]'
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out verified V25
+        uses: actions/checkout@v4
+      - name: Publish verified V25 as a GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="ai-standalone-chess-v25-2026-11-06"
+          FILE="dist/AI-STANDALONE-CHESS-V25-WITH-PONDER.html"
+          gh release create "$TAG" "$FILE" \
+            --title "AI Standalone Chess V25" \
+            --notes "V25 carries forward the latest fully verified V24 engine, including full Ponder branch-engine reuse. The search behavior is unchanged from the tested V24 base; this release establishes a separately versioned and independently tested V25 build. The V25 regression, performance, and code-quality checks must pass before publishing."
+          ASSET_NAME=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name == "AI-STANDALONE-CHESS-V25-WITH-PONDER.html") | .name')
+          test "$ASSET_NAME" = "AI-STANDALONE-CHESS-V25-WITH-PONDER.html"
+          gh release download "$TAG" --pattern "$ASSET_NAME" --dir "$RUNNER_TEMP"
+          test -s "$RUNNER_TEMP/$ASSET_NAME"
+          echo "Release asset verified: https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/$TAG/$ASSET_NAME"
