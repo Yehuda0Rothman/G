@@ -85,8 +85,9 @@ async function runPonder(file, label, fen, budgetMs) { // מפעיל הכנה מ
     self.onmessage({ data: ["ponder", 1, positionData, positionCounts, 64, budgetMs] }); // שולח פקודת הכנה כמו המשחק.
     await Promise.race([finished, new Promise((_, reject) => setTimeout(() => reject(new Error(label + " חרג מעשר שניות")), 10000))]); // ממתין להשלמה או לכשל.
     const elapsedMs = performance.now() - startedAt; // מודד את משך ההכנה הכולל.
-    const cachedBranches = vm.runInContext("Array.from(ponderBranches.values()).filter((branch) => branch.completedDepth > 0).length", context); // סופר רק ענפים שהשלימו עומק ויכולים לשמש בחיפוש האמיתי.
-    return { label, elapsedMs: Math.round(elapsedMs), cachedBranches, ...metrics, nodesPerSearchSecond: Math.round(metrics.nodes / Math.max(1, metrics.searchMs) * 1000), messages: messages.length }; // מחזיר מדדים להשוואה.
+    const cachedBranches = vm.runInContext("Array.from(ponderBranches.values()).filter((branch) => (branch.engine ? branch.engine.completedDepth : branch.completedDepth) > 0).length", context); // סופר ענפים עם עומק שהושלם וניתנים להמשך.
+    const tableEntries = vm.runInContext("Array.from(ponderBranches.values()).reduce((sum, branch) => sum + (branch.engine ? branch.engine.table.size : branch.table ? branch.table.size : 0), 0)", context); // סופר את כל עמדות החיפוש ששמורות בפועל בכל הענפים.
+    return { label, elapsedMs: Math.round(elapsedMs), cachedBranches, tableEntries, ...metrics, nodesPerSearchSecond: Math.round(metrics.nodes / Math.max(1, metrics.searchMs) * 1000), messages: messages.length }; // מחזיר מדדים להשוואה.
 } // מסיים הרצת Ponder.
 
 async function main() { // מריץ השוואה של שתי גרסאות בכמה עמדות.
@@ -103,6 +104,7 @@ async function main() { // מריץ השוואה של שתי גרסאות בכמ
         assert.equal(after.clones, 0, "V24 עדיין מעתיקה לוחות בענפי Ponder"); // דורש שהגרסה החדשה לא תעתיק לוח לכל מהלך אדם.
         assert.equal(after.rootRegenerations, 0, "V24 עדיין מייצרת מחדש את רשימת השורש בכל חיפוש"); // דורש מחזור רשימת מהלכים מוכנה.
         assert.ok(after.cachedBranches > 0, "V24 לא שמרה ענפי Ponder שניתן למחזר"); // דורש שההכנה אכן תשמור תוצאות.
+        assert.ok(after.tableEntries > 0, "V24 לא שמרה מצבי חיפוש בטבלת המצבים"); // דורש שנותרו מצבים אמיתיים לשימוש אחרי מהלך היריב.
         console.log("השוואת Ponder — " + position.name); // מציג את שם העמדה.
         console.log("V23 " + JSON.stringify(before)); // מדפיס מדדי גרסה קודמת.
         console.log("V24 " + JSON.stringify(after)); // מדפיס מדדי הגרסה החדשה.
