@@ -1,0 +1,41 @@
+name: Inspect Paywall 2018 source files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-paywall-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List Internet Archive source files and formats
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, urllib.request
+          url = "https://archive.org/metadata/PaywallTheBusinessOfScholarship_201809"
+          req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              data = json.load(r)
+          print("ITEM IDENTIFIER:", data.get("metadata", {}).get("identifier"))
+          print("ITEM LICENSE:", data.get("metadata", {}).get("licenseurl"))
+          print("ITEM LANGUAGE:", data.get("metadata", {}).get("language"))
+          print("ITEM TOTAL SIZE:", data.get("metadata", {}).get("item_size"))
+          for f in data.get("files", []):
+              name = f.get("name", "")
+              if any(x in name.lower() for x in (".mp4", ".mkv", ".mov", ".ogg", ".webm", ".torrent")):
+                  print({
+                      "name": name,
+                      "size": f.get("size"),
+                      "format": f.get("format"),
+                      "length": f.get("length"),
+                      "source": f.get("source"),
+                  })
+          PY
