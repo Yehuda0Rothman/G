@@ -91,15 +91,17 @@ jobs:
     steps:
       - name: Check out verified V25
         uses: actions/checkout@v4
-      - name: Publish verified V25 as a GitHub Release asset
+      - name: Anchor V25 release tag to the tested commit and verify its asset
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="ai-standalone-chess-v25-2026-11-06"
           FILE="dist/AI-STANDALONE-CHESS-V25-WITH-PONDER.html"
-          gh release create "$TAG" "$FILE" \
-            --title "AI Standalone Chess V25" \
-            --notes "V25 carries forward the latest fully verified V24 engine, including full Ponder branch-engine reuse. The search behavior is unchanged from the tested V24 base; this release establishes a separately versioned and independently tested V25 build. The V25 regression, performance, and code-quality checks must pass before publishing."
+          # מעביר את תגית ה־Release אל הקומיט שנבדק בפועל; gh release create ללא --target מצמיד תגית ל-main כברירת מחדל.
+          git push --force origin "$GITHUB_SHA:refs/tags/$TAG"
+          gh release edit "$TAG" --target "$GITHUB_SHA"
+          TAG_SHA=$(git ls-remote origin "refs/tags/$TAG" | awk '{print $1}')
+          test "$TAG_SHA" = "$GITHUB_SHA"
           ASSET_NAME=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name == "AI-STANDALONE-CHESS-V25-WITH-PONDER.html") | .name')
           test "$ASSET_NAME" = "AI-STANDALONE-CHESS-V25-WITH-PONDER.html"
           gh release download "$TAG" --pattern "$ASSET_NAME" --dir "$RUNNER_TEMP"
