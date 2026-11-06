@@ -25,14 +25,25 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg zip unzip
+          sudo apt-get install -y -qq ffmpeg zip unzip aria2
           mkdir -p package
 
           source_url='https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_1080_p.mkv'
-          curl --fail --location --retry 6 --retry-all-errors --retry-delay 5 \
-            --connect-timeout 30 --max-time 7200 --progress-bar \
-            --user-agent 'Mozilla/5.0 (compatible; personal media download)' \
-            "$source_url" --output package/Valkaama-2010-1080p.mkv
+          # Download in parallel HTTP ranges when the server supports it.
+          # If the host does not support ranges or aria2 fails, fall back to curl.
+          if ! aria2c --continue=true --allow-overwrite=true --auto-file-renaming=false \
+              --split=8 --max-connection-per-server=8 --min-split-size=8M \
+              --file-allocation=none --max-tries=5 --retry-wait=5 \
+              --connect-timeout=30 --timeout=120 --summary-interval=15 \
+              --user-agent='Mozilla/5.0 (compatible; personal media download)' \
+              --out=Valkaama-2010-1080p.mkv --dir=package "$source_url"; then
+            echo "Parallel download failed; retrying with a single connection."
+            rm -f package/Valkaama-2010-1080p.mkv package/Valkaama-2010-1080p.mkv.aria2
+            curl --fail --location --retry 4 --retry-all-errors --retry-delay 5 \
+              --connect-timeout 30 --max-time 7200 --speed-time 180 --speed-limit 32768 \
+              --progress-bar --user-agent 'Mozilla/5.0 (compatible; personal media download)' \
+              "$source_url" --output package/Valkaama-2010-1080p.mkv
+          fi
 
           test -s package/Valkaama-2010-1080p.mkv
           file package/Valkaama-2010-1080p.mkv | grep -Eqi 'Matroska|MPEG sequence'
