@@ -234,11 +234,19 @@ jobs:
               with zipfile.ZipFile(zip_path, "r") as archive:
                   assert archive.testzip() is None, f"ZIP CRC error in {zip_path.name}"
                   assert archive.namelist() == members, f"Unexpected ZIP contents in {zip_path.name}"
-                  actual = hashlib.sha256(archive.read(part_name)).hexdigest()
+                  h = hashlib.sha256()
+                  with archive.open(part_name, "r") as member:
+                      for block in iter(lambda: member.read(8 * 1024 * 1024), b""):
+                          h.update(block)
+                  actual = h.hexdigest()
                   assert actual == part_hashes[part_name], f"Part content mismatch in {zip_path.name}"
               size = zip_path.stat().st_size
               assert 1_000_000_000 < size < 1_500_000_000, f"Unexpected {zip_path.name} size: {size}"
-              print(f"{zip_path.name} verified: {size} bytes, ZIP SHA256={hashlib.sha256(zip_path.read_bytes()).hexdigest()}")
+              zip_hash = hashlib.sha256()
+              with zip_path.open("rb") as stream:
+                  for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+                      zip_hash.update(block)
+              print(f"{zip_path.name} verified: {size} bytes, ZIP SHA256={zip_hash.hexdigest()}")
           print(f"Original whole-film SHA256: {original_digest}")
           PY
 
@@ -253,11 +261,13 @@ jobs:
           asset2="package/Rising-Tide-2011-Part2.zip"
           notes=$(cat <<'NOTES'
           Rising Tide (2011) — complete 78-minute British narrative mystery thriller.
-          Original English audio, archived VODO 720p source, re-encoded to H.264 MP4 at 720p for the GitHub asset-size limit.
+          Original English audio, archived VODO 720p source preserved bit-for-bit.
 
-          Standard ZIP archive for Windows 10; right-click and choose "Extract All".
+          The original MKV is split across two standard ZIP files because GitHub
+          limits each release asset to 2 GiB. Download BOTH parts, extract both
+          ZIPs into the same folder, and double-click JOIN-RISING-TIDE.bat.
+          This reassembles the original MKV using Windows' built-in copy command.
           No installer, separate archive utility, or administrator permission needed.
-          Includes the unchanged film, Hebrew instructions, and SHA-256 checksum.
           No subtitle file is included.
 
           Original VODO release page:
