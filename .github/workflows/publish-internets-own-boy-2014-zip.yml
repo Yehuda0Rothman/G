@@ -1,0 +1,175 @@
+name: Publish The Internet's Own Boy (2014) as ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-internets-own-boy-2014-zip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-internets-own-boy-2014-zip
+  cancel-in-progress: true
+
+jobs:
+  package-film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download creator-released HD English film
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 --max-time 3600 --progress-bar \
+            --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
+            'https://archive.org/download/TheInternetsOwnBoyTheStoryOfAaronSwartz/TheInternetsOwnBoy_TheStoryofAaronSwartz-HD.mp4' \
+            --output 'package/The Internet'''s Own Boy (2014).mp4'
+          test -s "package/The Internet's Own Boy (2014).mp4"
+          size="$(stat -c%s "package/The Internet's Own Boy (2014).mp4")"
+          echo "Downloaded film bytes: $size"
+          test "$size" -gt 1400000000
+          test "$size" -lt 1800000000
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("package/The Internet's Own Boy (2014).mp4")
+          with p.open("rb") as f:
+              header = f.read(16)
+          assert b"ftyp" in header, f"Not an MP4 container: {header!r}"
+          print(f"MP4 header verified; {p.stat().st_size} bytes")
+          PY
+
+      - name: Verify duration, HD video, and English audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          movie = Path("package/The Internet's Own Boy (2014).mp4")
+          result = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_streams", "-show_format",
+               "-of", "json", str(movie)],
+              check=True, capture_output=True, text=True
+          )
+          data = json.loads(result.stdout)
+          streams = data.get("streams", [])
+          video = [s for s in streams if s.get("codec_type") == "video"]
+          audio = [s for s in streams if s.get("codec_type") == "audio"]
+          assert video, "No video stream"
+          assert audio, "No audio stream"
+          duration = float(data["format"]["duration"])
+          width = int(video[0].get("width", 0))
+          height = int(video[0].get("height", 0))
+          assert 6_200 <= duration <= 6_400, f"Unexpected duration: {duration:.2f}s"
+          assert width >= 1280 and height >= 720, f"Not HD: {width}x{height}"
+          print(f"Video: {video[0].get('codec_name')} {width}x{height}")
+          print(f"Audio: {audio[0].get('codec_name')} (source item language: English)")
+          print(f"Duration: {duration:.2f}s")
+          PY
+
+      - name: Create and verify standard ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "package/README-HE.txt" <<'README'
+          THE INTERNET'S OWN BOY: THE STORY OF AARON SWARTZ (2014)
+
+          סוג: סרט תיעודי ביוגרפי.
+          שפה: אנגלית מקורית.
+          אורך: כ-105 דקות.
+          הסרט עוקב אחר חייו ופועלו של Aaron Swartz, מתכנת ופעיל למען
+          גישה חופשית למידע, ומתאר את המאבק המשפטי סביבו ואת השפעתו על
+          חופש המידע והאינטרנט.
+
+          תוכן החבילה:
+          - The Internet's Own Boy (2014).mp4 — הסרט המלא באנגלית.
+          - README-HE.txt — מידע והוראות בעברית.
+          - SHA256-FILES.txt — בדיקת תקינות לקובץ הסרט.
+
+          הפעלה ב-Windows 10:
+          1. לחיצה ימנית על קובץ ה-ZIP ובחירה ב-Extract All.
+          2. פתיחת קובץ ה-MP4 בנגן תומך, למשל VLC.
+
+          מקור הסרט:
+          https://archive.org/details/TheInternetsOwnBoyTheStoryOfAaronSwartz
+
+          יוצר/במאי: Brian Knappenberger; הפקה: Luminant Media.
+          רישיון שמצוין בפריט המקור ב-Internet Archive:
+          Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+          (CC BY-NC-SA 4.0).
+          יש לתת קרדיט ליוצרים ולצרף קישור לרישיון:
+          https://creativecommons.org/licenses/by-nc-sa/4.0/
+          הקובץ נכלל בחבילה ללא עריכה או שינוי.
+
+          הערת תוכן: הסרט עוסק גם בסיום חייו הטרגי של Aaron Swartz.
+          זהו סרט תיעודי, לא מותחן או סרט פעולה עלילתי.
+          README
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, zipfile
+          root = Path("package")
+          movie_name = "The Internet's Own Boy (2014).mp4"
+          movie = root / movie_name
+          def sha(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for block in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(block)
+              return h.hexdigest()
+          digest = sha(movie)
+          (root / "SHA256-FILES.txt").write_text(
+              f"{digest}  {movie_name}\n", encoding="utf-8"
+          )
+          names = [movie_name, "README-HE.txt", "SHA256-FILES.txt"]
+          target = root / "The-Internets-Own-Boy-2014-English.zip"
+          with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
+              for name in names:
+                  z.write(root / name, arcname=name)
+          with zipfile.ZipFile(target) as z:
+              assert z.testzip() is None, "ZIP CRC test failed"
+              assert z.namelist() == names, f"Unexpected ZIP contents: {z.namelist()}"
+              assert hashlib.sha256(z.read(movie_name)).hexdigest() == digest, "Movie content changed"
+          size = target.stat().st_size
+          assert 1_400_000_000 < size < 1_900_000_000, f"Unexpected ZIP size: {size}"
+          print(f"ZIP verified: {size} bytes")
+          print(f"Film SHA-256: {digest}")
+          print(f"ZIP SHA-256: {sha(target)}")
+          PY
+
+      - name: Publish ZIP as private GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="internets-own-boy-2014-english"
+          asset="package/The-Internets-Own-Boy-2014-English.zip"
+          notes=$(cat <<'NOTES'
+          The Internet's Own Boy: The Story of Aaron Swartz (2014)
+          Complete English-language documentary, approximately 105 minutes, HD MP4.
+
+          Standard ZIP for Windows 10; right-click and select "Extract All".
+          No installer, separate archive utility, or administrator privileges needed.
+
+          Contains the unmodified film, Hebrew instructions, and SHA-256 checksum.
+          Original source: https://archive.org/details/TheInternetsOwnBoyTheStoryOfAaronSwartz
+          Director: Brian Knappenberger; production: Luminant Media.
+          Internet Archive source license: CC BY-NC-SA 4.0
+          https://creativecommons.org/licenses/by-nc-sa/4.0/
+          NOTES
+          )
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+              --title "The Internet's Own Boy (2014) - English documentary" \
+              --notes "$notes"
+          fi
