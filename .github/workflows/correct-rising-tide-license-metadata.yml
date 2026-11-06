@@ -1,0 +1,183 @@
+name: Correct Rising Tide package license metadata
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/correct-rising-tide-license-metadata.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: correct-rising-tide-license-metadata
+  cancel-in-progress: true
+
+jobs:
+  correct-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download the already-published split ZIP assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p downloads part1 part2 rebuilt
+          gh release download rising-tide-2011-720p-english \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'Rising-Tide-2011-Part1.zip' \
+            --pattern 'Rising-Tide-2011-Part2.zip' \
+            --dir downloads
+          unzip -q downloads/Rising-Tide-2011-Part1.zip -d part1
+          unzip -q downloads/Rising-Tide-2011-Part2.zip -d part2
+          test -s part1/Rising-Tide-2011.part001
+          test -s part2/Rising-Tide-2011.part002
+
+      - name: Correct license notice and rebuild the two unchanged film-part ZIPs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/readme.txt <<'README'
+          RISING TIDE (2011) — הסרט העלילתי המלא
+
+          סוג: מותחן דרמה / אימה.
+          מקור: בריטניה, 2011.
+          שפה מקורית: אנגלית.
+          משך: כ-79 דקות.
+          איכות: 720p (1280x720).
+
+          הסרט עוסק בעשרה חברים היוצאים לקמפינג באי גאות מסתורי, כשאורחת
+          חדשה שמצטרפת לקבוצה מסתירה עבר אפל.
+
+          חשוב: הסרט המקורי גדול ממגבלת הגודל של GitHub ולכן חולק לשני חלקים.
+          יש להוריד את שני הקבצים:
+          - Rising-Tide-2011-Part1.zip
+          - Rising-Tide-2011-Part2.zip
+
+          הוראות:
+          1. חלץ את שני קובצי ה-ZIP לאותה תיקייה (Extract All).
+          2. ודא ששני קובצי החלקים נמצאים באותה תיקייה.
+          3. לחץ פעמיים על JOIN-RISING-TIDE.bat.
+          4. ייווצר הקובץ המלא: Rising Tide (2011).mkv.
+          5. פתח אותו בנגן שתומך ב-MKV, למשל VLC.
+
+          אין צורך להתקין תוכנה, אין צורך בהרשאות מנהל, ואין קובצי כתוביות.
+
+          מקור ההפצה המקורי:
+          http://vodo.net/risingtide?link=desktop
+          עותק ארכיוני של קובץ הסרט:
+          https://www.cdn.ay1.net/pub/files/Rising.Tide.2011.PROPER.720p.x264-VODO/
+
+          קרדיט: Dawn Furness ו-Philip Shotton / Rising Tide.
+
+          הערת רישיון חשובה:
+          קובץ ה-NFO המקורי שנלווה להפצת VODO מציין Creative Commons BY-NC-ND,
+          אך אינו מציין מספר גרסה. רשומת קטלוג חיצונית מציגה באופן סותר
+          BY-NC-SA 3.0. מכיוון שהמקורות אינם תואמים, איננו קובעים כאן גרסת
+          רישיון סופית. יש לעיין במקור הרשמי ולוודא את תנאי הרישיון לפני
+          הפצה חוזרת או יצירת גרסאות נגזרות.
+
+          קובץ הסרט עצמו נשמר ללא שינוי: שני החלקים מתחברים בחזרה לקובץ המקורי
+          bit-for-bit. הפיצול נועד רק לעקוף את מגבלת גודל הקובץ של GitHub.
+          README
+
+          cat > /tmp/license.txt <<'LICENSE'
+          LICENSE STATUS — RISING TIDE (2011)
+
+          The VODO NFO distributed with the original file states:
+          "Creative Commons BY-NC-ND license" (version not specified).
+
+          A separate external catalogue record lists CC BY-NC-SA 3.0.
+          These descriptions conflict. This package therefore does not assert
+          a definitive Creative Commons version. Consult the original rights
+          holder / VODO source for authoritative licensing terms before any
+          redistribution or creation of derivatives.
+
+          The movie bytes themselves are preserved exactly. The original file
+          is split into two byte ranges and can be reassembled bit-for-bit.
+          This split is a technical packaging step only.
+          LICENSE
+
+          cp /tmp/readme.txt part1/README-HE.txt
+          cp /tmp/readme.txt part2/README-HE.txt
+          cp /tmp/license.txt part1/LICENSE-STATUS.txt
+          cp /tmp/license.txt part2/LICENSE-STATUS.txt
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, zipfile
+
+          items = [
+              ("part1", "Rising-Tide-2011.part001", "Rising-Tide-2011-Part1.zip"),
+              ("part2", "Rising-Tide-2011.part002", "Rising-Tide-2011-Part2.zip"),
+          ]
+          common = ["README-HE.txt", "JOIN-RISING-TIDE.bat", "SHA256-PARTS.txt", "LICENSE-STATUS.txt"]
+
+          for folder, chunk, zipname in items:
+              root = Path(folder)
+              assert (root / chunk).is_file()
+              # The BAT and checksum file were already included in the original verified ZIP.
+              names = [chunk] + common
+              target = Path("rebuilt") / zipname
+              with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+                  for name in names:
+                      archive.write(root / name, arcname=name)
+              with zipfile.ZipFile(target, "r") as archive:
+                  assert archive.testzip() is None, f"ZIP CRC failed: {zipname}"
+                  assert archive.namelist() == names, f"Unexpected members in {zipname}"
+                  h1 = hashlib.sha256()
+                  with (root / chunk).open("rb") as f:
+                      for block in iter(lambda: f.read(8 * 1024 * 1024), b""):
+                          h1.update(block)
+                  h2 = hashlib.sha256()
+                  with archive.open(chunk, "r") as f:
+                      for block in iter(lambda: f.read(8 * 1024 * 1024), b""):
+                          h2.update(block)
+                  assert h1.hexdigest() == h2.hexdigest(), f"Film segment changed in {zipname}"
+              size = target.stat().st_size
+              assert 1_000_000_000 < size < 1_500_000_000
+              h = hashlib.sha256()
+              with target.open("rb") as f:
+                  for block in iter(lambda: f.read(8 * 1024 * 1024), b""):
+                      h.update(block)
+              print(f"{zipname}: {size} bytes, SHA256={h.hexdigest()}")
+          PY
+
+      - name: Update private Release notes and replace both ZIP assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="rising-tide-2011-720p-english"
+          notes=$(cat <<'NOTES'
+          Rising Tide (2011) — complete 79-minute British narrative drama / horror.
+          Original English audio, full 1280x720 VODO MKV preserved bit-for-bit.
+
+          Download BOTH standard ZIP files, extract them into the same folder,
+          then double-click JOIN-RISING-TIDE.bat. The BAT reassembles the original
+          MKV with Windows' built-in copy command. No installation or admin access.
+          No subtitle files are included.
+
+          Original VODO release: http://vodo.net/risingtide?link=desktop
+          Archived source mirror:
+          https://www.cdn.ay1.net/pub/files/Rising.Tide.2011.PROPER.720p.x264-VODO/
+
+          Attribution: Dawn Furness and Philip Shotton / Rising Tide.
+
+          License note: the original VODO NFO says Creative Commons BY-NC-ND
+          without specifying a version. An external catalogue record conflicts,
+          listing BY-NC-SA 3.0. This release does not assert a definitive version;
+          check the original rights holder's terms before redistribution or
+          derivative uses. The film file is preserved unchanged.
+          NOTES
+          )
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" \
+            --title "Rising Tide (2011) - English 720p" --notes "$notes"
+          gh release upload "$tag" \
+            rebuilt/Rising-Tide-2011-Part1.zip \
+            rebuilt/Rising-Tide-2011-Part2.zip \
+            --clobber --repo "$GITHUB_REPOSITORY"
