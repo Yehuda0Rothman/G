@@ -1,0 +1,161 @@
+name: Publish Valkaama (2010) 1080p ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-valkaama-2010-1080p-zip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-valkaama-2010-1080p-zip
+  cancel-in-progress: true
+
+jobs:
+  package-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Download the official 1080p MKV
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg zip unzip
+          mkdir -p package
+
+          source_url='https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_1080_p.mkv'
+          curl --fail --location --retry 6 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 --max-time 7200 --progress-bar \
+            --user-agent 'Mozilla/5.0 (compatible; personal media download)' \
+            "$source_url" --output package/Valkaama-source.mkv
+
+          test -s package/Valkaama-source.mkv
+          file package/Valkaama-source.mkv | grep -Eqi 'Matroska|MPEG sequence'
+          ffprobe -v error -show_entries format=duration -show_streams \
+            -of json package/Valkaama-source.mkv > package/source-probe.json
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("package/source-probe.json").read_text())
+          duration = float(data["format"]["duration"])
+          videos = [s for s in data["streams"] if s.get("codec_type") == "video"]
+          assert videos, "No video stream found"
+          width, height = int(videos[0]["width"]), int(videos[0]["height"])
+          assert width >= 1920 and height >= 1080, f"Source is not Full HD: {width}x{height}"
+          assert 5500 <= duration <= 5650, f"Unexpected runtime: {duration:.1f}s"
+          print(f"Verified original: {width}x{height}, {duration/60:.1f} minutes")
+          print("Streams:", [(s.get("codec_type"), s.get("codec_name")) for s in data["streams"]])
+          PY
+
+      - name: Keep original quality where possible and prepare ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          original='package/Valkaama-source.mkv'
+          movie='package/Valkaama-2010-1080p.mkv'
+          source_bytes="$(stat -c%s "$original")"
+          max_bytes=1850000000
+
+          if [ "$source_bytes" -le "$max_bytes" ]; then
+            cp "$original" "$movie"
+            echo 'The original official 1080p file is retained unchanged.'
+            echo 'Original file retained unchanged.' > package/QUALITY-NOTE.txt
+          else
+            echo "Original source is $source_bytes bytes; preparing a high-quality 1080p copy to fit GitHub's single-asset limit."
+            encoded=0
+            for crf in 19 20 21 22; do
+              rm -f "$movie"
+              ffmpeg -hide_banner -loglevel warning -y \
+                -i "$original" -map 0:v:0 -map '0:a?' -map '0:s?' \
+                -map_metadata 0 -map_chapters 0 \
+                -c:v libx264 -preset slow -crf "$crf" -pix_fmt yuv420p \
+                -c:a copy -c:s copy "$movie"
+              out_bytes="$(stat -c%s "$movie")"
+              echo "CRF $crf output: $out_bytes bytes"
+              if [ "$out_bytes" -le "$max_bytes" ]; then
+                echo "1080p H.264 copy created at CRF $crf; original source was larger than GitHub's single-asset limit." > package/QUALITY-NOTE.txt
+                encoded=1
+                break
+              fi
+            done
+            test "$encoded" -eq 1
+          fi
+
+          rm -f "$original" package/source-probe.json
+          cat > package/README-HE.txt <<'README'
+          VALKAAMA (2010) — סרט עלילתי, גרסת 1080p
+
+          בתוך קובץ ה-ZIP:
+          - Valkaama-2010-1080p.mkv — הסרט המלא באנגלית.
+          - README-HE.txt — הוראות בעברית.
+          - QUALITY-NOTE.txt — מציין אם נשמר הקובץ המקורי או נוצר עותק 1080p מוקטן.
+          - SHA256-FILES.txt — בדיקת תקינות של קובץ הסרט.
+
+          להפעלה ב-Windows:
+          1. לחץ לחיצה ימנית על קובץ ה-ZIP ובחר Extract All.
+          2. פתח את קובץ ה-MKV בנגן שתומך בו, למשל VLC.
+          3. אם קיימות רצועות כתוביות בקובץ, בחר את השפה דרך תפריט Subtitle.
+
+          מקור רשמי להורדה:
+          https://www.valkaama.com/index.php?l=en&page=valkaama
+
+          רישיון: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0).
+          הסרט נשמר ללא שינוי כאשר גודל המקור מאפשר זאת. במקרה של יצירת עותק
+          1080p מוקטן, פרטי השינוי מצוינים בקובץ QUALITY-NOTE.txt.
+          קרדיט: Valkaama Team; Tim Baumann; based on a story by Hendrik Behnisch.
+          רישיון: https://creativecommons.org/licenses/by-sa/3.0/
+          README
+
+          sha256sum "$movie" > package/SHA256-FILES.txt
+          (cd package && zip -0 -X Valkaama-2010-1080p.zip \
+            Valkaama-2010-1080p.mkv README-HE.txt QUALITY-NOTE.txt SHA256-FILES.txt)
+          unzip -t package/Valkaama-2010-1080p.zip
+
+          expected="$(sha256sum "$movie" | cut -d' ' -f1)"
+          actual="$(unzip -p package/Valkaama-2010-1080p.zip Valkaama-2010-1080p.mkv | sha256sum | cut -d' ' -f1)"
+          test "$expected" = "$actual"
+
+          zip_bytes="$(stat -c%s package/Valkaama-2010-1080p.zip)"
+          echo "Verified ZIP bytes: $zip_bytes"
+          test "$zip_bytes" -lt 1950000000
+          sha256sum package/Valkaama-2010-1080p.zip > package/SHA256-ZIP.txt
+
+      - name: Publish ZIP as a GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag='valkaama-2010-1080p-zip'
+          asset='package/Valkaama-2010-1080p.zip'
+          notes=$(cat <<'NOTES'
+          Valkaama (2010) — 1080p movie in a standard ZIP archive.
+
+          This is one ZIP file, not an installer or a GitHub Actions artifact.
+          On Windows, right-click and choose "Extract All".
+
+          Source and official 1080p download:
+          https://www.valkaama.com/index.php?l=en&page=valkaama
+
+          License: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0).
+          Attribution: Valkaama Team; Tim Baumann; based on a story by Hendrik Behnisch.
+          Any source-size-related video re-encoding, if required, is disclosed in QUALITY-NOTE.txt.
+          NOTES
+          )
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+              --title 'Valkaama (2010) - 1080p ZIP' --notes "$notes"
+          fi
+
+          release_json="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag")"
+          echo "$release_json" | jq -e --arg name 'Valkaama-2010-1080p.zip' \
+            '.assets[] | select(.name == $name and .state == "uploaded") | {name, size, browser_download_url}'
