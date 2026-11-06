@@ -1,0 +1,181 @@
+name: Publish The Bat (1959) with English subtitles as ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-the-bat-1959-zip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-the-bat-1959-zip
+  cancel-in-progress: true
+
+jobs:
+  package-film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Download the original film and Commons English subtitles
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg zip unzip
+          mkdir -p package
+
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
+            'https://upload.wikimedia.org/wikipedia/commons/8/81/The_Bat_%281959%29_by_Crane_Wilbur.webm' \
+            --output 'package/The Bat (1959).webm'
+
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
+            --get \
+            --data-urlencode 'title=TimedText:The_Bat_(1959)_by_Crane_Wilbur.webm.en.srt' \
+            --data-urlencode 'action=raw' \
+            'https://commons.wikimedia.org/w/index.php' \
+            --output 'package/The Bat (1959).en.srt'
+
+          movie='package/The Bat (1959).webm'
+          subs='package/The Bat (1959).en.srt'
+          test -s "$movie"
+          test -s "$subs"
+
+          movie_size="$(stat -c%s "$movie")"
+          subtitle_size="$(stat -c%s "$subs")"
+          echo "Movie bytes: $movie_size"
+          echo "Subtitle bytes: $subtitle_size"
+          test "$movie_size" -gt 400000000
+          test "$movie_size" -lt 600000000
+          test "$subtitle_size" -gt 20000
+          test "$subtitle_size" -lt 500000
+
+          file "$movie" | grep -Eqi 'WebM|Matroska'
+          ffprobe -v error -show_entries format=duration -of csv=p=0 "$movie" > package/MOVIE-DURATION-SECONDS.txt
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          movie_duration = float(Path("package/MOVIE-DURATION-SECONDS.txt").read_text().strip())
+          assert 4700 < movie_duration < 4900, f"Unexpected movie duration: {movie_duration}"
+
+          srt_path = Path("package/The Bat (1959).en.srt")
+          srt = srt_path.read_text(encoding="utf-8-sig")
+          assert not srt.lstrip().startswith("<"), "Subtitle download returned HTML instead of SRT"
+
+          cues = re.findall(
+              r"(?m)^\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s+-->\s+(\d{2}):(\d{2}):(\d{2})[,.](\d{3})",
+              srt,
+          )
+          assert len(cues) >= 900, f"Subtitle file has too few timed cues: {len(cues)}"
+
+          def seconds(parts):
+              h, m, s, ms = map(int, parts)
+              return h * 3600 + m * 60 + s + ms / 1000
+
+          first_start = seconds(cues[0][:4])
+          final_end = seconds(cues[-1][4:])
+          assert first_start < 200, f"First subtitle starts unexpectedly late: {first_start}"
+          assert movie_duration - 45 < final_end <= movie_duration + 20, (
+              f"Subtitle end {final_end} does not match movie duration {movie_duration}"
+          )
+
+          print(f"Movie duration: {movie_duration:.3f} seconds")
+          print(f"Subtitle cues: {len(cues)}")
+          print(f"Last subtitle ends at: {final_end:.3f} seconds")
+          PY
+
+      - name: Create and verify a standard ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > package/README-HE.txt <<'README'
+          THE BAT (1959) — FILM IN ENGLISH WITH ENGLISH SUBTITLES
+
+          בתוך החבילה:
+          - The Bat (1959).webm — הסרט המלא באנגלית, ברזולוציית 1920x1080.
+          - The Bat (1959).en.srt — כתוביות באנגלית.
+
+          כדי שהכתוביות ייטענו אוטומטית, השאר את שני הקבצים באותה תיקייה
+          ופתח את הסרט בנגן שתומך ב-SRT, כגון VLC.
+          אם הן אינן מופיעות, פתח בתפריט Subtitle את האפשרות
+          Add Subtitle File ובחר את קובץ ה-SRT.
+
+          משך הסרט: כ-80 דקות.
+
+          מקור הסרט:
+          https://commons.wikimedia.org/wiki/File:The_Bat_(1959)_by_Crane_Wilbur.webm
+          מקור הכתוביות:
+          https://commons.wikimedia.org/wiki/TimedText:The_Bat_(1959)_by_Crane_Wilbur.webm.en.srt
+
+          Wikimedia Commons מסמן את הסרט כנחלת הכלל בארצות הברית עקב אי-חידוש
+          זכויות היוצרים. מצב הזכויות עשוי להיות שונה במדינות אחרות.
+          הכתוביות הן כתוביות באנגלית שהועלו ל-Wikimedia Commons עבור אותו קובץ סרט.
+          README
+
+          sha256sum 'package/The Bat (1959).webm' 'package/The Bat (1959).en.srt' \
+            > package/SHA256-FILES.txt
+
+          (cd package && zip -0 -X 'The-Bat-1959-English-Subtitles.zip' \
+            'The Bat (1959).webm' \
+            'The Bat (1959).en.srt' \
+            'README-HE.txt' \
+            'SHA256-FILES.txt')
+
+          unzip -t 'package/The-Bat-1959-English-Subtitles.zip'
+
+          expected_movie="$(sha256sum 'package/The Bat (1959).webm' | cut -d' ' -f1)"
+          actual_movie="$(unzip -p 'package/The-Bat-1959-English-Subtitles.zip' \
+            'The Bat (1959).webm' | sha256sum | cut -d' ' -f1)"
+          test "$expected_movie" = "$actual_movie"
+
+          expected_subs="$(sha256sum 'package/The Bat (1959).en.srt' | cut -d' ' -f1)"
+          actual_subs="$(unzip -p 'package/The-Bat-1959-English-Subtitles.zip' \
+            'The Bat (1959).en.srt' | sha256sum | cut -d' ' -f1)"
+          test "$expected_subs" = "$actual_subs"
+
+          zip_size="$(stat -c%s 'package/The-Bat-1959-English-Subtitles.zip')"
+          echo "Verified ZIP bytes: $zip_size"
+          test "$zip_size" -gt 400000000
+          test "$zip_size" -lt 650000000
+          sha256sum 'package/The-Bat-1959-English-Subtitles.zip' > package/SHA256-ZIP.txt
+
+      - name: Publish the ZIP as a private-repository Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="the-bat-1959-english-subtitles"
+          asset="package/The-Bat-1959-English-Subtitles.zip"
+          notes=$(cat <<'NOTES'
+          The Bat (1959) — 1080p film with English subtitles
+
+          Standard ZIP archive. No installer, separate archive utility, or administrator
+          permission is needed on Windows 10: right-click the ZIP and choose "Extract All".
+
+          The ZIP contains the full WebM film, English SRT subtitles synchronized to
+          the Commons video, Hebrew instructions, and SHA-256 checksums.
+
+          Film and subtitle sources:
+          https://commons.wikimedia.org/wiki/File:The_Bat_(1959)_by_Crane_Wilbur.webm
+          https://commons.wikimedia.org/wiki/TimedText:The_Bat_(1959)_by_Crane_Wilbur.webm.en.srt
+
+          Wikimedia Commons identifies the film as public domain in the United States
+          due to non-renewal. Rights may differ by jurisdiction.
+          NOTES
+          )
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+              --title "The Bat (1959) - English subtitles" \
+              --notes "$notes"
+          fi
