@@ -20,75 +20,78 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Download the original film and Commons English subtitles
+      - name: Prepare packaging tools
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg zip unzip
+          if ! command -v ffprobe >/dev/null || ! command -v zip >/dev/null || ! command -v unzip >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg zip unzip
+          fi
+          command -v ffprobe
+          command -v zip
+          command -v unzip
           mkdir -p package
 
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+      - name: Download the 1080p movie source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 --max-time 1200 --progress-bar \
             --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
             'https://upload.wikimedia.org/wikipedia/commons/8/81/The_Bat_%281959%29_by_Crane_Wilbur.webm' \
             --output 'package/The Bat (1959).webm'
+          test -s 'package/The Bat (1959).webm'
+          size="$(stat -c%s 'package/The Bat (1959).webm')"
+          echo "Downloaded movie bytes: $size"
+          test "$size" -gt 400000000
+          test "$size" -lt 600000000
+          file 'package/The Bat (1959).webm' | grep -Eqi 'WebM|Matroska'
+          ffprobe -v error -show_entries format=duration -of csv=p=0 \
+            'package/The Bat (1959).webm' > package/MOVIE-DURATION-SECONDS.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          duration = float(Path("package/MOVIE-DURATION-SECONDS.txt").read_text().strip())
+          assert 4700 < duration < 4900, f"Unexpected movie duration: {duration}"
+          print(f"Movie duration: {duration:.3f} seconds")
+          PY
 
-          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+      - name: Download matching English subtitles
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 --max-time 120 --progress-bar \
             --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
             --get \
             --data-urlencode 'title=TimedText:The_Bat_(1959)_by_Crane_Wilbur.webm.en.srt' \
             --data-urlencode 'action=raw' \
             'https://commons.wikimedia.org/w/index.php' \
             --output 'package/The Bat (1959).en.srt'
-
-          movie='package/The Bat (1959).webm'
-          subs='package/The Bat (1959).en.srt'
-          test -s "$movie"
-          test -s "$subs"
-
-          movie_size="$(stat -c%s "$movie")"
-          subtitle_size="$(stat -c%s "$subs")"
-          echo "Movie bytes: $movie_size"
-          echo "Subtitle bytes: $subtitle_size"
-          test "$movie_size" -gt 400000000
-          test "$movie_size" -lt 600000000
-          test "$subtitle_size" -gt 20000
-          test "$subtitle_size" -lt 500000
-
-          file "$movie" | grep -Eqi 'WebM|Matroska'
-          ffprobe -v error -show_entries format=duration -of csv=p=0 "$movie" > package/MOVIE-DURATION-SECONDS.txt
-
+          test -s 'package/The Bat (1959).en.srt'
           python3 - <<'PY'
           from pathlib import Path
           import re
-
-          movie_duration = float(Path("package/MOVIE-DURATION-SECONDS.txt").read_text().strip())
-          assert 4700 < movie_duration < 4900, f"Unexpected movie duration: {movie_duration}"
-
-          srt_path = Path("package/The Bat (1959).en.srt")
-          srt = srt_path.read_text(encoding="utf-8-sig")
+          srt = Path("package/The Bat (1959).en.srt").read_text(encoding="utf-8-sig")
           assert not srt.lstrip().startswith("<"), "Subtitle download returned HTML instead of SRT"
-
           cues = re.findall(
-              r"(?m)^\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s+-->\s+(\d{2}):(\d{2}):(\d{2})[,.](\d{3})",
+              r"(?m)^\\s*(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})\\s+-->\\s+(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})",
               srt,
           )
           assert len(cues) >= 900, f"Subtitle file has too few timed cues: {len(cues)}"
-
           def seconds(parts):
               h, m, s, ms = map(int, parts)
               return h * 3600 + m * 60 + s + ms / 1000
-
           first_start = seconds(cues[0][:4])
           final_end = seconds(cues[-1][4:])
-          assert first_start < 200, f"First subtitle starts unexpectedly late: {first_start}"
-          assert movie_duration - 45 < final_end <= movie_duration + 20, (
-              f"Subtitle end {final_end} does not match movie duration {movie_duration}"
+          duration = float(Path("package/MOVIE-DURATION-SECONDS.txt").read_text().strip())
+          assert first_start < 200, f"First subtitle starts too late: {first_start}"
+          assert duration - 45 < final_end <= duration + 20, (
+              f"Subtitle end {final_end} does not match movie duration {duration}"
           )
-
-          print(f"Movie duration: {movie_duration:.3f} seconds")
-          print(f"Subtitle cues: {len(cues)}")
-          print(f"Last subtitle ends at: {final_end:.3f} seconds")
+          print(f"Subtitle bytes: {Path('package/The Bat (1959).en.srt').stat().st_size}")
+          print(f"Subtitle cues: {len(cues)}; last subtitle: {final_end:.3f}s")
           PY
 
       - name: Create and verify a standard ZIP
