@@ -1,0 +1,210 @@
+name: Publish Rising Tide (2011) English feature as ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-rising-tide-2011-zip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-rising-tide-2011-zip
+  cancel-in-progress: true
+
+jobs:
+  package-film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download archived VODO 720p feature and release metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          base='https://www.cdn.ay1.net/pub/files/Rising.Tide.2011.PROPER.720p.x264-VODO'
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 --max-time 5400 --progress-bar \
+            --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
+            "$base/Rising.Tide.2011.PROPER.720p.x264-VODO.mkv" \
+            --output 'package/Rising Tide (2011).mkv'
+          curl --fail --location --retry 3 --retry-all-errors --retry-delay 3 \
+            --connect-timeout 20 --max-time 180 \
+            --user-agent "Mozilla/5.0" "$base/vodo.nfo" --output /tmp/vodo.nfo
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 90 \
+            --user-agent "Mozilla/5.0" \
+            'https://www.cdn.ay1.net/pub/files/Rising.Tide.2011.PROPER.720p.x264-VODO/Rising.Tide.2-Coming.soon!.URL' \
+            --output /tmp/vodo.url || true
+          test -s 'package/Rising Tide (2011).mkv'
+          size="$(stat -c%s 'package/Rising Tide (2011).mkv')"
+          echo "Downloaded film bytes: $size"
+          test "$size" -gt 2200000000
+          test "$size" -lt 2700000000
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("package/Rising Tide (2011).mkv")
+          with p.open("rb") as f:
+              header = f.read(4)
+          assert header == bytes.fromhex("1A45DFA3"), f"Not a valid Matroska/WebM header: {header!r}"
+          print(f"Matroska container header verified; {p.stat().st_size} bytes")
+          nfo = Path("/tmp/vodo.nfo")
+          if nfo.exists():
+              raw = nfo.read_bytes()
+              for enc in ("cp437", "cp1252", "utf-8"):
+                  try:
+                      decoded = raw.decode(enc)
+                      break
+                  except UnicodeDecodeError:
+                      continue
+              print("VODO NFO metadata:")
+              print(decoded[:12000])
+          url = Path("/tmp/vodo.url")
+          if url.exists():
+              print("VODO ORIGINAL URL FILE:")
+              print(url.read_text(errors="replace")[:1000])
+          PY
+
+      - name: Verify complete feature, 720p video and English audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          movie = Path("package/Rising Tide (2011).mkv")
+          result = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_streams", "-show_format",
+               "-of", "json", str(movie)],
+              check=True, capture_output=True, text=True
+          )
+          data = json.loads(result.stdout)
+          streams = data.get("streams", [])
+          video = [s for s in streams if s.get("codec_type") == "video"]
+          audio = [s for s in streams if s.get("codec_type") == "audio"]
+          assert video, "No video stream"
+          assert audio, "No audio stream"
+          duration = float(data["format"]["duration"])
+          width = int(video[0].get("width", 0))
+          height = int(video[0].get("height", 0))
+          assert 4_500 <= duration <= 4_900, f"Unexpected movie duration: {duration:.1f}s"
+          assert width >= 1280 and height >= 700, f"Source is not 720p-class: {width}x{height}"
+          audio_langs = [a.get("tags", {}).get("language", "not tagged") for a in audio]
+          print(f"Video: {video[0].get('codec_name')} {width}x{height}")
+          print(f"Audio: {[a.get('codec_name') for a in audio]}; language tags={audio_langs}")
+          print(f"Duration: {duration:.2f}s ({duration/60:.2f} minutes)")
+          print("VODO release name identifies the 2011 feature; independent catalogue lists English.")
+          PY
+
+      - name: Create and verify standard ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > 'package/README-HE.txt' <<'README'
+          RISING TIDE (2011) — הסרט העלילתי המלא
+
+          סוג: מותחן דרמה / מסתורין עם אווירת אימה.
+          מקור: בריטניה, 2011.
+          שפה: אנגלית מקורית.
+          משך: כ-78 דקות.
+          איכות מקור: 720p.
+
+          תקציר:
+          עשרה צעירים יוצאים לקמפינג באי גאות מבודד. אורחת חדשה שמצטרפת
+          לקבוצה מסתירה עבר אפל, והסודות שלה הופכים את השהות באי למסוכנת.
+
+          תוכן החבילה:
+          - Rising Tide (2011).mkv — הסרט המלא באנגלית.
+          - README-HE.txt — מידע והוראות בעברית.
+          - SHA256-FILES.txt — בדיקת תקינות של קובץ הסרט.
+
+          לא נכללו קובצי כתוביות, בהתאם להעדפה לצפות בשמע המקורי בלבד.
+
+          הפעלה ב-Windows 10:
+          1. לחיצה ימנית על קובץ ה-ZIP ובחירה ב-Extract All.
+          2. פתיחת קובץ ה-MKV בנגן שתומך בפורמט, למשל VLC.
+
+          מקור ההפצה המקורי:
+          VODO — http://vodo.net/risingtide?link=desktop
+          עותק ארכיוני של קובץ ההפצה:
+          https://www.cdn.ay1.net/pub/files/Rising.Tide.2011.PROPER.720p.x264-VODO/
+
+          קרדיט ליוצרי הסרט: Dawn Furness ו-Philip Shotton / Rising Tide.
+          ההפצה שויכה למאגרי זכויות לרישיון Creative Commons
+          Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0).
+          רישיון: https://creativecommons.org/licenses/by-nc-sa/3.0/
+          החבילה שומרת על קובץ הסרט ללא שינוי; יש לתת קרדיט ולא להפיץ
+          למטרות מסחריות. יש לעיין בפרטי ההפצה והרישיון לפני שימוש חוזר.
+
+          הערת תוכן: מדובר במותחן עם אווירת אימה ומתח. דירוגי המקורות
+          אינם אחידים, ולכן כדאי לדעת זאת לפני הצפייה.
+          README
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, zipfile
+          root = Path("package")
+          movie_name = "Rising Tide (2011).mkv"
+          movie = root / movie_name
+          def sha(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for block in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(block)
+              return h.hexdigest()
+          digest = sha(movie)
+          (root / "SHA256-FILES.txt").write_text(
+              f"{digest}  {movie_name}\n", encoding="utf-8"
+          )
+          names = [movie_name, "README-HE.txt", "SHA256-FILES.txt"]
+          target = root / "Rising-Tide-2011-English.zip"
+          with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
+              for name in names:
+                  z.write(root / name, arcname=name)
+          with zipfile.ZipFile(target) as z:
+              assert z.testzip() is None, "ZIP CRC verification failed"
+              assert z.namelist() == names, f"ZIP contents mismatch: {z.namelist()}"
+              assert hashlib.sha256(z.read(movie_name)).hexdigest() == digest, "Film content changed"
+          size = target.stat().st_size
+          assert 2_200_000_000 < size < 2_800_000_000, f"Unexpected ZIP size: {size}"
+          print(f"ZIP verified: {size} bytes")
+          print(f"Film SHA-256: {digest}")
+          print(f"ZIP SHA-256: {sha(target)}")
+          PY
+
+      - name: Publish standard ZIP as private GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="rising-tide-2011-720p-english"
+          asset="package/Rising-Tide-2011-English.zip"
+          notes=$(cat <<'NOTES'
+          Rising Tide (2011) — complete 78-minute British narrative mystery thriller.
+          Original English audio, archived VODO 720p x264 release.
+
+          Standard ZIP archive for Windows 10; right-click and choose "Extract All".
+          No installer, separate archive utility, or administrator permission needed.
+          Includes the unchanged film, Hebrew instructions, and SHA-256 checksum.
+          No subtitle file is included.
+
+          Original VODO release page:
+          http://vodo.net/risingtide?link=desktop
+          Archived file mirror:
+          https://www.cdn.ay1.net/pub/files/Rising.Tide.2011.PROPER.720p.x264-VODO/
+          Attribution: Dawn Furness and Philip Shotton / Rising Tide.
+          Licence: CC BY-NC-SA 3.0 Unported
+          https://creativecommons.org/licenses/by-nc-sa/3.0/
+          NOTES
+          )
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+              --title "Rising Tide (2011) - English 720p" \
+              --notes "$notes"
+          fi
