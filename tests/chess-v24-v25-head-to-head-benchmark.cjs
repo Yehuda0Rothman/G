@@ -10,7 +10,7 @@ const V24_FILE = process.env.CHESS_V24_FILE; // נתיב לגרסת V24 היצי
 const V25_FILE = path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V25-WITH-PONDER.html"); // נתיב לקובץ V25.
 const MOVE_TIME_MS = 1000; // מקצה לכל מהלך שנייה אחת לשתי הגרסאות.
 const MAX_DEPTH = 64; // משתמש באותו גבול עומק טכני.
-const MAX_GAME_PLIES = 120; // מונע ממשחק בודד להימשך ללא גבול.
+const MAX_GAME_PLIES = 240; // מאפשר עד 120 מהלכים מלאים לפני תיקו טכני של הניסוי.
 const SEARCH_TIMEOUT_MS = MOVE_TIME_MS + 10000; // נותן מרווח סביר לסגירת חיפוש.
 
 function loadGame(file, label) { // טוען את קוד המשחק בלי לפתוח ממשק גרפי.
