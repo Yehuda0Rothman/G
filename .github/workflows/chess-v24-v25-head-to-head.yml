@@ -3,7 +3,7 @@ name: Head-to-head chess strength test V24 vs V25
 on:
   push:
     branches:
-      - chess-v24-v25-benchmark-48-2026-11-06
+      - chess-v25-ponder-mate-pruning-fix-experiment-2026-11-06
     paths:
       - tests/chess-v24-v25-head-to-head-benchmark.cjs
       - .github/workflows/chess-v24-v25-head-to-head.yml
