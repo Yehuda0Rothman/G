@@ -99,111 +99,147 @@ jobs:
           print("VODO release name identifies the 2011 feature; independent catalogue lists English.")
           PY
 
-      - name: Re-encode the verified 720p source into a high-quality, GitHub-sized MP4
+      - name: Split the original verified 720p film into two reversible parts
         shell: bash
         run: |
           set -euo pipefail
-          ffmpeg -hide_banner -y \
-            -i 'package/Rising Tide (2011).mkv' \
-            -map 0:v:0 -map 0:a:0 -sn \
-            -c:v libx264 -preset veryfast -crf 22 -maxrate 2500k -bufsize 5000k \
-            -pix_fmt yuv420p -c:a aac -b:a 160k \
-            -movflags +faststart \
-            'package/Rising Tide (2011).mp4'
-          test -s 'package/Rising Tide (2011).mp4'
-          rm 'package/Rising Tide (2011).mkv'
-          python3 - <<'PY'
-          import json, subprocess
-          from pathlib import Path
-          p = Path("package/Rising Tide (2011).mp4")
-          data = json.loads(subprocess.run(
-              ["ffprobe", "-v", "error", "-show_entries", "format=duration,size",
-               "-show_entries", "stream=codec_type,codec_name,width,height",
-               "-of", "json", str(p)], check=True, capture_output=True, text=True
-          ).stdout)
-          video = next(s for s in data["streams"] if s["codec_type"] == "video")
-          duration = float(data["format"]["duration"])
-          size = p.stat().st_size
-          assert video["width"] >= 1280 and video["height"] >= 700, "Re-encode lost 720p resolution"
-          assert 4500 <= duration <= 4900, f"Unexpected re-encoded duration: {duration}"
-          assert size < 1_900_000_000, f"Re-encoded MP4 too large for ZIP asset: {size}"
-          print(f"Re-encoded MP4 verified: {video['width']}x{video['height']}, {duration/60:.1f} min, {size} bytes")
-          PY
-      - name: Create and verify standard ZIP
-        shell: bash
-        run: |
-          set -euo pipefail
-          cat > 'package/README-HE.txt' <<'README'
-          RISING TIDE (2011) — הסרט העלילתי המלא
-
-          סוג: מותחן דרמה / מסתורין עם אווירת אימה.
-          מקור: בריטניה, 2011.
-          שפה: אנגלית מקורית.
-          משך: כ-78 דקות.
-          איכות מקור: 720p. קובץ הווידאו הומר מחדש מ-MKV ל-MP4 בקידוד H.264, תוך שמירה על רזולוציית 720p, כדי להתאים למגבלת גודל GitHub. ההמרה משנה את הקידוד ואינה העתק ביט-לביט של קובץ VODO המקורי.
-
-          תקציר:
-          עשרה צעירים יוצאים לקמפינג באי גאות מבודד. אורחת חדשה שמצטרפת
-          לקבוצה מסתירה עבר אפל, והסודות שלה הופכים את השהות באי למסוכנת.
-
-          תוכן החבילה:
-          - Rising Tide (2011).mp4 — הסרט המלא באנגלית.
-          - README-HE.txt — מידע והוראות בעברית.
-          - SHA256-FILES.txt — בדיקת תקינות של קובץ הסרט.
-
-          לא נכללו קובצי כתוביות, בהתאם להעדפה לצפות בשמע המקורי בלבד.
-
-          הפעלה ב-Windows 10:
-          1. לחיצה ימנית על קובץ ה-ZIP ובחירה ב-Extract All.
-          2. פתיחת קובץ ה-MP4 בנגן תומך, למשל VLC.
-
-          מקור ההפצה המקורי:
-          VODO — http://vodo.net/risingtide?link=desktop
-          עותק ארכיוני של קובץ ההפצה:
-          https://www.cdn.ay1.net/pub/files/Rising.Tide.2011.PROPER.720p.x264-VODO/
-
-          קרדיט ליוצרי הסרט: Dawn Furness ו-Philip Shotton / Rising Tide.
-          ההפצה שויכה למאגרי זכויות לרישיון Creative Commons
-          Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0).
-          רישיון: https://creativecommons.org/licenses/by-nc-sa/3.0/
-          הסרט הומר מחדש לקידוד H.264 לצורך התאמה למגבלת הגודל; זה אינו עותק
-          ביט-לביט. יש לתת קרדיט ולא להפיץ למטרות מסחריות. יש לעיין בפרטי
-          ההפצה והרישיון לפני שימוש חוזר.
-
-          הערת תוכן: מדובר במותחן עם אווירת אימה ומתח. דירוגי המקורות
-          אינם אחידים, ולכן כדאי לדעת זאת לפני הצפייה.
-          README
-
           python3 - <<'PY'
           from pathlib import Path
           import hashlib, zipfile
+
           root = Path("package")
-          movie_name = "Rising Tide (2011).mp4"
-          movie = root / movie_name
-          def sha(path):
-              h = hashlib.sha256()
-              with path.open("rb") as f:
-                  for block in iter(lambda: f.read(1024 * 1024), b""):
-                      h.update(block)
-              return h.hexdigest()
-          digest = sha(movie)
-          (root / "SHA256-FILES.txt").write_text(
-              f"{digest}  {movie_name}\n", encoding="utf-8"
+          movie = root / "Rising Tide (2011).mkv"
+          assert movie.is_file() and movie.stat().st_size > 2_200_000_000
+
+          def sha_bytes(data):
+              return hashlib.sha256(data).hexdigest()
+
+          part_size = (movie.stat().st_size + 1) // 2
+          parts = [
+              ("Rising-Tide-2011.part001", 0, part_size),
+              ("Rising-Tide-2011.part002", part_size, movie.stat().st_size),
+          ]
+          part_hashes = {}
+          with movie.open("rb") as src:
+              for name, start, end in parts:
+                  src.seek(start)
+                  remaining = end - start
+                  digest = hashlib.sha256()
+                  target = root / name
+                  with target.open("wb") as out:
+                      while remaining:
+                          block = src.read(min(8 * 1024 * 1024, remaining))
+                          assert block, "Unexpected end of the original movie"
+                          out.write(block)
+                          digest.update(block)
+                          remaining -= len(block)
+                  part_hashes[name] = digest.hexdigest()
+                  print(f"{name}: {target.stat().st_size} bytes, SHA256={digest.hexdigest()}")
+
+          original_hash = hashlib.sha256()
+          with movie.open("rb") as src:
+              for block in iter(lambda: src.read(8 * 1024 * 1024), b""):
+                  original_hash.update(block)
+          original_digest = original_hash.hexdigest()
+
+          # Reconstruct the exact original file from both segments and compare hashes.
+          reconstructed_hash = hashlib.sha256()
+          for name, _, _ in parts:
+              with (root / name).open("rb") as src:
+                  for block in iter(lambda: src.read(8 * 1024 * 1024), b""):
+                      reconstructed_hash.update(block)
+          assert reconstructed_hash.hexdigest() == original_digest, "Split parts do not reconstruct the original bit-for-bit"
+
+          (root / "SHA256-PARTS.txt").write_text(
+              f"{part_hashes[parts[0][0]]}  {parts[0][0]}\\n"
+              f"{part_hashes[parts[1][0]]}  {parts[1][0]}\\n"
+              f"{original_digest}  Rising Tide (2011).mkv (reconstructed original)\\n",
+              encoding="utf-8"
           )
-          names = [movie_name, "README-HE.txt", "SHA256-FILES.txt"]
-          target = root / "Rising-Tide-2011-English.zip"
-          with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
-              for name in names:
-                  z.write(root / name, arcname=name)
-          with zipfile.ZipFile(target) as z:
-              assert z.testzip() is None, "ZIP CRC verification failed"
-              assert z.namelist() == names, f"ZIP contents mismatch: {z.namelist()}"
-              assert hashlib.sha256(z.read(movie_name)).hexdigest() == digest, "Film content changed"
-          size = target.stat().st_size
-          assert 500_000_000 < size < 2_000_000_000, f"ZIP must stay under GitHub's 2 GiB release-asset limit: {size}"
-          print(f"ZIP verified: {size} bytes")
-          print(f"Film SHA-256: {digest}")
-          print(f"ZIP SHA-256: {sha(target)}")
+
+          readme = """RISING TIDE (2011) — הסרט העלילתי המלא
+
+          סוג: מותחן דרמה / מסתורין עם אווירת אימה.
+          מקור: בריטניה, 2011.
+          שפה מקורית: אנגלית.
+          משך: כ-78 דקות.
+          איכות: קובץ המקור 720p, ללא קידוד מחדש.
+
+          הסרט עוסק בעשרה צעירים היוצאים לאי גאות מבודד, ובאורחת חדשה
+          שמסתירה עבר אפל.
+
+          חשוב: הסרט חולק לשני חלקים בגלל מגבלת הגודל של GitHub.
+          יש להוריד את שני הקבצים:
+          - Rising-Tide-2011-Part1.zip
+          - Rising-Tide-2011-Part2.zip
+
+          הוראות:
+          1. חלץ את שני קובצי ה-ZIP לאותה תיקייה (Extract All).
+          2. ודא ששני החלקים נמצאים באותה תיקייה.
+          3. לחץ פעמיים על JOIN-RISING-TIDE.bat.
+          4. ייווצר הקובץ המלא: Rising Tide (2011).mkv.
+          5. פתח אותו בנגן תומך, למשל VLC.
+
+          אין צורך להתקין תוכנה, אין צורך בהרשאות מנהל, ואין קובצי כתוביות.
+
+          מקור הפצת VODO המקורי:
+          http://vodo.net/risingtide?link=desktop
+          עותק ארכיוני של קובץ הסרט:
+          https://www.cdn.ay1.net/pub/files/Rising.Tide.2011.PROPER.720p.x264-VODO/
+
+          קרדיט ליוצרים: Dawn Furness ו-Philip Shotton / Rising Tide.
+          ההפצה שויכה לרישיון Creative Commons Attribution-NonCommercial-
+          ShareAlike 3.0 Unported (CC BY-NC-SA 3.0):
+          https://creativecommons.org/licenses/by-nc-sa/3.0/
+
+          הסרט נשמר כאן ללא שינוי, ביט-לביט. יש לתת קרדיט ולא להפיץ למטרות
+          מסחריות. יש לעיין בפרטי המקור והרישיון לפני שימוש חוזר.
+          """
+          (root / "README-HE.txt").write_text(readme, encoding="utf-8")
+
+          join_script = r'''@echo off
+          setlocal
+          cd /d "%~dp0"
+          if not exist "Rising-Tide-2011.part001" (
+            echo Missing part 1. Extract Rising-Tide-2011-Part1.zip into this folder.
+            pause
+            exit /b 1
+          )
+          if not exist "Rising-Tide-2011.part002" (
+            echo Missing part 2. Extract Rising-Tide-2011-Part2.zip into this folder.
+            pause
+            exit /b 1
+          )
+          echo Reassembling the original film. Please do not close this window...
+          copy /b "Rising-Tide-2011.part001"+"Rising-Tide-2011.part002" "Rising Tide (2011).mkv" >nul
+          if errorlevel 1 (
+            echo Reassembly failed.
+            pause
+            exit /b 1
+          )
+          echo.
+          echo Finished! The original 720p film is now:
+          echo Rising Tide (2011).mkv
+          echo.
+          pause
+          '''
+          (root / "JOIN-RISING-TIDE.bat").write_text(join_script, encoding="utf-8")
+
+          for i, (part_name, _, _) in enumerate(parts, start=1):
+              zip_path = root / f"Rising-Tide-2011-Part{i}.zip"
+              members = [part_name, "README-HE.txt", "JOIN-RISING-TIDE.bat", "SHA256-PARTS.txt"]
+              with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
+                  for name in members:
+                      archive.write(root / name, arcname=name)
+              with zipfile.ZipFile(zip_path, "r") as archive:
+                  assert archive.testzip() is None, f"ZIP CRC error in {zip_path.name}"
+                  assert archive.namelist() == members, f"Unexpected ZIP contents in {zip_path.name}"
+                  actual = hashlib.sha256(archive.read(part_name)).hexdigest()
+                  assert actual == part_hashes[part_name], f"Part content mismatch in {zip_path.name}"
+              size = zip_path.stat().st_size
+              assert 1_000_000_000 < size < 1_500_000_000, f"Unexpected {zip_path.name} size: {size}"
+              print(f"{zip_path.name} verified: {size} bytes, ZIP SHA256={hashlib.sha256(zip_path.read_bytes()).hexdigest()}")
+          print(f"Original whole-film SHA256: {original_digest}")
           PY
 
       - name: Publish standard ZIP as private GitHub Release asset
@@ -213,7 +249,8 @@ jobs:
         run: |
           set -euo pipefail
           tag="rising-tide-2011-720p-english"
-          asset="package/Rising-Tide-2011-English.zip"
+          asset1="package/Rising-Tide-2011-Part1.zip"
+          asset2="package/Rising-Tide-2011-Part2.zip"
           notes=$(cat <<'NOTES'
           Rising Tide (2011) — complete 78-minute British narrative mystery thriller.
           Original English audio, archived VODO 720p source, re-encoded to H.264 MP4 at 720p for the GitHub asset-size limit.
