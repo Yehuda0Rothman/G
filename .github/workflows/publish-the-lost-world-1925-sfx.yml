@@ -72,7 +72,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sfx_module="$(find /usr -type f -name '7z.sfx' -print -quit)"
+          sfx_module="/usr/lib/p7zip/7zCon.sfx"
+          if [ ! -s "$sfx_module" ]; then
+            sfx_module="$(find /usr -type f -name '7zCon.sfx' -print -quit)"
+          fi
           test -n "$sfx_module"
           test -s "$sfx_module"
 
@@ -87,6 +90,7 @@ jobs:
           cat "$sfx_module" package/sfx-config.txt package/The-Lost-World-1925-payload.7z \
             > package/The-Lost-World-1925-self-extracting.exe
 
+          file package/The-Lost-World-1925-self-extracting.exe
           file package/The-Lost-World-1925-self-extracting.exe | grep -Eqi 'PE32|MS-DOS executable'
           7z t package/The-Lost-World-1925-self-extracting.exe
 
