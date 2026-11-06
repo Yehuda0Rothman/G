@@ -106,7 +106,7 @@ jobs:
           ffmpeg -hide_banner -y \
             -i 'package/Rising Tide (2011).mkv' \
             -map 0:v:0 -map 0:a:0 -sn \
-            -c:v libx264 -preset slow -crf 22 -maxrate 2500k -bufsize 5000k \
+            -c:v libx264 -preset veryfast -crf 22 -maxrate 2500k -bufsize 5000k \
             -pix_fmt yuv420p -c:a aac -b:a 160k \
             -movflags +faststart \
             'package/Rising Tide (2011).mp4'
