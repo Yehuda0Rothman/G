@@ -28,7 +28,7 @@ jobs:
             --connect-timeout 30 --max-time 3600 --progress-bar \
             --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
             'https://archive.org/download/TheInternetsOwnBoyTheStoryOfAaronSwartz/TheInternetsOwnBoy_TheStoryofAaronSwartz-HD.mp4' \
-            --output 'package/The Internet'''s Own Boy (2014).mp4'
+            --output "package/The-Internets-Own-Boy-2014.mp4"
           test -s "package/The-Internets-Own-Boy-2014.mp4"
           size="$(stat -c%s "package/The-Internets-Own-Boy-2014.mp4")"
           echo "Downloaded film bytes: $size"
