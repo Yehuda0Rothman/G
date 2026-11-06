@@ -64,7 +64,7 @@ jobs:
           srt = Path("package/The Bat (1959).en.srt").read_text(encoding="utf-8-sig")
           assert not srt.lstrip().startswith("<"), "Subtitle download returned HTML instead of SRT"
           cues = re.findall(
-              r"(?m)^\\s*(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})\\s+-->\\s+(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})",
+              r"(?m)^\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s+-->\s+(\d{2}):(\d{2}):(\d{2})[,.](\d{3})",
               srt,
           )
           assert len(cues) >= 900, f"Subtitle file has too few timed cues: {len(cues)}"
