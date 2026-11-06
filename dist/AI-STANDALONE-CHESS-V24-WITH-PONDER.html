@@ -3881,19 +3881,15 @@ async function preparePonder(positionData, positionCounts, maxDepth) { // מנת
                     if (childMoves.length) { // פותח חיפוש רק אם נותר למחשב מהלך חוקי.
                         const engine = new ChessSearchEngine(maxDepth, branchPathCounts, branchBudget, PONDER_TABLE_LIMIT, true); // מקצה עד 85 מילישניות למקטע ומגביל את המטמון של הענף.
                         engine.protectedTableKey = branchKey; // מגן על רשומת השורש מפני פינוי כשהמטמון הקטן מתמלא.
-                        branch = { engine, childMoves, table: engine.table, bestMove: engine.bestMove, bestScore: engine.bestScore, completedDepth: engine.completedDepth, done: false }; // שומר מנוע חי כדי שהסבב הבא ימשיך מאותו עומק.
+                        branch = { engine, childMoves, done: false }; // שומר את מנוע הענף עצמו, כולל טבלת מצבים, מהלכי Killer והיסטוריית מהלכים.
                     } else branch = { done: true }; // מסמן עמדה שבה המשחק הסתיים כענף שאין צורך להמשיך לחשב.
                     ponderBranches.set(branchKey, branch); // שומר את מצב הענף כדי שלא ייווצר מנוע חדש בכל סבב.
                     if (branch.done) unfinishedBranches -= 1; // מפחית ענף שהסתיים במט או בפט.
                 } // מסיים יצירה ראשונית של הענף.
                 if (!branch.done) { // מדלג על ענף שכבר הגיע לעומק המרבי או הסתיים.
                     branch.engine.search(position, null, branch.childMoves); // מעמיק את אותו ענף וממחזר את רשימת המהלכים שכבר נוצרה.
-                    branch.table = branch.engine.table; // מעדכן את טבלת המצבים שהתרחבה במהלך המקטע.
-                    branch.bestMove = branch.engine.bestMove; // שומר את המהלך הטוב ביותר שהתגלה עד כה.
-                    branch.bestScore = branch.engine.bestScore; // שומר את הציון האחרון שהושלם.
-                    branch.completedDepth = branch.engine.completedDepth; // מעדכן את העומק שהושלם במלואו.
-                    if (branch.completedDepth > 0) ponderBranches.set(branchKey, branch); // הופך את החישוב לזמין אם היריב יבחר במהלך הזה.
-                    if (branch.completedDepth >= maxDepth || Math.abs(branch.bestScore) > ChessSearchEngine.MATE - 128) { branch.done = true; unfinishedBranches -= 1; } // מפסיק ענף שהגיע לגבול העומק או הוכיח מט.
+                    if (branch.engine.completedDepth > 0) ponderBranches.set(branchKey, branch); // שומר את כל מצב המנוע אם היריב יבחר במהלך הזה.
+                    if (branch.engine.completedDepth >= maxDepth || Math.abs(branch.engine.bestScore) > ChessSearchEngine.MATE - 128) { branch.done = true; unfinishedBranches -= 1; } // מפסיק ענף שהגיע לגבול העומק או הוכיח מט.
                 } // מסיים מקטע חיפוש לענף.
             } finally { // משחזר את הלוח והיסטוריית החזרות גם אם החיפוש נעצר או נכשל.
                 if (previousCount) branchPathCounts.set(repetitionKey, previousCount); else branchPathCounts.delete(repetitionKey); // מחזיר את מונה החזרות למצבו לפני הענף.
@@ -3918,18 +3914,19 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         const position = new ChessPosition(positionData); // בונה את העמדה העדכנית.
         const branchKey = ChessSearchEngine.transpositionKey(position); // מזהה את העמדה בלי לייצר רשימת מהלכים או מנוע עזר נוסף.
         const prepared = ponderBranches.get(branchKey) || null; // שולף את החישוב המקדים ששייך לעמדה המדויקת.
-        const cached = prepared && prepared.completedDepth > 0 ? prepared : null; // משתמש רק בענף שהשלים עומק אחד לפחות.
-        ponderBranches.clear(); // משחרר את הענפים שלא נבחרו.
-        const targetDepth = cached ? (cached.done ? cached.completedDepth : Math.min(ChessSearchEngine.MAX_DEPTH, maxDepth + 1)) : maxDepth; // ממשיך מהעומק הבא, או מחזיר תוצאה שכבר הוכיחה מט/הגיעה לעומק המרבי.
-        const engine = new ChessSearchEngine(targetDepth, positionCounts, timeLimitMs); // יוצר מנוע עם מגבלת הזמן הרגילה של המשחק.
-        if (cached) { // משחזר את מצב החיפוש של הענף שנבחר.
-            engine.table = cached.table; // מעביר את טבלת המצבים שחושבה מראש.
-            engine.bestMove = cached.bestMove; // משחזר את המהלך הטוב ביותר מהחיפוש המקדים.
-            engine.bestScore = cached.bestScore; // משחזר את ציון ההערכה הקודם.
-            engine.completedDepth = cached.completedDepth; // גורם לחיפוש להמשיך מהעומק הבא בלבד.
-        } // מסיים שחזור נתוני חיפוש.
-        const result = engine.search(position, (depth, nodes) => self.postMessage([requestId, 0, depth, nodes])); // ממשיך מהעומק הבא או מתחיל חיפוש רגיל אם אין מטמון.
-        self.postMessage([requestId, 1, result[0], result[1], result[2], result[3], result[4], Boolean(cached), cached ? cached.completedDepth : 0]); // מחזיר תוצאה ומציין אם נעשה שימוש בחישוב מקדים.
+        const cached = prepared && prepared.engine && prepared.engine.completedDepth > 0 ? prepared : null; // משתמש רק בענף שהשלים עומק אחד לפחות ושומר את מנוע החיפוש המלא.
+        ponderBranches.clear(); // משחרר את כל הענפים האחרים ומשאיר בזיכרון רק הפניה לענף שנבחר.
+        const targetDepth = cached ? (cached.done ? cached.engine.completedDepth : Math.min(ChessSearchEngine.MAX_DEPTH, maxDepth + 1)) : maxDepth; // ממשיך מהעומק הבא, או מחזיר תוצאה שכבר הוכיחה מט/הגיעה לעומק המרבי.
+        const engine = cached ? cached.engine : new ChessSearchEngine(maxDepth, positionCounts, timeLimitMs); // ממשיך באותו מנוע שניתח את הענף במקום להעתיק ממנו רק חלק מהנתונים.
+        const preparedDepth = cached ? engine.completedDepth : 0; // שומר את העומק שהושלם לפני החיפוש האמיתי, לצורך דיווח מדויק.
+        if (cached) { // מתאים את מנוע הענף לתור האמיתי בלי לאפס את המצב שכבר נלמד.
+            engine.maxDepth = targetDepth; // מאפשר להעמיק מהעומק הבא במסגרת גבול העומק של המשחק.
+            engine.timeLimitMs = timeLimitMs; // מחליף את תקציב המקטע הקצר בתקציב החשיבה הרגיל של המחשב.
+            engine.tableCapacity = ChessSearchEngine.TT_CAPACITY; // מרחיב את אותה טבלת מצבים לקיבולת הרגילה בלי למחוק את הרשומות שנאספו.
+            engine.pathCounts = new Map(positionCounts); // מחליף את מפת החזרות הזמנית בהיסטוריה המדויקת של המשחק אחרי מהלך היריב.
+        } // מסיים התאמת מצב המנוע לתור האמיתי.
+        const result = engine.search(position, (depth, nodes) => self.postMessage([requestId, 0, depth, nodes])); // ממשיך מהעומק הבא תוך שמירת טבלת המצבים וכל נתוני סדר המהלכים.
+        self.postMessage([requestId, 1, result[0], result[1], result[2], result[3], result[4], Boolean(cached), preparedDepth]); // מחזיר תוצאה ומציין אם נעשה שימוש בחישוב המקדים ואת העומק שנשמר.
     } catch (error) { // תופס שגיאה כדי שלא יישאר חיפוש ללא תשובה.
         self.postMessage([requestId, 2, String(error && error.message || error)]); // מחזיר הודעת שגיאה למנהל המשחק.
     } // מסיים טיפול בשגיאות.
