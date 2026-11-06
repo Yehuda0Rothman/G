@@ -24,6 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p package
           curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 \
             --connect-timeout 30 --max-time 1200 --progress-bar \
             --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
@@ -49,6 +50,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p package
           curl --fail --location --retry 3 --retry-all-errors --retry-delay 5 \
             --connect-timeout 30 --max-time 120 --progress-bar \
             --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
