@@ -1,0 +1,71 @@
+name: Publish The Lost World (1925)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-the-lost-world-1925.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-the-lost-world-1925
+  cancel-in-progress: true
+
+jobs:
+  publish-film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Download the verified Wikimedia Commons master
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p movie
+          source_url="https://upload.wikimedia.org/wikipedia/commons/2/2e/The_Lost_World_%281925%29.webm"
+          output="movie/The-Lost-World-1925.webm"
+
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            "$source_url" --output "$output"
+
+          size="$(stat -c%s "$output")"
+          echo "Downloaded bytes: $size"
+          test "$size" -gt 500000000
+          test "$size" -lt 1900000000
+          file "$output" | grep -Eqi 'WebM|Matroska'
+
+          sha256sum "$output" > movie/SHA256.txt
+
+      - name: Publish direct-download WebM Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="the-lost-world-1925"
+          asset="movie/The-Lost-World-1925.webm"
+          notes=$(cat <<'NOTES'
+          The Lost World (1925)
+          Silent science-fiction / adventure feature film.
+          Runtime of this Wikimedia Commons master: approximately 102 minutes.
+          Resolution: 1440 x 1080; format: WebM (VP9).
+
+          Source: Wikimedia Commons
+          https://commons.wikimedia.org/wiki/File:The_Lost_World_(1925).webm
+          Original source: Internet Archive item the-lost-world-1925-1080p-blu-ray-x-264
+
+          Wikimedia Commons identifies this 1925 U.S. film as public domain in the United States.
+          This Release contains the unchanged source file for private direct download.
+          NOTES
+          )
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+              --title "The Lost World (1925) - HD silent adventure" \
+              --notes "$notes"
+          fi
