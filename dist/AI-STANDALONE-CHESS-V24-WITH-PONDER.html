@@ -3925,7 +3925,7 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
             engine.tableCapacity = ChessSearchEngine.TT_CAPACITY; // מרחיב את אותה טבלת מצבים לקיבולת הרגילה בלי למחוק את הרשומות שנאספו.
             engine.pathCounts = new Map(positionCounts); // מחליף את מפת החזרות הזמנית בהיסטוריה המדויקת של המשחק אחרי מהלך היריב.
         } // מסיים התאמת מצב המנוע לתור האמיתי.
-        const result = engine.search(position, (depth, nodes) => self.postMessage([requestId, 0, depth, nodes])); // ממשיך מהעומק הבא תוך שמירת טבלת המצבים וכל נתוני סדר המהלכים.
+        const result = engine.search(position, (depth, nodes) => self.postMessage([requestId, 0, depth, nodes]), cached ? cached.childMoves : null); // ממשיך מהעומק הבא ומשתמש גם ברשימת המהלכים שכבר נוצרה לענף.
         self.postMessage([requestId, 1, result[0], result[1], result[2], result[3], result[4], Boolean(cached), preparedDepth]); // מחזיר תוצאה ומציין אם נעשה שימוש בחישוב המקדים ואת העומק שנשמר.
     } catch (error) { // תופס שגיאה כדי שלא יישאר חיפוש ללא תשובה.
         self.postMessage([requestId, 2, String(error && error.message || error)]); // מחזיר הודעת שגיאה למנהל המשחק.
