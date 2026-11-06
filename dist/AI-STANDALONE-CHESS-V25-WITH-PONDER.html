@@ -3889,7 +3889,7 @@ async function preparePonder(positionData, positionCounts, maxDepth) { // מנת
                 if (!branch.done) { // מדלג על ענף שכבר הגיע לעומק המרבי או הסתיים.
                     branch.engine.search(position, null, branch.childMoves); // מעמיק את אותו ענף וממחזר את רשימת המהלכים שכבר נוצרה.
                     if (branch.engine.completedDepth > 0) ponderBranches.set(branchKey, branch); // שומר את כל מצב המנוע אם היריב יבחר במהלך הזה.
-                    if (branch.engine.completedDepth >= maxDepth || Math.abs(branch.engine.bestScore) > ChessSearchEngine.MATE - 128) { branch.done = true; unfinishedBranches -= 1; } // מפסיק ענף שהגיע לגבול העומק או הוכיח מט.
+                    if (branch.engine.completedDepth >= maxDepth || branch.engine.bestScore > ChessSearchEngine.MATE - 128) { branch.done = true; unfinishedBranches -= 1; } // עוצר ענף שהגיע לגבול העומק או מצא מט לטובת המנוע; ציון מט שלילי דורש העמקה כדי למצוא את ההגנה הממושכת ביותר או לגלות שהמט אינו כפוי.
                 } // מסיים מקטע חיפוש לענף.
             } finally { // משחזר את הלוח והיסטוריית החזרות גם אם החיפוש נעצר או נכשל.
                 if (previousCount) branchPathCounts.set(repetitionKey, previousCount); else branchPathCounts.delete(repetitionKey); // מחזיר את מונה החזרות למצבו לפני הענף.
