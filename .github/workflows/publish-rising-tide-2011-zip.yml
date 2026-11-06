@@ -112,8 +112,23 @@ jobs:
             'package/Rising Tide (2011).mp4'
           test -s 'package/Rising Tide (2011).mp4'
           rm 'package/Rising Tide (2011).mkv'
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height \
-            -of json 'package/Rising Tide (2011).mp4'
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          p = Path("package/Rising Tide (2011).mp4")
+          data = json.loads(subprocess.run(
+              ["ffprobe", "-v", "error", "-show_entries", "format=duration,size",
+               "-show_entries", "stream=codec_type,codec_name,width,height",
+               "-of", "json", str(p)], check=True, capture_output=True, text=True
+          ).stdout)
+          video = next(s for s in data["streams"] if s["codec_type"] == "video")
+          duration = float(data["format"]["duration"])
+          size = p.stat().st_size
+          assert video["width"] >= 1280 and video["height"] >= 700, "Re-encode lost 720p resolution"
+          assert 4500 <= duration <= 4900, f"Unexpected re-encoded duration: {duration}"
+          assert size < 1_900_000_000, f"Re-encoded MP4 too large for ZIP asset: {size}"
+          print(f"Re-encoded MP4 verified: {video['width']}x{video['height']}, {duration/60:.1f} min, {size} bytes")
+          PY
       - name: Create and verify standard ZIP
         shell: bash
         run: |
@@ -125,7 +140,7 @@ jobs:
           מקור: בריטניה, 2011.
           שפה: אנגלית מקורית.
           משך: כ-78 דקות.
-          איכות מקור: 720p.
+          איכות מקור: 720p. קובץ הווידאו הומר מחדש מ-MKV ל-MP4 בקידוד H.264, תוך שמירה על רזולוציית 720p, כדי להתאים למגבלת גודל GitHub. ההמרה משנה את הקידוד ואינה העתק ביט-לביט של קובץ VODO המקורי.
 
           תקציר:
           עשרה צעירים יוצאים לקמפינג באי גאות מבודד. אורחת חדשה שמצטרפת
@@ -140,7 +155,7 @@ jobs:
 
           הפעלה ב-Windows 10:
           1. לחיצה ימנית על קובץ ה-ZIP ובחירה ב-Extract All.
-          2. פתיחת קובץ ה-MKV בנגן שתומך בפורמט, למשל VLC.
+          2. פתיחת קובץ ה-MP4 בנגן תומך, למשל VLC.
 
           מקור ההפצה המקורי:
           VODO — http://vodo.net/risingtide?link=desktop
@@ -151,8 +166,9 @@ jobs:
           ההפצה שויכה למאגרי זכויות לרישיון Creative Commons
           Attribution-NonCommercial-ShareAlike 3.0 Unported (CC BY-NC-SA 3.0).
           רישיון: https://creativecommons.org/licenses/by-nc-sa/3.0/
-          החבילה שומרת על קובץ הסרט ללא שינוי; יש לתת קרדיט ולא להפיץ
-          למטרות מסחריות. יש לעיין בפרטי ההפצה והרישיון לפני שימוש חוזר.
+          הסרט הומר מחדש לקידוד H.264 לצורך התאמה למגבלת הגודל; זה אינו עותק
+          ביט-לביט. יש לתת קרדיט ולא להפיץ למטרות מסחריות. יש לעיין בפרטי
+          ההפצה והרישיון לפני שימוש חוזר.
 
           הערת תוכן: מדובר במותחן עם אווירת אימה ומתח. דירוגי המקורות
           אינם אחידים, ולכן כדאי לדעת זאת לפני הצפייה.
