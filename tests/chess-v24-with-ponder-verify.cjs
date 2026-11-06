@@ -450,6 +450,7 @@ test("Ponder שומר מנוע מלא וממשיך את אותו חיפוש אח
     assert.match(handoffCode, /const engine = cached \? cached\.engine : new ChessSearchEngine\(maxDepth, positionCounts, timeLimitMs\)/, "החיפוש האמיתי אינו ממשיך באותו מנוע Ponder"); // דורש שימוש באותו אובייקט מנוע שניתח את תגובת היריב.
     assert.match(handoffCode, /engine\.pathCounts = new Map\(positionCounts\)/, "היסטוריית החזרות לא מתעדכנת לפי המשחק האמיתי"); // מונע שימוש בהיסטוריית חזרות זמנית של ענף אחר.
     assert.match(handoffCode, /engine\.tableCapacity = ChessSearchEngine\.TT_CAPACITY/, "טבלת המצבים נשארת מוגבלת לקיבולת Ponder אחרי שהמשחק מתחיל"); // מרחיב את אותה טבלה לקיבולת הרגילה בלי למחוק את הרשומות.
+    assert.match(handoffCode, /engine\.search\(position, \(depth, nodes\) => self\.postMessage\(\[requestId, 0, depth, nodes\]\), cached \? cached\.childMoves : null\)/, "רשימת המהלכים של הענף נוצרת מחדש בחיפוש האמיתי"); // דורש מחזור של המהלכים החוקיים שכבר חושבו מראש.
     assert.doesNotMatch(handoffCode, /engine\.table = cached\.table|engine\.bestMove = cached\.bestMove/, "הקוד עדיין מעתיק רק חלק ממצב המנוע"); // מוודא שהמנוע עצמו מועבר ולא רק חלק מהשדות שלו.
 }); // מסיים בדיקת צמצום הקצאות Ponder.
 
