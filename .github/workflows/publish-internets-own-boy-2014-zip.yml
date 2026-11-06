@@ -29,14 +29,14 @@ jobs:
             --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
             'https://archive.org/download/TheInternetsOwnBoyTheStoryOfAaronSwartz/TheInternetsOwnBoy_TheStoryofAaronSwartz-HD.mp4' \
             --output 'package/The Internet'''s Own Boy (2014).mp4'
-          test -s "package/The Internet's Own Boy (2014).mp4"
-          size="$(stat -c%s "package/The Internet's Own Boy (2014).mp4")"
+          test -s "package/The-Internets-Own-Boy-2014.mp4"
+          size="$(stat -c%s "package/The-Internets-Own-Boy-2014.mp4")"
           echo "Downloaded film bytes: $size"
           test "$size" -gt 1400000000
           test "$size" -lt 1800000000
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("package/The Internet's Own Boy (2014).mp4")
+          p = Path("package/The-Internets-Own-Boy-2014.mp4")
           with p.open("rb") as f:
               header = f.read(16)
           assert b"ftyp" in header, f"Not an MP4 container: {header!r}"
@@ -52,7 +52,7 @@ jobs:
           python3 - <<'PY'
           import json, subprocess
           from pathlib import Path
-          movie = Path("package/The Internet's Own Boy (2014).mp4")
+          movie = Path("package/The-Internets-Own-Boy-2014.mp4")
           result = subprocess.run(
               ["ffprobe", "-v", "error", "-show_streams", "-show_format",
                "-of", "json", str(movie)],
@@ -89,7 +89,7 @@ jobs:
           חופש המידע והאינטרנט.
 
           תוכן החבילה:
-          - The Internet's Own Boy (2014).mp4 — הסרט המלא באנגלית.
+          - The-Internets-Own-Boy-2014.mp4 — הסרט המלא באנגלית.
           - README-HE.txt — מידע והוראות בעברית.
           - SHA256-FILES.txt — בדיקת תקינות לקובץ הסרט.
 
@@ -116,7 +116,7 @@ jobs:
           from pathlib import Path
           import hashlib, zipfile
           root = Path("package")
-          movie_name = "The Internet's Own Boy (2014).mp4"
+          movie_name = "The-Internets-Own-Boy-2014.mp4"
           movie = root / movie_name
           def sha(path):
               h = hashlib.sha256()
