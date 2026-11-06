@@ -99,6 +99,21 @@ jobs:
           print("VODO release name identifies the 2011 feature; independent catalogue lists English.")
           PY
 
+      - name: Re-encode the verified 720p source into a high-quality, GitHub-sized MP4
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -y \
+            -i 'package/Rising Tide (2011).mkv' \
+            -map 0:v:0 -map 0:a:0 -sn \
+            -c:v libx264 -preset slow -crf 22 -maxrate 2500k -bufsize 5000k \
+            -pix_fmt yuv420p -c:a aac -b:a 160k \
+            -movflags +faststart \
+            'package/Rising Tide (2011).mp4'
+          test -s 'package/Rising Tide (2011).mp4'
+          rm 'package/Rising Tide (2011).mkv'
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height \
+            -of json 'package/Rising Tide (2011).mp4'
       - name: Create and verify standard ZIP
         shell: bash
         run: |
@@ -117,7 +132,7 @@ jobs:
           לקבוצה מסתירה עבר אפל, והסודות שלה הופכים את השהות באי למסוכנת.
 
           תוכן החבילה:
-          - Rising Tide (2011).mkv — הסרט המלא באנגלית.
+          - Rising Tide (2011).mp4 — הסרט המלא באנגלית.
           - README-HE.txt — מידע והוראות בעברית.
           - SHA256-FILES.txt — בדיקת תקינות של קובץ הסרט.
 
@@ -147,7 +162,7 @@ jobs:
           from pathlib import Path
           import hashlib, zipfile
           root = Path("package")
-          movie_name = "Rising Tide (2011).mkv"
+          movie_name = "Rising Tide (2011).mp4"
           movie = root / movie_name
           def sha(path):
               h = hashlib.sha256()
@@ -169,7 +184,7 @@ jobs:
               assert z.namelist() == names, f"ZIP contents mismatch: {z.namelist()}"
               assert hashlib.sha256(z.read(movie_name)).hexdigest() == digest, "Film content changed"
           size = target.stat().st_size
-          assert 2_200_000_000 < size < 2_800_000_000, f"Unexpected ZIP size: {size}"
+          assert 500_000_000 < size < 2_000_000_000, f"ZIP must stay under GitHub's 2 GiB release-asset limit: {size}"
           print(f"ZIP verified: {size} bytes")
           print(f"Film SHA-256: {digest}")
           print(f"ZIP SHA-256: {sha(target)}")
@@ -185,7 +200,7 @@ jobs:
           asset="package/Rising-Tide-2011-English.zip"
           notes=$(cat <<'NOTES'
           Rising Tide (2011) — complete 78-minute British narrative mystery thriller.
-          Original English audio, archived VODO 720p x264 release.
+          Original English audio, archived VODO 720p source, re-encoded to H.264 MP4 at 720p for the GitHub asset-size limit.
 
           Standard ZIP archive for Windows 10; right-click and choose "Extract All".
           No installer, separate archive utility, or administrator permission needed.
