@@ -1,0 +1,133 @@
+name: Create faster Valkaama downloads (16 ZIP parts)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/split-valkaama-fast-download.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: valkaama-fast-download-parts
+  cancel-in-progress: true
+
+jobs:
+  split-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download the already verified four archive sections
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p source output
+          gh release download valkaama-2010-1080p-zip \
+            --repo "$GITHUB_REPOSITORY" \
+            --dir source \
+            --pattern 'Valkaama.zip.00?'
+
+          for n in 001 002 003 004; do
+            test -s "source/Valkaama.zip.$n"
+            stat -c '%n %s bytes' "source/Valkaama.zip.$n"
+          done
+
+      - name: Split into 16 smaller files and verify byte-for-byte identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          old_hash="$(cat source/Valkaama.zip.001 source/Valkaama.zip.002 source/Valkaama.zip.003 source/Valkaama.zip.004 | sha256sum | awk '{print $1}')"
+
+          cat source/Valkaama.zip.001 source/Valkaama.zip.002 source/Valkaama.zip.003 source/Valkaama.zip.004 \
+            | split -b 425m -d -a 3 --numeric-suffixes=1 - output/Valkaama.zip.
+
+          parts=(output/Valkaama.zip.[0-9][0-9][0-9])
+          test "${#parts[@]}" -eq 16
+
+          new_hash="$(cat output/Valkaama.zip.[0-9][0-9][0-9] | sha256sum | awk '{print $1}')"
+          test "$old_hash" = "$new_hash"
+          echo "The 16 new parts are byte-for-byte identical to the original ZIP."
+          echo "Full ZIP SHA-256: $new_hash"
+
+          total=0
+          for part in "${parts[@]}"; do
+            size="$(stat -c%s "$part")"
+            echo "$(basename "$part"): $size bytes"
+            test "$size" -gt 0
+            test "$size" -le 450000000
+            total=$((total+size))
+          done
+          echo "Total bytes: $total"
+          test "$total" -eq 7077188323
+
+          (cd output && sha256sum Valkaama.zip.[0-9][0-9][0-9] > SHA256-PARTS.txt)
+
+          python3 - <<'PY'
+          from pathlib import Path
+          parts = sorted(Path("output").glob("Valkaama.zip.[0-9][0-9][0-9]"))
+          assert len(parts) == 16
+          names = [p.name for p in parts]
+          command = "copy /b " + "+".join(names) + " Valkaama.zip"
+          text = (
+              "איחוד 16 חלקי ZIP ב-Windows:\r\n\r\n"
+              "1. הורד את כל 16 הקבצים Valkaama.zip.001 עד Valkaama.zip.016 "
+              "לאותה תיקייה.\r\n"
+              "2. פתח CMD באותה תיקייה.\r\n"
+              "3. העתק והרץ את הפקודה הבאה:\r\n\r\n"
+              + command + "\r\n\r\n"
+              "4. לאחר שייווצר Valkaama.zip, לחץ עליו לחיצה ימנית ובחר Extract All.\r\n"
+              "5. הסרט יופיע כקובץ MKV.\r\n"
+          )
+          Path("output/JOIN-PARTS-WINDOWS.txt").write_text(text, encoding="utf-8")
+          print(command)
+          PY
+
+      - name: Publish the 16 smaller direct-download files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag='valkaama-2010-fast-download'
+          files=(output/Valkaama.zip.[0-9][0-9][0-9] output/JOIN-PARTS-WINDOWS.txt output/SHA256-PARTS.txt)
+
+          notes=$(cat <<'NOTES'
+          Valkaama (2010) — faster multi-file ZIP download.
+
+          The original ZIP was split byte-for-byte into 16 smaller files,
+          approximately 425 MiB each. Download all 16 files, preferably
+          simultaneously using a download manager or multiple browser downloads.
+
+          The 16 parts are not separate playable videos. Join them into one ZIP
+          using JOIN-PARTS-WINDOWS.txt and Windows COPY /B, then extract the ZIP.
+
+          The original movie remains unchanged. Native resolution: 1440x1080
+          (1080 pixels tall; not 1920x1080 Full HD). Runtime: about 93 minutes.
+
+          The part files were verified against the original ZIP using SHA-256.
+          NOTES
+          )
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+              --title 'Valkaama (2010) - 16 smaller ZIP download parts' \
+              --notes "$notes"
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+            --jq '.assets[] | select(.state == "uploaded") | .name' \
+            > output/UPLOADED-ASSETS.txt
+
+          for file in "${files[@]}"; do
+            name="$(basename "$file")"
+            grep -Fxq "$name" output/UPLOADED-ASSETS.txt
+          done
+
+          echo "All 18 release assets are present and uploaded."
