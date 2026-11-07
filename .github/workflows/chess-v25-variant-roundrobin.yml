@@ -1,0 +1,50 @@
+name: V25 variant round-robin
+
+on:
+  push:
+    branches:
+      - chess-v25-variant-roundrobin-2026-11-08
+    paths:
+      - ".github/workflows/chess-v25-variant-roundrobin.yml"
+      - "tests/chess-v25-variant-roundrobin-12-games.cjs"
+
+permissions:
+  contents: read
+
+jobs:
+  variant-matchups:
+    name: ${{ matrix.pair_id }} - 12 games
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - pair_id: original_1s_vs_original_3s
+          - pair_id: original_1s_vs_no_null_1s
+          - pair_id: original_1s_vs_no_lmr_1s
+          - pair_id: original_3s_vs_no_null_1s
+          - pair_id: original_3s_vs_no_lmr_1s
+          - pair_id: no_null_1s_vs_no_lmr_1s
+    steps:
+      - name: Check out isolated benchmark branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run controlled 12-game matchup
+        run: node tests/chess-v25-variant-roundrobin-12-games.cjs
+        env:
+          PAIR_ID: ${{ matrix.pair_id }}
+
+      - name: Upload matchup results
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-v25-variant-${{ matrix.pair_id }}-12-games
+          path: tests/chess-v25-variant-${{ matrix.pair_id }}-12-games.json
+          if-no-files-found: error
+          retention-days: 30
