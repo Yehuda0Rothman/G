@@ -20,157 +20,250 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - name: Download the official 1080p MKV
+      - name: Stream the official movie directly into a split ZIP
         shell: bash
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg zip unzip aria2
           mkdir -p package
 
-          source_url='https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_1080_p.mkv'
-          # Download in parallel HTTP ranges when the server supports it.
-          # If the host does not support ranges or aria2 fails, fall back to curl.
-          if ! aria2c --continue=true --allow-overwrite=true --auto-file-renaming=false \
-              --split=8 --max-connection-per-server=8 --min-split-size=8M \
-              --file-allocation=none --max-tries=5 --retry-wait=5 \
-              --connect-timeout=30 --timeout=120 --summary-interval=15 \
-              --user-agent='Mozilla/5.0 (compatible; personal media download)' \
-              --out=Valkaama-2010-1080p.mkv --dir=package "$source_url"; then
-            echo "Parallel download failed; retrying with a single connection."
-            rm -f package/Valkaama-2010-1080p.mkv package/Valkaama-2010-1080p.mkv.aria2
-            curl --fail --location --retry 4 --retry-all-errors --retry-delay 5 \
-              --connect-timeout 30 --max-time 7200 --speed-time 180 --speed-limit 32768 \
-              --progress-bar --user-agent 'Mozilla/5.0 (compatible; personal media download)' \
-              "$source_url" --output package/Valkaama-2010-1080p.mkv
-          fi
-
-          test -s package/Valkaama-2010-1080p.mkv
-          file package/Valkaama-2010-1080p.mkv | grep -Eqi 'Matroska|MPEG sequence'
-          ffprobe -v error -show_entries format=duration -show_streams \
-            -of json package/Valkaama-2010-1080p.mkv > package/source-probe.json
-
-          python3 - <<'PY'
-          import json
+          # The source was previously downloaded and probed successfully:
+          # 7,077,186,566 bytes, H.264/AAC, 1440x1080, about 93.1 minutes.
+          # Stream it directly into a ZIP piped to split. This avoids storing
+          # both the 7 GB source and a second 7 GB ZIP on the runner disk.
+          cat > package/create_stream_zip.py <<'PY'
+          import hashlib
+          import os
+          import sys
+          import zipfile
           from pathlib import Path
-          data = json.loads(Path("package/source-probe.json").read_text())
-          duration = float(data["format"]["duration"])
-          videos = [s for s in data["streams"] if s.get("codec_type") == "video"]
-          assert videos, "No video stream found"
-          width, height = int(videos[0]["width"]), int(videos[0]["height"])
-          assert width >= 1440 and height >= 1080, f"Unexpected source resolution: {width}x{height}"
-          assert 5500 <= duration <= 5650, f"Unexpected runtime: {duration:.1f}s"
-          print(f"Verified original resolution: {width}x{height} (1080 pixels tall; not 1920x1080 Full HD), runtime: {duration/60:.1f} minutes")
-          print("Streams:", [(s.get("codec_type"), s.get("codec_name")) for s in data["streams"]])
-          print(f"Original bytes: {Path('package/Valkaama-2010-1080p.mkv').stat().st_size}")
-          PY
 
-      - name: Create ZIP, split only when needed, and verify all parts
-        shell: bash
-        run: |
-          set -euo pipefail
-          cat > package/README-HE.txt <<'README'
-          VALKAAMA (2010) — סרט עלילתי, מקור 1440x1080 (1080 pixels tall)
+          EXPECTED_BYTES = 7077186566
+          movie_name = "Valkaama-2010-1440x1080.mkv"
+          movie_hash = hashlib.sha256()
+          total = 0
 
-          בתוך קובץ ה-ZIP:
-          - Valkaama-2010-1080p.mkv — הסרט המלא באנגלית.
+          read_stream = sys.stdin.buffer
+          write_stream = sys.stdout.buffer
+
+          zf = zipfile.ZipFile(
+              write_stream,
+              mode="w",
+              compression=zipfile.ZIP_STORED,
+              allowZip64=True,
+          )
+
+          info = zipfile.ZipInfo(movie_name)
+          info.compress_type = zipfile.ZIP_STORED
+          info.create_system = 3
+          info.external_attr = 0o600 << 16
+
+          with zf.open(info, mode="w", force_zip64=True) as target:
+              while True:
+                  block = read_stream.read(8 * 1024 * 1024)
+                  if not block:
+                      break
+                  target.write(block)
+                  movie_hash.update(block)
+                  total += len(block)
+
+          if total != EXPECTED_BYTES:
+              raise RuntimeError(
+                  f"Unexpected source length: got {total}, expected {EXPECTED_BYTES}"
+              )
+
+          readme = """VALKAAMA (2010) — סרט עלילתי באנגלית
+          רזולוציית המקור: 1440x1080 (גובה 1080 פיקסלים; לא 1920x1080).
+          משך: כ-93 דקות. קובץ המקור נשמר ללא המרה או הפחתת איכות.
+
+          בתוך הארכיון:
+          - Valkaama-2010-1440x1080.mkv — הסרט המלא.
           - README-HE.txt — הוראות בעברית.
-          - SHA256-FILES.txt — בדיקת תקינות של קובץ הסרט.
+          - SHA256-FILES.txt — בדיקת תקינות של הסרט.
 
-          להפעלה ב-Windows:
-          1. אם הורדת קובץ ZIP אחד, לחץ עליו לחיצה ימנית ובחר Extract All.
-          2. אם הורדת כמה חלקים (part00, part01 וכן הלאה), שמור את כולם באותה תיקייה.
-          3. פתח CMD באותה תיקייה והפעל את פקודת האיחוד שמופיעה בקובץ JOIN-PARTS-WINDOWS.txt
-             המצורף ל-Release.
-          4. לאחר יצירת Valkaama-2010-1080p.zip, לחץ עליו לחיצה ימנית ובחר Extract All.
+          אם הורדת את הארכיון בחלקים:
+          1. שמור את כל חלקי ה-ZIP באותה תיקייה.
+          2. השתמש ב-JOIN-PARTS-WINDOWS.txt המצורף ל-GitHub Release.
+          3. פתח CMD בתיקייה והרץ את פקודת COPY /B המופיעה בקובץ.
+          4. לאחר יצירת קובץ ה-ZIP המלא, לחץ עליו לחיצה ימנית ובחר Extract All.
           5. פתח את קובץ ה-MKV בנגן שתומך בו, למשל VLC.
 
-          מקור רשמי להורדה:
+          מקור רשמי:
           https://www.valkaama.com/index.php?l=en&page=valkaama
 
           רישיון: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0).
-          הסרט נשמר ללא שינוי מהמקור הרשמי; לא בוצעה המרה או הפחתת איכות.
           קרדיט: Valkaama Team; Tim Baumann; based on a story by Hendrik Behnisch.
-          רישיון: https://creativecommons.org/licenses/by-sa/3.0/
-          README
+          https://creativecommons.org/licenses/by-sa/3.0/
+          """
+          zf.writestr("README-HE.txt", readme)
+          zf.writestr(
+              "SHA256-FILES.txt",
+              f"{movie_hash.hexdigest()}  {movie_name}\n"
+          )
+          zf.close()
+          write_stream.flush()
+          print(
+              f"Streamed {total} movie bytes into ZIP; SHA-256 {movie_hash.hexdigest()}",
+              file=sys.stderr,
+          )
+          PY
 
-          movie='package/Valkaama-2010-1080p.mkv'
-          sha256sum "$movie" > package/SHA256-FILES.txt
-          (cd package && zip -0 -X Valkaama-2010-1080p.zip \
-            Valkaama-2010-1080p.mkv README-HE.txt SHA256-FILES.txt)
-          unzip -t package/Valkaama-2010-1080p.zip
+          source_url='https://www.valkaama.com/download.php?target=media%2Fmovie%2FValkaama_1080_p.mkv'
+          set -o pipefail
+          curl --fail --location --retry 2 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 --max-time 3600 --speed-time 180 --speed-limit 32768 \
+            --silent --show-error \
+            --user-agent 'Mozilla/5.0 (compatible; personal media download)' \
+            "$source_url" --output - \
+            | python3 package/create_stream_zip.py \
+            | split -b 1700m -d -a 2 - package/Valkaama-2010-1440x1080.zip.part
 
-          expected="$(sha256sum "$movie" | cut -d' ' -f1)"
-          actual="$(unzip -p package/Valkaama-2010-1080p.zip Valkaama-2010-1080p.mkv | sha256sum | cut -d' ' -f1)"
-          test "$expected" = "$actual"
+          parts=(package/Valkaama-2010-1440x1080.zip.part*)
+          test "${#parts[@]}" -ge 2
+          total_part_bytes=0
+          for part in "${parts[@]}"; do
+            part_bytes="$(stat -c%s "$part")"
+            echo "$(basename "$part"): $part_bytes bytes"
+            test "$part_bytes" -gt 0
+            test "$part_bytes" -le 1800000000
+            total_part_bytes=$((total_part_bytes + part_bytes))
+          done
+          echo "Total split ZIP bytes: $total_part_bytes"
+          test "$total_part_bytes" -gt 7000000000
 
-          zip_bytes="$(stat -c%s package/Valkaama-2010-1080p.zip)"
-          echo "Verified ZIP bytes: $zip_bytes"
-          test "$zip_bytes" -gt 1000000
+      - name: Verify the split ZIP without reassembling it on disk
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > package/verify_split_zip.py <<'PY'
+          import bisect
+          import glob
+          import os
+          import zipfile
 
-          # Keep a single ZIP when it fits comfortably in one GitHub Release asset.
-          # Otherwise split the ZIP into 1.7 GB chunks; Windows can rejoin them
-          # with the built-in COPY /B command before extracting the ZIP.
-          if [ "$zip_bytes" -le 1800000000 ]; then
-            echo "Single ZIP is small enough for one Release asset."
-            mv package/Valkaama-2010-1080p.zip package/Valkaama-2010-1080p-single.zip
-            echo "SINGLE=1" >> "$GITHUB_ENV"
-          else
-            echo "ZIP exceeds the safe per-asset size; splitting into 1.7 GB chunks."
-            split -b 1700m -d -a 2 package/Valkaama-2010-1080p.zip package/Valkaama-2010-1080p.zip.part
-            rm package/Valkaama-2010-1080p.zip
-            parts=(package/Valkaama-2010-1080p.zip.part*)
-            test "${#parts[@]}" -ge 2
-            for part in "${parts[@]}"; do
-              part_bytes="$(stat -c%s "$part")"
-              echo "$(basename "$part"): $part_bytes bytes"
-              test "$part_bytes" -le 1800000000
-            done
-            printf 'copy /b %s Valkaama-2010-1080p.zip\r\n' \
-              "$(printf '%s+' Valkaama-2010-1080p.zip.part* | sed 's/+$//')" \
-              > package/JOIN-PARTS-WINDOWS.txt
-            # Generate the command carefully with the expected numbered part list.
-            python3 - <<'PY'
+          class PartsReader:
+              def __init__(self, paths):
+                  self.files = [open(p, "rb") for p in paths]
+                  self.sizes = [os.path.getsize(p) for p in paths]
+                  self.ends = []
+                  total = 0
+                  for size in self.sizes:
+                      total += size
+                      self.ends.append(total)
+                  self.length = total
+                  self.position = 0
+
+              def tell(self):
+                  return self.position
+
+              def seekable(self):
+                  return True
+
+              def seek(self, offset, whence=0):
+                  if whence == 0:
+                      new = offset
+                  elif whence == 1:
+                      new = self.position + offset
+                  elif whence == 2:
+                      new = self.length + offset
+                  else:
+                      raise ValueError("Invalid whence")
+                  if new < 0:
+                      raise ValueError("Negative seek")
+                  self.position = min(new, self.length)
+                  return self.position
+
+              def read(self, count=-1):
+                  if count is None or count < 0:
+                      count = self.length - self.position
+                  count = min(count, self.length - self.position)
+                  result = bytearray()
+                  while count > 0:
+                      index = bisect.bisect_right(self.ends, self.position)
+                      start = self.ends[index - 1] if index else 0
+                      available = self.ends[index] - self.position
+                      take = min(count, available)
+                      f = self.files[index]
+                      f.seek(self.position - start)
+                      block = f.read(take)
+                      if not block:
+                          break
+                      result.extend(block)
+                      got = len(block)
+                      self.position += got
+                      count -= got
+                  return bytes(result)
+
+              def close(self):
+                  for f in self.files:
+                      f.close()
+
+          paths = sorted(glob.glob("package/Valkaama-2010-1440x1080.zip.part*"))
+          assert len(paths) >= 2, f"Expected split parts; found {len(paths)}"
+          reader = PartsReader(paths)
+          try:
+              with zipfile.ZipFile(reader, "r") as archive:
+                  names = archive.namelist()
+                  expected = {
+                      "Valkaama-2010-1440x1080.mkv",
+                      "README-HE.txt",
+                      "SHA256-FILES.txt",
+                  }
+                  assert set(names) == expected, f"Unexpected ZIP contents: {names}"
+                  movie = archive.getinfo("Valkaama-2010-1440x1080.mkv")
+                  assert movie.file_size == 7077186566, movie.file_size
+                  bad = archive.testzip()
+                  assert bad is None, f"CRC verification failed for {bad}"
+                  print("ZIP structure and CRCs verified.")
+                  print(f"Movie size inside ZIP: {movie.file_size} bytes")
+                  print(f"Parts: {len(paths)}")
+          finally:
+              reader.close()
+          PY
+
+          python3 package/verify_split_zip.py
+
+          python3 - <<'PY'
           from pathlib import Path
-          parts = sorted(Path("package").glob("Valkaama-2010-1080p.zip.part*"))
+          parts = sorted(Path("package").glob("Valkaama-2010-1440x1080.zip.part*"))
           names = [p.name for p in parts]
-          command = "copy /b " + "+".join(names) + " Valkaama-2010-1080p.zip"
+          command = "copy /b " + "+".join(names) + " Valkaama-2010-1440x1080.zip"
           Path("package/JOIN-PARTS-WINDOWS.txt").write_text(
               "איחוד חלקי ה-ZIP ב-Windows:\r\n\r\n"
-              "1. שמור את כל החלקים באותה תיקייה.\r\n"
+              "1. הורד את כל החלקים ושמור אותם באותה תיקייה.\r\n"
               "2. פתח CMD באותה תיקייה.\r\n"
               "3. העתק והרץ את הפקודה הבאה:\r\n\r\n"
               + command + "\r\n\r\n"
-              "לאחר שהפקודה מסתיימת, יופיע הקובץ Valkaama-2010-1080p.zip.\r\n"
-              "לחץ עליו לחיצה ימנית ובחר Extract All.\r\n",
+              "לאחר האיחוד, לחץ לחיצה ימנית על Valkaama-2010-1440x1080.zip "
+              "ובחר Extract All.\r\n",
               encoding="utf-8"
           )
           print(command)
           PY
-          fi
 
-          sha256sum package/Valkaama-2010-1080p-single.zip 2>/dev/null || true
-          sha256sum package/Valkaama-2010-1080p.zip.part* 2>/dev/null || true
+          (cd package && sha256sum Valkaama-2010-1440x1080.zip.part* > SHA256-PARTS.txt)
+          test -s package/JOIN-PARTS-WINDOWS.txt
+          test -s package/SHA256-PARTS.txt
 
-      - name: Publish direct ZIP asset or split ZIP parts as Release assets
+      - name: Publish split ZIP parts as GitHub Release assets
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           tag='valkaama-2010-1080p-zip'
+          files=(package/Valkaama-2010-1440x1080.zip.part* package/JOIN-PARTS-WINDOWS.txt package/SHA256-PARTS.txt)
           notes=$(cat <<'NOTES'
-          Valkaama (2010) — original official 1440x1080 movie (1080 pixels tall) packaged as a ZIP.
+          Valkaama (2010) — original movie source packaged as a split ZIP archive.
 
-          The original MKV stream is preserved unchanged; no re-encoding or
-          quality reduction is performed.
+          The source stream is preserved unchanged. Native resolution: 1440x1080
+          (1080 pixels tall; this is not 1920x1080 Full HD). Runtime: about 93 minutes.
 
-          If the Release contains one ZIP asset, download it and use Windows
-          "Extract All". If it contains ZIP part00 / part01 files, download all
-          parts and use the supplied JOIN-PARTS-WINDOWS.txt to reassemble the
-          ZIP with Windows' built-in COPY /B command, then extract it.
+          Download every file named Valkaama-2010-1440x1080.zip.part00, part01, etc.
+          Keep all parts in one Windows folder. Use JOIN-PARTS-WINDOWS.txt and
+          the built-in COPY /B command to reassemble the ZIP, then right-click
+          the completed ZIP and choose "Extract All".
 
-          Official source:
+          Movie source:
           https://www.valkaama.com/index.php?l=en&page=valkaama
 
           License: Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0).
@@ -179,27 +272,18 @@ jobs:
           )
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$tag" package/Valkaama-2010-1080p-single.zip package/Valkaama-2010-1080p.zip.part* package/JOIN-PARTS-WINDOWS.txt --clobber --repo "$GITHUB_REPOSITORY" 2>/dev/null || {
-              # Upload only files that exist; a single-asset release has no split parts and vice versa.
-              files=()
-              [ ! -f package/Valkaama-2010-1080p-single.zip ] || files+=(package/Valkaama-2010-1080p-single.zip)
-              for f in package/Valkaama-2010-1080p.zip.part*; do [ ! -f "$f" ] || files+=("$f"); done
-              [ ! -f package/JOIN-PARTS-WINDOWS.txt ] || files+=(package/JOIN-PARTS-WINDOWS.txt)
-              gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
-            }
+            gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
-              --title 'Valkaama (2010) - 1080p ZIP' --notes "$notes"
-            files=()
-            [ ! -f package/Valkaama-2010-1080p-single.zip ] || files+=(package/Valkaama-2010-1080p-single.zip)
-            for f in package/Valkaama-2010-1080p.zip.part*; do [ ! -f "$f" ] || files+=("$f"); done
-            [ ! -f package/JOIN-PARTS-WINDOWS.txt ] || files+=(package/JOIN-PARTS-WINDOWS.txt)
-            gh release upload "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY"
+            gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+              --title 'Valkaama (2010) - 1440x1080 split ZIP' --notes "$notes"
           fi
 
           gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
             --jq '.assets[] | {name, size, state, browser_download_url}' \
-            > package/RELEASE-ASSETS-VERIFIED.json
-          cat package/RELEASE-ASSETS-VERIFIED.json
-          test -s package/RELEASE-ASSETS-VERIFIED.json
-          grep -q '"state": "uploaded"' package/RELEASE-ASSETS-VERIFIED.json
+            | tee package/RELEASE-ASSETS-VERIFIED.json
+          for file in "${files[@]}"; do
+            name="$(basename "$file")"
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
+              --jq --exit-status --arg name "$name" \
+              '.assets[] | select(.name == $name and .state == "uploaded") | .browser_download_url' >/dev/null
+          done
