@@ -1,0 +1,146 @@
+name: Rename Valkaama ZIP parts to standard numbered extensions
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/rename-valkaama-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rename-valkaama-release-assets
+  cancel-in-progress: false
+
+jobs:
+  rename-release-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Download the existing verified release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag='valkaama-2010-1080p-zip'
+          mkdir -p parts
+
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir parts \
+            --pattern 'Valkaama-2010-1440x1080.zip.part*' \
+            --pattern 'JOIN-PARTS-WINDOWS.txt' \
+            --pattern 'SHA256-PARTS.txt'
+
+          expected=(
+            'Valkaama-2010-1440x1080.zip.part00'
+            'Valkaama-2010-1440x1080.zip.part01'
+            'Valkaama-2010-1440x1080.zip.part02'
+            'Valkaama-2010-1440x1080.zip.part03'
+          )
+          for f in "${expected[@]}"; do
+            test -s "parts/$f"
+          done
+          df -h /
+
+      - name: Rename parts and regenerate Windows join instructions and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p renamed
+          old=(
+            'Valkaama-2010-1440x1080.zip.part00'
+            'Valkaama-2010-1440x1080.zip.part01'
+            'Valkaama-2010-1440x1080.zip.part02'
+            'Valkaama-2010-1440x1080.zip.part03'
+          )
+          new=(
+            'Valkaama.zip.001'
+            'Valkaama.zip.002'
+            'Valkaama.zip.003'
+            'Valkaama.zip.004'
+          )
+
+          for i in 0 1 2 3; do
+            cp "parts/${old[$i]}" "renamed/${new[$i]}"
+            old_size="$(stat -c%s "parts/${old[$i]}")"
+            new_size="$(stat -c%s "renamed/${new[$i]}")"
+            test "$old_size" -eq "$new_size"
+            old_hash="$(sha256sum "parts/${old[$i]}" | cut -d' ' -f1)"
+            new_hash="$(sha256sum "renamed/${new[$i]}" | cut -d' ' -f1)"
+            test "$old_hash" = "$new_hash"
+            echo "${new[$i]} $new_size bytes SHA256 $new_hash"
+          done
+
+          printf '%s\n' \
+            'איחוד חלקי ה-ZIP ב-Windows:' \
+            '' \
+            '1. הורד את כל ארבעת הקבצים Valkaama.zip.001 עד Valkaama.zip.004 לאותה תיקייה.' \
+            '2. פתח CMD באותה תיקייה.' \
+            '3. העתק והרץ את הפקודה הבאה:' \
+            '' \
+            'copy /b Valkaama.zip.001+Valkaama.zip.002+Valkaama.zip.003+Valkaama.zip.004 Valkaama.zip' \
+            '' \
+            '4. לאחר שייווצר Valkaama.zip, לחץ עליו לחיצה ימנית ובחר Extract All.' \
+            > renamed/JOIN-PARTS-WINDOWS.txt
+
+          (cd renamed && sha256sum Valkaama.zip.00* > SHA256-PARTS.txt)
+
+      - name: Upload the renamed assets and verify before deleting the old names
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag='valkaama-2010-1080p-zip'
+          files=(
+            renamed/Valkaama.zip.001
+            renamed/Valkaama.zip.002
+            renamed/Valkaama.zip.003
+            renamed/Valkaama.zip.004
+            renamed/JOIN-PARTS-WINDOWS.txt
+            renamed/SHA256-PARTS.txt
+          )
+
+          gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+
+          release_json="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag")"
+          printf '%s' "$release_json" > release.json
+
+          for f in "${files[@]}"; do
+            name="$(basename "$f")"
+            size="$(stat -c%s "$f")"
+            actual="$(jq -r --arg name "$name" '.assets[] | select(.name==$name and .state=="uploaded") | .size' release.json)"
+            test "$actual" = "$size"
+            url="$(jq -r --arg name "$name" '.assets[] | select(.name==$name and .state=="uploaded") | .browser_download_url' release.json)"
+            test -n "$url"
+            echo "$name $size $url"
+          done
+
+      - name: Remove the old .part00 names after the new assets are verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag='valkaama-2010-1080p-zip'
+          for old in \
+            'Valkaama-2010-1440x1080.zip.part00' \
+            'Valkaama-2010-1440x1080.zip.part01' \
+            'Valkaama-2010-1440x1080.zip.part02' \
+            'Valkaama-2010-1440x1080.zip.part03'; do
+            gh release delete-asset "$tag" "$old" --yes --repo "$GITHUB_REPOSITORY"
+          done
+
+          final="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag")"
+          for name in Valkaama.zip.001 Valkaama.zip.002 Valkaama.zip.003 Valkaama.zip.004; do
+            echo "$final" | jq -e --arg name "$name" \
+              '.assets[] | select(.name==$name and .state=="uploaded") | {name,size,browser_download_url}' >/dev/null
+          done
+          if echo "$final" | jq -e '.assets[] | select(.name | startswith("Valkaama-2010-1440x1080.zip.part"))' >/dev/null; then
+            echo "Old asset names remain unexpectedly."
+            exit 1
+          fi
+          echo "$final" | jq -r '.assets[] | {name,size,state,browser_download_url}'
