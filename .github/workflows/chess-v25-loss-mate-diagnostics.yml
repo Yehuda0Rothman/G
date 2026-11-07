@@ -1,0 +1,43 @@
+name: V25 Loss Mate Diagnostics
+
+on:
+  push:
+    branches:
+      - chess-v25-loss-mate-diagnostics-2026-11-07
+    paths:
+      - tests/chess-v25-loss-mate-diagnostics.cjs
+      - .github/workflows/chess-v25-loss-mate-diagnostics.yml
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout V25 source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download completed tournament results
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 42408690528
+          path: ${{ runner.temp }}/previous-results
+      - name: Check all 40 final V25 moves for avoidable mate in one
+        run: node tests/chess-v25-loss-mate-diagnostics.cjs
+        env:
+          RESULTS_DIR: ${{ runner.temp }}/previous-results
+      - name: Upload diagnostic report
+        uses: actions/upload-artifact@v4
+        with:
+          name: v25-loss-mate-diagnostics
+          path: v25-loss-mate-diagnostics.json
+          if-no-files-found: error
+          retention-days: 30
