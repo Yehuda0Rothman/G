@@ -92,7 +92,7 @@ jobs:
           - SHA256-FILES.txt — בדיקת תקינות.
 
           איחוד חלקי ה-ZIP ב-Windows:
-          1. הורד את כל קובצי part00, part01 וכן הלאה לאותה תיקייה.
+          1. הורד את כל הקבצים שמסתיימים ב-.zip.001, .zip.002 וכן הלאה לאותה תיקייה.
           2. פתח CMD באותה תיקייה.
           3. השתמש בפקודת COPY /B שבקובץ JOIN-PARTS-WINDOWS.txt המצורף ל-Release.
           4. לחץ לחיצה ימנית על ה-ZIP המאוחד ובחר Extract All.
@@ -112,10 +112,10 @@ jobs:
           # parts, so there is no second complete 7 GB ZIP on the runner disk.
           (cd package && zip -0 -X - "$movie" README-HE.txt SHA256-FILES.txt) \
             2>package/zip-create.log \
-            | split -b 1700m -d -a 2 - package/Valkaama-2010-1440x1080.zip.part
+            | split -b 1700m -d -a 3 --numeric-suffixes=1 - package/Valkaama-2010-1440x1080.zip.
 
           cat package/zip-create.log
-          parts=(package/Valkaama-2010-1440x1080.zip.part*)
+          parts=(package/Valkaama-2010-1440x1080.zip.[0-9][0-9][0-9])
           test "${#parts[@]}" -ge 2
           total=0
           for part in "${parts[@]}"; do
@@ -180,7 +180,7 @@ jobs:
               def close(self):
                   for f in self.files: f.close()
 
-          paths=sorted(glob.glob("package/Valkaama-2010-1440x1080.zip.part*"))
+          paths=sorted(glob.glob("package/Valkaama-2010-1440x1080.zip.[0-9][0-9][0-9]"))
           assert len(paths)>=2, f"Expected multiple parts, got {len(paths)}"
           reader=PartsReader(paths)
           try:
@@ -228,14 +228,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tag='valkaama-2010-1080p-zip'
-          files=(package/Valkaama-2010-1440x1080.zip.part* package/JOIN-PARTS-WINDOWS.txt package/SHA256-PARTS.txt)
+          tag='valkaama-2010-1440x1080-zip'
+          files=(package/Valkaama-2010-1440x1080.zip.[0-9][0-9][0-9] package/JOIN-PARTS-WINDOWS.txt package/SHA256-PARTS.txt)
           notes=$(cat <<'NOTES'
           Valkaama (2010) — original movie packaged as a split ZIP.
           Native source resolution: 1440x1080 (1080 pixels tall, not 1920x1080 Full HD).
           Runtime: approximately 93 minutes. The original MKV stream is preserved unchanged.
 
-          Download every .zip.part file to the same Windows folder. Use the included
+          Download every .zip.001 / .zip.002 file to the same Windows folder. Use the included
           JOIN-PARTS-WINDOWS.txt and the built-in COPY /B command to reassemble the ZIP.
           Then right-click the reassembled ZIP and choose "Extract All".
 
@@ -261,6 +261,6 @@ jobs:
           for file in "${files[@]}"; do
             name="$(basename "$file")"
             gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" \
-              --jq --exit-status --arg name "$name" \
-              '.assets[] | select(.name == $name and .state == "uploaded") | .browser_download_url' >/dev/null
+              --jq '.assets[] | select(.state == "uploaded") | .name' > package/release-asset-names.txt
+            grep -Fxq "$name" package/release-asset-names.txt
           done
