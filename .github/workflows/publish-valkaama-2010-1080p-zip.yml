@@ -206,7 +206,7 @@ jobs:
 
           python3 - <<'PY'
           from pathlib import Path
-          parts=sorted(Path("package").glob("Valkaama-2010-1440x1080.zip.part*"))
+          parts=sorted(Path("package").glob("Valkaama-2010-1440x1080.zip.[0-9][0-9][0-9]"))
           cmd="copy /b "+"+".join(p.name for p in parts)+" Valkaama-2010-1440x1080.zip"
           Path("package/JOIN-PARTS-WINDOWS.txt").write_text(
               "איחוד חלקי ה-ZIP ב-Windows:\r\n\r\n"
@@ -220,7 +220,7 @@ jobs:
           )
           print(cmd)
           PY
-          (cd package && sha256sum Valkaama-2010-1440x1080.zip.part* > SHA256-PARTS.txt)
+          (cd package && sha256sum Valkaama-2010-1440x1080.zip.[0-9][0-9][0-9] > SHA256-PARTS.txt)
 
       - name: Publish verified ZIP parts as GitHub Release assets
         env:
