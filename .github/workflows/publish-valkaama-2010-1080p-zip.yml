@@ -30,7 +30,6 @@ jobs:
             /usr/local/share/boost /usr/share/swift /usr/local/share/chromium \
             /opt/hostedtoolcache/CodeQL /usr/local/share/powershell
           sudo apt-get clean
-          sudo docker system prune -af || true
           echo "Disk after cleanup:"
           df -h /
           available="$(df -PB1 / | awk 'NR==2 {print $4}')"
