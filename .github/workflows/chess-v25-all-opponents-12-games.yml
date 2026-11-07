@@ -1,0 +1,77 @@
+name: V25 versus all earlier chess versions - 12 games each
+
+on:
+  push:
+    branches:
+      - chess-v25-all-opponents-12-games-2026-11-07
+    paths:
+      - "tests/chess-v25-all-opponents-12-games.cjs"
+      - ".github/workflows/chess-v25-all-opponents-12-games.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tournament:
+    name: V25 vs V\${{ matrix.version }} - 12 games
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        include:
+          - version: 5
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v5.html
+          - version: 6
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v6.html
+          - version: 7
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v7.html
+          - version: 12
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v12.html
+          - version: 14
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v14.html
+          - version: 15
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v15.html
+          - version: 16
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v16.html
+          - version: 17
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v17.html
+          - version: 18
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v18.html
+          - version: 19
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v19.html
+          - version: 20
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v20.html
+          - version: 21
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v21.html
+          - version: 22
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v22.html
+          - version: 23
+            opponent_file: dist/AI-STANDALONE-CHESS-LEARNING-v23.html
+          - version: 24
+            opponent_file: dist/AI-STANDALONE-CHESS-V24-WITH-PONDER.html
+
+    steps:
+      - name: Check out isolated tournament branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run 12-game head-to-head tournament
+        env:
+          OPPONENT_VERSION: \${{ matrix.version }}
+          OPPONENT_FILE: \${{ matrix.opponent_file }}
+        run: node tests/chess-v25-all-opponents-12-games.cjs
+
+      - name: Upload detailed game records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-v25-v\${{ matrix.version }}-12-games-results
+          path: tests/chess-v25-vs-v\${{ matrix.version }}-12-games-results.json
+          if-no-files-found: ignore
+          retention-days: 30
