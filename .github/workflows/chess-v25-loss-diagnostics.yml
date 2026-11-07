@@ -1,0 +1,43 @@
+name: V25 loss diagnostics
+
+on:
+  push:
+    branches:
+      - chess-v25-loss-diagnostics-2026-11-07
+    paths:
+      - ".github/workflows/chess-v25-loss-diagnostics.yml"
+      - "tests/chess-v25-loss-diagnostics.cjs"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  analyze-critical-positions:
+    name: Analyze V25 loss positions
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out diagnostic branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Download original 180-game results
+        run: gh run download 42408690528 --repo Yehuda0Rothman/desktop-tutorial --dir prior-artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Replay all 40 V25 losses and compare search variants
+        run: node tests/chess-v25-loss-diagnostics.cjs prior-artifacts
+
+      - name: Upload diagnostic results
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-v25-loss-diagnostics
+          path: tests/chess-v25-loss-diagnostics-results.json
+          if-no-files-found: error
+          retention-days: 30
