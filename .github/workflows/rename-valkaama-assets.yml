@@ -1,4 +1,4 @@
-name: Rename Valkaama ZIP parts to standard numbered extensions
+name: Rename Valkaama ZIP chunks to numbered .zip filenames
 
 on:
   push:
@@ -20,75 +20,55 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Download the existing verified release assets
+      - name: Download the four existing verified ZIP chunks
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           tag='valkaama-2010-1080p-zip'
-          mkdir -p parts
+          mkdir -p parts renamed
 
           gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir parts \
-            --pattern 'Valkaama-2010-1440x1080.zip.part*' \
-            --pattern 'JOIN-PARTS-WINDOWS.txt' \
-            --pattern 'SHA256-PARTS.txt'
+            --pattern 'Valkaama.zip.00?'
 
-          expected=(
-            'Valkaama-2010-1440x1080.zip.part00'
-            'Valkaama-2010-1440x1080.zip.part01'
-            'Valkaama-2010-1440x1080.zip.part02'
-            'Valkaama-2010-1440x1080.zip.part03'
-          )
-          for f in "${expected[@]}"; do
+          for f in Valkaama.zip.001 Valkaama.zip.002 Valkaama.zip.003 Valkaama.zip.004; do
             test -s "parts/$f"
+            stat -c '%n %s bytes' "parts/$f"
           done
           df -h /
 
-      - name: Rename parts and regenerate Windows join instructions and checksums
+      - name: Rename without making duplicate 7 GB copies and regenerate instructions
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p renamed
-          old=(
-            'Valkaama-2010-1440x1080.zip.part00'
-            'Valkaama-2010-1440x1080.zip.part01'
-            'Valkaama-2010-1440x1080.zip.part02'
-            'Valkaama-2010-1440x1080.zip.part03'
-          )
-          new=(
-            'Valkaama.zip.001'
-            'Valkaama.zip.002'
-            'Valkaama.zip.003'
-            'Valkaama.zip.004'
-          )
 
-          for i in 0 1 2 3; do
-            cp "parts/${old[$i]}" "renamed/${new[$i]}"
-            old_size="$(stat -c%s "parts/${old[$i]}")"
-            new_size="$(stat -c%s "renamed/${new[$i]}")"
-            test "$old_size" -eq "$new_size"
-            old_hash="$(sha256sum "parts/${old[$i]}" | cut -d' ' -f1)"
-            new_hash="$(sha256sum "renamed/${new[$i]}" | cut -d' ' -f1)"
-            test "$old_hash" = "$new_hash"
-            echo "${new[$i]} $new_size bytes SHA256 $new_hash"
+          mv parts/Valkaama.zip.001 renamed/Valkaama-1.zip
+          mv parts/Valkaama.zip.002 renamed/Valkaama-2.zip
+          mv parts/Valkaama.zip.003 renamed/Valkaama-3.zip
+          mv parts/Valkaama.zip.004 renamed/Valkaama-4.zip
+
+          for f in renamed/Valkaama-{1,2,3,4}.zip; do
+            test -s "$f"
+            stat -c '%n %s bytes' "$f"
           done
 
-          printf '%s\n' \
-            'איחוד חלקי ה-ZIP ב-Windows:' \
-            '' \
-            '1. הורד את כל ארבעת הקבצים Valkaama.zip.001 עד Valkaama.zip.004 לאותה תיקייה.' \
-            '2. פתח CMD באותה תיקייה.' \
-            '3. העתק והרץ את הפקודה הבאה:' \
-            '' \
-            'copy /b Valkaama.zip.001+Valkaama.zip.002+Valkaama.zip.003+Valkaama.zip.004 Valkaama.zip' \
-            '' \
-            '4. לאחר שייווצר Valkaama.zip, לחץ עליו לחיצה ימנית ובחר Extract All.' \
-            > renamed/JOIN-PARTS-WINDOWS.txt
+          cat > renamed/JOIN-PARTS-WINDOWS.txt <<'TXT'
+          איחוד ארבעת חלקי הסרט לקובץ ZIP אחד ב-Windows:
 
-          (cd renamed && sha256sum Valkaama.zip.00* > SHA256-PARTS.txt)
+          שים לב: ארבעת הקבצים הם חלקים של ארכיון אחד, ולא ארבעה ארכיונים עצמאיים.
+          יש להוריד את כולם לאותה תיקייה.
 
-      - name: Upload the renamed assets and verify before deleting the old names
+          1. פתח CMD באותה תיקייה.
+          2. העתק והרץ את הפקודה:
+          copy /b Valkaama-1.zip+Valkaama-2.zip+Valkaama-3.zip+Valkaama-4.zip Valkaama.zip
+          3. המתן ליצירת Valkaama.zip.
+          4. לחץ עליו לחיצה ימנית ובחר Extract All.
+          TXT
+
+          (cd renamed && sha256sum Valkaama-1.zip Valkaama-2.zip Valkaama-3.zip Valkaama-4.zip > SHA256-PARTS.txt)
+
+      - name: Upload new .zip filenames and verify all assets before removing old names
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -96,51 +76,55 @@ jobs:
           set -euo pipefail
           tag='valkaama-2010-1080p-zip'
           files=(
-            renamed/Valkaama.zip.001
-            renamed/Valkaama.zip.002
-            renamed/Valkaama.zip.003
-            renamed/Valkaama.zip.004
+            renamed/Valkaama-1.zip
+            renamed/Valkaama-2.zip
+            renamed/Valkaama-3.zip
+            renamed/Valkaama-4.zip
             renamed/JOIN-PARTS-WINDOWS.txt
             renamed/SHA256-PARTS.txt
           )
 
           gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
 
-          release_json="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag")"
-          printf '%s' "$release_json" > release.json
-
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > release.json
           for f in "${files[@]}"; do
             name="$(basename "$f")"
-            size="$(stat -c%s "$f")"
-            actual="$(jq -r --arg name "$name" '.assets[] | select(.name==$name and .state=="uploaded") | .size' release.json)"
-            test "$actual" = "$size"
-            url="$(jq -r --arg name "$name" '.assets[] | select(.name==$name and .state=="uploaded") | .browser_download_url' release.json)"
-            test -n "$url"
-            echo "$name $size $url"
+            expected_size="$(stat -c%s "$f")"
+            row="$(jq -c --arg name "$name" '.assets[] | select(.name==$name and .state=="uploaded")' release.json)"
+            test -n "$row"
+            actual_size="$(printf '%s' "$row" | jq -r '.size')"
+            test "$actual_size" = "$expected_size"
+            echo "$row" | jq '{name,size,state,digest,browser_download_url}'
           done
 
-      - name: Remove the old .part00 names after the new assets are verified
+          for f in renamed/Valkaama-{1,2,3,4}.zip; do
+            name="$(basename "$f")"
+            local_hash="$(sha256sum "$f" | awk '{print $1}')"
+            remote_digest="$(jq -r --arg name "$name" '.assets[] | select(.name==$name and .state=="uploaded") | .digest // ""' release.json)"
+            if [ -n "$remote_digest" ]; then
+              test "$remote_digest" = "sha256:$local_hash"
+            fi
+          done
+          echo "All four replacement files are uploaded and verified by size (and digest when supplied)."
+
+      - name: Delete old .001-.004 names only after successful verification
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           tag='valkaama-2010-1080p-zip'
-          for old in \
-            'Valkaama-2010-1440x1080.zip.part00' \
-            'Valkaama-2010-1440x1080.zip.part01' \
-            'Valkaama-2010-1440x1080.zip.part02' \
-            'Valkaama-2010-1440x1080.zip.part03'; do
+          for old in Valkaama.zip.001 Valkaama.zip.002 Valkaama.zip.003 Valkaama.zip.004; do
             gh release delete-asset "$tag" "$old" --yes --repo "$GITHUB_REPOSITORY"
           done
 
           final="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag")"
-          for name in Valkaama.zip.001 Valkaama.zip.002 Valkaama.zip.003 Valkaama.zip.004; do
-            echo "$final" | jq -e --arg name "$name" \
+          for name in Valkaama-1.zip Valkaama-2.zip Valkaama-3.zip Valkaama-4.zip; do
+            printf '%s' "$final" | jq -e --arg name "$name" \
               '.assets[] | select(.name==$name and .state=="uploaded") | {name,size,browser_download_url}' >/dev/null
           done
-          if echo "$final" | jq -e '.assets[] | select(.name | startswith("Valkaama-2010-1440x1080.zip.part"))' >/dev/null; then
-            echo "Old asset names remain unexpectedly."
+          if printf '%s' "$final" | jq -e '.assets[] | select(.name | test("^Valkaama\\.zip\\.00[1-4]$"))' >/dev/null; then
+            echo "Old .001-.004 assets still exist."
             exit 1
           fi
-          echo "$final" | jq -r '.assets[] | {name,size,state,browser_download_url}'
+          printf '%s' "$final" | jq -r '.assets[] | {name,size,state,browser_download_url}'
