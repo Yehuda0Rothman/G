@@ -284,7 +284,7 @@ function saveProgress(games, totals, labels) {
 
 async function playGame(opening, whiteKey, blackKey, gameNumber, totals, labels) {
     const { position, counts } = buildOpening(opening);
-    const variantBySide = { white: whiteKey, black: blackKey };
+    const variantBySide = { w: whiteKey, b: blackKey };
     const agents = {
         w: createAgent(whiteKey),
         b: createAgent(blackKey)
