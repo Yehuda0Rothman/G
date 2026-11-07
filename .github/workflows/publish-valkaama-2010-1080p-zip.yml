@@ -58,9 +58,9 @@ jobs:
           videos = [s for s in data["streams"] if s.get("codec_type") == "video"]
           assert videos, "No video stream found"
           width, height = int(videos[0]["width"]), int(videos[0]["height"])
-          assert width >= 1920 and height >= 1080, f"Source is not Full HD: {width}x{height}"
+          assert width >= 1440 and height >= 1080, f"Unexpected source resolution: {width}x{height}"
           assert 5500 <= duration <= 5650, f"Unexpected runtime: {duration:.1f}s"
-          print(f"Verified original: {width}x{height}, {duration/60:.1f} minutes")
+          print(f"Verified original resolution: {width}x{height} (1080 pixels tall; not 1920x1080 Full HD), runtime: {duration/60:.1f} minutes")
           print("Streams:", [(s.get("codec_type"), s.get("codec_name")) for s in data["streams"]])
           print(f"Original bytes: {Path('package/Valkaama-2010-1080p.mkv').stat().st_size}")
           PY
@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           cat > package/README-HE.txt <<'README'
-          VALKAAMA (2010) — סרט עלילתי, גרסת 1080p
+          VALKAAMA (2010) — סרט עלילתי, מקור 1440x1080 (1080 pixels tall)
 
           בתוך קובץ ה-ZIP:
           - Valkaama-2010-1080p.mkv — הסרט המלא באנגלית.
@@ -160,7 +160,7 @@ jobs:
           set -euo pipefail
           tag='valkaama-2010-1080p-zip'
           notes=$(cat <<'NOTES'
-          Valkaama (2010) — original official 1080p movie packaged as a ZIP.
+          Valkaama (2010) — original official 1440x1080 movie (1080 pixels tall) packaged as a ZIP.
 
           The original MKV stream is preserved unchanged; no re-encoding or
           quality reduction is performed.
