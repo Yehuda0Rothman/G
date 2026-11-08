@@ -43,6 +43,9 @@ function testTypedArrayTranspositionTable() {
   assert.equal(engine.table, undefined, "Search TT must not use a JavaScript Map");
   assert.equal(engine.tableCapacity & (engine.tableCapacity - 1), 0,
     "TT capacity must be a power of two");
+  assert.equal(engine.tableWays, 4, "TT must use four-way set associativity");
+  assert.equal(engine.tableSetCount * engine.tableWays, engine.tableCapacity,
+    "Set count multiplied by ways must match total capacity");
   assert.equal(engine.ttKeyHi.constructor.name, "Uint32Array");
   assert.equal(engine.ttKeyLo.constructor.name, "Uint32Array");
   assert.equal(engine.ttScore.constructor.name, "Int32Array");
@@ -58,17 +61,41 @@ function testTypedArrayTranspositionTable() {
   assert.equal(engine.ttBound[slot], ChessSearchEngine.TT_BOUND_EXACT);
   assert.equal(engine.ttMove[slot], ChessSearchEngine.moveCode(move));
 
-  const collisionKey = key + engine.tableCapacity;
-  assert.equal(engine.ttIndex(key), engine.ttIndex(collisionKey),
-    "Synthetic collision must map to the same direct-mapped slot");
-  assert.equal(engine.probeTT(collisionKey), -1,
-    "A colliding key must not read another position's entry");
-  engine.storeTT(collisionKey, 3, 21, -100, 100, move, 0);
-  assert.equal(engine.probeTT(key), -1,
-    "Replacing a colliding entry must invalidate the old key");
-  const replacementSlot = engine.probeTT(collisionKey);
-  assert.ok(replacementSlot >= 0);
-  assert.equal(engine.ttScore[replacementSlot], 21);
+  const collisionKeys = [1, 2, 3].map(way => key + way * engine.tableSetCount);
+  for (let i = 0; i < collisionKeys.length; i += 1) {
+    assert.equal(engine.ttIndex(key), engine.ttIndex(collisionKeys[i]),
+      "Synthetic keys must map to the same four-way set");
+    engine.storeTT(collisionKeys[i], 3 - i, 21 + i, -100, 100, move, 0);
+    assert.ok(engine.probeTT(collisionKeys[i]) >= 0,
+      "A colliding key must coexist with other entries in the set");
+  }
+  assert.ok(engine.probeTT(key) >= 0,
+    "Four colliding positions must coexist without evicting the first position");
+
+  const overflowKey = key + 4 * engine.tableSetCount;
+  engine.storeTT(overflowKey, 8, 45, -100, 100, move, 0);
+  assert.ok(engine.probeTT(overflowKey) >= 0,
+    "A fifth colliding key should replace the weakest entry");
+  assert.ok(engine.probeTT(key) >= 0,
+    "A fifth colliding key must preserve the deeper root entry");
+  assert.ok(engine.probeTT(collisionKeys[0]) >= 0
+    && engine.probeTT(collisionKeys[1]) >= 0,
+    "Deeper colliding entries must survive replacement");
+  assert.equal(engine.probeTT(collisionKeys[2]), -1,
+    "The shallowest colliding entry should be replaced");
+
+  const protectedEngine = new ChessSearchEngine(4, new Map(), 0, 32);
+  protectedEngine.protectedTableKey = key;
+  protectedEngine.storeTT(key, 1, 11, -100, 100, move, 0);
+  const protectedCollisions = [1, 2, 3].map(way => key + way * protectedEngine.tableSetCount);
+  [8, 7, 6].forEach((depth, i) =>
+    protectedEngine.storeTT(protectedCollisions[i], depth, 20 + i, -100, 100, move, 0));
+  const strongestIncomingKey = key + 4 * protectedEngine.tableSetCount;
+  protectedEngine.storeTT(strongestIncomingKey, 10, 55, -100, 100, move, 0);
+  assert.ok(protectedEngine.probeTT(key) >= 0,
+    "Ponder root must remain protected even when it is shallower than colliding entries");
+  assert.ok(protectedEngine.probeTT(strongestIncomingKey) >= 0,
+    "New deep entry should replace a non-protected entry");
 }
 
 function testPooledUndoAndNullUndo() {
