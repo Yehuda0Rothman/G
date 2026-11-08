@@ -8,7 +8,7 @@ const { performance } = require("node:perf_hooks");
 
 const htmlPath = path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V25-WITH-PONDER.html");
 const html = fs.readFileSync(htmlPath, "utf8");
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+const match = html.match(/<script>([\s\S]*?)<\/script>/i);
 assert.ok(match, "Engine script was not found in the HTML file");
 
 function loadApi(performanceObject = performance) {
@@ -158,12 +158,12 @@ function testNullMoveFailHighBound() {
 }
 
 function testLatestFeatureAndPatchMarkers() {
-    const { ChessPosition, ChessSearchEngine } = loadApi();
+    const { ChessPosition, ChessSearchEngine, ChessGame } = loadApi();
     const engine = new ChessSearchEngine();
     assert.equal(engine.captureHistory.length, 2 * 6 * 64 * 6,
         "Latest Capture History experiment must remain in the updated branch");
-    assert.equal(typeof engine.computerSearchBudgetMs, "undefined",
-        "Search engine must not own the game-clock allocator");
+    assert.equal(typeof new ChessGame(null).computerSearchBudgetMs, "function",
+        "Clock budget allocator must be available on the game controller");
     const position = new ChessPosition();
     assert.ok(position.generateAllLegalMoves().length > 0, "Initial position must remain playable");
 }
@@ -173,4 +173,4 @@ testSavedHistoryResult();
 testOrderedEmergencyMove();
 testNullMoveFailHighBound();
 testLatestFeatureAndPatchMarkers();
-process.stdout.write("PASS: 5 reliability smoke tests completed.\\n");
+process.stdout.write("PASS: 5 reliability smoke tests completed.\n");
