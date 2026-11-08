@@ -150,6 +150,22 @@ class ChessSearchEngineX88 {
     this.ttBound[index] = score <= alpha ? TT_UPPER : score >= beta ? TT_LOWER : TT_EXACT;
   }
 
+  hasNullMoveMaterial(position) {
+    let count = 0, value = 0;
+    for (let square = 0; square < 128; square += 1) {
+      if (square & 0x88) { square += 7; continue; }
+      const piece = position.squares[square];
+      if (!piece || (piece > 6 ? 1 : 0) !== position.turn) continue;
+      const type = ((piece - 1) % 6) + 1;
+      if (type === X88.ROOK || type === X88.QUEEN) return true;
+      if (type === X88.BISHOP || type === X88.KNIGHT) {
+        count += 1;
+        value += MATERIAL[type];
+      }
+    }
+    return count >= 2 && value >= 640;
+  }
+
   pushPath(key) {
     this.pathCounts.set(key, (this.pathCounts.get(key) || 0) + 1);
   }
@@ -209,7 +225,7 @@ class ChessSearchEngineX88 {
     return best;
   }
 
-  negamax(position, depth, alpha, beta, ply) {
+  negamax(position, depth, alpha, beta, ply, allowNull = true) {
     this.nodes += 1;
     this.checkTime();
     if (ply >= MAX_PLY - 1) return this.evaluate(position);
@@ -221,6 +237,18 @@ class ChessSearchEngineX88 {
     const ttMove = tt ? tt.move : -1;
     if (tt && tt.score !== null) return tt.score;
     if (depth <= 0) return this.quiescence(position, alpha, beta, ply);
+
+    if (allowNull && depth >= 3 && !inCheck && this.hasNullMoveMaterial(position)) {
+      const undo = position.makeNullMove();
+      let score;
+      try {
+        score = -this.negamax(position, depth - 1 - (2 + Math.floor(depth / 5)),
+          -beta, -beta + 1, ply + 1, false);
+      } finally {
+        position.unmakeNullMove(undo);
+      }
+      if (score >= beta) return beta;
+    }
 
     const moves = position.generateLegalMoves();
     if (!moves.length) return inCheck ? -MATE + ply : 0;
