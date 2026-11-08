@@ -55,6 +55,17 @@ function testSpecialMoves() {
   ), "Castling through an attacked square must be rejected");
 }
 
+function testNullMove() {
+  const board = new ChessPositionX88();
+  const fen = board.toFEN();
+  const hash = board.hash;
+  const undo = board.makeNullMove();
+  assert.equal(board.hash, board.computeHash(), "Null move must keep the hash valid");
+  board.unmakeNullMove(undo);
+  assert.equal(board.toFEN(), fen, "Null undo must restore the FEN");
+  assert.equal(board.hash, hash, "Null undo must restore the hash");
+}
+
 function testMakeUnmakeAndFen() {
   for (const position of positions) {
     const board = new ChessPositionX88(position.fen);
