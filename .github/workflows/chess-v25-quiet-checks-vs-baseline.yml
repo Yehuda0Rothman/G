@@ -1,0 +1,48 @@
+name: V25 quiet-check quiescence test against baseline
+
+on:
+  push:
+    branches:
+      - chess-v25-tactical-qsearch-quiet-checks-2026-11-08
+    paths:
+      - "dist/AI-STANDALONE-CHESS-V25-WITH-PONDER.html"
+      - "tests/chess-v25-quiet-checks-vs-baseline-12-games.cjs"
+      - ".github/workflows/chess-v25-quiet-checks-vs-baseline.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  baseline-head-to-head:
+    name: Quiet-check V25 vs original V25 - 12 games
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out quiet-check V25
+        uses: actions/checkout@v4
+
+      - name: Check out unchanged V25 baseline
+        uses: actions/checkout@v4
+        with:
+          ref: chess-v25-2026-11-06
+          path: baseline
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run 12-game controlled head-to-head
+        env:
+          OPPONENT_VERSION: 25
+          OPPONENT_FILE: baseline/dist/AI-STANDALONE-CHESS-V25-WITH-PONDER.html
+        run: node tests/chess-v25-quiet-checks-vs-baseline-12-games.cjs
+
+      - name: Upload detailed game records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-v25-quiet-checks-vs-baseline-12-games
+          path: tests/chess-v25-quiet-checks-vs-baseline-12-games-results.json
+          if-no-files-found: ignore
+          retention-days: 30
