@@ -2782,6 +2782,78 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
         return Boolean(position.board[move.to.row][move.to.col] || move.enPassant); // מחזיר true אם משבצת היעד מכילה כלי יריב או שהמהלך הוא הכאה דרך הילוכו.
     } // מסיים את isCapture לאחר שהוחלט אם המהלך לוכד כלי.
 
+    staticExchangeEval(position, move) {
+        if (move.promotion) return 0;
+
+        const board = position.board.map(row => row.slice());
+        const fromRow = move.from.row, fromCol = move.from.col;
+        const toRow = move.to.row, toCol = move.to.col;
+        const captured = move.enPassant
+            ? (position.turn === COLORS.WHITE ? "p" : "P")
+            : board[toRow][toCol];
+        if (!captured) return 0;
+
+        const value = piece => ChessSearchEngine.VALUES[ChessPiece.type(piece)] || 0;
+        const attacks = (row, col, piece) => {
+            const dr = toRow - row, dc = toCol - col;
+            const type = ChessPiece.type(piece);
+            if (type === "p") return Math.abs(dc) === 1 && dr === (ChessPiece.color(piece) === COLORS.WHITE ? -1 : 1);
+            if (type === "n") return Math.abs(dr * dc) === 2;
+            if (type === "k") return Math.max(Math.abs(dr), Math.abs(dc)) === 1;
+            if (type === "b" && Math.abs(dr) !== Math.abs(dc)) return false;
+            if (type === "r" && dr !== 0 && dc !== 0) return false;
+            if (type === "q" && dr !== 0 && dc !== 0 && Math.abs(dr) !== Math.abs(dc)) return false;
+            if (type !== "b" && type !== "r" && type !== "q") return false;
+
+            const stepRow = Math.sign(dr), stepCol = Math.sign(dc);
+            for (let r = row + stepRow, c = col + stepCol; r !== toRow || c !== toCol; r += stepRow, c += stepCol) {
+                if (board[r][c]) return false;
+            }
+            return true;
+        };
+
+        const gains = new Int16Array(32);
+        gains[0] = value(captured);
+        let targetPiece = board[fromRow][fromCol];
+        board[fromRow][fromCol] = null;
+        if (move.enPassant) board[fromRow][toCol] = null;
+        board[toRow][toCol] = targetPiece;
+
+        let side = ChessPiece.opposite(position.turn), depth = 0;
+        while (depth < 30) {
+            let bestRow = -1, bestCol = -1, bestValue = Infinity;
+            for (let row = 0; row < BOARD_SIZE; row += 1) {
+                for (let col = 0; col < BOARD_SIZE; col += 1) {
+                    const piece = board[row][col];
+                    if (!piece || ChessPiece.color(piece) !== side || ChessPiece.type(piece) === "k") continue;
+                    const pieceValue = value(piece);
+                    if (pieceValue >= bestValue || !attacks(row, col, piece)) continue;
+                    bestRow = row;
+                    bestCol = col;
+                    bestValue = pieceValue;
+                }
+            }
+            if (bestRow < 0) break;
+
+            const attacker = board[bestRow][bestCol];
+            const promotes = ChessPiece.type(attacker) === "p"
+                && toRow === (side === COLORS.WHITE ? 0 : 7);
+            const nextPiece = promotes ? (side === COLORS.WHITE ? "Q" : "q") : attacker;
+            depth += 1;
+            gains[depth] = value(targetPiece) + (promotes ? 800 : 0) - gains[depth - 1];
+            board[bestRow][bestCol] = null;
+            board[toRow][toCol] = nextPiece;
+            targetPiece = nextPiece;
+            side = ChessPiece.opposite(side);
+        }
+
+        while (depth > 0) {
+            gains[depth - 1] = -Math.max(-gains[depth - 1], gains[depth]);
+            depth -= 1;
+        }
+        return gains[0];
+    }
+
     captureHistoryIndex(position, move, color) { // מחשב תא היסטוריה להכאה לפי הצבע, הכלי המכה, משבצת היעד והכלי שנלכד.
         const attacker = position.board[move.from.row][move.from.col]; // שומר את הכלי שמבצע את ההכאה לפני ביצוע המהלך.
         const victim = move.enPassant ? "p" : position.board[move.to.row][move.to.col]; // בהכאה דרך הילוכו הכלי שנלכד הוא חייל אף שמשבצת היעד ריקה.
@@ -3051,36 +3123,11 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
             if (remaining <= 0) return position.hasAnyLegalMove() ? standPat : 0; // בגבול החיפוש מזהה פט לפני החזרה.
         } // מסיים טיפול בעמדה שבה המלך אינו בשח.
 
-        let tacticalMoves; // מהלכים שחייבים להמשיך לבדוק לפני שמעריכים את העמדה.
-        if (inCheck) { // כשהמלך בשח אין stand pat: חייבים לבדוק כל התחמקות חוקית.
-            tacticalMoves = moves;
-        } else {
-            // בשכבת Quiescence הראשונה בלבד מוסיפים גם שח שקט. זה תופס איומי מט/התקפה שנוצרים
-            // ממהלך שאינו הכאה, בלי לפתוח שרשרת בלתי מוגבלת של מהלכי שח.
-            const includeQuietChecks = remaining === 8;
-            const candidates = position.generateAllLegalMoves(!includeQuietChecks);
-            if (!includeQuietChecks && !candidates.length && !position.hasAnyLegalMove()) return 0; // מזהה פט גם אם אין הכאה/הכתרה.
-            if (includeQuietChecks && !candidates.length) return 0; // אין מהלך חוקי והמלך אינו בשח: פט.
-            tacticalMoves = [];
-            for (const move of candidates) {
-                if (this.isCapture(position, move) || move.promotion) {
-                    tacticalMoves.push(move);
-                    continue;
-                }
-                if (!includeQuietChecks) continue;
-                const undo = position.makeMove(move, this.undoStack[ply]);
-                let givesCheck = false;
-                try {
-                    givesCheck = position.isInCheck(position.turn);
-                } finally {
-                    position.unmakeMove(move, undo);
-                }
-                if (givesCheck) tacticalMoves.push(move);
-            }
-        }
-        if (!tacticalMoves.length) return inCheck ? -ChessSearchEngine.MATE + ply : standPat; // אין עוד מהלך טקטי שמצדיק המשך.
+        const tacticalMoves = inCheck ? moves : position.generateAllLegalMoves(true);
+        if (!inCheck && !tacticalMoves.length && !position.hasAnyLegalMove()) return 0;
+        if (!tacticalMoves.length) return inCheck ? -ChessSearchEngine.MATE + ply : standPat;
 
-        const ordered = this.orderedMoves(position, tacticalMoves, null, ply); // מסדר תגובות, הכאות, הכתרות ומהלכי שח.
+        const ordered = this.orderedMoves(position, tacticalMoves, null, ply);
         if (inCheck && remaining <= 0) { // בגבול החיפוש בודק את כל ההתחמקויות וממשיך תגובה אם ההתחמקות נותנת שח.
             let bestEvasion = -ChessSearchEngine.INF;
             for (const move of ordered) {
@@ -3110,9 +3157,12 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
         }
         let best = inCheck ? -ChessSearchEngine.INF : standPat;
         for (const move of ordered) {
+            const see = !inCheck && this.isCapture(position, move) && !move.promotion
+                ? this.staticExchangeEval(position, move) : 0;
             const undo = position.makeMove(move, this.undoStack[ply]);
             let childKey = null;
             try {
+                if (see < -100 && !position.isInCheck(position.turn)) continue;
                 childKey = this.repetitionKey(position);
                 this.pushPath(childKey);
                 const score = -this.quiescence(position, -beta, -alpha, ply + 1, remaining - 1, null);
