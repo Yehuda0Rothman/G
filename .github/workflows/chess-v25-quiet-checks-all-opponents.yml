@@ -6,7 +6,7 @@ on:
       - chess-v25-tactical-qsearch-quiet-checks-2026-11-08
     paths:
       - "tests/chess-v25-quiet-checks-all-opponents-12-games.cjs"
-      - ".github/workflows/chess-v25-all-opponents-12-games.yml"
+      - ".github/workflows/chess-v25-quiet-checks-all-opponents.yml"
 
 permissions:
   contents: read
@@ -65,7 +65,7 @@ jobs:
         env:
           OPPONENT_VERSION: ${{ matrix.version }}
           OPPONENT_FILE: ${{ matrix.opponent_file }}
-        run: node tests/chess-v25-all-opponents-12-games.cjs
+        run: node tests/chess-v25-quiet-checks-all-opponents-12-games.cjs
 
       - name: Upload detailed game records
         if: always()
