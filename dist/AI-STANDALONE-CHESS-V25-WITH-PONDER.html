@@ -3071,7 +3071,7 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
         if (inCheck && remaining <= 0) { // בגבול החיפוש בודק את כל ההתחמקויות וממשיך תגובה אם ההתחמקות נותנת שח.
             let bestEvasion = -ChessSearchEngine.INF;
             for (const move of ordered) {
-                const undo = position.makeMove(move);
+                const undo = position.makeMove(move, this.undoStack[ply]);
                 let score;
                 try {
                     if (position.isInsufficientMaterial() || position.halfmoveClock >= 150) score = 0;
@@ -3097,7 +3097,7 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
         }
         let best = inCheck ? -ChessSearchEngine.INF : standPat;
         for (const move of ordered) {
-            const undo = position.makeMove(move);
+            const undo = position.makeMove(move, this.undoStack[ply]);
             let childKey = null;
             try {
                 childKey = this.repetitionKey(position);
@@ -3895,7 +3895,7 @@ async function preparePonder(positionData, positionCounts, maxDepth) { // מנת
                     const childMoves = position.generateAllLegalMoves(); // יוצר פעם אחת את תגובות המחשב בעמדה הזאת.
                     if (childMoves.length) { // פותח חיפוש רק אם נותר למחשב מהלך חוקי.
                         const engine = new ChessSearchEngine(maxDepth, branchPathCounts, branchBudget, PONDER_TABLE_LIMIT, true); // מקצה עד 85 מילישניות למקטע ומגביל את המטמון של הענף.
-                        engine.protectedTableKey = branchKey; // מגן על רשומת השורש מפני פינוי כשהמטמון הקטן מתמלא.
+                        // בטבלת TT ישירה אין פינוי Map; כל פגיעה באינדקס מאומתת מול מפתח מלא.
                         branch = { engine, childMoves, done: false }; // שומר את מנוע הענף עצמו, כולל טבלת מצבים, מהלכי Killer והיסטוריית מהלכים.
                     } else branch = { done: true }; // מסמן עמדה שבה המשחק הסתיים כענף שאין צורך להמשיך לחשב.
                     ponderBranches.set(branchKey, branch); // שומר את מצב הענף כדי שלא ייווצר מנוע חדש בכל סבב.
