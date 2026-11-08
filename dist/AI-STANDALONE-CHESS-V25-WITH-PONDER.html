@@ -1954,7 +1954,7 @@ class ChessPosition { // מגדיר את המחלקה ChessPosition ואת תח�
         } // מסיים ביטול זכויות בעקבות הכאת צריח.
     } // מסיים את updateCastlingRights.
 
-    applyMove(move) { // מגדיר ביצוע של מהלך על העמדה הנוכחית; המתודה עצמה מניחה שהמהלך מתאים ואינה מסננת חוקיות.
+    applyMove(move, captureResult = true) { // בחיפוש פנימי אפשר לוותר על יצירת אובייקט תוצאה.
         const board = this.board; // משתמש ישירות בלוח של this, כך שההשמות בהמשך משנות את העמדה של האובייקט הנוכחי.
         const piece = board[move.from.row][move.from.col]; // שומר את הכלי לפני מחיקתו ממשבצת המוצא.
         const movingColor = ChessPiece.color(piece); // מזהה את צבע הכלי שזז.
@@ -1989,38 +1989,38 @@ class ChessPosition { // מגדיר את המחלקה ChessPosition ואת תח�
         this.turn = ChessPiece.opposite(movingColor); // מעביר את התור לצד השני.
         this._zobristValid = false; // מהלך ישיר עשוי להגיע מקוד משחק/FEN; החישוב הבא יבנה מפתח עדכני.
 
-        return { piece, captured, movingColor }; // מחזיר מידע על הכלי שזז, הכלי שנלכד וצבע הצד ששיחק.
+        return captureResult ? { piece, captured, movingColor } : null;
     } // מסיים את applyMove.
 
-    makeMove(move) { // הסבר: פותח את makeMove: מבצע מהלך על הלוח ושומר בצד את כל הנתונים הדרושים כדי לבטל אותו בדיוק.
+    makeMove(move, undoBuffer = null) { // מאגר undo קבוע מסופק על ידי מנוע החיפוש.
         this.ensureZobristHash(); // מבטיח שמפתח האב תקין לפני ביצוע עדכון מצטבר.
         const from = move.from; // שומר הפניה לאובייקט המוצא, שמכיל row ו-col; כך אפשר לקרוא את הקואורדינטות בלי לחזור על move.from בכל שורה.
         const to = move.to; // שומר הפניה לאובייקט היעד, שמכיל row ו-col; כך אפשר לקרוא את הקואורדינטות בלי לחזור על move.to בכל שורה.
         const piece = this.board[from.row][from.col]; // הסבר: שומר את קוד הכלי שנע לפני ביצוע המהלך, כדי שניתן יהיה לשחזר אותו.
-        const capturedSquare = move.enPassant ? { row: from.row, col: to.col } : to; // הכאה דרך הילוכו מסירה כלי ממשבצת שונה מהיעד.
-        const capturedPiece = this.board[capturedSquare.row][capturedSquare.col]; // שומר את הכלי שבמשבצת ההכאה לפני הזזת הכלים; בהכאה רגילה זו משבצת היעד, ובדרך־הילוכו זו משבצת החייל שנלכד.
-        const undo = { // הסבר: פותח אובייקט שחזור. השדות הבאים שומרים את כל הנתונים שהמהלך עשוי לשנות כדי שאפשר יהיה להחזירם במדויק.
-piece, // הסבר: שומר באובייקט undo את הכלי שיצא ממשבצת המוצא; בכתיב המקוצר piece פירושו piece: piece.
-destination: this.board[to.row][to.col], // הסבר: שומר את הכלי שהיה ביעד לפני המהלך, כדי להחזיר אותו אם המהלך יבוטל.
-enPassantPiece: move.enPassant ? this.board[from.row][to.col] : null, // הסבר: שומר את החייל שנלכד ליד היעד רק בהכאה דרך הילוכו; בכל מהלך אחר נשמר null.
-castlingMask: (this.castling[CASTLING_RIGHTS.WHITE_KING] ? 1 : 0) // הסבר: מתחיל לבנות מסכת ביטים שבה כל ביט מייצג זכות הצרחה אחת; כאן הביט הראשון מייצג הצרחה קצרה של הלבן.
-| (this.castling[CASTLING_RIGHTS.WHITE_QUEEN] ? 2 : 0) // הסבר: מוסיף את ערך הביט 2 אם ללבן עדיין מותר לבצע הצרחה ארוכה.
-| (this.castling[CASTLING_RIGHTS.BLACK_KING] ? 4 : 0) // הסבר: מוסיף את ערך הביט 4 אם לשחור עדיין מותר לבצע הצרחה קצרה.
-| (this.castling[CASTLING_RIGHTS.BLACK_QUEEN] ? 8 : 0), // הסבר: מוסיף את ערך הביט 8 אם לשחור עדיין מותר לבצע הצרחה ארוכה; ארבעת הביטים נארזים במספר אחד.
-enPassant: this.enPassant, // הסבר: שומר את יעד ההכאה דרך הילוכו שהיה בעמדה לפני המהלך הזמני, כדי שאפשר יהיה לשחזרו.
-halfmoveClock: this.halfmoveClock, // הסבר: שומר את מונה חצאי־המהלכים שהיה לפני המהלך; המונה נחוץ לבדיקת כללי התיקו.
-fullmoveNumber: this.fullmoveNumber, // הסבר: שומר את מספר המהלך המלא שהיה לפני השינוי, כדי שהיסטוריית המשחק תישאר מדויקת.
-turn: this.turn, // הסבר: שומר מי היה בתור לפני השינוי, כדי שהשחזור יחזיר את סדר התורות המקורי.
-rookFromCol: move.castle ? (move.castle === "king" ? BOARD_FILES.H : BOARD_FILES.A) : -1, // הסבר: שומר את עמודת הצריח לפני ההצרחה: H בהצרחה קצרה, A בהצרחה ארוכה, או ‎-1 כשאין הצרחה.
-rookToCol: move.castle ? (move.castle === "king" ? BOARD_FILES.F : BOARD_FILES.D) : -1, // הסבר: שומר את עמודת הצריח אחרי ההצרחה: F בהצרחה קצרה, D בהצרחה ארוכה, או ‎-1 כשאין הצרחה.
-rookPiece: move.castle ? this.board[to.row][move.castle === "king" ? BOARD_FILES.H : BOARD_FILES.A] : null, // הסבר: שומר את הצריח לפני הזזתו בהצרחה, כדי שאפשר יהיה להחזירו למקום המקורי.
-zobristHi: this.zobristHi, // הסבר: שומר את החצי העליון של טביעת האצבע Zobrist לפני השינוי, לצורך שחזור מדויק.
-zobristLo: this.zobristLo, // הסבר: שומר את החצי התחתון של טביעת האצבע Zobrist לפני השינוי, לצורך שחזור מדויק.
-        }; // הסבר: סוגר את האובייקט undo ומסיים את ההצהרה שמסתיימת בנקודה-פסיק.
+        const capturedRow = move.enPassant ? from.row : to.row;
+        const capturedCol = to.col;
+        const capturedPiece = this.board[capturedRow][capturedCol];
+        const undo = undoBuffer || {};
+        undo.piece = piece;
+        undo.destination = this.board[to.row][to.col];
+        undo.enPassantPiece = move.enPassant ? this.board[from.row][to.col] : null;
+        undo.castlingMask = (this.castling[CASTLING_RIGHTS.WHITE_KING] ? 1 : 0)
+            | (this.castling[CASTLING_RIGHTS.WHITE_QUEEN] ? 2 : 0)
+            | (this.castling[CASTLING_RIGHTS.BLACK_KING] ? 4 : 0)
+            | (this.castling[CASTLING_RIGHTS.BLACK_QUEEN] ? 8 : 0);
+        undo.enPassant = this.enPassant;
+        undo.halfmoveClock = this.halfmoveClock;
+        undo.fullmoveNumber = this.fullmoveNumber;
+        undo.turn = this.turn;
+        undo.rookFromCol = move.castle ? (move.castle === "king" ? BOARD_FILES.H : BOARD_FILES.A) : -1;
+        undo.rookToCol = move.castle ? (move.castle === "king" ? BOARD_FILES.F : BOARD_FILES.D) : -1;
+        undo.rookPiece = move.castle ? this.board[to.row][move.castle === "king" ? BOARD_FILES.H : BOARD_FILES.A] : null;
+        undo.zobristHi = this.zobristHi;
+        undo.zobristLo = this.zobristLo;
         const pieceIndex = ChessSearchEngine.PIECE_INDEX; // שומר הפניה לטבלת ההמרה שכבר נוצרה במחלקת המנוע; בהמשך היא מתרגמת קוד כלי לאינדקס בטבלת Zobrist.
         const zobrist = ChessSearchEngine.ZOBRIST; // הסבר: מגדיר קיצור דרך לטבלת המספרים של Zobrist, המשמשת לעדכון טביעת האצבע של העמדה; משתמשים בטבלה כדי לעדכן hash באמצעות XOR במקום לסרוק את הלוח מחדש.
         this.xorZobrist(zobrist.pieces, (from.row * BOARD_SIZE + from.col) * 12 + pieceIndex[piece]); // מסיר את הכלי ממשבצת המוצא.
-        if (capturedPiece) this.xorZobrist(zobrist.pieces, (capturedSquare.row * BOARD_SIZE + capturedSquare.col) * 12 + pieceIndex[capturedPiece]); // מסיר כלי שנשבה, כולל EP.
+        if (capturedPiece) this.xorZobrist(zobrist.pieces, (capturedRow * BOARD_SIZE + capturedCol) * 12 + pieceIndex[capturedPiece]); // מסיר כלי שנשבה, כולל EP.
         if (move.castle) { // בהצרחה זז גם הצריח, ולכן צריך לעדכן במפתח Zobrist את משבצת המוצא והיעד שלו.
             const rook = undo.rookPiece; // שולף מנתוני השחזור את הצריח שהשתתף בהצרחה, כדי לעדכן גם אותו במפתח העמדה.
             const rookFrom = to.row * BOARD_SIZE + undo.rookFromCol; // ממיר את משבצת המוצא של הצריח למספר יחיד בין 0 ל־63, כפי שמפתח Zobrist מצפה לקבל.
@@ -2031,7 +2031,7 @@ zobristLo: this.zobristLo, // הסבר: שומר את החצי התחתון של
         if (this.enPassant && this.hasLegalEnPassantMove()) this.xorZobrist(zobrist.enPassant, this.enPassant.col); // מסיר יעד EP קודם רק אם ניתן היה לנצלו כחוק.
         this.xorZobrist(zobrist.side, 0); // התור מתחלף בכל מהלך.
         this.xorCastlingZobrist(); // מסיר זכויות הצרחה ישנות לפני עדכון החוקים.
-        this.applyMove(move); // הסבר: מזיז בפועל את הכלי, מטפל בהכאה ובהכתרה, מעדכן זכויות הצרחה ומחליף את הצד שבתור.
+        this.applyMove(move, false); // אין צורך בסיכום אובייקטי של המהלך בחיפוש.
         this.xorCastlingZobrist(); // מוסיף זכויות הצרחה חדשות; זכויות שלא השתנו מתבטלות ב-XOR כפול.
         const placedPiece = this.board[to.row][to.col]; // קורא איזה כלי נמצא בפועל ביעד לאחר המהלך; בהכתרה זה הכלי החדש ולא החייל המקורי.
         this.xorZobrist(zobrist.pieces, (to.row * BOARD_SIZE + to.col) * 12 + pieceIndex[placedPiece]); // מוסיף את הכלי ביעד, לרבות כלי שהוכתר.
@@ -2063,15 +2063,14 @@ zobristLo: this.zobristLo, // הסבר: שומר את החצי התחתון של
         this._zobristValid = true; // השחזור מחזיר את המפתח ואת הלוח לאותו מצב.
     } // הסבר: סוגר את המתודה unmakeMove; כל הפקודות שבתוכו הסתיימו.
 
-    makeNullMove() { // הסבר: פותח מהלך דמה (Null Move): מעביר זמנית את התור בלי להזיז כלי, כדי לבדוק אם אפשר לגזום ענף חיפוש.
+    makeNullMove(undoBuffer = null) {
         this.ensureZobristHash(); // מבטיח שמפתח ההורה תקין לפני שינוי זמני של המטא-נתונים.
-        const undo = { // הסבר: פותח אובייקט שחזור. השדות הבאים שומרים את כל הנתונים שהמהלך עשוי לשנות כדי שאפשר יהיה להחזירם במדויק.
-enPassant: this.enPassant, // הסבר: שומר את יעד ההכאה דרך הילוכו שהיה בעמדה לפני המהלך הזמני, כדי שאפשר יהיה לשחזרו.
-halfmoveClock: this.halfmoveClock, // הסבר: שומר את מונה חצאי־המהלכים שהיה לפני המהלך; המונה נחוץ לבדיקת כללי התיקו.
-turn: this.turn, // הסבר: שומר מי היה בתור לפני השינוי, כדי שהשחזור יחזיר את סדר התורות המקורי.
-zobristHi: this.zobristHi, // הסבר: שומר את החצי העליון של טביעת האצבע Zobrist לפני השינוי, לצורך שחזור מדויק.
-zobristLo: this.zobristLo, // הסבר: שומר את החצי התחתון של טביעת האצבע Zobrist לפני השינוי, לצורך שחזור מדויק.
-        }; // הסבר: סוגר את האובייקט undo ומסיים את ההצהרה שמסתיימת בנקודה-פסיק.
+        const undo = undoBuffer || {};
+        undo.enPassant = this.enPassant;
+        undo.halfmoveClock = this.halfmoveClock;
+        undo.turn = this.turn;
+        undo.zobristHi = this.zobristHi;
+        undo.zobristLo = this.zobristLo;
         if (this.enPassant && this.hasLegalEnPassantMove()) { // מפתח Zobrist כולל יעד הכאה דרך הילוכו רק אם קיימת הכאה כזאת שהיא חוקית בפועל.
             this.xorZobrist(ChessSearchEngine.ZOBRIST.enPassant, this.enPassant.col); // מסיר רק יעד EP שהיה ניתן לניצול כחוק.
         } // מסיים את בדיקת יעד ההכאה דרך הילוכו; רק יעד שניתן לנצל כחוק נכלל במפתח.
@@ -2476,7 +2475,10 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
     static MATE = 100000; // מגדיר ציון מיוחד שמייצג מט.
     static INF = 1000000; // מגדיר גבול מספרי רחב שמשמש את חלונות החיפוש.
     static MAX_DEPTH = 64; // גבול בטיחות טכני משותף לכל הרמות; רמת הקושי נקבעת לפי זמן החשיבה בלבד.
-    static TT_CAPACITY = 140000; // מגביל את זיכרון המטמון בלי למחוק את כל התוצאות בבת אחת.
+    static TT_CAPACITY = 262144; // טבלת TT שטוחה בגודל חזקה של שתיים מאפשרת מיסוך אינדקס מהיר.
+    static TT_BOUND_EXACT = 1;
+    static TT_BOUND_LOWER = 2;
+    static TT_BOUND_UPPER = 3;
     static VALUES = { p: 100, n: 320, b: 335, r: 500, q: 900, k: 0 }; // מגדיר את ערך החומר של כל כלי ביחידות מאית־רגל.
     static PIECE_INDEX = Object.freeze({ P: 0, N: 1, B: 2, R: 3, Q: 4, K: 5, p: 6, n: 7, b: 8, r: 9, q: 10, k: 11 }); // הסבר: יוצר מיפוי קבוע מכל אחד מ־12 קודי הכלים לאינדקס בין 0 ל־11; כך טבלת Zobrist יודעת לאתר מפתח לכל כלי.
     static ZOBRIST = (() => { // הסבר: מאתחל פעם אחת את טבלאות Zobrist: מספרים אקראיים קבועים שמאפשרים לזהות עמדה באמצעות XOR מהיר.
@@ -2511,10 +2513,19 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
         this.deadline = Infinity; // מאתחל ללא מועד עצירה; search יקבע מועד אמיתי בתחילת החיפוש אם הוגבלה לו זמן.
 
         // בחיפוש רגיל נשמר מטמון גדול; בחישוב מקדים כל ענף מקבל מטמון קטן כדי להגביל זיכרון כבר בזמן החיפוש.
-        this.tableCapacity = Number.isInteger(tableCapacity) ? Math.max(1, Math.min(ChessSearchEngine.TT_CAPACITY, tableCapacity)) : ChessSearchEngine.TT_CAPACITY; // מוודא שקיבולת המטמון היא מספר שלם בטווח המותר.
-        this.protectedTableKey = null; // מפתח השורש של ענף ponder נשמר גם כאשר המטמון מתמלא.
-        this.pathCounts = sharePathCounts ? positionCounts : new Map(positionCounts); // ברירת המחדל מבודדת היסטוריה; ענפי Ponder עוקבים משתפים מפה אחת וחוסכים העתקות.
-        this.table = new Map(); // יוצר מפה ריקה שתשמש טבלת מצבים ותשמור תוצאות של עמדות שכבר נותחו.
+        const requestedCapacity = Number.isInteger(tableCapacity) ? Math.max(1, Math.min(ChessSearchEngine.TT_CAPACITY, tableCapacity)) : ChessSearchEngine.TT_CAPACITY;
+        this.tableCapacity = Math.min(ChessSearchEngine.TT_CAPACITY, 2 ** Math.ceil(Math.log2(requestedCapacity)));
+        this.tableMask = this.tableCapacity - 1;
+        this.pathCounts = sharePathCounts ? positionCounts : new Map(positionCounts);
+        this.ttKeyHi = new Uint32Array(this.tableCapacity);
+        this.ttKeyLo = new Uint32Array(this.tableCapacity);
+        this.ttDepth = new Int16Array(this.tableCapacity);
+        this.ttScore = new Int32Array(this.tableCapacity);
+        this.ttMove = new Int32Array(this.tableCapacity);
+        this.ttBound = new Uint8Array(this.tableCapacity);
+        this.ttGenerationAt = new Uint16Array(this.tableCapacity);
+        this.ttValid = new Uint8Array(this.tableCapacity);
+        this.ttGeneration = 0;
         this.killers = new Int32Array(128 * 2); // שני מהלכי Killer מספריים לכל ply, ללא מערכי משנה והקצאות מחרוזת.
         this.killers.fill(-1); // -1 מציין שאין Killer שמור.
         this.historyHeuristic = new Int16Array(2 * ChessSearchEngine.MOVE_CODE_COUNT); // היסטוריה קבועה ומהירה לפי צבע, מוצא, יעד והכתרה.
@@ -2528,7 +2539,25 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
         this.evalPawnRows = new Uint8Array(16); // מאגר ממוחזר למסכות שורות של חיילים.
         this.evalPawnSquares = new Uint8Array(64); // מאגר ממוחזר למיקומי חיילים מקודדים.
         this.evalRookSquares = new Uint8Array(64); // מאגר ממוחזר למיקומי צריחים מקודדים.
+        this.undoStack = Array.from({ length: 128 }, () => ({
+            piece: null, destination: null, enPassantPiece: null, castlingMask: 0,
+            enPassant: null, halfmoveClock: 0, fullmoveNumber: 0, turn: COLORS.WHITE,
+            rookFromCol: -1, rookToCol: -1, rookPiece: null, zobristHi: 0, zobristLo: 0
+        }));
+        this.nullUndoStack = Array.from({ length: 128 }, () => ({
+            enPassant: null, halfmoveClock: 0, turn: COLORS.WHITE, zobristHi: 0, zobristLo: 0
+        }));
+
     } // מסיים את הבנאי לאחר אתחול כל מאגרי החיפוש.
+
+    ttIndex(key) { return (key >>> 0) & this.tableMask; }
+
+    probeTT(key) {
+        const keyLo = key >>> 0;
+        const keyHi = Math.floor(key / 4294967296) >>> 0;
+        const index = keyLo & this.tableMask;
+        return this.ttValid[index] && this.ttKeyHi[index] === keyHi && this.ttKeyLo[index] === keyLo ? index : -1;
+    }
 
     static moveKey(move) { // יוצר מזהה טקסטואלי קצר שאפשר להשתמש בו להשוואת מהלכים.
         return `${move.from.row}${move.from.col}${move.to.row}${move.to.col}${move.promotion || ""}${move.castle || ""}`; // מחזיר מפתח קצר שמשלב מוצא, יעד, הכתרה והצרחה, לצורך השוואה בין מהלכים.
@@ -2819,6 +2848,7 @@ this.killers[killerIndex + 1] = this.killers[killerIndex]; // הסבר: מעבי
     /** מבצע העמקה איטרטיבית ומחזיר מערך של [מהלך, ציון, עומק, מצבים, זמן]. */
     // העמקה איטרטיבית שומרת תוצאה מעומק שהושלם; אם הזמן נגמר באמצע עומק חדש, המהלך הקודם נשאר זמין.
     search(position, onProgress = null, suppliedRootMoves = null) { // הסבר: מפעיל חיפוש בהעמקה איטרטיבית: בודק עומק 1, אחר כך 2 וכן הלאה, ושומר את המהלך מהעומק האחרון שהושלם.
+        this.ttGeneration = (this.ttGeneration + 1) & 0xffff;
         this.nodes = 0; // מאפס את מונה הצמתים בכל הפעלת חיפוש; טבלת המצבים והעומק הקודם נשארים לצורך המשך חישוב מקדים.
         this.startedAt = performance.now(); // שומר את הזמן המדויק שבו התחיל החיפוש, כדי לחשב בסוף כמה מילישניות הוא ארך.
         this.deadline = this.timeLimitMs > 0 ? this.startedAt + this.timeLimitMs : Infinity; // מחשב מועד עצירה מוחלט לפי זמן ההתחלה והתקציב; ללא תקציב משאיר את המועד באינסוף.
@@ -2826,7 +2856,8 @@ this.killers[killerIndex + 1] = this.killers[killerIndex]; // הסבר: מעבי
         if (!rootMoves.length) return [null, position.isInCheck(position.turn) ? -ChessSearchEngine.MATE : 0, 0, 0, 0]; // אם אין מהלך חוקי, בודקים אם המלך בשח: בשח זה מט, ובהיעדר שח זה פט; בשני המקרים אין מהלך להחזיר.
         const rootKey = position.positionKey(rootMoves); // מחשב מפתח לעמדת ההתחלה של החיפוש, כדי לזהות חזרה משולשת כבר בצומת השורש.
         if (!this.pathCounts.has(rootKey)) this.pathCounts.set(rootKey, 1); // מוסיף את עמדת השורש לספירת המסלול רק אם היא עדיין לא נספרה, כדי לא לדרוס היסטוריית חזרות קיימת.
-        const rootTTMove = this.table.get(ChessSearchEngine.transpositionKey(position))?.bestMove || null; // שולף מהלך שורש מטבלת המצבים, אם קיים.
+        const rootTTIndex = this.probeTT(ChessSearchEngine.transpositionKey(position));
+        const rootTTMove = rootTTIndex >= 0 ? this.ttMove[rootTTIndex] : -1;
         const orderedRootMoves = this.orderedMoves(position, rootMoves, rootTTMove, 0); // ממיין את כל המהלכים החוקיים גם לפני תחילת עומק 1.
         if (!this.bestMove || !rootMoves.some((move) => ChessSearchEngine.moveKey(move) === ChessSearchEngine.moveKey(this.bestMove))) this.bestMove = orderedRootMoves[0]; // שומר גיבוי חוקי וממויין למקרה שהזמן יסתיים לפני השלמת עומק ראשון.
         let previousScore = this.bestScore; // ממשיך מהציון של העומק האחרון שהושלם, כדי למקד את חלון החיפוש הבא.
@@ -2861,14 +2892,15 @@ if (onProgress) onProgress(depth, this.nodes, result.score, Math.round(performan
     searchRoot(position, rootMoves, depth, alpha, beta) { // הסבר: מחפש את המהלך הטוב ביותר בעמדה הראשית, ומפעיל חיפוש Negamax לכל אחד מהמהלכים החוקיים.
         const originalAlpha = alpha, originalBeta = beta; // שומר את גבולות חלון אלפא־בטא המקוריים לפני עדכונם; נצטרך אותם כדי לסמן נכון את תוצאת המטמון.
         const rootKey = ChessSearchEngine.transpositionKey(position); // בונה מפתח מטמון לעמדת השורש, כולל מונה חצי־המהלכים כדי להבדיל בין מצבי תיקו שונים.
-        const ttMove = this.table.get(rootKey)?.bestMove || null; // מנסה לשלוף מהמטמון את המהלך הטוב שנמצא בעבר באותה עמדה; אם אין רשומה, הערך יהיה null.
+        const rootTTIndex = this.probeTT(rootKey);
+        const ttMove = rootTTIndex >= 0 ? this.ttMove[rootTTIndex] : -1;
         const moves = this.orderedMoves(position, rootMoves, ttMove, 0); // ממיין את המהלכים בעמדת השורש לפי העדיפות, ומציב את מהלך המטמון בראש אם הוא עדיין חוקי.
         let bestMove = moves[0] || null; // משתמש במהלך הראשון כמועמד התחלתי, כי הרשימה כבר ממוינת; null הוא גיבוי אם אין מהלכים.
         let bestScore = -ChessSearchEngine.INF; // מציב נקודת התחלה נמוכה מכל ציון אפשרי, כדי שהמהלך החוקי הראשון יוכל לעדכן את התוצאה.
         for (let index = 0; index < moves.length; index += 1) { // בודק את המהלכים לפי הסדר שנקבע; האינדקס מאפשר לזהות את המהלך הראשון ולהפעיל עליו חיפוש מלא.
             this.checkTime(true); // בודק מיד אם תם תקציב הזמן, בלי להמתין לבדיקת הצמתים התקופתית.
             const move = moves[index]; // שולף את המועמד הנוכחי לפי הסדר שקבע מנגנון המיון.
-            const undo = position.makeMove(move); // הסבר: פותח אובייקט שחזור. השדות הבאים שומרים את כל הנתונים שהמהלך עשוי לשנות כדי שאפשר יהיה להחזירם במדויק.
+            const undo = position.makeMove(move, this.undoStack[0]); // הסבר: פותח אובייקט שחזור. השדות הבאים שומרים את כל הנתונים שהמהלך עשוי לשנות כדי שאפשר יהיה להחזירם במדויק.
             let childKey = null; // מתחיל ללא מפתח לילד; לאחר ביצוע המהלך יחושב מפתח העמדה החדשה לצורך זיהוי חזרות.
             try { // מפעיל מהלך זמני ובודק את העמדה החדשה; finally בהמשך יחזיר את הלוח גם אם תתרחש יציאה מוקדמת.
                 const childMoves = depth > 1 ? position.generateAllLegalMoves() : null; // מכין מראש את מהלכי הילד אם נשאר לפחות עוד חצי־מהלך אחד לחפש; כך אפשר למחזר אותם גם למפתח חזרה.
@@ -2917,19 +2949,21 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
         const originalAlpha = alpha; // שומר את אלפא כפי שהתקבלה בכניסה לצומת; בסיום נשתמש בערך המקורי כדי לקבוע אם הציון הוא גבול עליון או מדויק.
         const originalBeta = beta; // שומר את בטא המקורית לפני צמצום החלון במהלך החיפוש, לצורך סיווג נכון של התוצאה במטמון.
         const key = ChessSearchEngine.transpositionKey(position); // מפתח מטמון כולל גם את מונה חצי-המהלכים.
-        const cached = this.table.get(key); // תוצאה שמורה של העמדה בטבלת המצבים.
-        const ttMove = cached?.bestMove || null; // המהלך שהמטמון ממליץ לבדוק ראשון.
-        if (cached && cached.depth >= depth) { // משתמש בתוצאה מהטבלה רק אם היא חושבה לעומק שווה או גדול מהעומק הנדרש.
-            const ttScore = cached.score > ChessSearchEngine.MATE - 1000 ? cached.score - ply // ציון המטמון לאחר התאמה למרחק מהשורש.
-                : cached.score < -ChessSearchEngine.MATE + 1000 ? cached.score + ply : cached.score; // בעת שליפת תוצאה מהמטמון, מתקן ציון מט לפי המרחק הנוכחי מהשורש כדי לשמור על אותו מרחק מט אמיתי.
-            if (cached.bound === "exact") return ttScore; // אם נשמר ציון מדויק, מחזיר אותו בלי לחשב מחדש את העמדה.
-            if (cached.bound === "lower") alpha = Math.max(alpha, ttScore); // אם הטבלה שמרה גבול תחתון, מעלה בעזרתו את אלפא.
-            else if (cached.bound === "upper") beta = Math.min(beta, ttScore); // בודק תנאי חלופי לאחר שהתנאים הקודמים נכשלו.
-            if (alpha >= beta) return ttScore; // מפסיק לבדוק מהלכים נוספים כי אלפא כבר הגיעה לבטא, ולכן הענף נגזם.
-        } // מסיים שימוש בתוצאת המטמון; אם לא נמצא בה ציון שמאפשר חיתוך, החיפוש ממשיך לבדוק מהלכים.
+        const ttIndex = this.probeTT(key);
+        const ttMove = ttIndex >= 0 ? this.ttMove[ttIndex] : -1;
+        if (ttIndex >= 0 && this.ttDepth[ttIndex] >= depth) {
+            const cachedScore = this.ttScore[ttIndex];
+            const ttScore = cachedScore > ChessSearchEngine.MATE - 1000 ? cachedScore - ply
+                : cachedScore < -ChessSearchEngine.MATE + 1000 ? cachedScore + ply : cachedScore;
+            const bound = this.ttBound[ttIndex];
+            if (bound === ChessSearchEngine.TT_BOUND_EXACT) return ttScore;
+            if (bound === ChessSearchEngine.TT_BOUND_LOWER) alpha = Math.max(alpha, ttScore);
+            else if (bound === ChessSearchEngine.TT_BOUND_UPPER) beta = Math.min(beta, ttScore);
+            if (alpha >= beta) return ttScore;
+        }
 
         if (allowNull && depth >= 3 && !inCheck && this.hasNullMoveMaterial(position)) { // מהעומק השלישי מצמצם את חלון החיפוש סביב הציון הקודם כדי לחסוך חישוב.
-            const nullUndo = position.makeNullMove(); // מחליף תור ומבטל EP זמנית בלי להעתיק את לוח הכלים.
+            const nullUndo = position.makeNullMove(this.nullUndoStack[ply]); // מחליף תור ומבטל EP זמנית בלי להעתיק את לוח הכלים.
             const reduction = 2 + Math.floor(depth / 5); // מספר שכבות שמקצרים במהלך דמה או מהלך מאוחר.
 let nullScore; // הסבר: מכריז על הציון שיחזור מחיפוש מהלך הדמה; הציון יחליט אם ניתן לגזום את הענף הנוכחי.
             try { // מפעיל מהלך זמני ובודק את העמדה החדשה; finally בהמשך יחזיר את הלוח גם אם תתרחש יציאה מוקדמת.
@@ -2950,7 +2984,7 @@ let nullScore; // הסבר: מכריז על הציון שיחזור מחיפוש
             const quiet = !capture && !move.promotion; // מסמן מהלך שקט: לא נלכד בו כלי והוא אינו הכתרה; מהלכים כאלה עשויים להתאים להפחתת עומק.
             const captureHistoryIndex = capture ? this.captureHistoryIndex(position, move, movingSide) : -1; // שומר את תא ההיסטוריה לפני שהמהלך מסיר את הכלי שנלכד מהלוח.
             const canReduce = index > 0 && depth >= 3 && index >= 4 && quiet && !inCheck; // מזהה מועמד להפחתת עומק לפי מיקום המהלך, עומק החיפוש, אופיו השקט ומצב המלך הנוכחי.
-            const undo = position.makeMove(move); // מבצע את המהלך זמנית ושומר את כל נתוני העמדה כדי שניתן יהיה לשחזר אותם במדויק.
+            const undo = position.makeMove(move, this.undoStack[ply]); // מבצע את המהלך זמנית ושומר את כל נתוני העמדה כדי שניתן יהיה לשחזר אותם במדויק.
             let childKey = null; // מתחיל ללא מפתח לילד; בהמשך יישמר כאן מפתח העמדה החדשה לצורך זיהוי חזרות.
             try { // פותח אזור מוגן; finally בהמשך יחזיר את הלוח גם אם החיפוש ייעצר או תתרחש שגיאה.
                 const givesCheck = canReduce && position.isInCheck(position.turn); // בודק שח רק אם המהלך מועמד להפחתה; לאחר makeMove התור כבר של היריב, ולכן הבדיקה בוחנת את המלך היריב.
@@ -3021,7 +3055,7 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
                     continue;
                 }
                 if (!includeQuietChecks) continue;
-                const undo = position.makeMove(move);
+                const undo = position.makeMove(move, this.undoStack[ply]);
                 let givesCheck = false;
                 try {
                     givesCheck = position.isInCheck(position.turn);
@@ -3047,7 +3081,7 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
                         else {
                             let bestForCheckedSide = -ChessSearchEngine.INF;
                             for (const reply of replies) {
-                                const replyUndo = position.makeMove(reply);
+                                const replyUndo = position.makeMove(reply, this.undoStack[ply + 1]);
                                 try { bestForCheckedSide = Math.max(bestForCheckedSide, -this.evaluate(position)); }
                                 finally { position.unmakeMove(reply, replyUndo); }
                             }
@@ -3100,21 +3134,30 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
     } // מסיים את hasNullMoveMaterial לאחר בדיקה של חומר הצד שבתור בלבד.
 
     // טבלת המצבים חוסכת חיפוש חוזר בעמדה שכבר נותחה; סוג הגבול קובע מתי מותר להשתמש בציון שוב.
-    storeTT(key, depth, score, alpha, beta, bestMove, ply) { // שומר תוצאת חיפוש בטבלת המצבים עם החלפה נקודתית.
-        const normalized = score > ChessSearchEngine.MATE - 1000 ? score + ply // ציון מט מותאם לשימוש חוזר בטבלת המצבים.
-            : score < -ChessSearchEngine.MATE + 1000 ? score - ply : score; // בעת שמירת תוצאה, מסיר מהציון את המרחק הנוכחי מהשורש; בעת שליפה אפשר להתאים אותו למיקום החדש של אותה עמדה.
-        const bound = score <= alpha ? "upper" : score >= beta ? "lower" : "exact"; // סוג הגבול של התוצאה: מדויק, תחתון או עליון.
-        const existing = this.table.get(key); // בודק אם כבר קיימת תוצאה לאותה עמדה.
-        if (existing && existing.depth > depth && bound !== "exact") return; // לא מחליף מידע עמוק יותר בתוצאה רדודה וחלקית.
-        if (!existing && this.table.size >= this.tableCapacity) { // מפנה תא רק כאשר המטמון של המנוע המסוים הגיע לקיבולת שהוגדרה לו.
-            let oldestKey; // ישמור את הרשומה הוותיקה ביותר שאינה שורש מוגן.
-            for (const candidateKey of this.table.keys()) { // עובר לפי סדר הכנסה, מהישן לחדש.
-                if (candidateKey !== this.protectedTableKey) { oldestKey = candidateKey; break; } // משאיר את שורש הענף במטמון ומפנה את הרשומה הישנה הבאה.
-            } // מסיים איתור רשומה שאפשר לפנות.
-            if (oldestKey !== undefined) this.table.delete(oldestKey); // מפנה מקום בלי לבנות מערך ביניים ובלי למחוק את שורש הענף.
-        } // מסיים פינוי נקודתי; המטמון נשאר בגבול הקיבולת גם במהלך החיפוש.
-        this.table.set(key, { depth, score: normalized, bound, bestMove: ChessSearchEngine.moveCode(bestMove) }); // שומר/מעדכן רשומה אחת עם קוד מהלך מספרי.
-    } // מסיים את storeTT לאחר שמירת תוצאת החיפוש במטמון.
+    storeTT(key, depth, score, alpha, beta, bestMove, ply) {
+        const normalized = score > ChessSearchEngine.MATE - 1000 ? score + ply
+            : score < -ChessSearchEngine.MATE + 1000 ? score - ply : score;
+        const bound = score <= alpha ? ChessSearchEngine.TT_BOUND_UPPER
+            : score >= beta ? ChessSearchEngine.TT_BOUND_LOWER : ChessSearchEngine.TT_BOUND_EXACT;
+        const keyLo = key >>> 0;
+        const keyHi = Math.floor(key / 4294967296) >>> 0;
+        const index = keyLo & this.tableMask;
+        const sameKey = this.ttValid[index] !== 0
+            && this.ttKeyHi[index] === keyHi
+            && this.ttKeyLo[index] === keyLo;
+        if (sameKey && this.ttDepth[index] > depth && bound !== ChessSearchEngine.TT_BOUND_EXACT) return;
+        if (!sameKey && this.ttValid[index] !== 0
+            && this.ttGenerationAt[index] === this.ttGeneration
+            && this.ttDepth[index] > depth + 2) return;
+        this.ttKeyHi[index] = keyHi;
+        this.ttKeyLo[index] = keyLo;
+        this.ttDepth[index] = depth;
+        this.ttScore[index] = normalized;
+        this.ttMove[index] = ChessSearchEngine.moveCode(bestMove);
+        this.ttBound[index] = bound;
+        this.ttGenerationAt[index] = this.ttGeneration;
+        this.ttValid[index] = 1;
+    } // שומר תוצאת TT במערכים רציפים, ללא Map וללא הקצאת אובייקט לכל רשומה.
 } // מסיים את המחלקה ChessSearchEngine; אחריה מתחיל קוד ניהול המשחק.
 
 
