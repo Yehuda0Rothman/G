@@ -214,10 +214,14 @@ class ChessPositionX88 {
 
       if (type === X88.PAWN) {
         const one = from + pawnDirection;
-        if (!capturesOnly && isBoardSquare(one) && !board[one]) {
-          this.addPawnMove(moves, from, one, promotionRank);
+        if (isBoardSquare(one) && !board[one]) {
+          if (!capturesOnly || (one >> 4) === promotionRank) {
+            this.addPawnMove(moves, from, one, promotionRank);
+          }
           const two = from + pawnDirection * 2;
-          if ((from >> 4) === startRank && !board[two]) moves.push(encodeMove(from, two));
+          if (!capturesOnly && (from >> 4) === startRank && !board[two]) {
+            moves.push(encodeMove(from, two));
+          }
         }
         const leftCapture = from + pawnDirection - 1;
         const rightCapture = from + pawnDirection + 1;
