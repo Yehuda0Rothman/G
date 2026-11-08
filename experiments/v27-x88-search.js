@@ -1,6 +1,6 @@
 "use strict";
 
-const { X88, moveFrom, moveTo, movePromotion } = require("./v27-x88.js");
+const { X88, ChessPositionX88, moveFrom, moveTo, movePromotion } = require("./v27-x88.js");
 const MATE = 30000;
 const INF = 32000;
 const TT_EXACT = 1;
@@ -43,6 +43,7 @@ class ChessSearchEngineX88 {
   evaluate(position) {
     let score = 0;
     let nonPawnMaterial = 0;
+    const kingSquares = [-1, -1];
     for (let square = 0; square < 128; square += 1) {
       if (square & 0x88) { square += 7; continue; }
       const piece = position.squares[square];
@@ -60,8 +61,16 @@ class ChessSearchEngineX88 {
       else if (type === X88.PAWN) {
         const advance = side === 0 ? 6 - row : row - 1;
         score += sign * advance * 7 + sign * center;
-      } else if (type === X88.KING && nonPawnMaterial < 2600) {
-        score += sign * center * 3;
+      } else if (type === X88.KING) kingSquares[side] = square;
+    }
+    if (nonPawnMaterial < 2600) {
+      for (let side = 0; side < 2; side += 1) {
+        const square = kingSquares[side];
+        if (square >= 0) {
+          const center = 7 - Math.abs((square & 7) * 2 - 7)
+            - Math.abs((square >> 4) * 2 - 7);
+          score += (side === 0 ? 1 : -1) * center * 3;
+        }
       }
     }
     return position.turn === 0 ? score : -score;
@@ -320,7 +329,7 @@ class ChessSearchEngineX88 {
     }
     return {
       move: this.bestMove,
-      uci: this.bestMove >= 0 ? require("./v27-x88.js").ChessPositionX88.moveToUci(this.bestMove) : null,
+      uci: this.bestMove >= 0 ? ChessPositionX88.moveToUci(this.bestMove) : null,
       score: this.bestScore,
       depth: this.completedDepth,
       nodes: this.nodes,
