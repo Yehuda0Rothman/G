@@ -55,6 +55,7 @@ class ChessPositionX88 {
     this.kingSquare = new Int16Array([116, 4]);
     this.ply = 0;
     this.undoStack = Array.from({ length: 128 }, () => ({}));
+    this.nullUndoStack = Array.from({ length: 128 }, () => ({}));
     this.loadFEN(fen);
   }
 
@@ -375,6 +376,38 @@ class ChessPositionX88 {
       this.squares[undo.rookFrom] = undo.rook;
       this.squares[undo.rookTo] = 0;
     }
+  }
+
+  makeNullMove() {
+    const undo = this.nullUndoStack[this.ply];
+    undo.turn = this.turn;
+    undo.epSquare = this.epSquare;
+    undo.halfmoveClock = this.halfmoveClock;
+    undo.fullmoveNumber = this.fullmoveNumber;
+    undo.hash = this.hash;
+
+    let hash = this.hash
+      ^ ZOBRIST.enPassant[this.epSquare + 1]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)]
+      ^ ZOBRIST.side;
+    this.epSquare = -1;
+    this.halfmoveClock += 1;
+    if (this.turn === 1) this.fullmoveNumber += 1;
+    this.turn ^= 1;
+    hash ^= ZOBRIST.enPassant[0]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)];
+    this.hash = hash >>> 0;
+    this.ply += 1;
+    return undo;
+  }
+
+  unmakeNullMove(undo) {
+    this.ply -= 1;
+    this.turn = undo.turn;
+    this.epSquare = undo.epSquare;
+    this.halfmoveClock = undo.halfmoveClock;
+    this.fullmoveNumber = undo.fullmoveNumber;
+    this.hash = undo.hash;
   }
 
   generateLegalMoves(capturesOnly = false) {
