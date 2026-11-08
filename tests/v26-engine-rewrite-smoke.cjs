@@ -8,7 +8,7 @@ const { performance } = require("node:perf_hooks");
 
 const file = path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-V25-WITH-PONDER.html");
 const html = fs.readFileSync(file, "utf8");
-const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+const match = html.match(/<script>([\s\S]*?)<\/script>/i);
 assert.ok(match, "Embedded game script not found");
 
 const gameModule = { exports: {} };
@@ -110,4 +110,4 @@ function testMoveGenerationAndSearch() {
 testTypedArrayTranspositionTable();
 testPooledUndoAndNullUndo();
 testMoveGenerationAndSearch();
-process.stdout.write("PASS: V26 typed-array TT, pooled undo, perft and search smoke tests.\\n");
+process.stdout.write("PASS: V26 typed-array TT, pooled undo, perft and search smoke tests.\n");
