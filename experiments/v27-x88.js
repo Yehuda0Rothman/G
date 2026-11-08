@@ -17,6 +17,25 @@ const PIECE_CODE = Object.freeze({
 });
 const PIECE_CHAR = ["", "P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"];
 
+const ZOBRIST = (() => {
+  let seed = 0x6d2b79f5;
+  const next = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return seed >>> 0;
+  };
+  const pieces = new Uint32Array(128 * 13);
+  for (let square = 0; square < 128; square += 1) {
+    if (square & 0x88) continue;
+    for (let piece = 1; piece <= 12; piece += 1) pieces[square * 13 + piece] = next();
+  }
+  const castling = Uint32Array.from({ length: 16 }, next);
+  const enPassant = Uint32Array.from({ length: 129 }, next);
+  const halfmove = Uint32Array.from({ length: 101 }, next);
+  return { pieces, castling, enPassant, halfmove, side: next() };
+})();
+
 function sideOf(piece) { return piece > 6 ? 1 : 0; }
 function typeOf(piece) { return piece ? ((piece - 1) % 6) + 1 : 0; }
 function isBoardSquare(square) { return (square & 0x88) === 0; }
@@ -82,6 +101,7 @@ class ChessPositionX88 {
     }
     this.halfmoveClock = Math.max(0, Number(fields[4] || 0) | 0);
     this.fullmoveNumber = Math.max(1, Number(fields[5] || 1) | 0);
+    this.hash = this.computeHash();
     return this;
   }
 
@@ -111,6 +131,22 @@ class ChessPositionX88 {
   }
 
   clone() { return new ChessPositionX88(this.toFEN()); }
+
+  computeHash() {
+    let hash = ZOBRIST.castling[this.castling] ^ ZOBRIST.enPassant[this.epSquare + 1]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)];
+    if (this.turn) hash ^= ZOBRIST.side;
+    for (let square = 0; square < 128; square += 1) {
+      if (square & 0x88) { square += 7; continue; }
+      const piece = this.squares[square];
+      if (piece) hash ^= ZOBRIST.pieces[square * 13 + piece];
+    }
+    return hash >>> 0;
+  }
+
+  repetitionKey() {
+    return (this.hash ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)]) >>> 0;
+  }
 
   isSquareAttacked(square, bySide) {
     const board = this.squares;
@@ -270,16 +306,31 @@ class ChessPositionX88 {
     undo.rookFrom = -1;
     undo.rookTo = -1;
     undo.rook = 0;
+    undo.hash = this.hash;
+
+    let hash = this.hash
+      ^ ZOBRIST.castling[this.castling]
+      ^ ZOBRIST.enPassant[this.epSquare + 1]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)]
+      ^ ZOBRIST.pieces[from * 13 + moving];
+
     this.squares[from] = 0;
-    if (captured) this.squares[capturedSquare] = 0;
+    if (captured) {
+      hash ^= ZOBRIST.pieces[capturedSquare * 13 + captured];
+      this.squares[capturedSquare] = 0;
+    }
     if (isCastle) {
       undo.rookFrom = to > from ? from + 3 : from - 4;
       undo.rookTo = to > from ? from + 1 : from - 1;
       undo.rook = this.squares[undo.rookFrom];
+      hash ^= ZOBRIST.pieces[undo.rookFrom * 13 + undo.rook]
+        ^ ZOBRIST.pieces[undo.rookTo * 13 + undo.rook];
       this.squares[undo.rookFrom] = 0;
       this.squares[undo.rookTo] = undo.rook;
     }
-    this.squares[to] = promotion ? (side === 0 ? PROMOTION_TYPE[promotion] : PROMOTION_TYPE[promotion] + 6) : moving;
+    const placed = promotion ? (side === 0 ? PROMOTION_TYPE[promotion] : PROMOTION_TYPE[promotion] + 6) : moving;
+    this.squares[to] = placed;
+    hash ^= ZOBRIST.pieces[to * 13 + placed];
     if (typeOf(moving) === X88.KING) {
       this.kingSquare[side] = to;
       this.castling &= side === 0 ? 12 : 3;
@@ -294,12 +345,18 @@ class ChessPositionX88 {
     this.halfmoveClock = isPawn || captured ? 0 : this.halfmoveClock + 1;
     if (side === 1) this.fullmoveNumber += 1;
     this.turn ^= 1;
+    hash ^= ZOBRIST.side
+      ^ ZOBRIST.castling[this.castling]
+      ^ ZOBRIST.enPassant[this.epSquare + 1]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)];
+    this.hash = hash >>> 0;
     this.ply += 1;
     return undo;
   }
 
   unmakeMove(undo) {
     this.ply -= 1;
+    this.hash = undo.hash;
     this.turn = undo.side;
     this.castling = undo.castling;
     this.epSquare = undo.epSquare;
