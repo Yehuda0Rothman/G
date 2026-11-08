@@ -3034,12 +3034,12 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
 
     // Quiescence מונע הערכה באמצע רצף הכאות: הוא ממשיך הכאות והכתרות, ובודק את כל ההתחמקויות אם המלך בשח.
     // בדומה ל-Stockfish, הוא אינו סורק מהלכים שקטים שנותנים שח; החיפוש הראשי כבר בודק מהלכים שקטים בעומק הרגיל.
-    quiescence(position, alpha, beta, ply, remaining, suppliedMoves = null) { // ממשיך הכאות והכתרות ובודק את כל ההתחמקויות האפשריות כאשר המלך בשח.
+    quiescence(position, alpha, beta, ply, remaining, suppliedMoves = null) { // ממשיך הכאות, הכתרות ומהלכי שח שקטים קצרים; בשח בודק את כל ההתחמקויות.
         this.nodes += 1; // מגדיל את מונה המצבים.
         this.checkTime(); // שומר על מגבלת הזמן גם ברצף טקטי ארוך.
         const inCheck = position.isInCheck(position.turn); // בודק אם המלך של הצד שבתור נמצא בשח.
         const moves = inCheck ? (suppliedMoves || position.generateAllLegalMoves()) : suppliedMoves; // בשח חייבים את כל התגובות החוקיות.
-        if (inCheck && !moves.length) return -ChessSearchEngine.MATE + ply; // הסבר: אין התחמקות חוקית משח, לכן זו שחור/לבן במט; ply מעדיף מט מהיר ודוחה מט מאוחר.
+        if (inCheck && !moves.length) return -ChessSearchEngine.MATE + ply; // אין התחמקות חוקית משח: זו שחור/לבן במט.
         if (position.isInsufficientMaterial() || position.halfmoveClock >= 150) return 0; // תיקו אוטומטי לפי חוסר חומר או 75 מהלכים.
         const repetitionKey = this.repetitionKey(position, moves); // משתמש באותו מפתח כמו בחיפוש הראשי.
         if ((this.pathCounts.get(repetitionKey) || 0) >= 3) return 0; // עוצר חזרה משולשת גם בתוך Quiescence.
@@ -3049,65 +3049,82 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
             if (standPat >= beta) return position.hasAnyLegalMove() ? beta : 0; // מוודא שפט גובר על חיתוך בטא.
             if (standPat > alpha) alpha = standPat; // מעדכן את חלון החיפוש.
             if (remaining <= 0) return position.hasAnyLegalMove() ? standPat : 0; // בגבול החיפוש מזהה פט לפני החזרה.
-        } // מסיים טיפול מיוחד בעמדה שבה המלך בשח; כל התחמקות נבדקה לפני החזרה.
+        } // מסיים טיפול בעמדה שבה המלך אינו בשח.
 
-let tacticalMoves; // הסבר: מכריז על רשימת המהלכים שיש להמשיך לבדוק בחיפוש הטקטי: התחמקויות משח או הכאות והכתרות.
-        if (inCheck) { // כשהמלך בשח אסור להעריך את העמדה כאילו אפשר להמתין; חייבים לבדוק מהלכי התחמקות בלבד.
-            tacticalMoves = moves; // כל התחמקות משח נבדקת, כולל מהלכים שקטים.
-        } else if (moves) { // אם ההורה העביר רשימת מהלכים, מסננים ממנה הכאות והכתרות בלי לייצר רשימה חדשה.
-            if (!moves.length) return 0; // הסבר: אין מהלכים חוקיים והמלך אינו בשח, לכן העמדה היא פט והתוצאה תיקו.
-            tacticalMoves = moves.filter((move) => this.isCapture(position, move) || move.promotion); // משאיר רק הכאות והכתרות; מהלכים שקטים כבר נבדקו בחיפוש הראשי.
-        } else { // בעמדה שאינה בשח, ממשיכים רק עם הכאות והכתרות; כך החיפוש הטקטי נשאר קטן וצפוי.
-            tacticalMoves = moves ? moves.filter((move) => this.isCapture(position, move) || move.promotion) : position.generateAllLegalMoves(true); // משתמש ברשימה מוכנה אם נמסרה, או מבקש מהמחולל רק מהלכים טקטיים.
-            if (!tacticalMoves.length && !position.hasAnyLegalMove()) return 0; // אם אין מהלך טקטי וגם אין שום מהלך חוקי, זו עמדת פט.
-        } // מסיים בחירת מהלכים טקטיים בעמדה שאינה בשח.
-        if (!tacticalMoves.length) return inCheck ? -ChessSearchEngine.MATE + ply : standPat; // בשח לא ניתן לעמוד במקום; אחרת מחזירים הערכה.
+        let tacticalMoves; // מהלכים שחייבים להמשיך לבדוק לפני שמעריכים את העמדה.
+        if (inCheck) { // כשהמלך בשח אין stand pat: חייבים לבדוק כל התחמקות חוקית.
+            tacticalMoves = moves;
+        } else {
+            // בשכבת Quiescence הראשונה בלבד מוסיפים גם שח שקט. זה תופס איומי מט/התקפה שנוצרים
+            // ממהלך שאינו הכאה, בלי לפתוח שרשרת בלתי מוגבלת של מהלכי שח.
+            const includeQuietChecks = remaining === 8;
+            const candidates = position.generateAllLegalMoves(!includeQuietChecks);
+            if (!includeQuietChecks && !candidates.length && !position.hasAnyLegalMove()) return 0; // מזהה פט גם אם אין הכאה/הכתרה.
+            if (includeQuietChecks && !candidates.length) return 0; // אין מהלך חוקי והמלך אינו בשח: פט.
+            tacticalMoves = [];
+            for (const move of candidates) {
+                if (this.isCapture(position, move) || move.promotion) {
+                    tacticalMoves.push(move);
+                    continue;
+                }
+                if (!includeQuietChecks) continue;
+                const undo = position.makeMove(move);
+                let givesCheck = false;
+                try {
+                    givesCheck = position.isInCheck(position.turn);
+                } finally {
+                    position.unmakeMove(move, undo);
+                }
+                if (givesCheck) tacticalMoves.push(move);
+            }
+        }
+        if (!tacticalMoves.length) return inCheck ? -ChessSearchEngine.MATE + ply : standPat; // אין עוד מהלך טקטי שמצדיק המשך.
 
-        const ordered = this.orderedMoves(position, tacticalMoves, null, ply); // מסדר תגובות/הכאות לפי שיטת המיון הקיימת.
-        if (inCheck && remaining <= 0) { // בקצה החיפוש בודק את כל ההתחמקויות וממשיך עוד תגובה אם ההתחמקות נותנת שח נגדי.
-            let bestEvasion = -ChessSearchEngine.INF; // אין stand pat כאשר המלך בשח.
-            for (const move of ordered) { // עובר על כל המהלכים הטקטיים שסודרו מראש, ובכל פעם מבצע מהלך זמני ומעריך את התגובה אליו.
-                const undo = position.makeMove(move); // מבצע התחמקות זמנית.
-let score; // הסבר: מכריז על ציון המהלך הנוכחי; בהמשך החיפוש יישמר בו הציון שהתקבל מהעמדה שאחרי המהלך.
-                try { // מפעיל מהלך זמני ובודק את העמדה החדשה; finally בהמשך יחזיר את הלוח גם אם תתרחש יציאה מוקדמת.
-                    if (position.isInsufficientMaterial() || position.halfmoveClock >= 150) score = 0; // תיקו אוטומטי אחרי ההתחמקות.
-                    else if (position.isInCheck(position.turn)) { // ההתחמקות נתנה שח לצד היריב; אסור להעריך את השח באופן סטטי.
-                        const replies = position.generateAllLegalMoves(); // מייצר את כל התגובות החוקיות לשח הנגדי.
-                        if (!replies.length) score = ChessSearchEngine.MATE - (ply + 1); // אם אין תגובה, הצד הנוכחי נתן מט.
-                        else { // נמצאה לפחות תגובה חוקית אחת לשח הנגדי; בודקים את כל התגובות כדי להעריך את העמדה.
-                            let bestForCheckedSide = -ChessSearchEngine.INF; // הצד שבשח בוחר את ההתחמקות הטובה ביותר עבורו.
-                            for (const reply of replies) { // בודק כל התחמקות חוקית מהשח הנגדי כדי למצוא את התוצאה הטובה ביותר לצד שנמצא בשח.
-                                const replyUndo = position.makeMove(reply); // בודק תגובה אחת לשח הנגדי.
-                                try { bestForCheckedSide = Math.max(bestForCheckedSide, -this.evaluate(position)); } // מעריך רק אחרי שהמלך שוב אינו נדרש לעמוד בשח.
-                                finally { position.unmakeMove(reply, replyUndo); } // משחזר את התגובה.
-                            } // מסיים בדיקת כל התגובות החוקיות לשח הנגדי שנוצר במהלך החיפוש הטקטי.
-                            score = -bestForCheckedSide; // מחזיר את ציון הצד המקורי מנקודת מבטו.
-                        } // מסיים את הענף שבו המהלך אינו משאיר את המלך בשח, לאחר שהתגובה הטובה ביותר חושבה.
-                    } else score = -this.evaluate(position); // אחרי התחמקות שקטה רגילה, מעריך את העמדה של הצד הבא.
-                } finally { position.unmakeMove(move, undo); } // משחזר את ההתחמקות בכל מסלול.
-                if (score > bestEvasion) bestEvasion = score; // שומר את ההתחמקות הטובה ביותר.
-                if (score > alpha) alpha = score; // מעדכן את אלפא.
-                if (alpha >= beta) break; // חותך אם נמצא מענה חזק מספיק.
-            } // מסיים מעבר על כל ההתחמקויות האפשריות משח.
-            return bestEvasion; // עומק Quiescence נגמר; אין להמשיך שרשרת שח בלתי מוגבלת.
-        } // מסיים את מסלול הטיפול בשח; כשאין שח, ממשיכים למסלול הרגיל של הכאות והכתרות.
-        let best = inCheck ? -ChessSearchEngine.INF : standPat; // בשח מתחילים ממינוס אינסוף כי חייבים לבחור תגובה.
-        for (const move of ordered) { // בודק כל הכאה או הכתרה לפי הסדר שנקבע; בעמדה שבה המלך בשח נבדקו כל ההתחמקויות קודם לכן.
-            const undo = position.makeMove(move); // מבצע זמנית את המהלך.
-            let childKey = null; // שומר את מפתח העמדה החדשה לצורך זיהוי חזרה במסלול.
-            try { // מפעיל מהלך זמני ובודק את העמדה החדשה; finally בהמשך יחזיר את הלוח גם אם תתרחש יציאה מוקדמת.
-                childKey = this.repetitionKey(position); // מחשב מפתח לעמדה שאחרי המהלך, לרבות EP חוקי.
-                this.pushPath(childKey); // כולל גם רצפי הכאות/התחמקויות במעקב החזרות.
-                const score = -this.quiescence(position, -beta, -alpha, ply + 1, remaining - 1, null); // ממשיך מהעמדה החדשה, מקטין את תקציב החיפוש ושומר את יעד המהלך הנוכחי להגנת הכאה חוזרת.
-                if (score > best) best = score; // שומר את התגובה הטובה ביותר.
-                if (score > alpha) alpha = score; // משפר את הגבול התחתון.
-            } finally { // הסבר: מסיים את try ופותח finally; הפקודות כאן יתבצעו תמיד, גם אם החיפוש נכשל או הופסק.
-                if (childKey !== null) this.popPath(childKey); // מסיר את העמדה מהמסלול גם אם החיפוש הופסק בזמן.
-                position.unmakeMove(move, undo); // משחזר לוח, תור, זכויות הצרחה ומפתח Zobrist.
-            } // מסיים את finally ומחזיר את העמדה ואת מונה החזרות לפני יציאה מהמהלך הטקטי.
-            if (alpha >= beta) break; // חותך כאשר כבר לא ניתן לשפר את התוצאה.
-        } // מסיים בדיקת כל המהלכים הטקטיים שהיו מועמדים להמשך החיפוש.
-        return best; // מחזיר את התוצאה הטקטית הטובה ביותר.
+        const ordered = this.orderedMoves(position, tacticalMoves, null, ply); // מסדר תגובות, הכאות, הכתרות ומהלכי שח.
+        if (inCheck && remaining <= 0) { // בגבול החיפוש בודק את כל ההתחמקויות וממשיך תגובה אם ההתחמקות נותנת שח.
+            let bestEvasion = -ChessSearchEngine.INF;
+            for (const move of ordered) {
+                const undo = position.makeMove(move);
+                let score;
+                try {
+                    if (position.isInsufficientMaterial() || position.halfmoveClock >= 150) score = 0;
+                    else if (position.isInCheck(position.turn)) {
+                        const replies = position.generateAllLegalMoves();
+                        if (!replies.length) score = ChessSearchEngine.MATE - (ply + 1);
+                        else {
+                            let bestForCheckedSide = -ChessSearchEngine.INF;
+                            for (const reply of replies) {
+                                const replyUndo = position.makeMove(reply);
+                                try { bestForCheckedSide = Math.max(bestForCheckedSide, -this.evaluate(position)); }
+                                finally { position.unmakeMove(reply, replyUndo); }
+                            }
+                            score = -bestForCheckedSide;
+                        }
+                    } else score = -this.evaluate(position);
+                } finally { position.unmakeMove(move, undo); }
+                if (score > bestEvasion) bestEvasion = score;
+                if (score > alpha) alpha = score;
+                if (alpha >= beta) break;
+            }
+            return bestEvasion;
+        }
+        let best = inCheck ? -ChessSearchEngine.INF : standPat;
+        for (const move of ordered) {
+            const undo = position.makeMove(move);
+            let childKey = null;
+            try {
+                childKey = this.repetitionKey(position);
+                this.pushPath(childKey);
+                const score = -this.quiescence(position, -beta, -alpha, ply + 1, remaining - 1, null);
+                if (score > best) best = score;
+                if (score > alpha) alpha = score;
+            } finally {
+                if (childKey !== null) this.popPath(childKey);
+                position.unmakeMove(move, undo);
+            }
+            if (alpha >= beta) break;
+        }
+        return best;
     } // מסיים את quiescence.
 
     hasNullMoveMaterial(position) { // בודק אם לצד שבתור יש מספיק חומר חזק כדי לנסות Null Move בלי להסתמך על כלים של היריב.
