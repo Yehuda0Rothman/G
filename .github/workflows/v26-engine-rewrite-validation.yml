@@ -16,7 +16,7 @@ permissions:
 jobs:
   validate-engine:
     name: Smoke tests and 12-game comparison
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, X64]
     timeout-minutes: 90
     steps:
       - name: Check out V26 candidate
