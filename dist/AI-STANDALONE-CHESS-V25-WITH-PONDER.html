@@ -2475,7 +2475,8 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
     static MATE = 100000; // מגדיר ציון מיוחד שמייצג מט.
     static INF = 1000000; // מגדיר גבול מספרי רחב שמשמש את חלונות החיפוש.
     static MAX_DEPTH = 64; // גבול בטיחות טכני משותף לכל הרמות; רמת הקושי נקבעת לפי זמן החשיבה בלבד.
-    static TT_CAPACITY = 262144; // טבלת TT שטוחה בגודל חזקה של שתיים מאפשרת מיסוך אינדקס מהיר.
+    static TT_CAPACITY = 262144; // מספר התאים הכולל בטבלת TT השטוחה.
+    static TT_WAYS = 4; // ארבעה תאים לכל קבוצת מפתחות מצמצמים התנגשויות בלי לחזור להקצאת Map.
     static TT_BOUND_EXACT = 1;
     static TT_BOUND_LOWER = 2;
     static TT_BOUND_UPPER = 3;
@@ -2513,9 +2514,12 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
         this.deadline = Infinity; // מאתחל ללא מועד עצירה; search יקבע מועד אמיתי בתחילת החיפוש אם הוגבלה לו זמן.
 
         // בחיפוש רגיל נשמר מטמון גדול; בחישוב מקדים כל ענף מקבל מטמון קטן כדי להגביל זיכרון כבר בזמן החיפוש.
-        const requestedCapacity = Number.isInteger(tableCapacity) ? Math.max(1, Math.min(ChessSearchEngine.TT_CAPACITY, tableCapacity)) : ChessSearchEngine.TT_CAPACITY;
+        const requestedCapacity = Number.isInteger(tableCapacity) ? Math.max(ChessSearchEngine.TT_WAYS, Math.min(ChessSearchEngine.TT_CAPACITY, tableCapacity)) : ChessSearchEngine.TT_CAPACITY;
         this.tableCapacity = Math.min(ChessSearchEngine.TT_CAPACITY, 2 ** Math.ceil(Math.log2(requestedCapacity)));
-        this.tableMask = this.tableCapacity - 1;
+        this.tableWays = ChessSearchEngine.TT_WAYS;
+        this.tableSetCount = this.tableCapacity / this.tableWays;
+        this.tableMask = this.tableSetCount - 1;
+        this.protectedTableKey = null;
         this.pathCounts = sharePathCounts ? positionCounts : new Map(positionCounts);
         this.ttKeyHi = new Uint32Array(this.tableCapacity);
         this.ttKeyLo = new Uint32Array(this.tableCapacity);
@@ -2550,13 +2554,22 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
 
     } // מסיים את הבנאי לאחר אתחול כל מאגרי החיפוש.
 
-    ttIndex(key) { return (key >>> 0) & this.tableMask; }
+    ttIndex(key) {
+        const set = (key >>> 0) & this.tableMask;
+        return set * this.tableWays;
+    }
 
     probeTT(key) {
         const keyLo = key >>> 0;
         const keyHi = Math.floor(key / 4294967296) >>> 0;
-        const index = keyLo & this.tableMask;
-        return this.ttValid[index] && this.ttKeyHi[index] === keyHi && this.ttKeyLo[index] === keyLo ? index : -1;
+        const first = this.ttIndex(key);
+        for (let way = 0; way < this.tableWays; way += 1) {
+            const index = first + way;
+            if (this.ttValid[index] !== 0
+                && this.ttKeyHi[index] === keyHi
+                && this.ttKeyLo[index] === keyLo) return index;
+        }
+        return -1;
     }
 
     static moveKey(move) { // יוצר מזהה טקסטואלי קצר שאפשר להשתמש בו להשוואת מהלכים.
@@ -3141,22 +3154,59 @@ position.unmakeMove(move, undo); // הסבר: מבטל את המהלך הזמנ�
             : score >= beta ? ChessSearchEngine.TT_BOUND_LOWER : ChessSearchEngine.TT_BOUND_EXACT;
         const keyLo = key >>> 0;
         const keyHi = Math.floor(key / 4294967296) >>> 0;
-        const index = keyLo & this.tableMask;
-        const sameKey = this.ttValid[index] !== 0
-            && this.ttKeyHi[index] === keyHi
-            && this.ttKeyLo[index] === keyLo;
-        if (sameKey && this.ttDepth[index] > depth && bound !== ChessSearchEngine.TT_BOUND_EXACT) return;
-        if (!sameKey && this.ttValid[index] !== 0
-            && this.ttGenerationAt[index] === this.ttGeneration
-            && this.ttDepth[index] > depth + 2) return;
-        this.ttKeyHi[index] = keyHi;
-        this.ttKeyLo[index] = keyLo;
-        this.ttDepth[index] = depth;
-        this.ttScore[index] = normalized;
-        this.ttMove[index] = ChessSearchEngine.moveCode(bestMove);
-        this.ttBound[index] = bound;
-        this.ttGenerationAt[index] = this.ttGeneration;
-        this.ttValid[index] = 1;
+        const first = this.ttIndex(key);
+        let sameKeySlot = -1;
+        let emptySlot = -1;
+        let replacementSlot = -1;
+        let weakestQuality = Infinity;
+        const protectedKeyLo = this.protectedTableKey === null ? -1 : this.protectedTableKey >>> 0;
+        const protectedKeyHi = this.protectedTableKey === null ? -1 : Math.floor(this.protectedTableKey / 4294967296) >>> 0;
+
+        for (let way = 0; way < this.tableWays; way += 1) {
+            const index = first + way;
+            if (this.ttValid[index] === 0) {
+                if (emptySlot < 0) emptySlot = index;
+                continue;
+            }
+            if (this.ttKeyHi[index] === keyHi && this.ttKeyLo[index] === keyLo) {
+                sameKeySlot = index;
+                break;
+            }
+            const isProtectedRoot = this.protectedTableKey !== null
+                && this.ttKeyHi[index] === protectedKeyHi
+                && this.ttKeyLo[index] === protectedKeyLo;
+            if (isProtectedRoot) continue;
+
+            const age = (this.ttGeneration - this.ttGenerationAt[index]) & 0xffff;
+            const quality = this.ttDepth[index] * 8
+                + (this.ttBound[index] === ChessSearchEngine.TT_BOUND_EXACT ? 4 : 0)
+                - Math.min(age, 2048) / 64;
+            if (quality < weakestQuality) {
+                weakestQuality = quality;
+                replacementSlot = index;
+            }
+        }
+
+        let slot = sameKeySlot;
+        if (slot >= 0) {
+            if (this.ttDepth[slot] > depth && bound !== ChessSearchEngine.TT_BOUND_EXACT) return;
+        } else if (emptySlot >= 0) {
+            slot = emptySlot;
+        } else {
+            if (replacementSlot < 0) return;
+            const incomingQuality = depth * 8 + (bound === ChessSearchEngine.TT_BOUND_EXACT ? 4 : 0);
+            if (incomingQuality < weakestQuality) return;
+            slot = replacementSlot;
+        }
+
+        this.ttKeyHi[slot] = keyHi;
+        this.ttKeyLo[slot] = keyLo;
+        this.ttDepth[slot] = depth;
+        this.ttScore[slot] = normalized;
+        this.ttMove[slot] = ChessSearchEngine.moveCode(bestMove);
+        this.ttBound[slot] = bound;
+        this.ttGenerationAt[slot] = this.ttGeneration;
+        this.ttValid[slot] = 1;
     } // שומר תוצאת TT במערכים רציפים, ללא Map וללא הקצאת אובייקט לכל רשומה.
 } // מסיים את המחלקה ChessSearchEngine; אחריה מתחיל קוד ניהול המשחק.
 
@@ -3894,8 +3944,8 @@ async function preparePonder(positionData, positionCounts, maxDepth) { // מנת
                 if (!branch) { // יוצר מצב ענף רק בפעם הראשונה שבה מגיעים אליו.
                     const childMoves = position.generateAllLegalMoves(); // יוצר פעם אחת את תגובות המחשב בעמדה הזאת.
                     if (childMoves.length) { // פותח חיפוש רק אם נותר למחשב מהלך חוקי.
-                        const engine = new ChessSearchEngine(maxDepth, branchPathCounts, branchBudget, PONDER_TABLE_LIMIT, true); // מקצה עד 85 מילישניות למקטע ומגביל את המטמון של הענף.
-                        // בטבלת TT ישירה אין פינוי Map; כל פגיעה באינדקס מאומתת מול מפתח מלא.
+                        const engine = new ChessSearchEngine(maxDepth, branchPathCounts, branchBudget, PONDER_TABLE_LIMIT, true); // מקצה מטמון מוגבל לכל ענף כדי למנוע מזיכרון Ponder לגדול ללא גבול.
+                        engine.protectedTableKey = branchKey; // מגן על רשומת שורש הענף מפני החלפה בתוך קבוצת ההתנגשויות.
                         branch = { engine, childMoves, done: false }; // שומר את מנוע הענף עצמו, כולל טבלת מצבים, מהלכי Killer והיסטוריית מהלכים.
                     } else branch = { done: true }; // מסמן עמדה שבה המשחק הסתיים כענף שאין צורך להמשיך לחשב.
                     ponderBranches.set(branchKey, branch); // שומר את מצב הענף כדי שלא ייווצר מנוע חדש בכל סבב.
