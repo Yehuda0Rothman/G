@@ -9,7 +9,7 @@ const KNIGHT_STEPS = [-33, -31, -18, -14, 14, 18, 31, 33];
 const KING_STEPS = [-17, -16, -15, -1, 1, 15, 16, 17];
 const BISHOP_STEPS = [-17, -15, 15, 17];
 const ROOK_STEPS = [-16, -1, 1, 16];
-const PIECE_VALUE = [0, 100, 320, 335, 500, 900, 20000];
+const QUEEN_STEPS = [...BISHOP_STEPS, ...ROOK_STEPS];
 const PROMOTION_TYPE = [0, X88.QUEEN, X88.ROOK, X88.BISHOP, X88.KNIGHT];
 const PIECE_CODE = Object.freeze({
   P: 1, N: 2, B: 3, R: 4, Q: 5, K: 6,
@@ -34,6 +34,8 @@ class ChessPositionX88 {
     this.halfmoveClock = 0;
     this.fullmoveNumber = 1;
     this.kingSquare = new Int16Array([116, 4]);
+    this.ply = 0;
+    this.undoStack = Array.from({ length: 128 }, () => ({}));
     this.loadFEN(fen);
   }
 
@@ -113,8 +115,9 @@ class ChessPositionX88 {
   isSquareAttacked(square, bySide) {
     const board = this.squares;
     const pawn = bySide === 0 ? 1 : 7;
-    const pawnSources = bySide === 0 ? [square + 15, square + 17] : [square - 15, square - 17];
-    for (const from of pawnSources) if (isBoardSquare(from) && board[from] === pawn) return true;
+    if (bySide === 0) {
+      if (board[square + 15] === pawn || board[square + 17] === pawn) return true;
+    } else if (board[square - 15] === pawn || board[square - 17] === pawn) return true;
     const knight = bySide === 0 ? 2 : 8;
     for (const step of KNIGHT_STEPS) {
       const from = square + step;
@@ -180,11 +183,19 @@ class ChessPositionX88 {
           const two = from + pawnDirection * 2;
           if ((from >> 4) === startRank && !board[two]) moves.push(encodeMove(from, two));
         }
-        for (const offset of [pawnDirection - 1, pawnDirection + 1]) {
-          const to = from + offset;
-          if (!isBoardSquare(to)) continue;
-          const target = board[to];
-          if ((target && sideOf(target) === enemy) || to === this.epSquare) this.addPawnMove(moves, from, to, promotionRank);
+        const leftCapture = from + pawnDirection - 1;
+        const rightCapture = from + pawnDirection + 1;
+        if (isBoardSquare(leftCapture)) {
+          const target = board[leftCapture];
+          if ((target && sideOf(target) === enemy) || leftCapture === this.epSquare) {
+            this.addPawnMove(moves, from, leftCapture, promotionRank);
+          }
+        }
+        if (isBoardSquare(rightCapture)) {
+          const target = board[rightCapture];
+          if ((target && sideOf(target) === enemy) || rightCapture === this.epSquare) {
+            this.addPawnMove(moves, from, rightCapture, promotionRank);
+          }
         }
         continue;
       }
@@ -192,7 +203,7 @@ class ChessPositionX88 {
       const steps = type === X88.KNIGHT ? KNIGHT_STEPS : type === X88.BISHOP ? BISHOP_STEPS
         : type === X88.ROOK ? ROOK_STEPS : KING_STEPS;
       if (type === X88.BISHOP || type === X88.ROOK || type === X88.QUEEN) {
-        const directions = type === X88.QUEEN ? [...BISHOP_STEPS, ...ROOK_STEPS] : steps;
+        const directions = type === X88.QUEEN ? QUEEN_STEPS : steps;
         for (const step of directions) {
           for (let to = from + step; isBoardSquare(to); to += step) {
             const target = board[to];
@@ -215,15 +226,16 @@ class ChessPositionX88 {
       }
 
       if (type === X88.KING && !capturesOnly && !this.isInCheck(side)) {
-        const rights = side === 0 ? [1, 2] : [4, 8];
+        const shortRight = side === 0 ? 1 : 4;
+        const longRight = side === 0 ? 2 : 8;
         const home = side === 0 ? 116 : 4;
         const enemySide = side ^ 1;
-        if ((this.castling & rights[0]) && board[home + 3] === (side === 0 ? 4 : 10)
+        if ((this.castling & shortRight) && board[home + 3] === (side === 0 ? 4 : 10)
           && !board[home + 1] && !board[home + 2]
           && !this.isSquareAttacked(home + 1, enemySide) && !this.isSquareAttacked(home + 2, enemySide)) {
           moves.push(encodeMove(home, home + 2));
         }
-        if ((this.castling & rights[1]) && board[home - 4] === (side === 0 ? 4 : 10)
+        if ((this.castling & longRight) && board[home - 4] === (side === 0 ? 4 : 10)
           && !board[home - 1] && !board[home - 2] && !board[home - 3]
           && !this.isSquareAttacked(home - 1, enemySide) && !this.isSquareAttacked(home - 2, enemySide)) {
           moves.push(encodeMove(home, home - 2));
@@ -242,12 +254,22 @@ class ChessPositionX88 {
     const isEnPassant = isPawn && to === this.epSquare && !this.squares[to];
     const capturedSquare = isEnPassant ? to - direction : to;
     const captured = this.squares[capturedSquare];
-    const undo = {
-      from, to, moving, captured, capturedSquare, side, castling: this.castling,
-      epSquare: this.epSquare, halfmoveClock: this.halfmoveClock, fullmoveNumber: this.fullmoveNumber,
-      whiteKing: this.kingSquare[0], blackKing: this.kingSquare[1],
-      rookFrom: -1, rookTo: -1, rook: 0
-    };
+    const undo = this.undoStack[this.ply];
+    undo.from = from;
+    undo.to = to;
+    undo.moving = moving;
+    undo.captured = captured;
+    undo.capturedSquare = capturedSquare;
+    undo.side = side;
+    undo.castling = this.castling;
+    undo.epSquare = this.epSquare;
+    undo.halfmoveClock = this.halfmoveClock;
+    undo.fullmoveNumber = this.fullmoveNumber;
+    undo.whiteKing = this.kingSquare[0];
+    undo.blackKing = this.kingSquare[1];
+    undo.rookFrom = -1;
+    undo.rookTo = -1;
+    undo.rook = 0;
     this.squares[from] = 0;
     if (captured) this.squares[capturedSquare] = 0;
     if (isCastle) {
@@ -272,10 +294,12 @@ class ChessPositionX88 {
     this.halfmoveClock = isPawn || captured ? 0 : this.halfmoveClock + 1;
     if (side === 1) this.fullmoveNumber += 1;
     this.turn ^= 1;
+    this.ply += 1;
     return undo;
   }
 
   unmakeMove(undo) {
+    this.ply -= 1;
     this.turn = undo.side;
     this.castling = undo.castling;
     this.epSquare = undo.epSquare;
