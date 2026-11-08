@@ -2902,7 +2902,9 @@ this.killers[killerIndex + 1] = this.killers[killerIndex]; // הסבר: מעבי
         if (!rootMoves.length) return [null, position.isInCheck(position.turn) ? -ChessSearchEngine.MATE : 0, 0, 0, 0]; // אם אין מהלך חוקי, בודקים אם המלך בשח: בשח זה מט, ובהיעדר שח זה פט; בשני המקרים אין מהלך להחזיר.
         const rootKey = position.positionKey(rootMoves); // מחשב מפתח לעמדת ההתחלה של החיפוש, כדי לזהות חזרה משולשת כבר בצומת השורש.
         if (!this.pathCounts.has(rootKey)) this.pathCounts.set(rootKey, 1); // מוסיף את עמדת השורש לספירת המסלול רק אם היא עדיין לא נספרה, כדי לא לדרוס היסטוריית חזרות קיימת.
-        if (!this.bestMove || !rootMoves.some((move) => ChessSearchEngine.moveKey(move) === ChessSearchEngine.moveKey(this.bestMove))) this.bestMove = rootMoves[0]; // שומר מהלך גיבוי רק אם לא נשמר מהלך קודם או אם הוא אינו חוקי בעמדה הנוכחית.
+        const rootTTMove = this.table.get(ChessSearchEngine.transpositionKey(position))?.bestMove || null; // שולף מהלך שורש מטבלת המצבים, אם קיים.
+        const orderedRootMoves = this.orderedMoves(position, rootMoves, rootTTMove, 0); // ממיין את כל המהלכים החוקיים גם לפני תחילת עומק 1.
+        if (!this.bestMove || !rootMoves.some((move) => ChessSearchEngine.moveKey(move) === ChessSearchEngine.moveKey(this.bestMove))) this.bestMove = orderedRootMoves[0]; // שומר גיבוי חוקי וממויין למקרה שהזמן יסתיים לפני השלמת עומק ראשון.
         let previousScore = this.bestScore; // ממשיך מהציון של העומק האחרון שהושלם, כדי למקד את חלון החיפוש הבא.
         for (let depth = this.completedDepth + 1; depth <= this.maxDepth; depth += 1) { // ממשיך מהעומק הבא בלבד; עומקים שכבר חושבו בענף המקדים אינם מחושבים שוב.
             try { // פותח את הטיפול בשגיאות של עומק החיפוש הנוכחי; catch בהמשך עוצר רק במקרה של סיום הזמן.
@@ -3011,7 +3013,7 @@ let nullScore; // הסבר: מכריז על הציון שיחזור מחיפוש
             } finally { // הסבר: מסיים את try ופותח finally; הפקודות כאן יתבצעו תמיד, גם אם החיפוש נכשל או הופסק.
                 position.unmakeNullMove(nullUndo); // משחזר תור, EP, מונים ו-hash גם אם החיפוש נעצר בזמן.
             } // מסיים את finally של מהלך הדמה; התור, יעד דרך־הילוכו והמפתח מוחזרים לפני המשך החיפוש.
-            if (nullScore >= beta) return nullScore; // אם גם אחרי ויתור זמני על תור הציון עובר את בטא, גוזם את הענף.
+            if (nullScore >= beta) return beta; // חיתוך Null Move מחזיר את גבול fail-high, ולא ציון מט גולמי שאינו אמין.
         } // מסיים את בדיקת Null Move; רק אם היא אפשרית נבדק האם אפשר לגזום את הענף.
 
         const moves = this.orderedMoves(position, legalMoves, ttMove, ply); // יוצר סדר בדיקה יעיל לרשימת המהלכים החוקיים, תוך העדפת מהלך שכבר הצליח בעמדה דומה.
@@ -3855,6 +3857,8 @@ class ChessGame { // מגדיר את המחלקה ChessGame ואת תחום הא
         this.aiWorkerUrl = null; // ישמור כתובת זמנית לקוד העובד המקומי.
         this.aiRequestId = 0; // מזהה בקשה מונע מתשובת חיפוש ישנה להזיז כלי במשחק חדש.
         this.aiThinking = false; // מציין אם המחשב מחשב כרגע מהלך.
+        this.pendingComputerResult = null; // שומר מהלך שכבר חושב אם המשתמש צופה בהיסטוריה.
+        this.aiActiveTimeLimitMs = this.aiTimeMs; // שומר את תקציב החיפוש שהותאם לשעון בתור הנוכחי.
         this.view = new ChessView(this, documentRoot); // מחבר תצוגה למשחק הנוכחי בעזרת this.
     } // מסיים את בניית המשחק.
 
@@ -3991,11 +3995,12 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         if (this.aiWorker) this.aiWorker.terminate(); // עוצר את עובד הרקע אם הוא פעיל.
         this.aiWorker = null; // מנקה את ההפניה לעובד.
         this.aiThinking = false; // מחזיר את המשחק למצב שבו האדם יכול לפעול.
+        this.pendingComputerResult = null; // מבטל תוצאה ממתינה כשמבטלים או מאפסים את חיפוש המחשב.
     } // מסיים ביטול חיפוש.
 
     computerProgress(requestId, depth, nodes) { // מציג את התקדמות החיפוש בשני מספרים נפרדים.
         if (requestId !== this.aiRequestId || !this.isComputerTurn()) return; // מתעלם מעדכון ישן או מעדכון שאינו בתור המחשב.
-        this.state.hint = `המחשב חושב — עומק ${depth}, נבדקו ${nodes.toLocaleString("he-IL")} מצבים; תקציב עד ${(this.aiTimeMs / 1000).toFixed(2)} שניות.`; // מציג התקדמות ואת תקציב הזמן לרמת הקושי.
+        this.state.hint = `המחשב חושב — עומק ${depth}, נבדקו ${nodes.toLocaleString("he-IL")} מצבים; תקציב עד ${(this.aiActiveTimeLimitMs / 1000).toFixed(2)} שניות.`; // מציג את תקציב החיפוש שחושב לפי יתרת השעון ולא רק לפי הגדרת הרמה.
         this.view.renderStatus(); // מעדכן רק את כרטיס המצב.
     } // מסיים עדכון התקדמות.
 
@@ -4003,11 +4008,13 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         if (requestId !== this.aiRequestId || !this.isComputerTurn() || this.state.gameOver) return; // מונע תשובה ישנה או מהלך אחרי סיום.
         this.aiThinking = false; // מסיים את מצב החשיבה.
         // משאירים את עובד החיפוש פעיל כדי שיוכל לנתח מראש את תגובות האדם בזמן תורו.
-        if (this.history.isReviewing()) { // לא מבצעים מהלך כל עוד הלוח מציג עמדה היסטורית ולא את המצב הנוכחי.
-            this.state.hint = "המחשב סיים לחשוב בזמן צפייה בהיסטוריה. חזרו למצב הנוכחי כדי להמשיך."; // מסביר שהחיפוש הסתיים אך המהלך לא ישוחק על לוח שמציג עבר.
+        if (this.history.isReviewing()) { // אם המשתמש צופה במהלך קודם, שומרים את התוצאה במקום לזרוק חיפוש שכבר הסתיים.
+            this.pendingComputerResult = { requestId, move, depth, nodes, elapsedMs, ponderUsed, preparedDepth, positionKey: ChessSearchEngine.transpositionKey(this.state) }; // מקשרים את המהלך לעמדה המדויקת שבה הוא חושב.
+            this.state.hint = "המחשב סיים לחשוב. המהלך נשמר ויבוצע כשתחזרו למצב הנוכחי."; // מבהיר שהחיפוש הסתיים והתוצאה לא אבדה.
             this.view.renderStatus(); // מעדכן את ההודעה בלי להחליף את העמדה ההיסטורית שמוצגת.
-            return; // ממתין לחזרה למצב הנוכחי, שם יופעל חיפוש חדש אם צריך.
-        } // מסיים טיפול בתוצאה שהגיעה בזמן צפייה בהיסטוריה.
+            return; // מחכה לחזרה לעמדה הנוכחית, בלי להפעיל חיפוש נוסף.
+        } // מסיים שמירת תוצאה שהגיעה בזמן צפייה בהיסטוריה.
+        this.pendingComputerResult = null; // תוצאה ישנה אינה תקפה ברגע שממשיכים את המשחק בזמן אמת.
         if (!move) { // מטפל במקרה שבו לא הוחזר מהלך.
             this.state.hint = "המחשב לא מצא מהלך חוקי; בדקו את מצב המשחק."; // מציג הודעה במקום לבצע מהלך לא קיים.
             this.view.render(); // מעדכן את הממשק.
@@ -4031,6 +4038,16 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         } // מסיים הצגת נתוני החיפוש.
     } // מסיים קבלת מהלך מחשב.
 
+    resumePendingComputerResult() { // משחזר תוצאת מחשב שנשמרה בזמן צפייה בהיסטוריה.
+        const pending = this.pendingComputerResult; // קורא את התוצאה שנשמרה מתור המחשב האחרון.
+        if (!pending) return false; // אין תוצאה להחזיר.
+        this.pendingComputerResult = null; // מסיר אותה לפני הפעלה כדי למנוע ביצוע כפול.
+        if (pending.requestId !== this.aiRequestId || !this.isComputerTurn() || this.state.gameOver) return false; // מוודא שהבקשה עדיין שייכת לתור פעיל.
+        if (pending.positionKey !== ChessSearchEngine.transpositionKey(this.state)) return false; // מוודא שהלוח לא השתנה מאז חישוב המהלך.
+        this.finishComputerSearch(pending.requestId, pending.move, pending.depth, pending.nodes, pending.elapsedMs, pending.ponderUsed, pending.preparedDepth); // מעביר את התוצאה למנגנון האימות והביצוע הרגיל.
+        return true; // מציין שנמצאה תוצאה תקפה והוחזרה למסלול הרגיל.
+    } // מסיים שחזור תוצאת מחשב ממתינה.
+
     runComputerFallback(requestId, position, positionCounts, maxDepth, timeLimitMs = this.aiTimeMs) { // מפעיל חיפוש חלופי עם אותו תקציב זמן שנבחר לרמת הקושי, כשהדפדפן אינו מאפשר עובד רקע.
         if (!this.view.window) { this.aiThinking = false; return; } // מפסיק אם אין חלון דפדפן.
         this.view.window.setTimeout(() => { // דוחה את החיפוש כדי שהדפדפן יצייר תחילה את הודעת החשיבה.
@@ -4053,6 +4070,16 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         }, 40); // מאפשר לדפדפן לצייר לפני תחילת החיפוש המקומי.
     } // מסיים חיפוש חלופי.
 
+    computerSearchBudgetMs() { // מתאים את זמן החיפוש ליתרת השעון ולתוספת הזמן, תוך שמירת מרווח לביצוע המהלך.
+        if (!this.clock.started || this.clock.initialMs <= 0) return this.aiTimeMs; // במשחק ללא שעון משתמשים בתקציב שהוגדר ברמת הקושי.
+        const remainingMs = Math.max(0, this.clock.remaining[this.state.turn] || 0); // קורא את יתרת השעון של המחשב בעמדה הנוכחית.
+        const safetyMs = Math.min(1000, Math.max(100, Math.floor(remainingMs * 0.03))); // שומר לפחות 100ms ועד שנייה אחת לביצוע מהלך ולסטיות תזמון.
+        const usableMs = Math.max(1, remainingMs - safetyMs); // אינו מאפשר לחיפוש לצרוך את כל יתרת השעון.
+        const incrementMs = Math.max(0, this.clock.incrementMs || 0); // קורא את תוספת הזמן שתתקבל אחרי השלמת המהלך.
+        const allocatedMs = Math.floor((usableMs + incrementMs * 0.8) / 30); // מחלק את הזמן הזמין בין כ-30 מהלכים עתידיים, ומשקלל חלק מתוספת הזמן.
+        return Math.max(1, Math.min(this.aiTimeMs, usableMs, Math.max(1, allocatedMs))); // תקציב החיפוש אינו עובר את רמת הקושי או את הזמן הבטוח שנותר.
+    } // מסיים חישוב תקציב חיפוש המותאם לשעון.
+
     scheduleComputerMove() { // מפעיל חיפוש למהלך המחשב בעובד רקע אם הוא זמין.
         if (!this.isComputerTurn() || this.state.gameOver || !this.clock.started || this.history.isReviewing() || this.aiThinking) return; // מונע חיפוש בזמן לא מתאים.
         if (!this.settleClock()) return; // מסיים אם שעון המחשב כבר אזל.
@@ -4062,7 +4089,8 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         this.state.hint = "המחשב מחשב את המהלך שלו…"; // מציג הודעת חשיבה.
         this.view.render(); // מציג את ההודעה לפני תחילת החיפוש.
         const maxDepth = ChessSearchEngine.MAX_DEPTH; // קורא את עומק החיפוש המרבי לפי הרמה.
-        const timeLimitMs = this.aiTimeMs; // קובע גם תקציב זמן לכל מהלך.
+        const timeLimitMs = this.computerSearchBudgetMs(); // מגביל את החיפוש לפי יתרת השעון, ולא משתמש באותו זמן קבוע בכל תור.
+        this.aiActiveTimeLimitMs = timeLimitMs; // שומר את התקציב בפועל להצגה בהודעות ההתקדמות.
         const position = this.state.clone(); // יוצר עותק מלא של העמדה הנוכחית.
         const positionCounts = new Map(this.state.positionCounts); // מעתיק את מונה החזרות של המשחק.
         const url = this.ensureAIWorkerUrl(); // מנסה ליצור כתובת לעובד הרקע.
@@ -4154,9 +4182,10 @@ self.onmessage = (event) => { // מקבל בקשת חיפוש רגילה או ב
         this.state.clearSelection(); // מנקה את בחירת הכלי ואת היעדים שסומנו.
         if (!this.state.gameOver) this.state.hint = "בחרו כלי ולאחר מכן משבצת מסומנת."; // מכין הוראת משחק רגילה לחזרה למצב הנוכחי בלי למחוק הודעת סיום.
         this.view.render(); // מעדכן את הלוח, השבויים, כפתורי המעבר ותיאור העמדה המוצגת.
-        if (!this.history.isReviewing() && this.isComputerTurn() && !this.aiThinking && this.view.window) { // אם חזרנו למצב הנוכחי ותור המחשב עדיין ממתין, מחדשים את החיפוש.
-            this.view.window.setTimeout(() => this.scheduleComputerMove(), 80); // נותן לדפדפן לצייר את העמדה הנוכחית לפני שהמחשב מתחיל לחשב.
-        } // מסיים את חידוש חיפוש המחשב לאחר חזרה מההיסטוריה.
+        if (!this.history.isReviewing() && this.isComputerTurn() && !this.state.gameOver && this.view.window) { // אם חזרנו לעמדה הנוכחית ותור המחשב פעיל, בודקים תחילה אם כבר נשמר מהלך.
+            const resumed = this.resumePendingComputerResult(); // מחזיר מיד תוצאה מוכנה במקום להתחיל חיפוש נוסף.
+            if (!resumed && !this.aiThinking) this.view.window.setTimeout(() => this.scheduleComputerMove(), 80); // אם אין תוצאה תקפה וחיפוש אינו פעיל, מתחיל חיפוש חדש.
+        } // מסיים חזרה מהיסטוריה בלי לאבד תוצאת חיפוש מוכנה.
     } // מסיים את showHistoryPosition.
 
     finishOnTime(loser) { // מסיים את המשחק כאשר שעון הצד הנתון הגיע לאפס.
