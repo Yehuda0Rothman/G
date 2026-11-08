@@ -1,0 +1,30 @@
+name: Publish V25 reliability fixes experiment download
+
+on:
+  push:
+    branches:
+      - chess-v25-reliability-fixes-2026-11-08
+    paths:
+      - "dist/AI-STANDALONE-CHESS-V25-RELIABILITY-FIXES-EXPERIMENT.html"
+      - ".github/workflows/publish-v25-reliability-fixes-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out reliability-fixes build
+        uses: actions/checkout@v4
+
+      - name: Publish direct HTML asset on GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v25-reliability-fixes-2026-11-08
+        run: |
+          gh release create "$TAG" "dist/AI-STANDALONE-CHESS-V25-RELIABILITY-FIXES-EXPERIMENT.html" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "V25 reliability fixes experiment" \
+            --notes "Experimental build based on the latest Capture History version. Includes clock-aware search budgeting, preservation of completed computer moves while reviewing history, an ordered emergency root move, and safer Null Move fail-high handling. Automated validation was added separately; do not treat this experiment as approved for main until tests pass."
