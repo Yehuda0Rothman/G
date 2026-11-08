@@ -61,7 +61,9 @@ function testMakeUnmakeAndFen() {
     const originalFen = board.toFEN();
     for (const move of board.generateLegalMoves()) {
       const undo = board.makeMove(move);
+      assert.equal(board.hash, board.computeHash(), "Incremental hash must match a full recomputation");
       board.unmakeMove(undo);
+      assert.equal(board.hash, board.computeHash(), "Undo must restore the exact hash");
       assert.equal(board.toFEN(), originalFen, "Make/unmake must restore the exact FEN");
     }
     assert.equal(new ChessPositionX88(originalFen).toFEN(), originalFen,
@@ -72,4 +74,5 @@ function testMakeUnmakeAndFen() {
 testPerft();
 testSpecialMoves();
 testMakeUnmakeAndFen();
+testNullMove();
 process.stdout.write("PASS: V27 X88 perft, special moves, and make/unmake tests.\\n");
