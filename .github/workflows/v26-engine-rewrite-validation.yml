@@ -1,0 +1,57 @@
+name: V26 engine rewrite validation
+
+on:
+  push:
+    branches:
+      - chess-v26-engine-rewrite-2026-11-08
+    paths:
+      - "dist/AI-STANDALONE-CHESS-V25-WITH-PONDER.html"
+      - "tests/v26-engine-rewrite-smoke.cjs"
+      - "tests/v26-engine-rewrite-vs-v25-12-games.cjs"
+      - ".github/workflows/v26-engine-rewrite-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-engine:
+    name: Smoke tests and 12-game comparison
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out V26 candidate
+        uses: actions/checkout@v4
+
+      - name: Check out exact V25 parent baseline
+        uses: actions/checkout@v4
+        with:
+          ref: chess-v25-reliability-fixes-2026-11-08
+          path: baseline
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Syntax-check test programs
+        run: |
+          node --check tests/v26-engine-rewrite-smoke.cjs
+          node --check tests/v26-engine-rewrite-vs-v25-12-games.cjs
+
+      - name: Run correctness and memory-structure smoke tests
+        run: node tests/v26-engine-rewrite-smoke.cjs
+
+      - name: Run 12-game head-to-head against the parent build
+        env:
+          OPPONENT_VERSION: 25
+          OPPONENT_FILE: baseline/dist/AI-STANDALONE-CHESS-V25-WITH-PONDER.html
+        run: node tests/v26-engine-rewrite-vs-v25-12-games.cjs
+
+      - name: Upload detailed comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v26-typed-array-tt-vs-v25-parent-12-games
+          path: tests/chess-v26-vs-v25-latest-base-12-games-results.json
+          if-no-files-found: ignore
+          retention-days: 30
