@@ -1,0 +1,30 @@
+name: Publish V25 Capture History experiment download
+
+on:
+  push:
+    branches:
+      - chess-v25-capture-history-experiment-2026-11-08
+    paths:
+      - "dist/AI-STANDALONE-CHESS-V25-CAPTURE-HISTORY-EXPERIMENT.html"
+      - ".github/workflows/publish-v25-capture-history-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out experiment build
+        uses: actions/checkout@v4
+
+      - name: Publish direct HTML asset on GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v25-capture-history-experiment-2026-11-08
+        run: |
+          gh release create "$TAG" "dist/AI-STANDALONE-CHESS-V25-CAPTURE-HISTORY-EXPERIMENT.html" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "V25 Capture History experiment" \
+            --notes "Experimental V25 build with Capture History move ordering, based on the Quiet Checks branch. This is a test build, not a promoted replacement for the original V25."
