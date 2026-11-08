@@ -186,14 +186,20 @@ class ChessSearchEngineX88 {
     }
 
     for (const move of moves) {
+      const victim = this.capturedPiece(position, move);
+      const gain = victim ? MATERIAL[((victim - 1) % 6) + 1] : 0;
+      const isPromotion = movePromotion(move) !== 0;
       const undo = position.makeMove(move);
-      const childKey = position.repetitionKey();
-      let score;
+      let childKey = 0, pathAdded = false, score;
       try {
+        const givesCheck = position.isInCheck();
+        if (!inCheck && !isPromotion && !givesCheck && best + gain + 160 < alpha) continue;
+        childKey = position.repetitionKey();
         this.pushPath(childKey);
+        pathAdded = true;
         score = -this.quiescence(position, -beta, -alpha, ply + 1, qDepth + 1);
       } finally {
-        this.popPath(childKey);
+        if (pathAdded) this.popPath(childKey);
         position.unmakeMove(undo);
       }
       if (score > best) best = score;
