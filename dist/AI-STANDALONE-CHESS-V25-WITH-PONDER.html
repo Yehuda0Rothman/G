@@ -2594,6 +2594,7 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
         this.killers = new Int32Array(128 * 2); // שני מהלכי Killer מספריים לכל ply, ללא מערכי משנה והקצאות מחרוזת.
         this.killers.fill(-1); // -1 מציין שאין Killer שמור.
         this.historyHeuristic = new Int16Array(2 * ChessSearchEngine.MOVE_CODE_COUNT); // היסטוריה קבועה ומהירה לפי צבע, מוצא, יעד והכתרה.
+        this.captureHistory = new Int16Array(2 * 6 * 64 * 6); // היסטוריית הכאות לפי צבע, סוג כלי מכה, יעד וסוג כלי שנלכד.
         this.nodes = 0; // מתחיל את מונה המצבים מאפס לפני החיפוש.
         this.startedAt = 0; // שומר את זמן תחילת החיפוש כדי למדוד את משך החישוב.
         this.completedDepth = 0; // מתחיל ללא עומק שהושלם; בהמשך נשמר כאן רק עומק שהסתיים במלואו.
@@ -2610,6 +2611,7 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
     } // מסיים את moveKey לאחר יצירת מזהה המהלך הטקסטואלי.
 
     static MOVE_CODE_COUNT = 64 * 64 * 5; // חמש אפשרויות קידום לכל זוג משבצות, כולל ללא הכתרה.
+    static CAPTURE_HISTORY_PIECE_INDEX = Object.freeze({ p: 0, n: 1, b: 2, r: 3, q: 4, k: 5 }); // אינדקס צפוף לסוגי הכלים בטבלת היסטוריית ההכאות.
 
     static moveCode(move) { // הסבר: ממיר מהלך למספר יחיד לפי משבצת מוצא, משבצת יעד וסוג הכתרה, כדי לחסוך יצירה והשוואה של מחרוזות.
         const from = move.from.row * BOARD_SIZE + move.from.col; // הסבר: שומר במשתנה from את אינדקס משבצת המוצא של המהלך, שממנו הכלי מתחיל לנוע; כך ניגשים לשדות המהלך בלי לכתוב את הנתיב שוב.
@@ -2814,6 +2816,25 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
         return Boolean(position.board[move.to.row][move.to.col] || move.enPassant); // מחזיר true אם משבצת היעד מכילה כלי יריב או שהמהלך הוא הכאה דרך הילוכו.
     } // מסיים את isCapture לאחר שהוחלט אם המהלך לוכד כלי.
 
+    captureHistoryIndex(position, move, color) { // מחשב תא היסטוריה להכאה לפי הצבע, הכלי המכה, משבצת היעד והכלי שנלכד.
+        const attacker = position.board[move.from.row][move.from.col]; // שומר את הכלי שמבצע את ההכאה לפני ביצוע המהלך.
+        const victim = move.enPassant ? "p" : position.board[move.to.row][move.to.col]; // בהכאה דרך הילוכו הכלי שנלכד הוא חייל אף שמשבצת היעד ריקה.
+        if (!attacker || !victim) return -1; // מהלך שאינו הכאה אינו מקבל תא בטבלת היסטוריית ההכאות.
+        const attackerIndex = ChessSearchEngine.CAPTURE_HISTORY_PIECE_INDEX[ChessPiece.type(attacker)]; // ממיר את סוג הכלי המכה לאינדקס צפוף.
+        const victimIndex = ChessSearchEngine.CAPTURE_HISTORY_PIECE_INDEX[ChessPiece.type(victim)]; // ממיר את סוג הכלי שנלכד לאינדקס צפוף.
+        if (attackerIndex === undefined || victimIndex === undefined) return -1; // מגן מפני קודי כלי לא מוכרים.
+        const sideIndex = color === COLORS.WHITE ? 0 : 1; // שומר היסטוריה נפרדת ללבן ולשחור.
+        const targetSquare = move.to.row * BOARD_SIZE + move.to.col; // מחשב את אינדקס משבצת היעד בטווח 0–63.
+        return (((sideIndex * 6 + attackerIndex) * 64 + targetSquare) * 6 + victimIndex); // מחזיר אינדקס חד-ממדי לטבלה הקבועה.
+    } // מסיים חישוב אינדקס היסטוריית ההכאות.
+
+    updateCaptureHistory(index, depth, improvedAlpha) { // מחזק הכאה ששיפרה את אלפא ומחליש הכאה שלא שיפרה אותה.
+        if (index < 0) return; // מתעלם ממקרים שאינם הכאה או מקוד כלי לא מוכר.
+        const bonus = Math.max(1, depth * depth * (improvedAlpha ? 12 : 4)); // משתמש בעומק בריבוע, עם חיזוק גדול יותר להכאה ששיפרה את התוצאה.
+        const previous = this.captureHistory[index]; // קורא את הציון שנצבר עבור אותה תבנית הכאה.
+        this.captureHistory[index] = improvedAlpha ? Math.min(12000, previous + bonus) : Math.max(-12000, previous - bonus); // מגביל את הערך כדי למנוע גלישה ולשמור על השפעה מאוזנת.
+    } // מסיים עדכון היסטוריית ההכאות.
+
     // הציון כאן קובע רק באיזה סדר בודקים מהלכים; הוא אינו קובע מי ינצח ואינו מחליף את evaluate.
     moveOrderScore(position, move, ttMove, ply) { // הסבר: מחשב ציון סדר למהלך: מהלך מהמטמון קודם, אחריו הכאות והכתרות, ואז מהלכי Killer והיסטוריה.
         const code = ChessSearchEngine.moveCode(move); // ממיר את המהלך למספר קומפקטי, כדי להשתמש בו כמפתח במערכי Killer והיסטוריה בלי ליצור מחרוזת.
@@ -2821,7 +2842,11 @@ class ChessSearchEngine { // מגדיר את מחלקת מנוע החיפוש ש
         const attacker = position.board[move.from.row][move.from.col]; // שולף את הכלי שמבצע את המהלך; ערכו נחוץ כדי להעריך אם הכאה מסוימת משתלמת.
         const victim = move.enPassant ? "p" : position.board[move.to.row][move.to.col]; // מזהה את הכלי שנלכד: בהכאה דרך הילוכו הוא תמיד חייל, ובשאר ההכאות הוא הכלי שבמשבצת היעד.
         let score = 0; // מתחיל את ציון סדר המהלך מאפס; בהמשך מתווספים בונוסים לפי הכאה, הכתרה, הצרחה והיסטוריית החיפוש.
-        if (victim) score += 12000 + ChessSearchEngine.VALUES[ChessPiece.type(victim)] * 10 - ChessSearchEngine.VALUES[ChessPiece.type(attacker)]; // אם יש כלי שנלכד, מעניק בונוס גדול ומעדיף ללכוד כלי יקר בעזרת כלי זול; זהו סדר הכאות מסוג MVV-LVA.
+        if (victim) { // הכאות מקבלות תחילה ניקוד MVV-LVA ולאחר מכן התאמה לפי הצלחות קודמות של אותה תבנית הכאה.
+            score += 12000 + ChessSearchEngine.VALUES[ChessPiece.type(victim)] * 10 - ChessSearchEngine.VALUES[ChessPiece.type(attacker)]; // מעדיף לכידת כלי יקר בעזרת כלי זול.
+            const historyIndex = this.captureHistoryIndex(position, move, position.turn); // מאתר את ציון ההיסטוריה של הכלי המכה, היעד והכלי שנלכד.
+            if (historyIndex >= 0) score += this.captureHistory[historyIndex]; // משלב היסטוריית הכאות במיון בלי לשנות את הערכת העמדה עצמה.
+        }
         if (move.promotion) score += 11000 + ChessSearchEngine.VALUES[move.promotion] - 100; // הכתרה מקבלת עדיפות גבוהה, ובמיוחד הכתרה לכלי בעל ערך רב כמו מלכה.
         if (move.castle) score += 90; // מעניק בונוס קטן להצרחה, מפני שהיא בדרך כלל משפרת את בטיחות המלך ומפעילה צריח.
         if (!victim && !move.promotion) { // רק מהלך שקט נכנס לבדיקה של Killer והיסטוריה; הכאות והכתרות כבר קיבלו ניקוד משלהן.
@@ -2997,6 +3022,7 @@ let nullScore; // הסבר: מכריז על הציון שיחזור מחיפוש
             const movingSide = position.turn; // שומר את צבע הצד שבחר במהלך לפני makeMove שמחליף את התור.
             const capture = this.isCapture(position, move); // בודק אם המהלך לוכד כלי, כולל הכאה דרך הילוכו; המידע משמש להחלטה אם אפשר להפחית עומק.
             const quiet = !capture && !move.promotion; // מסמן מהלך שקט: לא נלכד בו כלי והוא אינו הכתרה; מהלכים כאלה עשויים להתאים להפחתת עומק.
+            const captureHistoryIndex = capture ? this.captureHistoryIndex(position, move, movingSide) : -1; // שומר את תא ההיסטוריה לפני שהמהלך מסיר את הכלי שנלכד מהלוח.
             const canReduce = index > 0 && depth >= 3 && index >= 4 && quiet && !inCheck; // מזהה מועמד להפחתת עומק לפי מיקום המהלך, עומק החיפוש, אופיו השקט ומצב המלך הנוכחי.
             const undo = position.makeMove(move); // מבצע את המהלך זמנית ושומר את כל נתוני העמדה כדי שניתן יהיה לשחזר אותם במדויק.
             let childKey = null; // מתחיל ללא מפתח לילד; בהמשך יישמר כאן מפתח העמדה החדשה לצורך זיהוי חזרות.
@@ -3017,6 +3043,7 @@ let score; // הסבר: מכריז על ציון המהלך הנוכחי; בהמ
                 } // מסיים טיפול בכל המהלכים שאינם הראשונים לאחר בדיקת PVS.
                 if (score > bestScore) { bestScore = score; bestMove = move; } // אם המהלך הנוכחי טוב מכל מה שנבדק עד כה, שומרים גם את הציון וגם את המהלך שהשיג אותו.
                 if (quiet && score <= alpha) this.penalizeQuietFail(movingSide, move, depth); // מעניש תחת מפתח הצד שבאמת ביצע את המהלך.
+                if (capture) this.updateCaptureHistory(captureHistoryIndex, depth, score > alpha); // מעדכן היסטוריית הכאות לפני עדכון אלפא, כדי למדוד אם המהלך שיפר אותה.
                 if (score > alpha) alpha = score; // מעלה את אלפא כשנמצא מהלך שמשפר את התוצאה המובטחת לצד שמבצע את החיפוש.
             } finally { // הסבר: מסיים את try ופותח finally; הפקודות כאן יתבצעו תמיד, גם אם החיפוש נכשל או הופסק.
                 if (childKey !== null) this.popPath(childKey); // מסיר את עמדת הילד מספירת המסלול, כדי שענף חיפוש אחר לא ייחשב בטעות כחזרה מאותו ענף.
