@@ -27,6 +27,8 @@ class ChessSearchEngineX88 {
     this.killers = new Int32Array(MAX_PLY * 2);
     this.killers.fill(-1);
     this.history = new Int16Array(2 * 128 * 128);
+    // Continuation History פשוט: מדרג יעד לפי המשבצת שאליה הגיע המהלך הקודם.
+    this.continuationHistory = new Int16Array(2 * 64 * 64);
     this.nodes = 0;
     this.completedDepth = 0;
     this.bestMove = -1;
@@ -86,7 +88,7 @@ class ChessSearchEngineX88 {
     return 0;
   }
 
-  moveScore(position, move, ttMove, ply) {
+  moveScore(position, move, ttMove, ply, previousTo = -1) {
     if (move === ttMove) return 1000000;
     const from = moveFrom(move), to = moveTo(move);
     const moving = position.squares[from];
@@ -101,20 +103,34 @@ class ChessSearchEngineX88 {
     const killerBase = ply * 2;
     if (this.killers[killerBase] === move) return 40000;
     if (this.killers[killerBase + 1] === move) return 30000;
-    return this.history[(position.turn * 128 + from) * 128 + to];
+
+    let score = this.history[(position.turn * 128 + from) * 128 + to];
+    if (previousTo >= 0) {
+      const previous64 = (previousTo >> 4) * 8 + (previousTo & 7);
+      const target64 = (to >> 4) * 8 + (to & 7);
+      score += this.continuationHistory[(position.turn * 64 + previous64) * 64 + target64];
+    }
+    return score;
   }
 
-  orderMoves(position, moves, ttMove, ply) {
-    moves.sort((a, b) => this.moveScore(position, b, ttMove, ply)
-      - this.moveScore(position, a, ttMove, ply));
+  orderMoves(position, moves, ttMove, ply, previousTo = -1) {
+    moves.sort((a, b) => this.moveScore(position, b, ttMove, ply, previousTo)
+      - this.moveScore(position, a, ttMove, ply, previousTo));
     return moves;
   }
 
-  updateQuietHistory(side, move, depth, ply) {
+  updateQuietHistory(side, move, depth, ply, previousTo = -1) {
     const from = moveFrom(move), to = moveTo(move);
     const index = (side * 128 + from) * 128 + to;
     this.history[index] = Math.max(-16000, Math.min(16000,
       this.history[index] + depth * depth * 12));
+    if (previousTo >= 0) {
+      const previous64 = (previousTo >> 4) * 8 + (previousTo & 7);
+      const target64 = (to >> 4) * 8 + (to & 7);
+      const continuationIndex = (side * 64 + previous64) * 64 + target64;
+      this.continuationHistory[continuationIndex] = Math.max(-12000, Math.min(12000,
+        this.continuationHistory[continuationIndex] + depth * depth * 8));
+    }
     const base = ply * 2;
     if (this.killers[base] !== move) {
       this.killers[base + 1] = this.killers[base];
@@ -176,7 +192,7 @@ class ChessSearchEngineX88 {
     else this.pathCounts.set(key, count);
   }
 
-  quiescence(position, alpha, beta, ply, qDepth = 0) {
+  quiescence(position, alpha, beta, ply, qDepth = 0, previousTo = -1) {
     this.nodes += 1;
     this.checkTime();
     const inCheck = position.isInCheck();
@@ -195,7 +211,7 @@ class ChessSearchEngineX88 {
     }
 
     const moves = this.orderMoves(position,
-      position.generateLegalMoves(!inCheck), -1, ply);
+      position.generateLegalMoves(!inCheck), -1, ply, previousTo);
     if (!moves.length) {
       if (inCheck) return -MATE + ply;
       return position.generateLegalMoves().length ? best : 0;
@@ -213,7 +229,8 @@ class ChessSearchEngineX88 {
         childKey = position.repetitionKey();
         this.pushPath(childKey);
         pathAdded = true;
-        score = -this.quiescence(position, -beta, -alpha, ply + 1, qDepth + 1);
+        const nextTo = moveTo(move);
+        score = -this.quiescence(position, -beta, -alpha, ply + 1, qDepth + 1, nextTo);
       } finally {
         if (pathAdded) this.popPath(childKey);
         position.unmakeMove(undo);
@@ -225,7 +242,7 @@ class ChessSearchEngineX88 {
     return best;
   }
 
-  negamax(position, depth, alpha, beta, ply, allowNull = true) {
+  negamax(position, depth, alpha, beta, ply, allowNull = true, previousTo = -1) {
     this.nodes += 1;
     this.checkTime();
     if (ply >= MAX_PLY - 1) return this.evaluate(position);
@@ -236,14 +253,14 @@ class ChessSearchEngineX88 {
     const tt = this.probeTT(key, depth, alpha, beta, ply);
     const ttMove = tt ? tt.move : -1;
     if (tt && tt.score !== null) return tt.score;
-    if (depth <= 0) return this.quiescence(position, alpha, beta, ply);
+    if (depth <= 0) return this.quiescence(position, alpha, beta, ply, 0, previousTo);
 
     if (allowNull && depth >= 3 && !inCheck && this.hasNullMoveMaterial(position)) {
       const undo = position.makeNullMove();
       let score;
       try {
         score = -this.negamax(position, depth - 1 - (2 + Math.floor(depth / 5)),
-          -beta, -beta + 1, ply + 1, false);
+          -beta, -beta + 1, ply + 1, false, -1);
       } finally {
         position.unmakeNullMove(undo);
       }
@@ -254,7 +271,7 @@ class ChessSearchEngineX88 {
     if (!moves.length) return inCheck ? -MATE + ply : 0;
     if ((this.pathCounts.get(position.repetitionKey()) || 0) >= 3) return 0;
 
-    this.orderMoves(position, moves, ttMove, ply);
+    this.orderMoves(position, moves, ttMove, ply, previousTo);
     let bestScore = -INF, bestMove = moves[0];
     for (let index = 0; index < moves.length; index += 1) {
       const move = moves[index];
@@ -263,20 +280,21 @@ class ChessSearchEngineX88 {
       const quiet = !this.capturedPiece(position, move) && !movePromotion(move);
       const undo = position.makeMove(move);
       const childKey = position.repetitionKey();
+      const nextTo = moveTo(move);
       let score;
       try {
         this.pushPath(childKey);
         const reduction = !inCheck && quiet && depth >= 3 && index >= 4
           ? (depth >= 5 && index >= 10 ? 2 : 1) : 0;
         if (index === 0) {
-          score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1);
+          score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1, true, nextTo);
         } else {
-          score = -this.negamax(position, depth - 1 - reduction, -alpha - 1, -alpha, ply + 1);
+          score = -this.negamax(position, depth - 1 - reduction, -alpha - 1, -alpha, ply + 1, true, nextTo);
           if (score > alpha && reduction) {
-            score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, ply + 1);
+            score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, ply + 1, true, nextTo);
           }
           if (score > alpha && score < beta) {
-            score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1);
+            score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1, true, nextTo);
           }
         }
       } finally {
@@ -290,7 +308,7 @@ class ChessSearchEngineX88 {
       }
       if (score > alpha) alpha = score;
       if (alpha >= beta) {
-        if (quiet) this.updateQuietHistory(side, move, depth, ply);
+        if (quiet) this.updateQuietHistory(side, move, depth, ply, previousTo);
         break;
       }
     }
@@ -309,11 +327,12 @@ class ChessSearchEngineX88 {
       let score;
       try {
         this.pushPath(childKey);
-        if (index === 0) score = -this.negamax(position, depth - 1, -beta, -alpha, 1);
+        const nextTo = moveTo(move);
+        if (index === 0) score = -this.negamax(position, depth - 1, -beta, -alpha, 1, true, nextTo);
         else {
-          score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, 1);
+          score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, 1, true, nextTo);
           if (score > alpha && score < beta) {
-            score = -this.negamax(position, depth - 1, -beta, -alpha, 1);
+            score = -this.negamax(position, depth - 1, -beta, -alpha, 1, true, nextTo);
           }
         }
       } finally {
