@@ -106,9 +106,9 @@ class ChessSearchEngineX88 {
 
     let score = this.history[(position.turn * 128 + from) * 128 + to];
     if (previousTo >= 0) {
-      const previous64 = (previousTo >> 4) * 8 + (previousTo & 7);
-      const target64 = (to >> 4) * 8 + (to & 7);
-      score += this.continuationHistory[(position.turn * 64 + previous64) * 64 + target64];
+      const previous64 = (previousTo >> 4) * 8 + (previousTo & 7); // ממיר את יעד המהלך הקודם מאינדקס 0x88 לאינדקס 0–63.
+      const target64 = (to >> 4) * 8 + (to & 7); // ממיר את יעד המהלך הנוכחי לאותו ייצוג קומפקטי.
+      score += this.continuationHistory[(position.turn * 64 + previous64) * 64 + target64]; // מוסיף את הציון שנלמד עבור רצף היעדים הזה והצד שבתור.
     }
     return score;
   }
@@ -125,11 +125,11 @@ class ChessSearchEngineX88 {
     this.history[index] = Math.max(-16000, Math.min(16000,
       this.history[index] + depth * depth * 12));
     if (previousTo >= 0) {
-      const previous64 = (previousTo >> 4) * 8 + (previousTo & 7);
-      const target64 = (to >> 4) * 8 + (to & 7);
-      const continuationIndex = (side * 64 + previous64) * 64 + target64;
+      const previous64 = (previousTo >> 4) * 8 + (previousTo & 7); // ממיר את היעד הקודם כדי לבחור את שורת ההיסטוריה המתאימה.
+      const target64 = (to >> 4) * 8 + (to & 7); // ממיר את יעד המהלך השקט שגרם לחיתוך.
+      const continuationIndex = (side * 64 + previous64) * 64 + target64; // בוחר תא לפי הצד, יעד קודם ויעד נוכחי.
       this.continuationHistory[continuationIndex] = Math.max(-12000, Math.min(12000,
-        this.continuationHistory[continuationIndex] + depth * depth * 8));
+        this.continuationHistory[continuationIndex] + depth * depth * 8)); // מתגמל מהלך בעומק בריבוע ומגביל את הציון כדי למנוע גלישה.
     }
     const base = ply * 2;
     if (this.killers[base] !== move) {
