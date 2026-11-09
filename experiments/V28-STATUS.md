@@ -43,6 +43,27 @@ Repeat checks:
 
 Elapsed time did not improve consistently; V28 was roughly equal or slightly slower due to the extra table lookup/update. No playing-strength claim is justified yet. A short head-to-head match is still needed before deciding whether to keep this mechanism.
 
+## Short head-to-head against V27 baseline
+
+Four games, two openings (starting position and Italian Game), with colors exchanged in each opening. Both versions used a fresh engine for every move, 700 ms per move, no Ponder, and the same 0x88 board/rules module.
+
+| Game | Opening | White | Result |
+|---|---|---|---|
+| 1 | Starting position | V28 | V28 won by checkmate |
+| 2 | Starting position | V27 | Draw by threefold repetition |
+| 3 | Italian Game | V28 | V27 won by checkmate |
+| 4 | Italian Game | V27 | V28 won by checkmate |
+
+Score: V28 2 wins, 1 draw, 1 loss (2.5/4 points); V27 1 win, 1 draw, 2 losses (1.5/4 points).
+
+| Search metric | V27 | V28 |
+|---|---:|---:|
+| Weighted average completed depth | 5.14 | 5.11 |
+| Average nodes per move | 16,132 | 15,859 |
+| Average elapsed time per move | 684 ms | 687 ms |
+
+V28 saved about 1.7% nodes per move, but was about 0.4% slower and reached essentially the same depth. The four-game score is mildly encouraging, but the sample is far too small to establish a strength improvement.
+
 ## Decision
 
 Experimental only. Do not merge into V26 or `main` until a controlled game match shows an actual playing-strength benefit, not just fewer search nodes.
