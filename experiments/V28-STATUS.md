@@ -38,7 +38,7 @@ V28 visited about 4.1% fewer nodes in total, with the same best move and depth i
 
 Repeat checks:
 - 1-second start and Italian: about 2.7% fewer total nodes.
-- 3-second start and Italian: about 4.6% fewer total nodes.
+- 3-second start and Italian: about 5.1% fewer total nodes.
 - 5-second starting position: 70,144 vs 76,544 nodes (about 8.4% fewer), both depth 6 and b1c3.
 
 Elapsed time did not improve consistently; V28 was roughly equal or slightly slower due to the extra table lookup/update. No playing-strength claim is justified yet. A short head-to-head match is still needed before deciding whether to keep this mechanism.
