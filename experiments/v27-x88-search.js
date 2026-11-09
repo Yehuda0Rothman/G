@@ -28,6 +28,8 @@ class ChessSearchEngineX88 {
     this.killers.fill(-1);
     this.history = new Int16Array(2 * 128 * 128);
     this.nodes = 0;
+    this.lmpPruned = 0;
+    this.useLMP = true; // אפשר לכבות לצורך השוואת ביצועים מול הבסיס.
     this.completedDepth = 0;
     this.bestMove = -1;
     this.bestScore = 0;
@@ -261,11 +263,23 @@ class ChessSearchEngineX88 {
       const side = position.turn;
       const moving = position.squares[moveFrom(move)];
       const quiet = !this.capturedPiece(position, move) && !movePromotion(move);
+      // LMP: רק בעומק 1–3, ורק למהלכים שקטים שמדורגים מאוחר.
+      // סף שמרני: בעומק 1 מדלגים החל מהמהלך ה-7, בעומק 2 מה-10, ובעומק 3 מה-15.
+      const lmpThreshold = depth * depth + 5;
+      const considerLMP = this.useLMP && !inCheck && quiet && move !== ttMove
+        && depth <= 3 && index >= lmpThreshold;
       const undo = position.makeMove(move);
       const childKey = position.repetitionKey();
       let score;
+      let pathAdded = false;
       try {
+        // לא מדלגים על מהלך שקט שנותן שח: בודקים זאת רק כשהמהלך מועמד לדילוג.
+        if (considerLMP && !position.isInCheck()) {
+          this.lmpPruned += 1;
+          continue;
+        }
         this.pushPath(childKey);
+        pathAdded = true;
         const reduction = !inCheck && quiet && depth >= 3 && index >= 4
           ? (depth >= 5 && index >= 10 ? 2 : 1) : 0;
         if (index === 0) {
@@ -280,7 +294,7 @@ class ChessSearchEngineX88 {
           }
         }
       } finally {
-        this.popPath(childKey);
+        if (pathAdded) this.popPath(childKey);
         position.unmakeMove(undo);
       }
 
@@ -332,6 +346,7 @@ class ChessSearchEngineX88 {
 
   search(position) {
     this.nodes = 0;
+    this.lmpPruned = 0;
     this.completedDepth = 0;
     this.bestMove = -1;
     this.bestScore = 0;
@@ -367,6 +382,7 @@ class ChessSearchEngineX88 {
       score: this.bestScore,
       depth: this.completedDepth,
       nodes: this.nodes,
+      lmpPruned: this.lmpPruned,
       timeMs: Math.round(now() - this.startedAt)
     };
   }
