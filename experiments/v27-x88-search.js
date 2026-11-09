@@ -298,10 +298,15 @@ class ChessSearchEngineX88 {
     return bestScore;
   }
 
-  searchRoot(position, rootMoves, depth) {
-    let alpha = -INF, beta = INF, bestScore = -INF;
-    let bestMove = rootMoves[0];
+  searchRoot(position, rootMoves, depth, alpha, beta) {
+    const originalAlpha = alpha, originalBeta = beta;
     const key = position.hash;
+    const tt = this.probeTT(key, depth, alpha, beta, 0);
+    const ttMove = tt ? tt.move : -1;
+    if (tt && tt.score !== null) return { move: tt.move, score: tt.score };
+    this.orderMoves(position, rootMoves, ttMove, 0);
+
+    let bestScore = -INF, bestMove = rootMoves[0];
     for (let index = 0; index < rootMoves.length; index += 1) {
       const move = rootMoves[index];
       const undo = position.makeMove(move);
@@ -309,8 +314,9 @@ class ChessSearchEngineX88 {
       let score;
       try {
         this.pushPath(childKey);
-        if (index === 0) score = -this.negamax(position, depth - 1, -beta, -alpha, 1);
-        else {
+        if (index === 0) {
+          score = -this.negamax(position, depth - 1, -beta, -alpha, 1);
+        } else {
           score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, 1);
           if (score > alpha && score < beta) {
             score = -this.negamax(position, depth - 1, -beta, -alpha, 1);
@@ -320,13 +326,15 @@ class ChessSearchEngineX88 {
         this.popPath(childKey);
         position.unmakeMove(undo);
       }
+
       if (score > bestScore) {
         bestScore = score;
         bestMove = move;
       }
       if (score > alpha) alpha = score;
+      if (alpha >= beta) break;
     }
-    this.storeTT(key, depth, bestScore, -INF, INF, bestMove, 0);
+    this.storeTT(key, depth, bestScore, originalAlpha, originalBeta, bestMove, 0);
     return { move: bestMove, score: bestScore };
   }
 
@@ -346,13 +354,23 @@ class ChessSearchEngineX88 {
     }
     this.bestMove = rootMoves[0];
 
+    let previousScore = this.bestScore;
     try {
       for (let depth = 1; depth <= this.maxDepth; depth += 1) {
         this.checkTime(true);
-        this.orderMoves(position, rootMoves, this.ttMove[position.hash & this.ttMask], 0);
-        const result = this.searchRoot(position, rootMoves, depth);
+        let window = depth >= 3 ? 45 : INF;
+        let result;
+        while (true) {
+          const alpha = window >= INF ? -INF : Math.max(-INF, previousScore - window);
+          const beta = window >= INF ? INF : Math.min(INF, previousScore + window);
+          result = this.searchRoot(position, rootMoves, depth, alpha, beta);
+          if (window >= INF || (result.score > alpha && result.score < beta)) break;
+          window = Math.min(INF, window * 2);
+          this.checkTime(true);
+        }
         this.bestMove = result.move;
         this.bestScore = result.score;
+        previousScore = result.score;
         this.completedDepth = depth;
         if (Math.abs(result.score) >= MATE - 128) break;
       }
