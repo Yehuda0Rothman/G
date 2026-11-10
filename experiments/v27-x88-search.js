@@ -235,6 +235,7 @@ class ChessSearchEngineX88 {
     if (!inCheck && position.halfmoveClock >= 100) return 0;
     const key = position.hash;
     const originalAlpha = alpha;
+    const pvNode = beta - alpha > 1; // חלון רחב מציין צומת שבו מחפשים גם שיפור, לא רק חיתוך.
     const tt = this.probeTT(key, depth, alpha, beta, ply);
     const ttMove = tt ? tt.move : -1;
     if (tt && tt.score !== null) return tt.score;
@@ -266,7 +267,10 @@ class ChessSearchEngineX88 {
       // LMP: רק בעומק 1–3, ורק למהלכים שקטים שמדורגים מאוחר.
       // סף שמרני: בעומק 1 מדלגים החל מהמהלך ה-7, בעומק 2 מה-10, ובעומק 3 מה-15.
       const lmpThreshold = depth * depth + 5;
-      const considerLMP = this.useLMP && !inCheck && quiet && move !== ttMove
+      // מדלגים רק בצומת חיתוך, ורק אם המהלכים הקודמים לא שיפרו את alpha.
+      // לא מדלגים אם כבר זוהה מצב של מט קרוב לרעת הצד המחפש.
+      const considerLMP = this.useLMP && !inCheck && !pvNode && quiet && move !== ttMove
+        && bestScore <= originalAlpha && bestScore > -MATE + MAX_PLY
         && depth <= 3 && index >= lmpThreshold;
       const undo = position.makeMove(move);
       const childKey = position.repetitionKey();
