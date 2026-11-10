@@ -1,48 +1,87 @@
 "use strict";
 
+// ================================================================
+// מנוע החיפוש של V30 (ניסוי LMP)
+// ================================================================
+// הקובץ מקבל מצב לוח מ-v27-x88.js ומחפש עבורו את המהלך הטוב ביותר.
+//
+// מילון מושגים:
+// • Negamax: גרסה מקוצרת של Minimax. מחפשים מנקודת המבט של מי שתורו,
+//   ולכן ציון הילד הופך סימן כשחוזרים להורה.
+// • Alpha-Beta: חוסך ענפים שכבר אי אפשר לבחור בהם.
+// • TT (טבלת טרנספוזיציה): שומרת תוצאות של מצבים שכבר נותחו.
+// • PVS: בודק מהלכים מאוחרים בחלון צר, ומרחיב את הבדיקה רק אם צריך.
+// • LMR: מפחית עומק זמנית בחיפוש מהלכים שקטים מאוחרים.
+// • LMP: מדלג בתנאים מוגבלים על חלק מהמהלכים השקטים המאוחרים.
+// • Quiescence: ממשיך לבדוק רצף טקטי כדי לא להעריך עמדה לא יציבה.
+// • History / Killers: מידע שעוזר לסדר מהלכים שסייעו לחיתוך בעבר.
+//
+// ההערות מתארות את המימוש; הן אינן משנות את התנהגות המנוע.
+
+
+// פונקציות וקבועים של הלוח והמהלכים מיובאים מקובץ מנגנון הלוח.
 const { X88, ChessPositionX88, moveFrom, moveTo, movePromotion } = require("./v27-x88.js");
+// MATE הוא ציון מט; INF הוא גבול גדול מחוץ לטווח ההערכות הרגילות.
 const MATE = 30000;
 const INF = 32000;
+// סוגי הרשומות בטבלת הטרנספוזיציה: תוצאה מדויקת, חסם תחתון או חסם עליון.
 const TT_EXACT = 1;
 const TT_LOWER = 2;
 const TT_UPPER = 3;
 const MAX_PLY = 128;
 const MATERIAL = [0, 100, 320, 335, 500, 900, 0];
 
+// מחזיר זמן במילישניות; performance מדויק יותר בדפדפן ו-Date הוא גיבוי.
 function now() {
   return typeof performance !== "undefined" ? performance.now() : Date.now();
 }
 
+// מחלקת מנוע החיפוש. כל מופע מחזיק נתוני חיפוש וזיכרון משלו.
 class ChessSearchEngineX88 {
+  // timeLimitMs = זמן חשיבה מרבי; maxDepth = עומק מרבי;
+  // ttCapacity = מספר הרשומות המבוקש בטבלת הטרנספוזיציה.
   constructor(timeLimitMs = 1000, maxDepth = 64, ttCapacity = 65536) {
+    // פרמטרים מנורמלים כדי למנוע זמן או עומק לא תקינים.
     this.timeLimitMs = Math.max(0, Number(timeLimitMs) || 0);
     this.maxDepth = Math.max(1, Math.min(64, maxDepth | 0));
     this.ttCapacity = Math.max(1024, 2 ** Math.ceil(Math.log2(ttCapacity)));
     this.ttMask = this.ttCapacity - 1;
+    // טבלת טרנספוזיציה: כל המערכים חולקים אותו index ושומרים שדה אחר.
+    // ttKey מזהה מצב; ttDepth עומק; ttScore ציון; ttMove מהלך; ttBound סוג חסם.
     this.ttKey = new Uint32Array(this.ttCapacity);
     this.ttDepth = new Int16Array(this.ttCapacity);
     this.ttScore = new Int32Array(this.ttCapacity);
     this.ttMove = new Int32Array(this.ttCapacity);
     this.ttBound = new Uint8Array(this.ttCapacity);
+    // שני מהלכי Killer לכל עומק: מהלכים שקטים שגרמו לחיתוך בעבר.
     this.killers = new Int32Array(MAX_PLY * 2);
     this.killers.fill(-1);
+    // ניקוד History לכל צד ולכל זוג משבצות מקור/יעד; ניקוד גבוה מעלה מהלך בסדר.
     this.history = new Int16Array(2 * 128 * 128);
+    // מוני מדידה: nodes = צמתים שנבדקו; lmpPruned = מהלכים שדולגו ב-LMP.
     this.nodes = 0;
     this.lmpPruned = 0;
-    this.useLMP = true; // אפשר לכבות לצורך השוואת ביצועים מול הבסיס.
+    // מתג ניסוי: false מכבה רק את LMP ומשאיר את שאר האלגוריתם פעיל.
+    this.useLMP = true;
     this.completedDepth = 0;
     this.bestMove = -1;
     this.bestScore = 0;
+    // מספר הופעות של כל מצב בנתיב הנוכחי, לזיהוי חזרה משולשת בחיפוש.
     this.pathCounts = new Map();
   }
 
+  // בודק אם הזמן נגמר. בדיקה כל 256 צמתים חוסכת קריאות שעון;
+  // force=true מכריח בדיקה, למשל בתחילת עומק חדש.
   checkTime(force = false) {
     if (this.timeLimitMs && (force || (this.nodes & 255) === 0) && now() >= this.deadline) {
       throw ChessSearchEngineX88.TIMEOUT;
     }
   }
 
+  // הערכת חומר ומיקום מנקודת המבט של השחקן שתורו לשחק.
+  // ציון חיובי טוב לצד שבתורו; ציון שלילי טוב ליריב.
   evaluate(position) {
+    // score צובר יתרון לבן; nonPawnMaterial קובע מתי להפעיל בונוס למלך.
     let score = 0;
     let nonPawnMaterial = 0;
     const kingSquares = [-1, -1];
@@ -78,6 +117,7 @@ class ChessSearchEngineX88 {
     return position.turn === 0 ? score : -score;
   }
 
+  // מחזיר את הכלי שנלכד. מטפל גם ב-En Passant, שבו הכלי לא נמצא ביעד.
   capturedPiece(position, move) {
     const to = moveTo(move);
     if (position.squares[to]) return position.squares[to];
@@ -88,6 +128,7 @@ class ChessSearchEngineX88 {
     return 0;
   }
 
+  // מחשב עדיפות לסדר המהלכים: מהלך TT, לכידות/קידומים, Killer ואז History.
   moveScore(position, move, ttMove, ply) {
     if (move === ttMove) return 1000000;
     const from = moveFrom(move), to = moveTo(move);
@@ -106,12 +147,14 @@ class ChessSearchEngineX88 {
     return this.history[(position.turn * 128 + from) * 128 + to];
   }
 
+  // ממיין את המהלכים מהעדיפות הגבוהה לנמוכה לפני החיפוש.
   orderMoves(position, moves, ttMove, ply) {
     moves.sort((a, b) => this.moveScore(position, b, ttMove, ply)
       - this.moveScore(position, a, ttMove, ply));
     return moves;
   }
 
+  // מתגמל מהלך שקט שגרם לחיתוך Beta: מעלה History ושומר אותו כ-Killer.
   updateQuietHistory(side, move, depth, ply) {
     const from = moveFrom(move), to = moveTo(move);
     const index = (side * 128 + from) * 128 + to;
@@ -124,6 +167,8 @@ class ChessSearchEngineX88 {
     }
   }
 
+  // בודק אם המצב קיים בטבלת הטרנספוזיציה. מחזיר מהלך גם אם הרשומה רדודה;
+  // ציון יוחזר רק כשהעומק וסוג החסם מאפשרים להשתמש בו בבטחה.
   probeTT(key, depth, alpha, beta, ply) {
     const index = key & this.ttMask;
     if (!this.ttBound[index] || this.ttKey[index] !== key) return null;
@@ -139,6 +184,8 @@ class ChessSearchEngineX88 {
     return { move: this.ttMove[index], score: null };
   }
 
+  // שומר תוצאת חיפוש ואת סוג החסם. ציוני מט מותאמים לפי ply,
+  // כדי שהציון יישאר נכון גם אם אותו מצב מגיע ממסלול חיפוש אחר.
   storeTT(key, depth, score, alpha, beta, move, ply) {
     const index = key & this.ttMask;
     if (this.ttBound[index] && this.ttKey[index] !== key
@@ -152,6 +199,7 @@ class ChessSearchEngineX88 {
     this.ttBound[index] = score <= alpha ? TT_UPPER : score >= beta ? TT_LOWER : TT_EXACT;
   }
 
+  // מוודא שלצד שבתורו יש מספיק חומר לא-רגלי לפני ניסיון Null Move.
   hasNullMoveMaterial(position) {
     let count = 0, value = 0;
     for (let square = 0; square < 128; square += 1) {
@@ -168,16 +216,20 @@ class ChessSearchEngineX88 {
     return count >= 2 && value >= 640;
   }
 
+  // מוסיף מצב לנתיב החיפוש לצורך זיהוי חזרות.
   pushPath(key) {
     this.pathCounts.set(key, (this.pathCounts.get(key) || 0) + 1);
   }
 
+  // מסיר מצב מהנתיב; מוחק אותו מהמפה כשהספירה יורדת לאפס.
   popPath(key) {
     const count = (this.pathCounts.get(key) || 1) - 1;
     if (count <= 0) this.pathCounts.delete(key);
     else this.pathCounts.set(key, count);
   }
 
+  // חיפוש Quiescence: אחרי שהעומק הרגיל נגמר, ממשיכים לבדוק
+  // לכידות וקידומים רלוונטיים עד שהעמדה יציבה או עד מגבלת qDepth.
   quiescence(position, alpha, beta, ply, qDepth = 0) {
     this.nodes += 1;
     this.checkTime();
@@ -227,6 +279,9 @@ class ChessSearchEngineX88 {
     return best;
   }
 
+  // החיפוש הראשי: Negamax + Alpha-Beta, טבלת טרנספוזיציה,
+  // Null Move, סידור מהלכים, PVS, LMR ו-LMP.
+  // depth = עומק שנותר; alpha/beta = חלון הציונים; ply = מרחק מהשורש.
   negamax(position, depth, alpha, beta, ply, allowNull = true) {
     this.nodes += 1;
     this.checkTime();
@@ -234,13 +289,17 @@ class ChessSearchEngineX88 {
     const inCheck = position.isInCheck();
     if (!inCheck && position.halfmoveClock >= 100) return 0;
     const key = position.hash;
+    // originalAlpha נשמר כדי לקבוע איזה סוג חסם לשמור בטבלת הטרנספוזיציה.
     const originalAlpha = alpha;
-    const pvNode = beta - alpha > 1; // חלון רחב מציין צומת שבו מחפשים גם שיפור, לא רק חיתוך.
+    // PV node הוא צומת עם חלון רחב; בצומת כזה לא מפעילים LMP.
+    const pvNode = beta - alpha > 1;
     const tt = this.probeTT(key, depth, alpha, beta, ply);
     const ttMove = tt ? tt.move : -1;
     if (tt && tt.score !== null) return tt.score;
     if (depth <= 0) return this.quiescence(position, alpha, beta, ply);
 
+    // Null Move Pruning: מדמים ויתור על תור. אם גם כך מגיעים ל-beta,
+    // לרוב אפשר לחתוך את הענף. לא מפעילים בשח, בעומק נמוך או בחוסר חומר.
     if (allowNull && depth >= 3 && !inCheck && this.hasNullMoveMaterial(position)) {
       const undo = position.makeNullMove();
       let score;
@@ -253,6 +312,7 @@ class ChessSearchEngineX88 {
       if (score >= beta) return beta;
     }
 
+    // מייצרים מהלכים חוקיים. רשימה ריקה פירושה מט או פט.
     const moves = position.generateLegalMoves();
     if (!moves.length) return inCheck ? -MATE + ply : 0;
     if ((this.pathCounts.get(position.repetitionKey()) || 0) >= 3) return 0;
@@ -263,12 +323,16 @@ class ChessSearchEngineX88 {
       const move = moves[index];
       const side = position.turn;
       const moving = position.squares[moveFrom(move)];
+      // מהלך שקט = לא לכידה ולא קידום; רק מהלכים כאלה עשויים להיות מדולגים.
       const quiet = !this.capturedPiece(position, move) && !movePromotion(move);
       // LMP: רק בעומק 1–3, ורק למהלכים שקטים שמדורגים מאוחר.
       // סף שמרני: בעומק 1 מדלגים החל מהמהלך ה-7, בעומק 2 מה-10, ובעומק 3 מה-15.
+      // סף LMP גדל עם העומק: בעומק גבוה יותר מדלגים רק מאוחר יותר.
       const lmpThreshold = depth * depth + 5;
       // מדלגים רק בצומת חיתוך, ורק אם המהלכים הקודמים לא שיפרו את alpha.
       // לא מדלגים אם כבר זוהה מצב של מט קרוב לרעת הצד המחפש.
+      // LMP נשקל רק בצומת שאינו בשח ואינו PV, למהלך שקט שאינו מהלך TT,
+      // אחרי שלא נמצא עד כה שיפור, ורק בעומק 1–3 ומעבר לסף.
       const considerLMP = this.useLMP && !inCheck && !pvNode && quiet && move !== ttMove
         && bestScore <= originalAlpha && bestScore > -MATE + MAX_PLY
         && depth <= 3 && index >= lmpThreshold;
@@ -284,6 +348,8 @@ class ChessSearchEngineX88 {
         }
         this.pushPath(childKey);
         pathAdded = true;
+        // LMR: בודקים תחילה מהלך שקט מאוחר בעומק מופחת;
+        // אם נראה שהוא טוב, חוזרים לבדוק אותו בעומק מלא.
         const reduction = !inCheck && quiet && depth >= 3 && index >= 4
           ? (depth >= 5 && index >= 10 ? 2 : 1) : 0;
         if (index === 0) {
@@ -316,6 +382,8 @@ class ChessSearchEngineX88 {
     return bestScore;
   }
 
+  // חיפוש מהשורש: בודק את המהלכים הראשיים ומחזיר את הטוב ביותר.
+  // הראשון נבדק בחלון מלא; הבאים מתחילים בחלון צר (PVS).
   searchRoot(position, rootMoves, depth) {
     let alpha = -INF, beta = INF, bestScore = -INF;
     let bestMove = rootMoves[0];
@@ -348,6 +416,8 @@ class ChessSearchEngineX88 {
     return { move: bestMove, score: bestScore };
   }
 
+  // נקודת הכניסה למנוע. מריצה Iterative Deepening: עומק 1, אחריו 2 וכו'.
+  // מחזירה את המהלך מהעומק האחרון שהסתיים במלואו לפני תום הזמן.
   search(position) {
     this.nodes = 0;
     this.lmpPruned = 0;
@@ -356,6 +426,7 @@ class ChessSearchEngineX88 {
     this.bestScore = 0;
     this.startedAt = now();
     this.deadline = this.timeLimitMs ? this.startedAt + this.timeLimitMs : Infinity;
+    // חיפוש חדש מתחיל היסטוריית חזרות נקייה.
     this.pathCounts.clear();
     this.pushPath(position.repetitionKey());
 
