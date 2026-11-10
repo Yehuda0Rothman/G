@@ -1,0 +1,1452 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151b28">
+<title>שחמט V30 — מנוע ניסיוני</title>
+<style>
+:root{color-scheme:dark;--bg:#111722;--panel:#1b2635;--line:#34465d;--text:#edf3fb;--muted:#aab9ca;--gold:#e6bd72;--light:#e9d6b4;--dark:#8a674b;--accent:#73a8d8}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#243348 0,#111722 55%);color:var(--text);font-family:Arial,"Noto Sans Hebrew",sans-serif;min-height:100vh}
+main{max-width:1100px;margin:0 auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+h1{font-size:clamp(25px,4vw,38px);margin:0;color:var(--gold)}
+.subtitle{color:var(--muted);margin-top:6px}
+.layout{display:grid;grid-template-columns:minmax(280px,640px) minmax(240px,1fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 18px 50px #0004}
+#board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);direction:ltr;border:5px solid #443629;border-radius:9px;overflow:hidden;box-shadow:0 12px 30px #0005}
+.square{position:relative;border:0;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;min-width:0;min-height:0}
+.square.light{background:var(--light)}.square.dark{background:var(--dark)}
+.square.selected{box-shadow:inset 0 0 0 5px #f2c14e}
+.square.last-move{background-image:linear-gradient(#f5d35d66,#f5d35d66)}
+.square.legal-target:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#263a4c70}
+.square.capture-target:after{content:"";position:absolute;inset:4px;border:5px solid #d84f4f9c;border-radius:50%}
+.piece{font-size:clamp(25px,6.3vw,65px);line-height:1;z-index:1;user-select:none;text-shadow:0 2px 2px #0005}
+.white-piece{color:#fff9e9;text-shadow:0 2px 3px #2e2419,0 0 2px #30251a}
+.black-piece{color:#202630;text-shadow:0 1px 1px #fff5}
+.coordinate{position:absolute;font-size:clamp(9px,1.4vw,13px);font-weight:bold;z-index:2;pointer-events:none}
+.file-coordinate{right:4px;bottom:2px}.rank-coordinate{left:4px;top:2px}
+.light .coordinate{color:#795b40}.dark .coordinate{color:#f3dfc4}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+button.action{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#29394c;color:var(--text);font-weight:bold;cursor:pointer}
+button.action.primary{background:var(--gold);color:#20202a;border-color:var(--gold)}
+button.action:disabled{opacity:.45;cursor:not-allowed}
+.status{padding:12px;border:1px solid var(--line);border-radius:11px;background:#141e2b;margin-bottom:14px;min-height:45px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#141e2b;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center}
+.stat strong{display:block;color:var(--gold);font-size:18px;margin-top:4px}
+.stat span{color:var(--muted);font-size:12px}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+input{width:115px;border:1px solid var(--line);border-radius:8px;background:#121b27;color:var(--text);padding:9px;font-size:16px}
+.moves{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#141e2b;padding:8px}
+.move-row{display:grid;grid-template-columns:35px 1fr 1fr;padding:6px 4px;border-bottom:1px solid #293849;direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.move-number{color:var(--muted)}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);line-height:1.65}
+summary{color:var(--gold);cursor:pointer;font-weight:bold}
+.foot{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.5}
+@media(max-width:800px){main{padding:12px}.layout{grid-template-columns:1fr}.panel{padding:12px}.piece{font-size:clamp(25px,9vw,58px)}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>שחמט V30</h1><div class="subtitle">משחק עצמאי מול מנוע חיפוש עם LMP משופר</div></div>
+<div class="subtitle">אתה משחק בלבן · המחשב בשחור</div>
+</header>
+<div class="layout">
+<section class="panel">
+<div id="board" role="grid" aria-label="לוח שחמט"></div>
+<div class="controls">
+<button id="newGame" class="action primary">משחק חדש</button>
+<button id="undo" class="action" disabled>בטל תור</button>
+<button id="flip" class="action">הפוך לוח</button>
+<button id="resign" class="action">כניעה</button>
+</div>
+</section>
+<aside class="panel">
+<div id="status" class="status" aria-live="polite">טוען מנוע…</div>
+<div class="setting"><label for="thinkTime">זמן חשיבה לתור (ms)</label><input id="thinkTime" type="number" min="1" max="120000" step="50" value="700"></div>
+<div class="stats">
+<div class="stat"><span>עומק</span><strong id="depth">—</strong></div>
+<div class="stat"><span>צמתים</span><strong id="nodes">—</strong></div>
+<div class="stat"><span>זמן</span><strong id="elapsed">—</strong></div>
+</div>
+<h3>מהלכים</h3>
+<div id="moves" class="moves" aria-label="היסטוריית מהלכים"></div>
+<details>
+<summary>הסבר על המנוע והקוד</summary>
+<p><b>ייצוג 0x88:</b> הלוח נשמר במערך של 128 תאים. שמונה תאים בכל שורה הם משבצות אמיתיות, ושאר התאים מאפשרים לזהות יציאה מהלוח באמצעות בדיקת ביט אחת.</p>
+<p><b>חיפוש Negamax ו־Alpha-Beta:</b> המנוע מחפש מהלכים קדימה. Alpha ו־Beta הם גבולות שמאפשרים לעצור חיפוש בענפים שלא יכולים לשנות את הבחירה.</p>
+<p><b>טבלת טרנספוזיציה:</b> שומרת תוצאות של מצבים שכבר נותחו, כדי לא לחשב אותם מחדש.</p>
+<p><b>סידור מהלכים:</b> מהלך מטבלת המצבים, לכידות, קידומים, מהלכי Killer והיסטוריית מהלכים מקבלים עדיפות לחיפוש מוקדם.</p>
+<p><b>LMR:</b> מהלכים שקטים שמופיעים מאוחר נבדקים תחילה בעומק מופחת; אם הם נראים מבטיחים, החיפוש חוזר לעומק מלא.</p>
+<p><b>LMP:</b> בעומקים נמוכים ניתן לדלג על חלק מהמהלכים השקטים המאוחרים, רק בצמתי חיפוש מוגבלים ורק אם לא נמצא שיפור עד כה. לכידות, קידומים ומהלכים שנותנים שח אינם מדולגים.</p>
+<p><b>Quiescence:</b> כשהעומק הרגיל נגמר, המנוע ממשיך לבדוק רצפי לכידות וקידומים כדי שלא להעריך עמדה באמצע רצף טקטי.</p>
+<p><b>Worker:</b> החיפוש מתבצע בתהליך רקע נפרד, כך שממשק המשחק נשאר מגיב גם בזמן חשיבה.</p>
+<p><b>הערה:</b> זו גרסת HTML עצמאית של ניסוי V30. היא אינה כוללת את מנגנון Ponder של V25.</p>
+</details>
+<div class="foot">הגרסה הניסיונית אינה מחליפה את הגרסה הראשית. מנוע החיפוש יכול לטעות; בדיקות הניסוי אינן הבטחה לניצחון מול מנועים אחרים.</div>
+</aside>
+</div>
+</main>
+<script>
+"use strict";
+// ================================================================
+// מנגנון הלוח של V30 – ייצוג 0x88
+// ================================================================
+// הלוח נשמר במערך בן 128 תאים. כל שורה תופסת 16 תאים, אבל רק 8 מהם
+// הם משבצות אמיתיות. בדיקה (square & 0x88) מזהה יציאה מגבולות הלוח.
+// מספר משבצת מחושב כך: שורה * 16 + טור.
+//
+// קידוד הכלים: 0 = ריק; 1–6 = כלים לבנים; 7–12 = כלים שחורים.
+// turn: 0 = לבן, 1 = שחור. מספרי הכלים מאפשרים לחשב צבע וסוג במהירות.
+//
+// הקובץ אחראי על מצב הלוח, יצירת מהלכים, ביצוע/ביטול מהלכים ו-hash.
+// הוא אינו מחליט איזה מהלך טוב – זו אחריות קובץ מנוע החיפוש.
+
+
+// קבועי סוגי הכלים וביטי זכויות ההצרחה. Object.freeze מונע שינוי שלהם.
+const X88 = Object.freeze({
+  EMPTY: 0, PAWN: 1, KNIGHT: 2, BISHOP: 3, ROOK: 4, QUEEN: 5, KING: 6,
+  CASTLE_WHITE_KING: 1, CASTLE_WHITE_QUEEN: 2,
+  CASTLE_BLACK_KING: 4, CASTLE_BLACK_QUEEN: 8
+});
+// מרחקי קפיצה בייצוג 0x88: פרש, מלך, רץ וצריח.
+const KNIGHT_STEPS = [-33, -31, -18, -14, 14, 18, 31, 33];
+const KING_STEPS = [-17, -16, -15, -1, 1, 15, 16, 17];
+const BISHOP_STEPS = [-17, -15, 15, 17];
+const ROOK_STEPS = [-16, -1, 1, 16];
+const QUEEN_STEPS = [...BISHOP_STEPS, ...ROOK_STEPS];
+// קידום רגלי: סדר הקידומים בקידוד המהלך הוא מלכה, צריח, רץ, פרש.
+const PROMOTION_TYPE = [0, X88.QUEEN, X88.ROOK, X88.BISHOP, X88.KNIGHT];
+// המרה מאות FEN (P/N/B וכו') למספר הכלי הפנימי; אות קטנה = שחור.
+const PIECE_CODE = Object.freeze({
+  P: 1, N: 2, B: 3, R: 4, Q: 5, K: 6,
+  p: 7, n: 8, b: 9, r: 10, q: 11, k: 12
+});
+const PIECE_CHAR = ["", "P", "N", "B", "R", "Q", "K", "p", "n", "b", "r", "q", "k"];
+
+// טבלת Zobrist: מספרים פסאודו-אקראיים שמאפשרים לחשב hash למצב לוח.
+ // שינוי בכלי, תור, זכויות הצרחה או en-passant מעדכן את המפתח.
+const ZOBRIST = (() => {
+  let seed = 0x6d2b79f5;
+  const next = () => {
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    return seed >>> 0;
+  };
+  const pieces = new Uint32Array(128 * 13);
+  for (let square = 0; square < 128; square += 1) {
+    if (square & 0x88) continue;
+    for (let piece = 1; piece <= 12; piece += 1) pieces[square * 13 + piece] = next();
+  }
+  const castling = Uint32Array.from({ length: 16 }, next);
+  const enPassant = Uint32Array.from({ length: 129 }, next);
+  const halfmove = Uint32Array.from({ length: 101 }, next);
+  return { pieces, castling, enPassant, halfmove, side: next() };
+})();
+
+// פונקציות קטנות לפענוח קידוד כלי/מהלך ולבדיקה אם תא הוא חלק מהלוח.
+function sideOf(piece) { return piece > 6 ? 1 : 0; }
+function typeOf(piece) { return piece ? ((piece - 1) % 6) + 1 : 0; }
+function isBoardSquare(square) { return (square & 0x88) === 0; }
+// מהלך נשמר כמספר אחד: 7 ביטים למקור, 7 ליעד ו-3 לקידום.
+function moveFrom(move) { return move & 0x7f; }
+function moveTo(move) { return (move >>> 7) & 0x7f; }
+function movePromotion(move) { return (move >>> 14) & 7; }
+function encodeMove(from, to, promotion = 0) { return from | (to << 7) | (promotion << 14); }
+
+// מחלקת מצב הלוח. כל הנתונים הדרושים לשחזור מצב משחק נשמרים כאן.
+class ChessPositionX88 {
+  // מקבל מחרוזת FEN, או פותח את המשחק מעמדת ההתחלה אם לא נמסרה עמדה.
+  constructor(fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1") {
+    // לוח 0x88: כל תא מכיל קוד כלי, ו-0 מסמן משבצת ריקה.
+    this.squares = new Uint8Array(128);
+    // מצב תור וזכויות: מי משחק, הצרחות, en-passant ושעוני המשחק.
+    this.turn = 0;
+    this.castling = 15;
+    this.epSquare = -1;
+    this.halfmoveClock = 0;
+    this.fullmoveNumber = 1;
+    // מיקום המלכים נשמר בנפרד כדי לבדוק שח בלי לחפש אותם בכל הלוח.
+    this.kingSquare = new Int16Array([116, 4]);
+    this.ply = 0;
+    // מחסניות לשמירת המידע הדרוש לביטול מהלך רגיל או מהלך Null.
+    this.undoStack = Array.from({ length: 128 }, () => ({}));
+    this.nullUndoStack = Array.from({ length: 128 }, () => ({}));
+    this.loadFEN(fen);
+  }
+
+  // טוען עמדה מתקן FEN: פריסת כלים, תור, הצרחות, en-passant ושעונים.
+  // בסוף מחשב hash מלא כדי לוודא שמצב הזיכרון מתחיל עקבי.
+  loadFEN(fen) {
+    const fields = String(fen).trim().split(/\s+/);
+    if (fields.length < 4) throw new Error("Invalid FEN");
+    this.squares.fill(0);
+    const ranks = fields[0].split("/");
+    if (ranks.length !== 8) throw new Error("Invalid FEN board");
+    this.kingSquare[0] = -1;
+    this.kingSquare[1] = -1;
+    for (let row = 0; row < 8; row += 1) {
+      let file = 0;
+      for (const char of ranks[row]) {
+        if (char >= "1" && char <= "8") {
+          file += Number(char);
+          continue;
+        }
+        const piece = PIECE_CODE[char];
+        if (!piece || file > 7) throw new Error("Invalid FEN piece placement");
+        const square = row * 16 + file;
+        this.squares[square] = piece;
+        if (typeOf(piece) === X88.KING) this.kingSquare[sideOf(piece)] = square;
+        file += 1;
+      }
+      if (file !== 8) throw new Error("Invalid FEN rank width");
+    }
+    if (this.kingSquare[0] < 0 || this.kingSquare[1] < 0) throw new Error("FEN must contain both kings");
+    this.turn = fields[1] === "w" ? 0 : fields[1] === "b" ? 1 : -1;
+    if (this.turn < 0) throw new Error("Invalid FEN side to move");
+    this.castling = 0;
+    if (fields[2] !== "-") {
+      if (fields[2].includes("K")) this.castling |= 1;
+      if (fields[2].includes("Q")) this.castling |= 2;
+      if (fields[2].includes("k")) this.castling |= 4;
+      if (fields[2].includes("q")) this.castling |= 8;
+    }
+    this.epSquare = -1;
+    if (fields[3] !== "-") {
+      const file = fields[3].charCodeAt(0) - 97;
+      const rank = 8 - Number(fields[3][1]);
+      if (file < 0 || file > 7 || rank < 0 || rank > 7) throw new Error("Invalid FEN en-passant square");
+      this.epSquare = rank * 16 + file;
+    }
+    this.halfmoveClock = Math.max(0, Number(fields[4] || 0) | 0);
+    this.fullmoveNumber = Math.max(1, Number(fields[5] || 1) | 0);
+    this.hash = this.computeHash();
+    return this;
+  }
+
+  // ממיר את מצב הלוח הנוכחי חזרה למחרוזת FEN, לצורך שמירה ובדיקות.
+  toFEN() {
+    const ranks = [];
+    for (let row = 0; row < 8; row += 1) {
+      let line = "", empty = 0;
+      for (let file = 0; file < 8; file += 1) {
+        const piece = this.squares[row * 16 + file];
+        if (!piece) empty += 1;
+        else {
+          if (empty) line += empty;
+          empty = 0;
+          line += PIECE_CHAR[piece];
+        }
+      }
+      if (empty) line += empty;
+      ranks.push(line);
+    }
+    let rights = "";
+    if (this.castling & 1) rights += "K";
+    if (this.castling & 2) rights += "Q";
+    if (this.castling & 4) rights += "k";
+    if (this.castling & 8) rights += "q";
+    const ep = this.epSquare < 0 ? "-" : String.fromCharCode(97 + (this.epSquare & 7)) + (8 - (this.epSquare >> 4));
+    return ranks.join("/") + " " + (this.turn ? "b" : "w") + " " + (rights || "-") + " " + ep + " " + this.halfmoveClock + " " + this.fullmoveNumber;
+  }
+
+  // יוצר עותק עצמאי של העמדה באמצעות FEN.
+  clone() { return new ChessPositionX88(this.toFEN()); }
+
+  // מחשב hash מלא מהתחלה: XOR של כל הכלים ושל נתוני המצב.
+  // החישוב משמש לאתחול ולבדיקות מול העדכון המהיר שב-makeMove.
+  computeHash() {
+    let hash = ZOBRIST.castling[this.castling] ^ ZOBRIST.enPassant[this.epSquare + 1]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)];
+    if (this.turn) hash ^= ZOBRIST.side;
+    for (let square = 0; square < 128; square += 1) {
+      if (square & 0x88) { square += 7; continue; }
+      const piece = this.squares[square];
+      if (piece) hash ^= ZOBRIST.pieces[square * 13 + piece];
+    }
+    return hash >>> 0;
+  }
+
+  // מפתח לזיהוי חזרות. מסיר את רכיב שעון 50 המהלכים מה-hash,
+  // כדי שאותה עמדה תזוהה גם כשהמונה התקדם.
+  repetitionKey() {
+    return (this.hash ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)]) >>> 0;
+  }
+
+  // בודק אם משבצת מותקפת על ידי צד מסוים: רגלים, פרשים, מלכים,
+  // ואז קרני תנועה של רצים/צריחים/מלכות עד הכלי הראשון בכל כיוון.
+  isSquareAttacked(square, bySide) {
+    const board = this.squares;
+    const pawn = bySide === 0 ? 1 : 7;
+    if (bySide === 0) {
+      if (board[square + 15] === pawn || board[square + 17] === pawn) return true;
+    } else if (board[square - 15] === pawn || board[square - 17] === pawn) return true;
+    const knight = bySide === 0 ? 2 : 8;
+    for (const step of KNIGHT_STEPS) {
+      const from = square + step;
+      if (isBoardSquare(from) && board[from] === knight) return true;
+    }
+    const king = bySide === 0 ? 6 : 12;
+    for (const step of KING_STEPS) {
+      const from = square + step;
+      if (isBoardSquare(from) && board[from] === king) return true;
+    }
+    const bishop = bySide === 0 ? 3 : 9;
+    const rook = bySide === 0 ? 4 : 10;
+    const queen = bySide === 0 ? 5 : 11;
+    for (const step of BISHOP_STEPS) {
+      for (let from = square + step; isBoardSquare(from); from += step) {
+        const piece = board[from];
+        if (!piece) continue;
+        if (piece === bishop || piece === queen) return true;
+        break;
+      }
+    }
+    for (const step of ROOK_STEPS) {
+      for (let from = square + step; isBoardSquare(from); from += step) {
+        const piece = board[from];
+        if (!piece) continue;
+        if (piece === rook || piece === queen) return true;
+        break;
+      }
+    }
+    return false;
+  }
+
+  // בודק אם המלך של side מותקף על ידי היריב.
+  isInCheck(side = this.turn) {
+    return this.isSquareAttacked(this.kingSquare[side], side ^ 1);
+  }
+
+  // מוסיף מהלך רגלי. בשורה האחרונה יוצר ארבע אפשרויות קידום.
+  addPawnMove(moves, from, to, promotionRank) {
+    if ((to >> 4) === promotionRank) {
+      for (let promotion = 1; promotion <= 4; promotion += 1) moves.push(encodeMove(from, to, promotion));
+    } else moves.push(encodeMove(from, to));
+  }
+
+  // יוצר מהלכים אפשריים לפי תנועת הכלים, בלי לבדוק עדיין אם המלך
+  // נשאר בטוח. generateLegalMoves מבצע את בדיקת החוקיות הסופית.
+  // capturesOnly=true מבקש רק לכידות וקידומים לצורך Quiescence.
+  generatePseudoMoves(capturesOnly = false) {
+    const moves = [];
+    const board = this.squares;
+    // side הוא הצד הנוכחי; enemy הוא היריב; כיוון הרגלי תלוי בצבע.
+    const side = this.turn;
+    const enemy = side ^ 1;
+    const pawn = side === 0 ? 1 : 7;
+    const pawnDirection = side === 0 ? -16 : 16;
+    const startRank = side === 0 ? 6 : 1;
+    const promotionRank = side === 0 ? 0 : 7;
+
+    for (let from = 0; from < 128; from += 1) {
+      if (from & 0x88) { from += 7; continue; }
+      const piece = board[from];
+      if (!piece || sideOf(piece) !== side) continue;
+      const type = typeOf(piece);
+
+      if (type === X88.PAWN) {
+        const one = from + pawnDirection;
+        if (isBoardSquare(one) && !board[one]) {
+          if (!capturesOnly || (one >> 4) === promotionRank) {
+            this.addPawnMove(moves, from, one, promotionRank);
+          }
+          const two = from + pawnDirection * 2;
+          if (!capturesOnly && (from >> 4) === startRank && !board[two]) {
+            moves.push(encodeMove(from, two));
+          }
+        }
+        const leftCapture = from + pawnDirection - 1;
+        const rightCapture = from + pawnDirection + 1;
+        if (isBoardSquare(leftCapture)) {
+          const target = board[leftCapture];
+          if ((target && sideOf(target) === enemy) || leftCapture === this.epSquare) {
+            this.addPawnMove(moves, from, leftCapture, promotionRank);
+          }
+        }
+        if (isBoardSquare(rightCapture)) {
+          const target = board[rightCapture];
+          if ((target && sideOf(target) === enemy) || rightCapture === this.epSquare) {
+            this.addPawnMove(moves, from, rightCapture, promotionRank);
+          }
+        }
+        continue;
+      }
+
+      const steps = type === X88.KNIGHT ? KNIGHT_STEPS : type === X88.BISHOP ? BISHOP_STEPS
+        : type === X88.ROOK ? ROOK_STEPS : KING_STEPS;
+      if (type === X88.BISHOP || type === X88.ROOK || type === X88.QUEEN) {
+        const directions = type === X88.QUEEN ? QUEEN_STEPS : steps;
+        for (const step of directions) {
+          for (let to = from + step; isBoardSquare(to); to += step) {
+            const target = board[to];
+            if (!target) { if (!capturesOnly) moves.push(encodeMove(from, to)); }
+            else {
+              if (sideOf(target) === enemy) moves.push(encodeMove(from, to));
+              break;
+            }
+          }
+        }
+        continue;
+      }
+
+      for (const step of steps) {
+        const to = from + step;
+        if (!isBoardSquare(to)) continue;
+        const target = board[to];
+        if (!target) { if (!capturesOnly) moves.push(encodeMove(from, to)); }
+        else if (sideOf(target) === enemy) moves.push(encodeMove(from, to));
+      }
+
+      if (type === X88.KING && !capturesOnly && !this.isInCheck(side)) {
+        const shortRight = side === 0 ? 1 : 4;
+        const longRight = side === 0 ? 2 : 8;
+        const home = side === 0 ? 116 : 4;
+        const enemySide = side ^ 1;
+        if ((this.castling & shortRight) && board[home + 3] === (side === 0 ? 4 : 10)
+          && !board[home + 1] && !board[home + 2]
+          && !this.isSquareAttacked(home + 1, enemySide) && !this.isSquareAttacked(home + 2, enemySide)) {
+          moves.push(encodeMove(home, home + 2));
+        }
+        if ((this.castling & longRight) && board[home - 4] === (side === 0 ? 4 : 10)
+          && !board[home - 1] && !board[home - 2] && !board[home - 3]
+          && !this.isSquareAttacked(home - 1, enemySide) && !this.isSquareAttacked(home - 2, enemySide)) {
+          moves.push(encodeMove(home, home - 2));
+        }
+      }
+    }
+    return moves;
+  }
+
+  // מבצע מהלך חוקי ומחזיר אובייקט undo שאיתו אפשר לשחזר את העמדה.
+  // תוך כדי הפעולה מעדכן גם שעונים, זכויות הצרחה, kingSquare ו-hash.
+  makeMove(move) {
+    const from = moveFrom(move), to = moveTo(move), promotion = movePromotion(move);
+    const moving = this.squares[from], side = this.turn;
+    const direction = side === 0 ? -16 : 16;
+    const isPawn = typeOf(moving) === X88.PAWN;
+    const isCastle = typeOf(moving) === X88.KING && Math.abs(to - from) === 2;
+    // ב-En Passant הרגלי נלכד במשבצת שמאחורי יעד המהלך.
+    const isEnPassant = isPawn && to === this.epSquare && !this.squares[to];
+    const capturedSquare = isEnPassant ? to - direction : to;
+    const captured = this.squares[capturedSquare];
+    // שומרים את כל המידע שמשתנה, כדי ש-unmakeMove יחזיר בדיוק את המצב הקודם.
+    const undo = this.undoStack[this.ply];
+    undo.from = from;
+    undo.to = to;
+    undo.moving = moving;
+    undo.captured = captured;
+    undo.capturedSquare = capturedSquare;
+    undo.side = side;
+    undo.castling = this.castling;
+    undo.epSquare = this.epSquare;
+    undo.halfmoveClock = this.halfmoveClock;
+    undo.fullmoveNumber = this.fullmoveNumber;
+    undo.whiteKing = this.kingSquare[0];
+    undo.blackKing = this.kingSquare[1];
+    undo.rookFrom = -1;
+    undo.rookTo = -1;
+    undo.rook = 0;
+    undo.hash = this.hash;
+
+    // מתחילים מ-hash הישן ומסירים ממנו את רכיבי המצב שישתנו.
+    // בסוף יתווספו רכיבי המצב החדש; כך אין צורך לחשב hash מחדש מהלוח.
+    let hash = this.hash
+      ^ ZOBRIST.castling[this.castling]
+      ^ ZOBRIST.enPassant[this.epSquare + 1]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)]
+      ^ ZOBRIST.pieces[from * 13 + moving];
+
+    this.squares[from] = 0;
+    if (captured) {
+      hash ^= ZOBRIST.pieces[capturedSquare * 13 + captured];
+      this.squares[capturedSquare] = 0;
+    }
+    if (isCastle) {
+      undo.rookFrom = to > from ? from + 3 : from - 4;
+      undo.rookTo = to > from ? from + 1 : from - 1;
+      undo.rook = this.squares[undo.rookFrom];
+      hash ^= ZOBRIST.pieces[undo.rookFrom * 13 + undo.rook]
+        ^ ZOBRIST.pieces[undo.rookTo * 13 + undo.rook];
+      this.squares[undo.rookFrom] = 0;
+      this.squares[undo.rookTo] = undo.rook;
+    }
+    // אם הרגלי קודם, מציבים את הכלי החדש; אחרת מציבים את הכלי המקורי.
+    const placed = promotion ? (side === 0 ? PROMOTION_TYPE[promotion] : PROMOTION_TYPE[promotion] + 6) : moving;
+    this.squares[to] = placed;
+    hash ^= ZOBRIST.pieces[to * 13 + placed];
+    if (typeOf(moving) === X88.KING) {
+      this.kingSquare[side] = to;
+      this.castling &= side === 0 ? 12 : 3;
+    }
+    if (from === 116 || to === 116) this.castling &= ~3;
+    if (from === 4 || to === 4) this.castling &= ~12;
+    if (from === 112 || to === 112) this.castling &= ~2;
+    if (from === 119 || to === 119) this.castling &= ~1;
+    if (from === 0 || to === 0) this.castling &= ~8;
+    if (from === 7 || to === 7) this.castling &= ~4;
+    this.epSquare = isPawn && Math.abs(to - from) === 32 ? from + direction : -1;
+    this.halfmoveClock = isPawn || captured ? 0 : this.halfmoveClock + 1;
+    if (side === 1) this.fullmoveNumber += 1;
+    this.turn ^= 1;
+    hash ^= ZOBRIST.side
+      ^ ZOBRIST.castling[this.castling]
+      ^ ZOBRIST.enPassant[this.epSquare + 1]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)];
+    this.hash = hash >>> 0;
+    this.ply += 1;
+    return undo;
+  }
+
+  // מבטל מהלך ומשחזר את כל השדות שנשמרו ב-undo, כולל hash.
+  // מנוע החיפוש משתמש בזה שוב ושוב כדי לבדוק ענפים שונים בלי להעתיק לוח.
+  unmakeMove(undo) {
+    this.ply -= 1;
+    this.hash = undo.hash;
+    this.turn = undo.side;
+    this.castling = undo.castling;
+    this.epSquare = undo.epSquare;
+    this.halfmoveClock = undo.halfmoveClock;
+    this.fullmoveNumber = undo.fullmoveNumber;
+    this.kingSquare[0] = undo.whiteKing;
+    this.kingSquare[1] = undo.blackKing;
+    this.squares[undo.from] = undo.moving;
+    this.squares[undo.to] = 0;
+    if (undo.captured) this.squares[undo.capturedSquare] = undo.captured;
+    if (undo.rookFrom >= 0) {
+      this.squares[undo.rookFrom] = undo.rook;
+      this.squares[undo.rookTo] = 0;
+    }
+  }
+
+  // מבצע "ויתור על תור" לצורך Null Move Pruning בחיפוש בלבד.
+  // אין הזזת כלי; מוחקים en-passant, מקדמים שעון ומחליפים צד.
+  makeNullMove() {
+    const undo = this.nullUndoStack[this.ply];
+    undo.turn = this.turn;
+    undo.epSquare = this.epSquare;
+    undo.halfmoveClock = this.halfmoveClock;
+    undo.fullmoveNumber = this.fullmoveNumber;
+    undo.hash = this.hash;
+
+    let hash = this.hash
+      ^ ZOBRIST.enPassant[this.epSquare + 1]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)]
+      ^ ZOBRIST.side;
+    this.epSquare = -1;
+    this.halfmoveClock += 1;
+    if (this.turn === 1) this.fullmoveNumber += 1;
+    this.turn ^= 1;
+    hash ^= ZOBRIST.enPassant[0]
+      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)];
+    this.hash = hash >>> 0;
+    this.ply += 1;
+    return undo;
+  }
+
+  // מבטל מהלך Null ומחזיר תור, שעונים ו-hash בדיוק למצב הקודם.
+  unmakeNullMove(undo) {
+    this.ply -= 1;
+    this.turn = undo.turn;
+    this.epSquare = undo.epSquare;
+    this.halfmoveClock = undo.halfmoveClock;
+    this.fullmoveNumber = undo.fullmoveNumber;
+    this.hash = undo.hash;
+  }
+
+  // מסנן את המהלכים המדומים: מבצע כל מהלך זמנית, בודק שהמלך
+  // של הצד הנוכחי אינו בשח, מבטל את המהלך ושומר רק מהלכים חוקיים.
+  generateLegalMoves(capturesOnly = false) {
+    const pseudo = this.generatePseudoMoves(capturesOnly);
+    const legal = [];
+    const side = this.turn;
+    for (const move of pseudo) {
+      const undo = this.makeMove(move);
+      const safe = !this.isInCheck(side);
+      this.unmakeMove(undo);
+      if (safe) legal.push(move);
+    }
+    return legal;
+  }
+
+  // Perft סופר כמה צמתים/עמדות מתקבלים אחרי depth חצאי-מהלכים.
+  // זו בדיקת תקינות ליצירת מהלכים, לא מדד לחוזק המנוע.
+  perft(depth) {
+    if (depth === 0) return 1;
+    let nodes = 0;
+    for (const move of this.generateLegalMoves()) {
+      const undo = this.makeMove(move);
+      nodes += this.perft(depth - 1);
+      this.unmakeMove(undo);
+    }
+    return nodes;
+  }
+
+  // ממיר מספר משבצת פנימי לשם שחמט רגיל, למשל 0x74 -> e1.
+  static squareName(square) {
+    return String.fromCharCode(97 + (square & 7)) + (8 - (square >> 4));
+  }
+
+  // ממיר מהלך מקודד לטקסט UCI, למשל e2e4 או e7e8q בקידום.
+  static moveToUci(move) {
+    const from = moveFrom(move), to = moveTo(move), promotion = movePromotion(move);
+    return ChessPositionX88.squareName(from) + ChessPositionX88.squareName(to) + (promotion ? "qrbn"[promotion - 1] : "");
+  }
+}
+
+// ================================================================
+// מנוע החיפוש של V30 (ניסוי LMP)
+// ================================================================
+// הקובץ מקבל מצב לוח מ-v27-x88.js ומחפש עבורו את המהלך הטוב ביותר.
+//
+// מילון מושגים:
+// • Negamax: גרסה מקוצרת של Minimax. מחפשים מנקודת המבט של מי שתורו,
+//   ולכן ציון הילד הופך סימן כשחוזרים להורה.
+// • Alpha-Beta: חוסך ענפים שכבר אי אפשר לבחור בהם.
+// • TT (טבלת טרנספוזיציה): שומרת תוצאות של מצבים שכבר נותחו.
+// • PVS: בודק מהלכים מאוחרים בחלון צר, ומרחיב את הבדיקה רק אם צריך.
+// • LMR: מפחית עומק זמנית בחיפוש מהלכים שקטים מאוחרים.
+// • LMP: מדלג בתנאים מוגבלים על חלק מהמהלכים השקטים המאוחרים.
+// • Quiescence: ממשיך לבדוק רצף טקטי כדי לא להעריך עמדה לא יציבה.
+// • History / Killers: מידע שעוזר לסדר מהלכים שסייעו לחיתוך בעבר.
+//
+// ההערות מתארות את המימוש; הן אינן משנות את התנהגות המנוע.
+
+
+// פונקציות וקבועים של הלוח והמהלכים מיובאים מקובץ מנגנון הלוח.
+// MATE הוא ציון מט; INF הוא גבול גדול מחוץ לטווח ההערכות הרגילות.
+const MATE = 30000;
+const INF = 32000;
+// סוגי הרשומות בטבלת הטרנספוזיציה: תוצאה מדויקת, חסם תחתון או חסם עליון.
+const TT_EXACT = 1;
+const TT_LOWER = 2;
+const TT_UPPER = 3;
+const MAX_PLY = 128;
+const MATERIAL = [0, 100, 320, 335, 500, 900, 0];
+
+// מחזיר זמן במילישניות; performance מדויק יותר בדפדפן ו-Date הוא גיבוי.
+function now() {
+  return typeof performance !== "undefined" ? performance.now() : Date.now();
+}
+
+// מחלקת מנוע החיפוש. כל מופע מחזיק נתוני חיפוש וזיכרון משלו.
+class ChessSearchEngineX88 {
+  // timeLimitMs = זמן חשיבה מרבי; maxDepth = עומק מרבי;
+  // ttCapacity = מספר הרשומות המבוקש בטבלת הטרנספוזיציה.
+  constructor(timeLimitMs = 1000, maxDepth = 64, ttCapacity = 65536) {
+    // פרמטרים מנורמלים כדי למנוע זמן או עומק לא תקינים.
+    this.timeLimitMs = Math.max(0, Number(timeLimitMs) || 0);
+    this.maxDepth = Math.max(1, Math.min(64, maxDepth | 0));
+    this.ttCapacity = Math.max(1024, 2 ** Math.ceil(Math.log2(ttCapacity)));
+    this.ttMask = this.ttCapacity - 1;
+    // טבלת טרנספוזיציה: כל המערכים חולקים אותו index ושומרים שדה אחר.
+    // ttKey מזהה מצב; ttDepth עומק; ttScore ציון; ttMove מהלך; ttBound סוג חסם.
+    this.ttKey = new Uint32Array(this.ttCapacity);
+    this.ttDepth = new Int16Array(this.ttCapacity);
+    this.ttScore = new Int32Array(this.ttCapacity);
+    this.ttMove = new Int32Array(this.ttCapacity);
+    this.ttBound = new Uint8Array(this.ttCapacity);
+    // שני מהלכי Killer לכל עומק: מהלכים שקטים שגרמו לחיתוך בעבר.
+    this.killers = new Int32Array(MAX_PLY * 2);
+    this.killers.fill(-1);
+    // ניקוד History לכל צד ולכל זוג משבצות מקור/יעד; ניקוד גבוה מעלה מהלך בסדר.
+    this.history = new Int16Array(2 * 128 * 128);
+    // מוני מדידה: nodes = צמתים שנבדקו; lmpPruned = מהלכים שדולגו ב-LMP.
+    this.nodes = 0;
+    this.lmpPruned = 0;
+    // מתג ניסוי: false מכבה רק את LMP ומשאיר את שאר האלגוריתם פעיל.
+    this.useLMP = true;
+    this.completedDepth = 0;
+    this.bestMove = -1;
+    this.bestScore = 0;
+    // מספר הופעות של כל מצב בנתיב הנוכחי, לזיהוי חזרה משולשת בחיפוש.
+    this.pathCounts = new Map();
+  }
+
+  // בודק אם הזמן נגמר. בדיקה כל 256 צמתים חוסכת קריאות שעון;
+  // force=true מכריח בדיקה, למשל בתחילת עומק חדש.
+  checkTime(force = false) {
+    if (this.timeLimitMs && (force || (this.nodes & 255) === 0) && now() >= this.deadline) {
+      throw ChessSearchEngineX88.TIMEOUT;
+    }
+  }
+
+  // הערכת חומר ומיקום מנקודת המבט של השחקן שתורו לשחק.
+  // ציון חיובי טוב לצד שבתורו; ציון שלילי טוב ליריב.
+  evaluate(position) {
+    // score צובר יתרון לבן; nonPawnMaterial קובע מתי להפעיל בונוס למלך.
+    let score = 0;
+    let nonPawnMaterial = 0;
+    const kingSquares = [-1, -1];
+    for (let square = 0; square < 128; square += 1) {
+      if (square & 0x88) { square += 7; continue; }
+      const piece = position.squares[square];
+      if (!piece) continue;
+      const side = piece > 6 ? 1 : 0;
+      const type = ((piece - 1) % 6) + 1;
+      const sign = side === 0 ? 1 : -1;
+      const row = square >> 4;
+      const file = square & 7;
+      const center = 7 - Math.abs(file * 2 - 7) - Math.abs(row * 2 - 7);
+      score += sign * MATERIAL[type];
+      if (type !== X88.PAWN && type !== X88.KING) nonPawnMaterial += MATERIAL[type];
+      if (type === X88.KNIGHT) score += sign * center * 4;
+      else if (type === X88.BISHOP) score += sign * center * 2;
+      else if (type === X88.PAWN) {
+        const advance = side === 0 ? 6 - row : row - 1;
+        score += sign * advance * 7 + sign * center;
+      } else if (type === X88.KING) kingSquares[side] = square;
+    }
+    if (nonPawnMaterial < 2600) {
+      for (let side = 0; side < 2; side += 1) {
+        const square = kingSquares[side];
+        if (square >= 0) {
+          const center = 7 - Math.abs((square & 7) * 2 - 7)
+            - Math.abs((square >> 4) * 2 - 7);
+          score += (side === 0 ? 1 : -1) * center * 3;
+        }
+      }
+    }
+    return position.turn === 0 ? score : -score;
+  }
+
+  // מחזיר את הכלי שנלכד. מטפל גם ב-En Passant, שבו הכלי לא נמצא ביעד.
+  capturedPiece(position, move) {
+    const to = moveTo(move);
+    if (position.squares[to]) return position.squares[to];
+    const moving = position.squares[moveFrom(move)];
+    if (((moving - 1) % 6) + 1 === X88.PAWN && to === position.epSquare) {
+      return position.turn === 0 ? 7 : 1;
+    }
+    return 0;
+  }
+
+  // מחשב עדיפות לסדר המהלכים: מהלך TT, לכידות/קידומים, Killer ואז History.
+  moveScore(position, move, ttMove, ply) {
+    if (move === ttMove) return 1000000;
+    const from = moveFrom(move), to = moveTo(move);
+    const moving = position.squares[from];
+    const promotion = movePromotion(move);
+    const victim = this.capturedPiece(position, move);
+    if (victim) {
+      const victimValue = MATERIAL[((victim - 1) % 6) + 1];
+      const attackerValue = MATERIAL[((moving - 1) % 6) + 1];
+      return 50000 + victimValue * 10 - attackerValue + promotion * 1000;
+    }
+    if (promotion) return 60000 + MATERIAL[[0, X88.QUEEN, X88.ROOK, X88.BISHOP, X88.KNIGHT][promotion]];
+    const killerBase = ply * 2;
+    if (this.killers[killerBase] === move) return 40000;
+    if (this.killers[killerBase + 1] === move) return 30000;
+    return this.history[(position.turn * 128 + from) * 128 + to];
+  }
+
+  // ממיין את המהלכים מהעדיפות הגבוהה לנמוכה לפני החיפוש.
+  orderMoves(position, moves, ttMove, ply) {
+    moves.sort((a, b) => this.moveScore(position, b, ttMove, ply)
+      - this.moveScore(position, a, ttMove, ply));
+    return moves;
+  }
+
+  // מתגמל מהלך שקט שגרם לחיתוך Beta: מעלה History ושומר אותו כ-Killer.
+  updateQuietHistory(side, move, depth, ply) {
+    const from = moveFrom(move), to = moveTo(move);
+    const index = (side * 128 + from) * 128 + to;
+    this.history[index] = Math.max(-16000, Math.min(16000,
+      this.history[index] + depth * depth * 12));
+    const base = ply * 2;
+    if (this.killers[base] !== move) {
+      this.killers[base + 1] = this.killers[base];
+      this.killers[base] = move;
+    }
+  }
+
+  // בודק אם המצב קיים בטבלת הטרנספוזיציה. מחזיר מהלך גם אם הרשומה רדודה;
+  // ציון יוחזר רק כשהעומק וסוג החסם מאפשרים להשתמש בו בבטחה.
+  probeTT(key, depth, alpha, beta, ply) {
+    const index = key & this.ttMask;
+    if (!this.ttBound[index] || this.ttKey[index] !== key) return null;
+    const score = this.ttScore[index] > MATE - 1000 ? this.ttScore[index] - ply
+      : this.ttScore[index] < -MATE + 1000 ? this.ttScore[index] + ply
+      : this.ttScore[index];
+    if (this.ttDepth[index] < depth) return { move: this.ttMove[index], score: null };
+    const bound = this.ttBound[index];
+    if (bound === TT_EXACT || (bound === TT_LOWER && score >= beta)
+      || (bound === TT_UPPER && score <= alpha)) {
+      return { move: this.ttMove[index], score };
+    }
+    return { move: this.ttMove[index], score: null };
+  }
+
+  // שומר תוצאת חיפוש ואת סוג החסם. ציוני מט מותאמים לפי ply,
+  // כדי שהציון יישאר נכון גם אם אותו מצב מגיע ממסלול חיפוש אחר.
+  storeTT(key, depth, score, alpha, beta, move, ply) {
+    const index = key & this.ttMask;
+    if (this.ttBound[index] && this.ttKey[index] !== key
+      && this.ttDepth[index] > depth + 1) return;
+    const storedScore = score > MATE - 1000 ? score + ply
+      : score < -MATE + 1000 ? score - ply : score;
+    this.ttKey[index] = key;
+    this.ttDepth[index] = depth;
+    this.ttScore[index] = storedScore;
+    this.ttMove[index] = move;
+    this.ttBound[index] = score <= alpha ? TT_UPPER : score >= beta ? TT_LOWER : TT_EXACT;
+  }
+
+  // מוודא שלצד שבתורו יש מספיק חומר לא-רגלי לפני ניסיון Null Move.
+  hasNullMoveMaterial(position) {
+    let count = 0, value = 0;
+    for (let square = 0; square < 128; square += 1) {
+      if (square & 0x88) { square += 7; continue; }
+      const piece = position.squares[square];
+      if (!piece || (piece > 6 ? 1 : 0) !== position.turn) continue;
+      const type = ((piece - 1) % 6) + 1;
+      if (type === X88.ROOK || type === X88.QUEEN) return true;
+      if (type === X88.BISHOP || type === X88.KNIGHT) {
+        count += 1;
+        value += MATERIAL[type];
+      }
+    }
+    return count >= 2 && value >= 640;
+  }
+
+  // מוסיף מצב לנתיב החיפוש לצורך זיהוי חזרות.
+  pushPath(key) {
+    this.pathCounts.set(key, (this.pathCounts.get(key) || 0) + 1);
+  }
+
+  // מסיר מצב מהנתיב; מוחק אותו מהמפה כשהספירה יורדת לאפס.
+  popPath(key) {
+    const count = (this.pathCounts.get(key) || 1) - 1;
+    if (count <= 0) this.pathCounts.delete(key);
+    else this.pathCounts.set(key, count);
+  }
+
+  // חיפוש Quiescence: אחרי שהעומק הרגיל נגמר, ממשיכים לבדוק
+  // לכידות וקידומים רלוונטיים עד שהעמדה יציבה או עד מגבלת qDepth.
+  quiescence(position, alpha, beta, ply, qDepth = 0) {
+    this.nodes += 1;
+    this.checkTime();
+    const inCheck = position.isInCheck();
+    if (!inCheck && position.halfmoveClock >= 100) return 0;
+    if (ply >= MAX_PLY - 1) return this.evaluate(position);
+
+    const key = position.repetitionKey();
+    if ((this.pathCounts.get(key) || 0) >= 3) return 0;
+
+    let best = -INF;
+    if (!inCheck) {
+      best = this.evaluate(position);
+      if (best >= beta) return beta;
+      if (best > alpha) alpha = best;
+      if (qDepth >= 10) return best;
+    }
+
+    const moves = this.orderMoves(position,
+      position.generateLegalMoves(!inCheck), -1, ply);
+    if (!moves.length) {
+      if (inCheck) return -MATE + ply;
+      return position.generateLegalMoves().length ? best : 0;
+    }
+
+    for (const move of moves) {
+      const victim = this.capturedPiece(position, move);
+      const gain = victim ? MATERIAL[((victim - 1) % 6) + 1] : 0;
+      const isPromotion = movePromotion(move) !== 0;
+      const undo = position.makeMove(move);
+      let childKey = 0, pathAdded = false, score;
+      try {
+        const givesCheck = position.isInCheck();
+        if (!inCheck && !isPromotion && !givesCheck && best + gain + 160 < alpha) continue;
+        childKey = position.repetitionKey();
+        this.pushPath(childKey);
+        pathAdded = true;
+        score = -this.quiescence(position, -beta, -alpha, ply + 1, qDepth + 1);
+      } finally {
+        if (pathAdded) this.popPath(childKey);
+        position.unmakeMove(undo);
+      }
+      if (score > best) best = score;
+      if (score > alpha) alpha = score;
+      if (alpha >= beta) break;
+    }
+    return best;
+  }
+
+  // החיפוש הראשי: Negamax + Alpha-Beta, טבלת טרנספוזיציה,
+  // Null Move, סידור מהלכים, PVS, LMR ו-LMP.
+  // depth = עומק שנותר; alpha/beta = חלון הציונים; ply = מרחק מהשורש.
+  negamax(position, depth, alpha, beta, ply, allowNull = true) {
+    this.nodes += 1;
+    this.checkTime();
+    if (ply >= MAX_PLY - 1) return this.evaluate(position);
+    const inCheck = position.isInCheck();
+    if (!inCheck && position.halfmoveClock >= 100) return 0;
+    const key = position.hash;
+    // originalAlpha נשמר כדי לקבוע איזה סוג חסם לשמור בטבלת הטרנספוזיציה.
+    const originalAlpha = alpha;
+    // PV node הוא צומת עם חלון רחב; בצומת כזה לא מפעילים LMP.
+    const pvNode = beta - alpha > 1;
+    const tt = this.probeTT(key, depth, alpha, beta, ply);
+    const ttMove = tt ? tt.move : -1;
+    if (tt && tt.score !== null) return tt.score;
+    if (depth <= 0) return this.quiescence(position, alpha, beta, ply);
+
+    // Null Move Pruning: מדמים ויתור על תור. אם גם כך מגיעים ל-beta,
+    // לרוב אפשר לחתוך את הענף. לא מפעילים בשח, בעומק נמוך או בחוסר חומר.
+    if (allowNull && depth >= 3 && !inCheck && this.hasNullMoveMaterial(position)) {
+      const undo = position.makeNullMove();
+      let score;
+      try {
+        score = -this.negamax(position, depth - 1 - (2 + Math.floor(depth / 5)),
+          -beta, -beta + 1, ply + 1, false);
+      } finally {
+        position.unmakeNullMove(undo);
+      }
+      if (score >= beta) return beta;
+    }
+
+    // מייצרים מהלכים חוקיים. רשימה ריקה פירושה מט או פט.
+    const moves = position.generateLegalMoves();
+    if (!moves.length) return inCheck ? -MATE + ply : 0;
+    if ((this.pathCounts.get(position.repetitionKey()) || 0) >= 3) return 0;
+
+    this.orderMoves(position, moves, ttMove, ply);
+    let bestScore = -INF, bestMove = moves[0];
+    for (let index = 0; index < moves.length; index += 1) {
+      const move = moves[index];
+      const side = position.turn;
+      const moving = position.squares[moveFrom(move)];
+      // מהלך שקט = לא לכידה ולא קידום; רק מהלכים כאלה עשויים להיות מדולגים.
+      const quiet = !this.capturedPiece(position, move) && !movePromotion(move);
+      // LMP: רק בעומק 1–3, ורק למהלכים שקטים שמדורגים מאוחר.
+      // סף שמרני: בעומק 1 מדלגים החל מהמהלך ה-7, בעומק 2 מה-10, ובעומק 3 מה-15.
+      // סף LMP גדל עם העומק: בעומק גבוה יותר מדלגים רק מאוחר יותר.
+      const lmpThreshold = depth * depth + 5;
+      // מדלגים רק בצומת חיתוך, ורק אם המהלכים הקודמים לא שיפרו את alpha.
+      // לא מדלגים אם כבר זוהה מצב של מט קרוב לרעת הצד המחפש.
+      // LMP נשקל רק בצומת שאינו בשח ואינו PV, למהלך שקט שאינו מהלך TT,
+      // אחרי שלא נמצא עד כה שיפור, ורק בעומק 1–3 ומעבר לסף.
+      const considerLMP = this.useLMP && !inCheck && !pvNode && quiet && move !== ttMove
+        && bestScore <= originalAlpha && bestScore > -MATE + MAX_PLY
+        && depth <= 3 && index >= lmpThreshold;
+      const undo = position.makeMove(move);
+      const childKey = position.repetitionKey();
+      let score;
+      let pathAdded = false;
+      try {
+        // לא מדלגים על מהלך שקט שנותן שח: בודקים זאת רק כשהמהלך מועמד לדילוג.
+        if (considerLMP && !position.isInCheck()) {
+          this.lmpPruned += 1;
+          continue;
+        }
+        this.pushPath(childKey);
+        pathAdded = true;
+        // LMR: בודקים תחילה מהלך שקט מאוחר בעומק מופחת;
+        // אם נראה שהוא טוב, חוזרים לבדוק אותו בעומק מלא.
+        const reduction = !inCheck && quiet && depth >= 3 && index >= 4
+          ? (depth >= 5 && index >= 10 ? 2 : 1) : 0;
+        if (index === 0) {
+          score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1);
+        } else {
+          score = -this.negamax(position, depth - 1 - reduction, -alpha - 1, -alpha, ply + 1);
+          if (score > alpha && reduction) {
+            score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, ply + 1);
+          }
+          if (score > alpha && score < beta) {
+            score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1);
+          }
+        }
+      } finally {
+        if (pathAdded) this.popPath(childKey);
+        position.unmakeMove(undo);
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = move;
+      }
+      if (score > alpha) alpha = score;
+      if (alpha >= beta) {
+        if (quiet) this.updateQuietHistory(side, move, depth, ply);
+        break;
+      }
+    }
+    this.storeTT(key, depth, bestScore, originalAlpha, beta, bestMove, ply);
+    return bestScore;
+  }
+
+  // חיפוש מהשורש: בודק את המהלכים הראשיים ומחזיר את הטוב ביותר.
+  // הראשון נבדק בחלון מלא; הבאים מתחילים בחלון צר (PVS).
+  searchRoot(position, rootMoves, depth) {
+    let alpha = -INF, beta = INF, bestScore = -INF;
+    let bestMove = rootMoves[0];
+    const key = position.hash;
+    for (let index = 0; index < rootMoves.length; index += 1) {
+      const move = rootMoves[index];
+      const undo = position.makeMove(move);
+      const childKey = position.repetitionKey();
+      let score;
+      try {
+        this.pushPath(childKey);
+        if (index === 0) score = -this.negamax(position, depth - 1, -beta, -alpha, 1);
+        else {
+          score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, 1);
+          if (score > alpha && score < beta) {
+            score = -this.negamax(position, depth - 1, -beta, -alpha, 1);
+          }
+        }
+      } finally {
+        this.popPath(childKey);
+        position.unmakeMove(undo);
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = move;
+      }
+      if (score > alpha) alpha = score;
+    }
+    this.storeTT(key, depth, bestScore, -INF, INF, bestMove, 0);
+    return { move: bestMove, score: bestScore };
+  }
+
+  // נקודת הכניסה למנוע. מריצה Iterative Deepening: עומק 1, אחריו 2 וכו'.
+  // מחזירה את המהלך מהעומק האחרון שהסתיים במלואו לפני תום הזמן.
+  search(position) {
+    this.nodes = 0;
+    this.lmpPruned = 0;
+    this.completedDepth = 0;
+    this.bestMove = -1;
+    this.bestScore = 0;
+    this.startedAt = now();
+    this.deadline = this.timeLimitMs ? this.startedAt + this.timeLimitMs : Infinity;
+    // חיפוש חדש מתחיל היסטוריית חזרות נקייה.
+    this.pathCounts.clear();
+    this.pushPath(position.repetitionKey());
+
+    const rootMoves = position.generateLegalMoves();
+    if (!rootMoves.length) {
+      return { move: -1, score: position.isInCheck() ? -MATE : 0, depth: 0, nodes: this.nodes };
+    }
+    this.bestMove = rootMoves[0];
+
+    try {
+      for (let depth = 1; depth <= this.maxDepth; depth += 1) {
+        this.checkTime(true);
+        this.orderMoves(position, rootMoves, this.ttMove[position.hash & this.ttMask], 0);
+        const result = this.searchRoot(position, rootMoves, depth);
+        this.bestMove = result.move;
+        this.bestScore = result.score;
+        this.completedDepth = depth;
+        if (Math.abs(result.score) >= MATE - 128) break;
+      }
+    } catch (error) {
+      if (error !== ChessSearchEngineX88.TIMEOUT) throw error;
+    } finally {
+      this.popPath(position.repetitionKey());
+    }
+    return {
+      move: this.bestMove,
+      uci: this.bestMove >= 0 ? ChessPositionX88.moveToUci(this.bestMove) : null,
+      score: this.bestScore,
+      depth: this.completedDepth,
+      nodes: this.nodes,
+      lmpPruned: this.lmpPruned,
+      timeMs: Math.round(now() - this.startedAt)
+    };
+  }
+}
+
+ChessSearchEngineX88.TIMEOUT = Object.freeze({ timeout: true });
+
+
+
+
+"use strict";
+
+// ================================================================
+// ממשק משחק V30 – משחק עצמאי בדפדפן
+// ================================================================
+// מנוע החיפוש פועל בתוך Web Worker נפרד, כדי שחשיבה ארוכה לא תקפיא
+// את הלוח והכפתורים. הלוח הראשי שומר את מצב המשחק ומאמת כל מהלך
+// שהמנוע מחזיר לפני שהוא מבצע אותו.
+
+const START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+// מיפוי קוד הכלי הפנימי לסמל Unicode שמוצג בלוח.
+const PIECE_SYMBOLS = ["", "♙", "♘", "♗", "♖", "♕", "♔",
+  "♟", "♞", "♝", "♜", "♛", "♚"];
+
+// קיצור שמות הכלים בעברית לצורך תיאור נגיש של משבצת.
+const PIECE_NAMES = ["ריק", "רגלי לבן", "פרש לבן", "רץ לבן", "צריח לבן", "מלכה לבנה", "מלך לבן",
+  "רגלי שחור", "פרש שחור", "רץ שחור", "צריח שחור", "מלכה שחורה", "מלך שחור"];
+
+const boardElement = document.getElementById("board");
+const statusElement = document.getElementById("status");
+const movesElement = document.getElementById("moves");
+const depthElement = document.getElementById("depth");
+const nodesElement = document.getElementById("nodes");
+const timeElement = document.getElementById("elapsed");
+const timeInput = document.getElementById("thinkTime");
+const newGameButton = document.getElementById("newGame");
+const undoButton = document.getElementById("undo");
+const flipButton = document.getElementById("flip");
+const resignButton = document.getElementById("resign");
+
+let position = new ChessPositionX88(START_FEN); // מצב הלוח הנוכחי.
+let positionHistory = [position.toFEN()]; // עמדות קודמות לצורך ביטול מהלך.
+let moveHistory = []; // מהלכים שבוצעו, כולל הצד ששיחק.
+let selectedSquare = -1; // משבצת שנבחרה בלחיצה הראשונה.
+let selectedMoves = []; // מהלכים חוקיים שמתחילים במשבצת שנבחרה.
+let lastMove = -1; // המהלך האחרון, לצביעת המוצא והיעד.
+let thinking = false; // האם המחשב מחשב כרגע.
+let gameOver = false; // האם המשחק הסתיים.
+let boardFlipped = false; // האם הלוח מוצג מנקודת מבטו של השחור.
+let requestCounter = 0; // מזהה בקשה כדי להתעלם מתוצאות של חיפוש שבוטל.
+let activeRequest = 0; // מזהה החיפוש שמותר לו להחזיר מהלך.
+let worker = null; // עובד הרקע שבו רץ המנוע.
+let workerUrl = null; // כתובת זמנית לקובץ ה-Worker.
+let lastResult = null; // נתוני החיפוש האחרון להצגה.
+
+function createWorkerSource() {
+  // קוד המנוע נארז בתוך Worker עצמאי; אין צורך בשרת או בקובץ נוסף.
+  return CORE_CODE + `
+self.onmessage = (event) => {
+  const data = event.data;
+  try {
+    const position = new ChessPositionX88(data.fen);
+    const engine = new ChessSearchEngineX88(data.timeMs, 64);
+    const result = engine.search(position);
+    self.postMessage({ id: data.id, result });
+  } catch (error) {
+    self.postMessage({ id: data.id, error: String(error && error.stack || error) });
+  }
+};`;
+}
+
+const CORE_CODE = "\"use strict\";\n// ================================================================\n// מנגנון הלוח של V30 – ייצוג 0x88\n// ================================================================\n// הלוח נשמר במערך בן 128 תאים. כל שורה תופסת 16 תאים, אבל רק 8 מהם\n// הם משבצות אמיתיות. בדיקה (square & 0x88) מזהה יציאה מגבולות הלוח.\n// מספר משבצת מחושב כך: שורה * 16 + טור.\n//\n// קידוד הכלים: 0 = ריק; 1–6 = כלים לבנים; 7–12 = כלים שחורים.\n// turn: 0 = לבן, 1 = שחור. מספרי הכלים מאפשרים לחשב צבע וסוג במהירות.\n//\n// הקובץ אחראי על מצב הלוח, יצירת מהלכים, ביצוע/ביטול מהלכים ו-hash.\n// הוא אינו מחליט איזה מהלך טוב – זו אחריות קובץ מנוע החיפוש.\n\n\n// קבועי סוגי הכלים וביטי זכויות ההצרחה. Object.freeze מונע שינוי שלהם.\nconst X88 = Object.freeze({\n  EMPTY: 0, PAWN: 1, KNIGHT: 2, BISHOP: 3, ROOK: 4, QUEEN: 5, KING: 6,\n  CASTLE_WHITE_KING: 1, CASTLE_WHITE_QUEEN: 2,\n  CASTLE_BLACK_KING: 4, CASTLE_BLACK_QUEEN: 8\n});\n// מרחקי קפיצה בייצוג 0x88: פרש, מלך, רץ וצריח.\nconst KNIGHT_STEPS = [-33, -31, -18, -14, 14, 18, 31, 33];\nconst KING_STEPS = [-17, -16, -15, -1, 1, 15, 16, 17];\nconst BISHOP_STEPS = [-17, -15, 15, 17];\nconst ROOK_STEPS = [-16, -1, 1, 16];\nconst QUEEN_STEPS = [...BISHOP_STEPS, ...ROOK_STEPS];\n// קידום רגלי: סדר הקידומים בקידוד המהלך הוא מלכה, צריח, רץ, פרש.\nconst PROMOTION_TYPE = [0, X88.QUEEN, X88.ROOK, X88.BISHOP, X88.KNIGHT];\n// המרה מאות FEN (P/N/B וכו') למספר הכלי הפנימי; אות קטנה = שחור.\nconst PIECE_CODE = Object.freeze({\n  P: 1, N: 2, B: 3, R: 4, Q: 5, K: 6,\n  p: 7, n: 8, b: 9, r: 10, q: 11, k: 12\n});\nconst PIECE_CHAR = [\"\", \"P\", \"N\", \"B\", \"R\", \"Q\", \"K\", \"p\", \"n\", \"b\", \"r\", \"q\", \"k\"];\n\n// טבלת Zobrist: מספרים פסאודו-אקראיים שמאפשרים לחשב hash למצב לוח.\n // שינוי בכלי, תור, זכויות הצרחה או en-passant מעדכן את המפתח.\nconst ZOBRIST = (() => {\n  let seed = 0x6d2b79f5;\n  const next = () => {\n    seed ^= seed << 13;\n    seed ^= seed >>> 17;\n    seed ^= seed << 5;\n    return seed >>> 0;\n  };\n  const pieces = new Uint32Array(128 * 13);\n  for (let square = 0; square < 128; square += 1) {\n    if (square & 0x88) continue;\n    for (let piece = 1; piece <= 12; piece += 1) pieces[square * 13 + piece] = next();\n  }\n  const castling = Uint32Array.from({ length: 16 }, next);\n  const enPassant = Uint32Array.from({ length: 129 }, next);\n  const halfmove = Uint32Array.from({ length: 101 }, next);\n  return { pieces, castling, enPassant, halfmove, side: next() };\n})();\n\n// פונקציות קטנות לפענוח קידוד כלי/מהלך ולבדיקה אם תא הוא חלק מהלוח.\nfunction sideOf(piece) { return piece > 6 ? 1 : 0; }\nfunction typeOf(piece) { return piece ? ((piece - 1) % 6) + 1 : 0; }\nfunction isBoardSquare(square) { return (square & 0x88) === 0; }\n// מהלך נשמר כמספר אחד: 7 ביטים למקור, 7 ליעד ו-3 לקידום.\nfunction moveFrom(move) { return move & 0x7f; }\nfunction moveTo(move) { return (move >>> 7) & 0x7f; }\nfunction movePromotion(move) { return (move >>> 14) & 7; }\nfunction encodeMove(from, to, promotion = 0) { return from | (to << 7) | (promotion << 14); }\n\n// מחלקת מצב הלוח. כל הנתונים הדרושים לשחזור מצב משחק נשמרים כאן.\nclass ChessPositionX88 {\n  // מקבל מחרוזת FEN, או פותח את המשחק מעמדת ההתחלה אם לא נמסרה עמדה.\n  constructor(fen = \"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1\") {\n    // לוח 0x88: כל תא מכיל קוד כלי, ו-0 מסמן משבצת ריקה.\n    this.squares = new Uint8Array(128);\n    // מצב תור וזכויות: מי משחק, הצרחות, en-passant ושעוני המשחק.\n    this.turn = 0;\n    this.castling = 15;\n    this.epSquare = -1;\n    this.halfmoveClock = 0;\n    this.fullmoveNumber = 1;\n    // מיקום המלכים נשמר בנפרד כדי לבדוק שח בלי לחפש אותם בכל הלוח.\n    this.kingSquare = new Int16Array([116, 4]);\n    this.ply = 0;\n    // מחסניות לשמירת המידע הדרוש לביטול מהלך רגיל או מהלך Null.\n    this.undoStack = Array.from({ length: 128 }, () => ({}));\n    this.nullUndoStack = Array.from({ length: 128 }, () => ({}));\n    this.loadFEN(fen);\n  }\n\n  // טוען עמדה מתקן FEN: פריסת כלים, תור, הצרחות, en-passant ושעונים.\n  // בסוף מחשב hash מלא כדי לוודא שמצב הזיכרון מתחיל עקבי.\n  loadFEN(fen) {\n    const fields = String(fen).trim().split(/\\s+/);\n    if (fields.length < 4) throw new Error(\"Invalid FEN\");\n    this.squares.fill(0);\n    const ranks = fields[0].split(\"/\");\n    if (ranks.length !== 8) throw new Error(\"Invalid FEN board\");\n    this.kingSquare[0] = -1;\n    this.kingSquare[1] = -1;\n    for (let row = 0; row < 8; row += 1) {\n      let file = 0;\n      for (const char of ranks[row]) {\n        if (char >= \"1\" && char <= \"8\") {\n          file += Number(char);\n          continue;\n        }\n        const piece = PIECE_CODE[char];\n        if (!piece || file > 7) throw new Error(\"Invalid FEN piece placement\");\n        const square = row * 16 + file;\n        this.squares[square] = piece;\n        if (typeOf(piece) === X88.KING) this.kingSquare[sideOf(piece)] = square;\n        file += 1;\n      }\n      if (file !== 8) throw new Error(\"Invalid FEN rank width\");\n    }\n    if (this.kingSquare[0] < 0 || this.kingSquare[1] < 0) throw new Error(\"FEN must contain both kings\");\n    this.turn = fields[1] === \"w\" ? 0 : fields[1] === \"b\" ? 1 : -1;\n    if (this.turn < 0) throw new Error(\"Invalid FEN side to move\");\n    this.castling = 0;\n    if (fields[2] !== \"-\") {\n      if (fields[2].includes(\"K\")) this.castling |= 1;\n      if (fields[2].includes(\"Q\")) this.castling |= 2;\n      if (fields[2].includes(\"k\")) this.castling |= 4;\n      if (fields[2].includes(\"q\")) this.castling |= 8;\n    }\n    this.epSquare = -1;\n    if (fields[3] !== \"-\") {\n      const file = fields[3].charCodeAt(0) - 97;\n      const rank = 8 - Number(fields[3][1]);\n      if (file < 0 || file > 7 || rank < 0 || rank > 7) throw new Error(\"Invalid FEN en-passant square\");\n      this.epSquare = rank * 16 + file;\n    }\n    this.halfmoveClock = Math.max(0, Number(fields[4] || 0) | 0);\n    this.fullmoveNumber = Math.max(1, Number(fields[5] || 1) | 0);\n    this.hash = this.computeHash();\n    return this;\n  }\n\n  // ממיר את מצב הלוח הנוכחי חזרה למחרוזת FEN, לצורך שמירה ובדיקות.\n  toFEN() {\n    const ranks = [];\n    for (let row = 0; row < 8; row += 1) {\n      let line = \"\", empty = 0;\n      for (let file = 0; file < 8; file += 1) {\n        const piece = this.squares[row * 16 + file];\n        if (!piece) empty += 1;\n        else {\n          if (empty) line += empty;\n          empty = 0;\n          line += PIECE_CHAR[piece];\n        }\n      }\n      if (empty) line += empty;\n      ranks.push(line);\n    }\n    let rights = \"\";\n    if (this.castling & 1) rights += \"K\";\n    if (this.castling & 2) rights += \"Q\";\n    if (this.castling & 4) rights += \"k\";\n    if (this.castling & 8) rights += \"q\";\n    const ep = this.epSquare < 0 ? \"-\" : String.fromCharCode(97 + (this.epSquare & 7)) + (8 - (this.epSquare >> 4));\n    return ranks.join(\"/\") + \" \" + (this.turn ? \"b\" : \"w\") + \" \" + (rights || \"-\") + \" \" + ep + \" \" + this.halfmoveClock + \" \" + this.fullmoveNumber;\n  }\n\n  // יוצר עותק עצמאי של העמדה באמצעות FEN.\n  clone() { return new ChessPositionX88(this.toFEN()); }\n\n  // מחשב hash מלא מהתחלה: XOR של כל הכלים ושל נתוני המצב.\n  // החישוב משמש לאתחול ולבדיקות מול העדכון המהיר שב-makeMove.\n  computeHash() {\n    let hash = ZOBRIST.castling[this.castling] ^ ZOBRIST.enPassant[this.epSquare + 1]\n      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)];\n    if (this.turn) hash ^= ZOBRIST.side;\n    for (let square = 0; square < 128; square += 1) {\n      if (square & 0x88) { square += 7; continue; }\n      const piece = this.squares[square];\n      if (piece) hash ^= ZOBRIST.pieces[square * 13 + piece];\n    }\n    return hash >>> 0;\n  }\n\n  // מפתח לזיהוי חזרות. מסיר את רכיב שעון 50 המהלכים מה-hash,\n  // כדי שאותה עמדה תזוהה גם כשהמונה התקדם.\n  repetitionKey() {\n    return (this.hash ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)]) >>> 0;\n  }\n\n  // בודק אם משבצת מותקפת על ידי צד מסוים: רגלים, פרשים, מלכים,\n  // ואז קרני תנועה של רצים/צריחים/מלכות עד הכלי הראשון בכל כיוון.\n  isSquareAttacked(square, bySide) {\n    const board = this.squares;\n    const pawn = bySide === 0 ? 1 : 7;\n    if (bySide === 0) {\n      if (board[square + 15] === pawn || board[square + 17] === pawn) return true;\n    } else if (board[square - 15] === pawn || board[square - 17] === pawn) return true;\n    const knight = bySide === 0 ? 2 : 8;\n    for (const step of KNIGHT_STEPS) {\n      const from = square + step;\n      if (isBoardSquare(from) && board[from] === knight) return true;\n    }\n    const king = bySide === 0 ? 6 : 12;\n    for (const step of KING_STEPS) {\n      const from = square + step;\n      if (isBoardSquare(from) && board[from] === king) return true;\n    }\n    const bishop = bySide === 0 ? 3 : 9;\n    const rook = bySide === 0 ? 4 : 10;\n    const queen = bySide === 0 ? 5 : 11;\n    for (const step of BISHOP_STEPS) {\n      for (let from = square + step; isBoardSquare(from); from += step) {\n        const piece = board[from];\n        if (!piece) continue;\n        if (piece === bishop || piece === queen) return true;\n        break;\n      }\n    }\n    for (const step of ROOK_STEPS) {\n      for (let from = square + step; isBoardSquare(from); from += step) {\n        const piece = board[from];\n        if (!piece) continue;\n        if (piece === rook || piece === queen) return true;\n        break;\n      }\n    }\n    return false;\n  }\n\n  // בודק אם המלך של side מותקף על ידי היריב.\n  isInCheck(side = this.turn) {\n    return this.isSquareAttacked(this.kingSquare[side], side ^ 1);\n  }\n\n  // מוסיף מהלך רגלי. בשורה האחרונה יוצר ארבע אפשרויות קידום.\n  addPawnMove(moves, from, to, promotionRank) {\n    if ((to >> 4) === promotionRank) {\n      for (let promotion = 1; promotion <= 4; promotion += 1) moves.push(encodeMove(from, to, promotion));\n    } else moves.push(encodeMove(from, to));\n  }\n\n  // יוצר מהלכים אפשריים לפי תנועת הכלים, בלי לבדוק עדיין אם המלך\n  // נשאר בטוח. generateLegalMoves מבצע את בדיקת החוקיות הסופית.\n  // capturesOnly=true מבקש רק לכידות וקידומים לצורך Quiescence.\n  generatePseudoMoves(capturesOnly = false) {\n    const moves = [];\n    const board = this.squares;\n    // side הוא הצד הנוכחי; enemy הוא היריב; כיוון הרגלי תלוי בצבע.\n    const side = this.turn;\n    const enemy = side ^ 1;\n    const pawn = side === 0 ? 1 : 7;\n    const pawnDirection = side === 0 ? -16 : 16;\n    const startRank = side === 0 ? 6 : 1;\n    const promotionRank = side === 0 ? 0 : 7;\n\n    for (let from = 0; from < 128; from += 1) {\n      if (from & 0x88) { from += 7; continue; }\n      const piece = board[from];\n      if (!piece || sideOf(piece) !== side) continue;\n      const type = typeOf(piece);\n\n      if (type === X88.PAWN) {\n        const one = from + pawnDirection;\n        if (isBoardSquare(one) && !board[one]) {\n          if (!capturesOnly || (one >> 4) === promotionRank) {\n            this.addPawnMove(moves, from, one, promotionRank);\n          }\n          const two = from + pawnDirection * 2;\n          if (!capturesOnly && (from >> 4) === startRank && !board[two]) {\n            moves.push(encodeMove(from, two));\n          }\n        }\n        const leftCapture = from + pawnDirection - 1;\n        const rightCapture = from + pawnDirection + 1;\n        if (isBoardSquare(leftCapture)) {\n          const target = board[leftCapture];\n          if ((target && sideOf(target) === enemy) || leftCapture === this.epSquare) {\n            this.addPawnMove(moves, from, leftCapture, promotionRank);\n          }\n        }\n        if (isBoardSquare(rightCapture)) {\n          const target = board[rightCapture];\n          if ((target && sideOf(target) === enemy) || rightCapture === this.epSquare) {\n            this.addPawnMove(moves, from, rightCapture, promotionRank);\n          }\n        }\n        continue;\n      }\n\n      const steps = type === X88.KNIGHT ? KNIGHT_STEPS : type === X88.BISHOP ? BISHOP_STEPS\n        : type === X88.ROOK ? ROOK_STEPS : KING_STEPS;\n      if (type === X88.BISHOP || type === X88.ROOK || type === X88.QUEEN) {\n        const directions = type === X88.QUEEN ? QUEEN_STEPS : steps;\n        for (const step of directions) {\n          for (let to = from + step; isBoardSquare(to); to += step) {\n            const target = board[to];\n            if (!target) { if (!capturesOnly) moves.push(encodeMove(from, to)); }\n            else {\n              if (sideOf(target) === enemy) moves.push(encodeMove(from, to));\n              break;\n            }\n          }\n        }\n        continue;\n      }\n\n      for (const step of steps) {\n        const to = from + step;\n        if (!isBoardSquare(to)) continue;\n        const target = board[to];\n        if (!target) { if (!capturesOnly) moves.push(encodeMove(from, to)); }\n        else if (sideOf(target) === enemy) moves.push(encodeMove(from, to));\n      }\n\n      if (type === X88.KING && !capturesOnly && !this.isInCheck(side)) {\n        const shortRight = side === 0 ? 1 : 4;\n        const longRight = side === 0 ? 2 : 8;\n        const home = side === 0 ? 116 : 4;\n        const enemySide = side ^ 1;\n        if ((this.castling & shortRight) && board[home + 3] === (side === 0 ? 4 : 10)\n          && !board[home + 1] && !board[home + 2]\n          && !this.isSquareAttacked(home + 1, enemySide) && !this.isSquareAttacked(home + 2, enemySide)) {\n          moves.push(encodeMove(home, home + 2));\n        }\n        if ((this.castling & longRight) && board[home - 4] === (side === 0 ? 4 : 10)\n          && !board[home - 1] && !board[home - 2] && !board[home - 3]\n          && !this.isSquareAttacked(home - 1, enemySide) && !this.isSquareAttacked(home - 2, enemySide)) {\n          moves.push(encodeMove(home, home - 2));\n        }\n      }\n    }\n    return moves;\n  }\n\n  // מבצע מהלך חוקי ומחזיר אובייקט undo שאיתו אפשר לשחזר את העמדה.\n  // תוך כדי הפעולה מעדכן גם שעונים, זכויות הצרחה, kingSquare ו-hash.\n  makeMove(move) {\n    const from = moveFrom(move), to = moveTo(move), promotion = movePromotion(move);\n    const moving = this.squares[from], side = this.turn;\n    const direction = side === 0 ? -16 : 16;\n    const isPawn = typeOf(moving) === X88.PAWN;\n    const isCastle = typeOf(moving) === X88.KING && Math.abs(to - from) === 2;\n    // ב-En Passant הרגלי נלכד במשבצת שמאחורי יעד המהלך.\n    const isEnPassant = isPawn && to === this.epSquare && !this.squares[to];\n    const capturedSquare = isEnPassant ? to - direction : to;\n    const captured = this.squares[capturedSquare];\n    // שומרים את כל המידע שמשתנה, כדי ש-unmakeMove יחזיר בדיוק את המצב הקודם.\n    const undo = this.undoStack[this.ply];\n    undo.from = from;\n    undo.to = to;\n    undo.moving = moving;\n    undo.captured = captured;\n    undo.capturedSquare = capturedSquare;\n    undo.side = side;\n    undo.castling = this.castling;\n    undo.epSquare = this.epSquare;\n    undo.halfmoveClock = this.halfmoveClock;\n    undo.fullmoveNumber = this.fullmoveNumber;\n    undo.whiteKing = this.kingSquare[0];\n    undo.blackKing = this.kingSquare[1];\n    undo.rookFrom = -1;\n    undo.rookTo = -1;\n    undo.rook = 0;\n    undo.hash = this.hash;\n\n    // מתחילים מ-hash הישן ומסירים ממנו את רכיבי המצב שישתנו.\n    // בסוף יתווספו רכיבי המצב החדש; כך אין צורך לחשב hash מחדש מהלוח.\n    let hash = this.hash\n      ^ ZOBRIST.castling[this.castling]\n      ^ ZOBRIST.enPassant[this.epSquare + 1]\n      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)]\n      ^ ZOBRIST.pieces[from * 13 + moving];\n\n    this.squares[from] = 0;\n    if (captured) {\n      hash ^= ZOBRIST.pieces[capturedSquare * 13 + captured];\n      this.squares[capturedSquare] = 0;\n    }\n    if (isCastle) {\n      undo.rookFrom = to > from ? from + 3 : from - 4;\n      undo.rookTo = to > from ? from + 1 : from - 1;\n      undo.rook = this.squares[undo.rookFrom];\n      hash ^= ZOBRIST.pieces[undo.rookFrom * 13 + undo.rook]\n        ^ ZOBRIST.pieces[undo.rookTo * 13 + undo.rook];\n      this.squares[undo.rookFrom] = 0;\n      this.squares[undo.rookTo] = undo.rook;\n    }\n    // אם הרגלי קודם, מציבים את הכלי החדש; אחרת מציבים את הכלי המקורי.\n    const placed = promotion ? (side === 0 ? PROMOTION_TYPE[promotion] : PROMOTION_TYPE[promotion] + 6) : moving;\n    this.squares[to] = placed;\n    hash ^= ZOBRIST.pieces[to * 13 + placed];\n    if (typeOf(moving) === X88.KING) {\n      this.kingSquare[side] = to;\n      this.castling &= side === 0 ? 12 : 3;\n    }\n    if (from === 116 || to === 116) this.castling &= ~3;\n    if (from === 4 || to === 4) this.castling &= ~12;\n    if (from === 112 || to === 112) this.castling &= ~2;\n    if (from === 119 || to === 119) this.castling &= ~1;\n    if (from === 0 || to === 0) this.castling &= ~8;\n    if (from === 7 || to === 7) this.castling &= ~4;\n    this.epSquare = isPawn && Math.abs(to - from) === 32 ? from + direction : -1;\n    this.halfmoveClock = isPawn || captured ? 0 : this.halfmoveClock + 1;\n    if (side === 1) this.fullmoveNumber += 1;\n    this.turn ^= 1;\n    hash ^= ZOBRIST.side\n      ^ ZOBRIST.castling[this.castling]\n      ^ ZOBRIST.enPassant[this.epSquare + 1]\n      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)];\n    this.hash = hash >>> 0;\n    this.ply += 1;\n    return undo;\n  }\n\n  // מבטל מהלך ומשחזר את כל השדות שנשמרו ב-undo, כולל hash.\n  // מנוע החיפוש משתמש בזה שוב ושוב כדי לבדוק ענפים שונים בלי להעתיק לוח.\n  unmakeMove(undo) {\n    this.ply -= 1;\n    this.hash = undo.hash;\n    this.turn = undo.side;\n    this.castling = undo.castling;\n    this.epSquare = undo.epSquare;\n    this.halfmoveClock = undo.halfmoveClock;\n    this.fullmoveNumber = undo.fullmoveNumber;\n    this.kingSquare[0] = undo.whiteKing;\n    this.kingSquare[1] = undo.blackKing;\n    this.squares[undo.from] = undo.moving;\n    this.squares[undo.to] = 0;\n    if (undo.captured) this.squares[undo.capturedSquare] = undo.captured;\n    if (undo.rookFrom >= 0) {\n      this.squares[undo.rookFrom] = undo.rook;\n      this.squares[undo.rookTo] = 0;\n    }\n  }\n\n  // מבצע \"ויתור על תור\" לצורך Null Move Pruning בחיפוש בלבד.\n  // אין הזזת כלי; מוחקים en-passant, מקדמים שעון ומחליפים צד.\n  makeNullMove() {\n    const undo = this.nullUndoStack[this.ply];\n    undo.turn = this.turn;\n    undo.epSquare = this.epSquare;\n    undo.halfmoveClock = this.halfmoveClock;\n    undo.fullmoveNumber = this.fullmoveNumber;\n    undo.hash = this.hash;\n\n    let hash = this.hash\n      ^ ZOBRIST.enPassant[this.epSquare + 1]\n      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)]\n      ^ ZOBRIST.side;\n    this.epSquare = -1;\n    this.halfmoveClock += 1;\n    if (this.turn === 1) this.fullmoveNumber += 1;\n    this.turn ^= 1;\n    hash ^= ZOBRIST.enPassant[0]\n      ^ ZOBRIST.halfmove[Math.min(100, this.halfmoveClock)];\n    this.hash = hash >>> 0;\n    this.ply += 1;\n    return undo;\n  }\n\n  // מבטל מהלך Null ומחזיר תור, שעונים ו-hash בדיוק למצב הקודם.\n  unmakeNullMove(undo) {\n    this.ply -= 1;\n    this.turn = undo.turn;\n    this.epSquare = undo.epSquare;\n    this.halfmoveClock = undo.halfmoveClock;\n    this.fullmoveNumber = undo.fullmoveNumber;\n    this.hash = undo.hash;\n  }\n\n  // מסנן את המהלכים המדומים: מבצע כל מהלך זמנית, בודק שהמלך\n  // של הצד הנוכחי אינו בשח, מבטל את המהלך ושומר רק מהלכים חוקיים.\n  generateLegalMoves(capturesOnly = false) {\n    const pseudo = this.generatePseudoMoves(capturesOnly);\n    const legal = [];\n    const side = this.turn;\n    for (const move of pseudo) {\n      const undo = this.makeMove(move);\n      const safe = !this.isInCheck(side);\n      this.unmakeMove(undo);\n      if (safe) legal.push(move);\n    }\n    return legal;\n  }\n\n  // Perft סופר כמה צמתים/עמדות מתקבלים אחרי depth חצאי-מהלכים.\n  // זו בדיקת תקינות ליצירת מהלכים, לא מדד לחוזק המנוע.\n  perft(depth) {\n    if (depth === 0) return 1;\n    let nodes = 0;\n    for (const move of this.generateLegalMoves()) {\n      const undo = this.makeMove(move);\n      nodes += this.perft(depth - 1);\n      this.unmakeMove(undo);\n    }\n    return nodes;\n  }\n\n  // ממיר מספר משבצת פנימי לשם שחמט רגיל, למשל 0x74 -> e1.\n  static squareName(square) {\n    return String.fromCharCode(97 + (square & 7)) + (8 - (square >> 4));\n  }\n\n  // ממיר מהלך מקודד לטקסט UCI, למשל e2e4 או e7e8q בקידום.\n  static moveToUci(move) {\n    const from = moveFrom(move), to = moveTo(move), promotion = movePromotion(move);\n    return ChessPositionX88.squareName(from) + ChessPositionX88.squareName(to) + (promotion ? \"qrbn\"[promotion - 1] : \"\");\n  }\n}\n\n// ================================================================\n// מנוע החיפוש של V30 (ניסוי LMP)\n// ================================================================\n// הקובץ מקבל מצב לוח מ-v27-x88.js ומחפש עבורו את המהלך הטוב ביותר.\n//\n// מילון מושגים:\n// • Negamax: גרסה מקוצרת של Minimax. מחפשים מנקודת המבט של מי שתורו,\n//   ולכן ציון הילד הופך סימן כשחוזרים להורה.\n// • Alpha-Beta: חוסך ענפים שכבר אי אפשר לבחור בהם.\n// • TT (טבלת טרנספוזיציה): שומרת תוצאות של מצבים שכבר נותחו.\n// • PVS: בודק מהלכים מאוחרים בחלון צר, ומרחיב את הבדיקה רק אם צריך.\n// • LMR: מפחית עומק זמנית בחיפוש מהלכים שקטים מאוחרים.\n// • LMP: מדלג בתנאים מוגבלים על חלק מהמהלכים השקטים המאוחרים.\n// • Quiescence: ממשיך לבדוק רצף טקטי כדי לא להעריך עמדה לא יציבה.\n// • History / Killers: מידע שעוזר לסדר מהלכים שסייעו לחיתוך בעבר.\n//\n// ההערות מתארות את המימוש; הן אינן משנות את התנהגות המנוע.\n\n\n// פונקציות וקבועים של הלוח והמהלכים מיובאים מקובץ מנגנון הלוח.\n// MATE הוא ציון מט; INF הוא גבול גדול מחוץ לטווח ההערכות הרגילות.\nconst MATE = 30000;\nconst INF = 32000;\n// סוגי הרשומות בטבלת הטרנספוזיציה: תוצאה מדויקת, חסם תחתון או חסם עליון.\nconst TT_EXACT = 1;\nconst TT_LOWER = 2;\nconst TT_UPPER = 3;\nconst MAX_PLY = 128;\nconst MATERIAL = [0, 100, 320, 335, 500, 900, 0];\n\n// מחזיר זמן במילישניות; performance מדויק יותר בדפדפן ו-Date הוא גיבוי.\nfunction now() {\n  return typeof performance !== \"undefined\" ? performance.now() : Date.now();\n}\n\n// מחלקת מנוע החיפוש. כל מופע מחזיק נתוני חיפוש וזיכרון משלו.\nclass ChessSearchEngineX88 {\n  // timeLimitMs = זמן חשיבה מרבי; maxDepth = עומק מרבי;\n  // ttCapacity = מספר הרשומות המבוקש בטבלת הטרנספוזיציה.\n  constructor(timeLimitMs = 1000, maxDepth = 64, ttCapacity = 65536) {\n    // פרמטרים מנורמלים כדי למנוע זמן או עומק לא תקינים.\n    this.timeLimitMs = Math.max(0, Number(timeLimitMs) || 0);\n    this.maxDepth = Math.max(1, Math.min(64, maxDepth | 0));\n    this.ttCapacity = Math.max(1024, 2 ** Math.ceil(Math.log2(ttCapacity)));\n    this.ttMask = this.ttCapacity - 1;\n    // טבלת טרנספוזיציה: כל המערכים חולקים אותו index ושומרים שדה אחר.\n    // ttKey מזהה מצב; ttDepth עומק; ttScore ציון; ttMove מהלך; ttBound סוג חסם.\n    this.ttKey = new Uint32Array(this.ttCapacity);\n    this.ttDepth = new Int16Array(this.ttCapacity);\n    this.ttScore = new Int32Array(this.ttCapacity);\n    this.ttMove = new Int32Array(this.ttCapacity);\n    this.ttBound = new Uint8Array(this.ttCapacity);\n    // שני מהלכי Killer לכל עומק: מהלכים שקטים שגרמו לחיתוך בעבר.\n    this.killers = new Int32Array(MAX_PLY * 2);\n    this.killers.fill(-1);\n    // ניקוד History לכל צד ולכל זוג משבצות מקור/יעד; ניקוד גבוה מעלה מהלך בסדר.\n    this.history = new Int16Array(2 * 128 * 128);\n    // מוני מדידה: nodes = צמתים שנבדקו; lmpPruned = מהלכים שדולגו ב-LMP.\n    this.nodes = 0;\n    this.lmpPruned = 0;\n    // מתג ניסוי: false מכבה רק את LMP ומשאיר את שאר האלגוריתם פעיל.\n    this.useLMP = true;\n    this.completedDepth = 0;\n    this.bestMove = -1;\n    this.bestScore = 0;\n    // מספר הופעות של כל מצב בנתיב הנוכחי, לזיהוי חזרה משולשת בחיפוש.\n    this.pathCounts = new Map();\n  }\n\n  // בודק אם הזמן נגמר. בדיקה כל 256 צמתים חוסכת קריאות שעון;\n  // force=true מכריח בדיקה, למשל בתחילת עומק חדש.\n  checkTime(force = false) {\n    if (this.timeLimitMs && (force || (this.nodes & 255) === 0) && now() >= this.deadline) {\n      throw ChessSearchEngineX88.TIMEOUT;\n    }\n  }\n\n  // הערכת חומר ומיקום מנקודת המבט של השחקן שתורו לשחק.\n  // ציון חיובי טוב לצד שבתורו; ציון שלילי טוב ליריב.\n  evaluate(position) {\n    // score צובר יתרון לבן; nonPawnMaterial קובע מתי להפעיל בונוס למלך.\n    let score = 0;\n    let nonPawnMaterial = 0;\n    const kingSquares = [-1, -1];\n    for (let square = 0; square < 128; square += 1) {\n      if (square & 0x88) { square += 7; continue; }\n      const piece = position.squares[square];\n      if (!piece) continue;\n      const side = piece > 6 ? 1 : 0;\n      const type = ((piece - 1) % 6) + 1;\n      const sign = side === 0 ? 1 : -1;\n      const row = square >> 4;\n      const file = square & 7;\n      const center = 7 - Math.abs(file * 2 - 7) - Math.abs(row * 2 - 7);\n      score += sign * MATERIAL[type];\n      if (type !== X88.PAWN && type !== X88.KING) nonPawnMaterial += MATERIAL[type];\n      if (type === X88.KNIGHT) score += sign * center * 4;\n      else if (type === X88.BISHOP) score += sign * center * 2;\n      else if (type === X88.PAWN) {\n        const advance = side === 0 ? 6 - row : row - 1;\n        score += sign * advance * 7 + sign * center;\n      } else if (type === X88.KING) kingSquares[side] = square;\n    }\n    if (nonPawnMaterial < 2600) {\n      for (let side = 0; side < 2; side += 1) {\n        const square = kingSquares[side];\n        if (square >= 0) {\n          const center = 7 - Math.abs((square & 7) * 2 - 7)\n            - Math.abs((square >> 4) * 2 - 7);\n          score += (side === 0 ? 1 : -1) * center * 3;\n        }\n      }\n    }\n    return position.turn === 0 ? score : -score;\n  }\n\n  // מחזיר את הכלי שנלכד. מטפל גם ב-En Passant, שבו הכלי לא נמצא ביעד.\n  capturedPiece(position, move) {\n    const to = moveTo(move);\n    if (position.squares[to]) return position.squares[to];\n    const moving = position.squares[moveFrom(move)];\n    if (((moving - 1) % 6) + 1 === X88.PAWN && to === position.epSquare) {\n      return position.turn === 0 ? 7 : 1;\n    }\n    return 0;\n  }\n\n  // מחשב עדיפות לסדר המהלכים: מהלך TT, לכידות/קידומים, Killer ואז History.\n  moveScore(position, move, ttMove, ply) {\n    if (move === ttMove) return 1000000;\n    const from = moveFrom(move), to = moveTo(move);\n    const moving = position.squares[from];\n    const promotion = movePromotion(move);\n    const victim = this.capturedPiece(position, move);\n    if (victim) {\n      const victimValue = MATERIAL[((victim - 1) % 6) + 1];\n      const attackerValue = MATERIAL[((moving - 1) % 6) + 1];\n      return 50000 + victimValue * 10 - attackerValue + promotion * 1000;\n    }\n    if (promotion) return 60000 + MATERIAL[[0, X88.QUEEN, X88.ROOK, X88.BISHOP, X88.KNIGHT][promotion]];\n    const killerBase = ply * 2;\n    if (this.killers[killerBase] === move) return 40000;\n    if (this.killers[killerBase + 1] === move) return 30000;\n    return this.history[(position.turn * 128 + from) * 128 + to];\n  }\n\n  // ממיין את המהלכים מהעדיפות הגבוהה לנמוכה לפני החיפוש.\n  orderMoves(position, moves, ttMove, ply) {\n    moves.sort((a, b) => this.moveScore(position, b, ttMove, ply)\n      - this.moveScore(position, a, ttMove, ply));\n    return moves;\n  }\n\n  // מתגמל מהלך שקט שגרם לחיתוך Beta: מעלה History ושומר אותו כ-Killer.\n  updateQuietHistory(side, move, depth, ply) {\n    const from = moveFrom(move), to = moveTo(move);\n    const index = (side * 128 + from) * 128 + to;\n    this.history[index] = Math.max(-16000, Math.min(16000,\n      this.history[index] + depth * depth * 12));\n    const base = ply * 2;\n    if (this.killers[base] !== move) {\n      this.killers[base + 1] = this.killers[base];\n      this.killers[base] = move;\n    }\n  }\n\n  // בודק אם המצב קיים בטבלת הטרנספוזיציה. מחזיר מהלך גם אם הרשומה רדודה;\n  // ציון יוחזר רק כשהעומק וסוג החסם מאפשרים להשתמש בו בבטחה.\n  probeTT(key, depth, alpha, beta, ply) {\n    const index = key & this.ttMask;\n    if (!this.ttBound[index] || this.ttKey[index] !== key) return null;\n    const score = this.ttScore[index] > MATE - 1000 ? this.ttScore[index] - ply\n      : this.ttScore[index] < -MATE + 1000 ? this.ttScore[index] + ply\n      : this.ttScore[index];\n    if (this.ttDepth[index] < depth) return { move: this.ttMove[index], score: null };\n    const bound = this.ttBound[index];\n    if (bound === TT_EXACT || (bound === TT_LOWER && score >= beta)\n      || (bound === TT_UPPER && score <= alpha)) {\n      return { move: this.ttMove[index], score };\n    }\n    return { move: this.ttMove[index], score: null };\n  }\n\n  // שומר תוצאת חיפוש ואת סוג החסם. ציוני מט מותאמים לפי ply,\n  // כדי שהציון יישאר נכון גם אם אותו מצב מגיע ממסלול חיפוש אחר.\n  storeTT(key, depth, score, alpha, beta, move, ply) {\n    const index = key & this.ttMask;\n    if (this.ttBound[index] && this.ttKey[index] !== key\n      && this.ttDepth[index] > depth + 1) return;\n    const storedScore = score > MATE - 1000 ? score + ply\n      : score < -MATE + 1000 ? score - ply : score;\n    this.ttKey[index] = key;\n    this.ttDepth[index] = depth;\n    this.ttScore[index] = storedScore;\n    this.ttMove[index] = move;\n    this.ttBound[index] = score <= alpha ? TT_UPPER : score >= beta ? TT_LOWER : TT_EXACT;\n  }\n\n  // מוודא שלצד שבתורו יש מספיק חומר לא-רגלי לפני ניסיון Null Move.\n  hasNullMoveMaterial(position) {\n    let count = 0, value = 0;\n    for (let square = 0; square < 128; square += 1) {\n      if (square & 0x88) { square += 7; continue; }\n      const piece = position.squares[square];\n      if (!piece || (piece > 6 ? 1 : 0) !== position.turn) continue;\n      const type = ((piece - 1) % 6) + 1;\n      if (type === X88.ROOK || type === X88.QUEEN) return true;\n      if (type === X88.BISHOP || type === X88.KNIGHT) {\n        count += 1;\n        value += MATERIAL[type];\n      }\n    }\n    return count >= 2 && value >= 640;\n  }\n\n  // מוסיף מצב לנתיב החיפוש לצורך זיהוי חזרות.\n  pushPath(key) {\n    this.pathCounts.set(key, (this.pathCounts.get(key) || 0) + 1);\n  }\n\n  // מסיר מצב מהנתיב; מוחק אותו מהמפה כשהספירה יורדת לאפס.\n  popPath(key) {\n    const count = (this.pathCounts.get(key) || 1) - 1;\n    if (count <= 0) this.pathCounts.delete(key);\n    else this.pathCounts.set(key, count);\n  }\n\n  // חיפוש Quiescence: אחרי שהעומק הרגיל נגמר, ממשיכים לבדוק\n  // לכידות וקידומים רלוונטיים עד שהעמדה יציבה או עד מגבלת qDepth.\n  quiescence(position, alpha, beta, ply, qDepth = 0) {\n    this.nodes += 1;\n    this.checkTime();\n    const inCheck = position.isInCheck();\n    if (!inCheck && position.halfmoveClock >= 100) return 0;\n    if (ply >= MAX_PLY - 1) return this.evaluate(position);\n\n    const key = position.repetitionKey();\n    if ((this.pathCounts.get(key) || 0) >= 3) return 0;\n\n    let best = -INF;\n    if (!inCheck) {\n      best = this.evaluate(position);\n      if (best >= beta) return beta;\n      if (best > alpha) alpha = best;\n      if (qDepth >= 10) return best;\n    }\n\n    const moves = this.orderMoves(position,\n      position.generateLegalMoves(!inCheck), -1, ply);\n    if (!moves.length) {\n      if (inCheck) return -MATE + ply;\n      return position.generateLegalMoves().length ? best : 0;\n    }\n\n    for (const move of moves) {\n      const victim = this.capturedPiece(position, move);\n      const gain = victim ? MATERIAL[((victim - 1) % 6) + 1] : 0;\n      const isPromotion = movePromotion(move) !== 0;\n      const undo = position.makeMove(move);\n      let childKey = 0, pathAdded = false, score;\n      try {\n        const givesCheck = position.isInCheck();\n        if (!inCheck && !isPromotion && !givesCheck && best + gain + 160 < alpha) continue;\n        childKey = position.repetitionKey();\n        this.pushPath(childKey);\n        pathAdded = true;\n        score = -this.quiescence(position, -beta, -alpha, ply + 1, qDepth + 1);\n      } finally {\n        if (pathAdded) this.popPath(childKey);\n        position.unmakeMove(undo);\n      }\n      if (score > best) best = score;\n      if (score > alpha) alpha = score;\n      if (alpha >= beta) break;\n    }\n    return best;\n  }\n\n  // החיפוש הראשי: Negamax + Alpha-Beta, טבלת טרנספוזיציה,\n  // Null Move, סידור מהלכים, PVS, LMR ו-LMP.\n  // depth = עומק שנותר; alpha/beta = חלון הציונים; ply = מרחק מהשורש.\n  negamax(position, depth, alpha, beta, ply, allowNull = true) {\n    this.nodes += 1;\n    this.checkTime();\n    if (ply >= MAX_PLY - 1) return this.evaluate(position);\n    const inCheck = position.isInCheck();\n    if (!inCheck && position.halfmoveClock >= 100) return 0;\n    const key = position.hash;\n    // originalAlpha נשמר כדי לקבוע איזה סוג חסם לשמור בטבלת הטרנספוזיציה.\n    const originalAlpha = alpha;\n    // PV node הוא צומת עם חלון רחב; בצומת כזה לא מפעילים LMP.\n    const pvNode = beta - alpha > 1;\n    const tt = this.probeTT(key, depth, alpha, beta, ply);\n    const ttMove = tt ? tt.move : -1;\n    if (tt && tt.score !== null) return tt.score;\n    if (depth <= 0) return this.quiescence(position, alpha, beta, ply);\n\n    // Null Move Pruning: מדמים ויתור על תור. אם גם כך מגיעים ל-beta,\n    // לרוב אפשר לחתוך את הענף. לא מפעילים בשח, בעומק נמוך או בחוסר חומר.\n    if (allowNull && depth >= 3 && !inCheck && this.hasNullMoveMaterial(position)) {\n      const undo = position.makeNullMove();\n      let score;\n      try {\n        score = -this.negamax(position, depth - 1 - (2 + Math.floor(depth / 5)),\n          -beta, -beta + 1, ply + 1, false);\n      } finally {\n        position.unmakeNullMove(undo);\n      }\n      if (score >= beta) return beta;\n    }\n\n    // מייצרים מהלכים חוקיים. רשימה ריקה פירושה מט או פט.\n    const moves = position.generateLegalMoves();\n    if (!moves.length) return inCheck ? -MATE + ply : 0;\n    if ((this.pathCounts.get(position.repetitionKey()) || 0) >= 3) return 0;\n\n    this.orderMoves(position, moves, ttMove, ply);\n    let bestScore = -INF, bestMove = moves[0];\n    for (let index = 0; index < moves.length; index += 1) {\n      const move = moves[index];\n      const side = position.turn;\n      const moving = position.squares[moveFrom(move)];\n      // מהלך שקט = לא לכידה ולא קידום; רק מהלכים כאלה עשויים להיות מדולגים.\n      const quiet = !this.capturedPiece(position, move) && !movePromotion(move);\n      // LMP: רק בעומק 1–3, ורק למהלכים שקטים שמדורגים מאוחר.\n      // סף שמרני: בעומק 1 מדלגים החל מהמהלך ה-7, בעומק 2 מה-10, ובעומק 3 מה-15.\n      // סף LMP גדל עם העומק: בעומק גבוה יותר מדלגים רק מאוחר יותר.\n      const lmpThreshold = depth * depth + 5;\n      // מדלגים רק בצומת חיתוך, ורק אם המהלכים הקודמים לא שיפרו את alpha.\n      // לא מדלגים אם כבר זוהה מצב של מט קרוב לרעת הצד המחפש.\n      // LMP נשקל רק בצומת שאינו בשח ואינו PV, למהלך שקט שאינו מהלך TT,\n      // אחרי שלא נמצא עד כה שיפור, ורק בעומק 1–3 ומעבר לסף.\n      const considerLMP = this.useLMP && !inCheck && !pvNode && quiet && move !== ttMove\n        && bestScore <= originalAlpha && bestScore > -MATE + MAX_PLY\n        && depth <= 3 && index >= lmpThreshold;\n      const undo = position.makeMove(move);\n      const childKey = position.repetitionKey();\n      let score;\n      let pathAdded = false;\n      try {\n        // לא מדלגים על מהלך שקט שנותן שח: בודקים זאת רק כשהמהלך מועמד לדילוג.\n        if (considerLMP && !position.isInCheck()) {\n          this.lmpPruned += 1;\n          continue;\n        }\n        this.pushPath(childKey);\n        pathAdded = true;\n        // LMR: בודקים תחילה מהלך שקט מאוחר בעומק מופחת;\n        // אם נראה שהוא טוב, חוזרים לבדוק אותו בעומק מלא.\n        const reduction = !inCheck && quiet && depth >= 3 && index >= 4\n          ? (depth >= 5 && index >= 10 ? 2 : 1) : 0;\n        if (index === 0) {\n          score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1);\n        } else {\n          score = -this.negamax(position, depth - 1 - reduction, -alpha - 1, -alpha, ply + 1);\n          if (score > alpha && reduction) {\n            score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, ply + 1);\n          }\n          if (score > alpha && score < beta) {\n            score = -this.negamax(position, depth - 1, -beta, -alpha, ply + 1);\n          }\n        }\n      } finally {\n        if (pathAdded) this.popPath(childKey);\n        position.unmakeMove(undo);\n      }\n\n      if (score > bestScore) {\n        bestScore = score;\n        bestMove = move;\n      }\n      if (score > alpha) alpha = score;\n      if (alpha >= beta) {\n        if (quiet) this.updateQuietHistory(side, move, depth, ply);\n        break;\n      }\n    }\n    this.storeTT(key, depth, bestScore, originalAlpha, beta, bestMove, ply);\n    return bestScore;\n  }\n\n  // חיפוש מהשורש: בודק את המהלכים הראשיים ומחזיר את הטוב ביותר.\n  // הראשון נבדק בחלון מלא; הבאים מתחילים בחלון צר (PVS).\n  searchRoot(position, rootMoves, depth) {\n    let alpha = -INF, beta = INF, bestScore = -INF;\n    let bestMove = rootMoves[0];\n    const key = position.hash;\n    for (let index = 0; index < rootMoves.length; index += 1) {\n      const move = rootMoves[index];\n      const undo = position.makeMove(move);\n      const childKey = position.repetitionKey();\n      let score;\n      try {\n        this.pushPath(childKey);\n        if (index === 0) score = -this.negamax(position, depth - 1, -beta, -alpha, 1);\n        else {\n          score = -this.negamax(position, depth - 1, -alpha - 1, -alpha, 1);\n          if (score > alpha && score < beta) {\n            score = -this.negamax(position, depth - 1, -beta, -alpha, 1);\n          }\n        }\n      } finally {\n        this.popPath(childKey);\n        position.unmakeMove(undo);\n      }\n      if (score > bestScore) {\n        bestScore = score;\n        bestMove = move;\n      }\n      if (score > alpha) alpha = score;\n    }\n    this.storeTT(key, depth, bestScore, -INF, INF, bestMove, 0);\n    return { move: bestMove, score: bestScore };\n  }\n\n  // נקודת הכניסה למנוע. מריצה Iterative Deepening: עומק 1, אחריו 2 וכו'.\n  // מחזירה את המהלך מהעומק האחרון שהסתיים במלואו לפני תום הזמן.\n  search(position) {\n    this.nodes = 0;\n    this.lmpPruned = 0;\n    this.completedDepth = 0;\n    this.bestMove = -1;\n    this.bestScore = 0;\n    this.startedAt = now();\n    this.deadline = this.timeLimitMs ? this.startedAt + this.timeLimitMs : Infinity;\n    // חיפוש חדש מתחיל היסטוריית חזרות נקייה.\n    this.pathCounts.clear();\n    this.pushPath(position.repetitionKey());\n\n    const rootMoves = position.generateLegalMoves();\n    if (!rootMoves.length) {\n      return { move: -1, score: position.isInCheck() ? -MATE : 0, depth: 0, nodes: this.nodes };\n    }\n    this.bestMove = rootMoves[0];\n\n    try {\n      for (let depth = 1; depth <= this.maxDepth; depth += 1) {\n        this.checkTime(true);\n        this.orderMoves(position, rootMoves, this.ttMove[position.hash & this.ttMask], 0);\n        const result = this.searchRoot(position, rootMoves, depth);\n        this.bestMove = result.move;\n        this.bestScore = result.score;\n        this.completedDepth = depth;\n        if (Math.abs(result.score) >= MATE - 128) break;\n      }\n    } catch (error) {\n      if (error !== ChessSearchEngineX88.TIMEOUT) throw error;\n    } finally {\n      this.popPath(position.repetitionKey());\n    }\n    return {\n      move: this.bestMove,\n      uci: this.bestMove >= 0 ? ChessPositionX88.moveToUci(this.bestMove) : null,\n      score: this.bestScore,\n      depth: this.completedDepth,\n      nodes: this.nodes,\n      lmpPruned: this.lmpPruned,\n      timeMs: Math.round(now() - this.startedAt)\n    };\n  }\n}\n\nChessSearchEngineX88.TIMEOUT = Object.freeze({ timeout: true });\n\n\n";
+
+function createWorker() {
+  // סוגרים עובד קודם אם קיים, ואז בונים חדש מקוד המנוע המוטמע בדף.
+  if (worker) worker.terminate();
+  if (workerUrl) URL.revokeObjectURL(workerUrl);
+
+  const workerSource = createWorkerSource();
+  workerUrl = URL.createObjectURL(new Blob([workerSource], { type: "text/javascript" }));
+  worker = new Worker(workerUrl);
+
+  worker.onmessage = (event) => {
+    const data = event.data;
+    if (data.id !== activeRequest) return; // מתעלם מתשובה ישנה של חיפוש שבוטל.
+    thinking = false;
+
+    if (data.error) {
+      statusElement.textContent = "שגיאה במנוע: " + data.error;
+      render();
+      return;
+    }
+
+    lastResult = data.result;
+    depthElement.textContent = String(data.result.depth);
+    nodesElement.textContent = data.result.nodes.toLocaleString("he-IL");
+    timeElement.textContent = (data.result.timeMs / 1000).toFixed(2) + " שניות";
+
+    if (data.result.move < 0) {
+      finishByPosition();
+      render();
+      return;
+    }
+
+    // גם מהלך שמגיע מהמחשב נבדק מול רשימת המהלכים החוקיים של העמדה.
+    const legalMoves = position.generateLegalMoves();
+    const legalMove = legalMoves.find(move => move === data.result.move);
+    if (legalMove === undefined) {
+      statusElement.textContent = "המנוע החזיר מהלך שאינו חוקי. החיפוש בוטל.";
+      render();
+      return;
+    }
+
+    applyMove(legalMove, "מחשב");
+    afterMove();
+  };
+
+  worker.onerror = (event) => {
+    thinking = false;
+    statusElement.textContent = "עובד החיפוש נכשל: " + (event.message || "שגיאה לא ידועה");
+    render();
+  };
+}
+
+function squareName(square) {
+  // ממיר מספר משבצת 0x88 לשם רגיל, למשל 0x64 ל-e2.
+  return ChessPositionX88.squareName(square);
+}
+
+function clearSelection() {
+  // מאפס בחירה קודמת ואת רשימת היעדים החוקיים שלה.
+  selectedSquare = -1;
+  selectedMoves = [];
+}
+
+function gamePositionKey(fen) {
+  // שלושת/ארבעת שדות הפתיחה של FEN מזהים פריסה, תור, הצרחות ו-en-passant.
+  return fen.split(" ").slice(0, 4).join(" ");
+}
+
+function isThreefoldRepetition() {
+  // סופר כמה פעמים הופיעה אותה עמדה בהיסטוריית המשחק.
+  const currentKey = gamePositionKey(position.toFEN());
+  let count = 0;
+  for (const fen of positionHistory) {
+    if (gamePositionKey(fen) === currentKey) count += 1;
+  }
+  return count >= 3;
+}
+
+function isInsufficientMaterial() {
+  // בדיקת תיקו פשוטה ומקובלת למקרים הברורים: מלכים בלבד או מלך מול כלי קל יחיד.
+  let knights = 0;
+  let bishops = 0;
+  for (let square = 0; square < 128; square += 1) {
+    if (square & 0x88) { square += 7; continue; }
+    const piece = position.squares[square];
+    if (!piece) continue;
+    const type = typeOf(piece);
+    if (type === X88.PAWN || type === X88.ROOK || type === X88.QUEEN) return false;
+    if (type === X88.KNIGHT) knights += 1;
+    if (type === X88.BISHOP) bishops += 1;
+  }
+  return knights + bishops <= 1;
+}
+
+function finishByPosition() {
+  // קובע מט, פט או סיום בגלל כלל תיקו לפי מצב הלוח הנוכחי.
+  const legal = position.generateLegalMoves();
+  if (!legal.length) {
+    gameOver = true;
+    statusElement.textContent = position.isInCheck()
+      ? "מט! " + (position.turn === 0 ? "השחור ניצח." : "הלבן ניצח.")
+      : "פט — המשחק הסתיים בתיקו.";
+    return;
+  }
+  if (position.halfmoveClock >= 100) {
+    gameOver = true;
+    statusElement.textContent = "תיקו לפי כלל 50 המהלכים.";
+  } else if (isThreefoldRepetition()) {
+    gameOver = true;
+    statusElement.textContent = "תיקו בחזרה משולשת.";
+  } else if (isInsufficientMaterial()) {
+    gameOver = true;
+    statusElement.textContent = "תיקו בגלל חומר לא מספיק למט.";
+  }
+}
+
+function applyMove(move, playerLabel) {
+  // מבצע מהלך בעמדה הראשית ושומר את המצב החדש ואת תיאור המהלך.
+  const uci = ChessPositionX88.moveToUci(move);
+  position.makeMove(move);
+  moveHistory.push({ uci, player: playerLabel });
+  positionHistory.push(position.toFEN());
+  lastMove = move;
+  clearSelection();
+}
+
+function afterMove() {
+  // בודק סיום, מצייר מחדש, ואם עדיין תור השחור — מפעיל את המחשב.
+  finishByPosition();
+  render();
+  if (!gameOver && position.turn === 1) {
+    window.setTimeout(computerMove, 80);
+  }
+}
+
+function computerMove() {
+  // שולח לעובד את העמדה הנוכחית ואת מגבלת הזמן שהמשתמש בחר במילישניות.
+  if (gameOver || position.turn !== 1 || thinking) return;
+  const timeMs = Math.max(1, Math.min(120000, Number(timeInput.value) || 700));
+  thinking = true;
+  statusElement.textContent = "המחשב חושב…";
+  render();
+
+  activeRequest = ++requestCounter;
+  worker.postMessage({
+    id: activeRequest,
+    fen: position.toFEN(),
+    timeMs,
+    maxDepth: 64
+  });
+}
+
+function renderBoard() {
+  // בונה את 64 משבצות הלוח. כל משבצת היא כפתור כדי לאפשר שימוש במקלדת.
+  const fragment = document.createDocumentFragment();
+  for (let displayRow = 0; displayRow < 8; displayRow += 1) {
+    const row = boardFlipped ? 7 - displayRow : displayRow;
+    for (let displayFile = 0; displayFile < 8; displayFile += 1) {
+      const file = boardFlipped ? 7 - displayFile : displayFile;
+      const square = row * 16 + file;
+      const piece = position.squares[square];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "square " + ((row + file) % 2 ? "dark" : "light");
+      button.dataset.square = String(square);
+      button.setAttribute("aria-label", squareName(square) + ", " + PIECE_NAMES[piece]);
+
+      if (square === selectedSquare) button.classList.add("selected");
+      if (lastMove >= 0 && (square === moveFrom(lastMove) || square === moveTo(lastMove))) {
+        button.classList.add("last-move");
+      }
+      if (selectedMoves.some(move => moveTo(move) === square)) {
+        button.classList.add(piece ? "capture-target" : "legal-target");
+      }
+
+      if (piece) {
+        const glyph = document.createElement("span");
+        glyph.className = "piece " + (piece <= 6 ? "white-piece" : "black-piece");
+        glyph.textContent = PIECE_SYMBOLS[piece];
+        button.appendChild(glyph);
+      }
+
+      // מוסיף אותיות ומספרים בפינות הלוח כדי לשמור על קואורדינטות ברורות.
+      if ((!boardFlipped && row === 7) || (boardFlipped && row === 0)) {
+        const fileLabel = document.createElement("span");
+        fileLabel.className = "coordinate file-coordinate";
+        fileLabel.textContent = "abcdefgh"[file];
+        button.appendChild(fileLabel);
+      }
+      if ((!boardFlipped && file === 0) || (boardFlipped && file === 7)) {
+        const rankLabel = document.createElement("span");
+        rankLabel.className = "coordinate rank-coordinate";
+        rankLabel.textContent = String(8 - row);
+        button.appendChild(rankLabel);
+      }
+      fragment.appendChild(button);
+    }
+  }
+  boardElement.replaceChildren(fragment);
+}
+
+function renderMoves() {
+  // מציג את היסטוריית המהלכים בשתי עמודות: לבן ושחור.
+  movesElement.replaceChildren();
+  for (let index = 0; index < moveHistory.length; index += 2) {
+    const row = document.createElement("div");
+    row.className = "move-row";
+    const number = document.createElement("span");
+    number.className = "move-number";
+    number.textContent = String(index / 2 + 1) + ".";
+    const white = document.createElement("span");
+    white.textContent = moveHistory[index]?.uci || "";
+    const black = document.createElement("span");
+    black.textContent = moveHistory[index + 1]?.uci || "";
+    row.append(number, white, black);
+    movesElement.appendChild(row);
+  }
+  movesElement.scrollTop = movesElement.scrollHeight;
+}
+
+function render() {
+  // מרענן את הלוח והיסטוריית המהלכים בלי לשנות את מצב המשחק.
+  renderBoard();
+  renderMoves();
+  undoButton.disabled = thinking || moveHistory.length === 0;
+  resignButton.disabled = gameOver || thinking;
+  if (!gameOver && !thinking) {
+    statusElement.textContent = position.turn === 0 ? "תורך — הלבן משחק." : "תור המחשב.";
+  }
+}
+
+function handleSquareClick(event) {
+  // טיפול בשתי לחיצות: בחירת כלי ואז בחירת יעד חוקי.
+  const button = event.target.closest("button[data-square]");
+  if (!button || thinking || gameOver || position.turn !== 0) return;
+  const square = Number(button.dataset.square);
+  const piece = position.squares[square];
+
+  if (selectedSquare >= 0) {
+    const matching = selectedMoves.filter(move => moveTo(move) === square);
+    if (matching.length) {
+      // כאשר רגלי מגיע לשורה האחרונה, נבחרת מלכה כברירת מחדל.
+      // אפשר להחליף אותה לאחר מכן במסך ההכתרה אם נרצה להרחיב את הממשק.
+      const move = matching.find(candidate => movePromotion(candidate) === 1) || matching[0];
+      applyMove(move, "לבן");
+      afterMove();
+      return;
+    }
+  }
+
+  if (piece && piece <= 6) {
+    const legalMoves = position.generateLegalMoves();
+    selectedSquare = square;
+    selectedMoves = legalMoves.filter(move => moveFrom(move) === square);
+  } else {
+    clearSelection();
+  }
+  render();
+}
+
+function undoTurn() {
+  // מחזיר אחורה זוג תורות שלם כאשר המחשב כבר השיב; אחרת מבטל את המהלך היחיד.
+  if (thinking || !moveHistory.length) return;
+  const removeCount = Math.min(moveHistory.length, moveHistory.length >= 2 ? 2 : 1);
+  moveHistory.splice(-removeCount, removeCount);
+  positionHistory.splice(-removeCount, removeCount);
+  position = new ChessPositionX88(positionHistory[positionHistory.length - 1]);
+  lastMove = -1;
+  if (moveHistory.length) {
+    const previousUci = moveHistory[moveHistory.length - 1].uci;
+    const legal = position.generateLegalMoves();
+    lastMove = legal.find(move => ChessPositionX88.moveToUci(move) === previousUci) ?? -1;
+  }
+  gameOver = false;
+  lastResult = null;
+  depthElement.textContent = "—";
+  nodesElement.textContent = "—";
+  timeElement.textContent = "—";
+  render();
+}
+
+function newGame() {
+  // מבטל כל חיפוש בתהליך, מאתחל עמדה חדשה ומנקה את ההיסטוריה.
+  activeRequest = ++requestCounter;
+  thinking = false;
+  gameOver = false;
+  position = new ChessPositionX88(START_FEN);
+  positionHistory = [position.toFEN()];
+  moveHistory = [];
+  lastMove = -1;
+  lastResult = null;
+  depthElement.textContent = "—";
+  nodesElement.textContent = "—";
+  timeElement.textContent = "—";
+  createWorker();
+  statusElement.textContent = "משחק חדש — אתה בלבן.";
+  render();
+}
+
+boardElement.addEventListener("click", handleSquareClick);
+newGameButton.addEventListener("click", newGame);
+undoButton.addEventListener("click", undoTurn);
+flipButton.addEventListener("click", () => {
+  boardFlipped = !boardFlipped;
+  renderBoard();
+});
+resignButton.addEventListener("click", () => {
+  if (thinking || gameOver) return;
+  gameOver = true;
+  statusElement.textContent = "נכנעת — המחשב ניצח.";
+  render();
+});
+timeInput.addEventListener("change", () => {
+  timeInput.value = String(Math.max(1, Math.min(120000, Number(timeInput.value) || 700)));
+});
+
+createWorker();
+render();
+
+</script>
+</body>
+</html>
