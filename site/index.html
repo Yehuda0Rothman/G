@@ -1026,7 +1026,8 @@ class ChessSearchEngineX88 {
   }
 
   // נקודת הכניסה למנוע. מריצה Iterative Deepening: עומק 1, אחריו 2 וכו'.
-  // מחזירה את המהלך מהעומק האחרון שהסתיים במלואו לפני תום הזמן.
+  // resume=true ממשיך מהעומק האחרון ושומר TT, Killer ו-History.
+  // preparedRootMoves חוסך יצירה חוזרת של מהלכי השורש שכבר חושבו ב-Ponder.
   search(position, gameHistory = null, resume = false, preparedRootMoves = null) {
     this.nodes = 0;
     if (!resume) {
@@ -1135,17 +1136,19 @@ function startWorker() {
   if (worker) worker.terminate();
   if (workerUrl) URL.revokeObjectURL(workerUrl);
   const workerSource = engineSource + `
+// כל ענף מקבל טבלת מצבים קטנה; כך הזיכרון נשאר מוגבל גם כשיש הרבה תגובות.
 const PONDER_TABLE_SIZE = 2048;
 let ponderBranches = new Map();
 let ponderGeneration = 0;
 
 async function preparePonder(fen, history) {
-  const generation = ++ponderGeneration;
+  const generation = ++ponderGeneration; // שינוי הדור מבטל הכנה ישנה כשהמשחק מתקדם.
   ponderBranches.clear();
   const board = new ChessPositionX88(fen);
   const moves = board.generateLegalMoves();
 
   // מקדים הכאות, קידומים ושח; את יתר המהלכים בודקים לפי הסדר המקורי.
+  // מחשבים את העדיפות פעם אחת בלבד, לפני שמתחילים את סבבי החיפוש.
   const ranked = moves.map(move => {
     const from = moveFrom(move), to = moveTo(move);
     const attacker = board.squares[from];
@@ -1165,6 +1168,7 @@ async function preparePonder(fen, history) {
   });
   ranked.sort((a, b) => b.score - a.score);
 
+  // כל סבב מוגבל לכ-900ms בסך הכול ומחלק את הזמן בין המהלכים האפשריים.
   const branchBudget = Math.max(12, Math.min(45, Math.floor(900 / Math.max(1, moves.length))));
   let unfinished = moves.length;
   while (generation === ponderGeneration && unfinished > 0) {
@@ -1172,6 +1176,7 @@ async function preparePonder(fen, history) {
       if (generation !== ponderGeneration) return;
       const undo = board.makeMove(item.move);
       try {
+        // FEN מלא מונע ערבוב בין ענפים שונים, כולל שעוני המשחק.
         const fenAfterHuman = board.toFEN();
         let branch = ponderBranches.get(fenAfterHuman);
         if (!branch) {
@@ -1231,6 +1236,7 @@ self.onmessage = event => {
   ponderGeneration += 1;
   try {
     const board = new ChessPositionX88(data.fen);
+    // משתמשים רק בענף של המהלך שנבחר ומפנים מיד את כל הענפים האחרים.
     const prepared = ponderBranches.get(board.toFEN()) || null;
     ponderBranches.clear();
     const cached = prepared && (prepared.done || prepared.engine.completedDepth > 0) ? prepared : null;
@@ -1275,7 +1281,8 @@ function receiveEngineResult(event) {
   }
   depthEl.textContent = String(data.result.depth);
   nodesEl.textContent = data.result.nodes.toLocaleString("he-IL");
-  elapsedEl.textContent = (data.result.timeMs / 1000).toFixed(2) + " שניות";
+  elapsedEl.textContent = (data.result.timeMs / 1000).toFixed(2) + " שניות" +
+    (data.result.ponderUsed ? " · Ponder" : "");
   if (data.result.move < 0) {
     checkGameEnd();
     render();
