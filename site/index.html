@@ -96,7 +96,7 @@ summary{color:var(--gold);cursor:pointer;font-weight:bold}
 <p><b>LMP:</b> בעומקים נמוכים ניתן לדלג על חלק מהמהלכים השקטים המאוחרים, רק בצמתי חיפוש מוגבלים ורק אם לא נמצא שיפור עד כה. לכידות, קידומים ומהלכים שנותנים שח אינם מדולגים.</p>
 <p><b>Quiescence:</b> כשהעומק הרגיל נגמר, המנוע ממשיך לבדוק רצפי לכידות וקידומים כדי שלא להעריך עמדה באמצע רצף טקטי.</p>
 <p><b>Worker:</b> החיפוש מתבצע בתהליך רקע נפרד, כך שממשק המשחק נשאר מגיב גם בזמן חשיבה.</p>
-<p><b>הערה:</b> זו גרסת HTML עצמאית של ניסוי V30. היא אינה כוללת את מנגנון Ponder של V25.</p>
+<p><b>Ponder:</b> בזמן תור האדם המחשב מכין תגובות אפשריות, ושומר לכל תגובה מנוע קטן עם מטמון מוגבל. אם נבחר מהלך שכבר הוכן, החיפוש ממשיך מאותו עומק.</p>
 </details>
 <div class="foot">הגרסה הניסיונית אינה מחליפה את הגרסה הראשית. מנוע החיפוש יכול לטעות; בדיקות הניסוי אינן הבטחה לניצחון מול מנועים אחרים.</div>
 </aside>
@@ -1027,11 +1027,13 @@ class ChessSearchEngineX88 {
 
   // נקודת הכניסה למנוע. מריצה Iterative Deepening: עומק 1, אחריו 2 וכו'.
   // מחזירה את המהלך מהעומק האחרון שהסתיים במלואו לפני תום הזמן.
-  search(position, gameHistory = null) {
+  search(position, gameHistory = null, resume = false, preparedRootMoves = null) {
     this.nodes = 0;
-    this.completedDepth = 0;
-    this.bestMove = -1;
-    this.bestScore = 0;
+    if (!resume) {
+      this.completedDepth = 0;
+      this.bestMove = -1;
+      this.bestScore = 0;
+    }
     this.startedAt = now();
     this.deadline = this.timeLimitMs ? this.startedAt + this.timeLimitMs : Infinity;
     // מאפסים את היסטוריית החיפוש ומזריקים את מצבי המשחק האמיתיים.
@@ -1053,14 +1055,14 @@ class ChessSearchEngineX88 {
       rootAddedToPath = true;
     }
 
-    const rootMoves = position.generateLegalMoves();
+    const rootMoves = preparedRootMoves || position.generateLegalMoves();
     if (!rootMoves.length) {
       return { move: -1, score: position.isInCheck() ? -MATE : 0, depth: 0, nodes: this.nodes };
     }
-    this.bestMove = rootMoves[0];
+    if (this.bestMove < 0) this.bestMove = rootMoves[0];
 
     try {
-      for (let depth = 1; depth <= this.maxDepth; depth += 1) {
+      for (let depth = this.completedDepth + 1; depth <= this.maxDepth; depth += 1) {
         // מסדרים לפני בדיקת הזמן: גם אם התקציב נגמר לפני תחילת
         // החיפוש, ברירת המחדל תהיה המהלך בעל העדיפות הטקטית הגבוהה,
         // ולא בהכרח המהלך הראשון שנוצר (למשל הזזת צריח הלוך ושוב).
@@ -1133,12 +1135,116 @@ function startWorker() {
   if (worker) worker.terminate();
   if (workerUrl) URL.revokeObjectURL(workerUrl);
   const workerSource = engineSource + `
-self.onmessage = (event) => {
+const PONDER_TABLE_SIZE = 2048;
+let ponderBranches = new Map();
+let ponderGeneration = 0;
+
+async function preparePonder(fen, history) {
+  const generation = ++ponderGeneration;
+  ponderBranches.clear();
+  const board = new ChessPositionX88(fen);
+  const moves = board.generateLegalMoves();
+
+  // מקדים הכאות, קידומים ושח; את יתר המהלכים בודקים לפי הסדר המקורי.
+  const ranked = moves.map(move => {
+    const from = moveFrom(move), to = moveTo(move);
+    const attacker = board.squares[from];
+    const type = typeOf(attacker);
+    let victimSquare = to;
+    if (type === X88.PAWN && to === board.epSquare && !board.squares[to]) {
+      victimSquare = to + (board.turn === 0 ? 16 : -16);
+    }
+    const victim = board.squares[victimSquare];
+    let score = victim ? 10000 + MATERIAL[typeOf(victim)] * 10 - MATERIAL[type] : 0;
+    const promotion = movePromotion(move);
+    if (promotion) score += 9000 + MATERIAL[PROMOTION_TYPE[promotion]];
+    const undo = board.makeMove(move);
+    try { if (board.isInCheck()) score += 30000; }
+    finally { board.unmakeMove(undo); }
+    return { move, score };
+  });
+  ranked.sort((a, b) => b.score - a.score);
+
+  const branchBudget = Math.max(12, Math.min(45, Math.floor(900 / Math.max(1, moves.length))));
+  let unfinished = moves.length;
+  while (generation === ponderGeneration && unfinished > 0) {
+    for (const item of ranked) {
+      if (generation !== ponderGeneration) return;
+      const undo = board.makeMove(item.move);
+      try {
+        const fenAfterHuman = board.toFEN();
+        let branch = ponderBranches.get(fenAfterHuman);
+        if (!branch) {
+          const replies = board.generateLegalMoves();
+          if (!replies.length) {
+            branch = { done: true, moves: replies, nodes: 0, result: {
+              move: -1, score: board.isInCheck() ? -MATE : 0, depth: 0, nodes: 0, timeMs: 0
+            }};
+            ponderBranches.set(fenAfterHuman, branch);
+            unfinished -= 1;
+          } else {
+            const branchHistory = history.slice();
+            if (branchHistory[branchHistory.length - 1] !== fenAfterHuman) branchHistory.push(fenAfterHuman);
+            branch = {
+              engine: new ChessSearchEngineX88(branchBudget, 64, PONDER_TABLE_SIZE),
+              moves: replies,
+              history: branchHistory,
+              nodes: 0,
+              done: false
+            };
+            ponderBranches.set(fenAfterHuman, branch);
+          }
+        }
+        if (!branch.done) {
+          const result = branch.engine.search(board, branch.history, true, branch.moves);
+          branch.nodes += result.nodes;
+          branch.result = result;
+          if (branch.engine.completedDepth >= 64 || Math.abs(branch.engine.bestScore) >= MATE - 128) {
+            branch.done = true;
+            unfinished -= 1;
+          }
+        }
+      } finally {
+        board.unmakeMove(undo);
+      }
+      if (generation !== ponderGeneration) return;
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  }
+}
+
+self.onmessage = event => {
   const data = event.data;
+  if (data.type === "stopPonder") {
+    ponderGeneration += 1;
+    ponderBranches.clear();
+    return;
+  }
+  if (data.type === "ponder") {
+    preparePonder(data.fen, data.history || []).catch(error => {
+      self.postMessage({ type: "ponderError", error: String(error && error.message || error) });
+    });
+    return;
+  }
+  if (data.type !== "search") return;
+
+  ponderGeneration += 1;
   try {
     const board = new ChessPositionX88(data.fen);
-    const engine = new ChessSearchEngineX88(data.timeMs, 64);
-    self.postMessage({ id: data.id, result: engine.search(board, data.history) });
+    const prepared = ponderBranches.get(board.toFEN()) || null;
+    ponderBranches.clear();
+    const cached = prepared && (prepared.done || prepared.engine.completedDepth > 0) ? prepared : null;
+    let result;
+    if (cached && cached.done) {
+      result = Object.assign({}, cached.result, { nodes: cached.nodes, timeMs: 0 });
+    } else {
+      const engine = cached ? cached.engine : new ChessSearchEngineX88(data.timeMs, 64);
+      if (cached) engine.timeLimitMs = data.timeMs;
+      result = engine.search(board, data.history, Boolean(cached), cached ? cached.moves : null);
+      if (cached) result.nodes += cached.nodes;
+    }
+    result.ponderUsed = Boolean(cached);
+    self.postMessage({ id: data.id, result });
   } catch (error) {
     self.postMessage({ id: data.id, error: String(error && error.stack || error) });
   }
@@ -1156,6 +1262,7 @@ self.onmessage = (event) => {
 // מקבל תשובה, מוודא שהיא שייכת לחיפוש הנוכחי ושהמהלך חוקי לפני ביצועו.
 function receiveEngineResult(event) {
   const data = event.data;
+  if (data.type === "ponderError") return;
   if (data.id !== requestId) return;
   thinking = false;
   if (data.error) {
@@ -1245,7 +1352,19 @@ function applyMove(move) {
 function afterMove() {
   checkGameEnd();
   render();
-  if (!finished && !window.onlineMode && position.turn === 1) window.setTimeout(computerMove, 60);
+  if (!finished && !window.onlineMode) {
+    if (position.turn === 1) window.setTimeout(computerMove, 60);
+    else window.setTimeout(startPonder, 0);
+  }
+}
+
+function startPonder() {
+  if (finished || thinking || window.onlineMode || position.turn !== 0 || !worker) return;
+  worker.postMessage({
+    type: "ponder",
+    fen: position.toFEN(),
+    history: history.slice()
+  });
 }
 
 // שולח למנוע את העמדה הנוכחית ואת זמן החשיבה שהוגדר במילישניות.
@@ -1256,7 +1375,7 @@ function computerMove() {
   requestId += 1;
   statusEl.textContent = "המחשב חושב…";
   render();
-  worker.postMessage({ id: requestId, fen: position.toFEN(), timeMs, history: history.slice() });
+  worker.postMessage({ type: "search", id: requestId, fen: position.toFEN(), timeMs, history: history.slice() });
 }
 
 function renderBoard() {
@@ -1355,6 +1474,7 @@ function onBoardClick(event) {
 
 function undoTurn() {
   if (window.onlineMode || thinking || moves.length === 0) return;
+  if (worker) worker.postMessage({ type: "stopPonder" });
   const count = Math.min(2, moves.length);
   moves.splice(-count, count);
   history.splice(-count, count);
@@ -1367,9 +1487,10 @@ function undoTurn() {
   finished = false;
   depthEl.textContent = nodesEl.textContent = elapsedEl.textContent = "—";
   render();
+  if (!window.onlineMode && position.turn === 0) startPonder();
 }
 
-function newGame() {
+function newGame(suppressPonder = false) {
   if (window.onlineMode && window.leaveOnlineGame) window.leaveOnlineGame();
   requestId += 1; // פוסל תשובה שעדיין עשויה להגיע מעובד קודם.
   thinking = false;
@@ -1382,6 +1503,7 @@ function newGame() {
   startWorker();
   statusEl.textContent = "משחק חדש — אתה בלבן.";
   render();
+  if (!suppressPonder && !window.onlineMode) startPonder();
 }
 
 boardEl.addEventListener("click", onBoardClick);
@@ -1401,6 +1523,7 @@ timeInput.addEventListener("change", () => {
 
 startWorker();
 render();
+if (!window.onlineMode) startPonder();
 </script>
 
 <script id="online-client">
@@ -1473,7 +1596,7 @@ function historyReplace(address) {
 }
 function startOnlineGame(action, room) {
   if (window.onlineMode) window.leaveOnlineGame();
-  newGame(); // כל חדר חדש מתחיל מעמדת פתיחה נקייה.
+  newGame(true); // כל חדר חדש מתחיל מעמדת פתיחה נקייה, ללא חיפוש מקומי.
   window.onlineMode = true;
   window.onlineReady = false;
   window.onlineColor = null;
