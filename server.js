@@ -1,0 +1,168 @@
+// שרת קטן לחדרי שחמט בזמן אמת. מצב המשחק נשמר בזיכרון של תהליך יחיד.
+"use strict";
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const { WebSocketServer, WebSocket } = require("ws");
+const { Chess } = require("chess.js");
+
+const PORT = Number(process.env.PORT) || 10000;
+const rooms = new Map();
+const send = (socket, payload) => {
+  if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
+};
+const makeToken = () => crypto.randomBytes(24).toString("hex");
+const makeRoomId = () => {
+  let id;
+  do { id = crypto.randomBytes(3).toString("hex").toUpperCase(); } while (rooms.has(id));
+  return id;
+};
+const connectedCount = room => room.players.filter(player => player && player.ws && player.ws.readyState === WebSocket.OPEN).length;
+function roomStatus(room) {
+  const count = connectedCount(room);
+  for (const player of room.players) {
+    if (player && player.ws) send(player.ws, { type:"room_status", connectedPlayers:count, ready:count === 2 });
+  }
+}
+function roomState(room, color, token, type) {
+  return {
+    type, room:room.id, color, token,
+    fen:room.game.fen(), history:room.history, moves:room.moves,
+    finished:room.finished
+  };
+}
+function attach(room, color, ws, token) {
+  const previous = room.players[color] && room.players[color].ws;
+  if (previous && previous !== ws && previous.readyState === WebSocket.OPEN) previous.close(4001, "Reconnected in another tab");
+  room.players[color] = { token, ws };
+  ws.roomId = room.id;
+  ws.color = color;
+  room.lastActivity = Date.now();
+}
+function finishGame(room, message) {
+  room.finished = true;
+  for (const player of room.players) if (player) send(player.ws, { type:"game_over", message });
+}
+const server = http.createServer((req,res) => {
+  const pathname = new URL(req.url, "http://localhost").pathname;
+  if (pathname === "/health") {
+    res.writeHead(200, {"content-type":"application/json","cache-control":"no-store"});
+    return res.end(JSON.stringify({ok:true,rooms:rooms.size}));
+  }
+  if (pathname === "/" || pathname === "/index.html") {
+    res.writeHead(200, {"content-type":"text/html; charset=utf-8","cache-control":"no-store"});
+    return fs.createReadStream(path.join(__dirname,"site","index.html")).pipe(res);
+  }
+  if (pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
+  res.writeHead(404, {"content-type":"text/plain; charset=utf-8"});
+  res.end("Not found");
+});
+const wss = new WebSocketServer({ server, path:"/ws", maxPayload:2048 });
+wss.on("connection", ws => {
+  ws.on("message", raw => {
+    let message;
+    try { message = JSON.parse(raw.toString()); } catch (_) { return send(ws,{type:"room_error",message:"התקבלה הודעה לא תקינה."}); }
+
+    if (message.type === "create") {
+      const id = makeRoomId();
+      const room = { id, game:new Chess(), players:[null,null], moves:[], history:[], finished:false, lastActivity:Date.now() };
+      room.history.push(room.game.fen());
+      const token = makeToken();
+      attach(room,0,ws,token);
+      rooms.set(id,room);
+      send(ws,roomState(room,0,token,"room_created"));
+      roomStatus(room);
+      return;
+    }
+
+    if (message.type === "join") {
+      const id = String(message.room || "").toUpperCase();
+      const room = rooms.get(id);
+      if (!room) return send(ws,{type:"room_error",message:"החדר לא נמצא. בקש מהמארח ליצור חדר חדש."});
+      let color = -1;
+      let token = String(message.token || "");
+      if (token) color = room.players.findIndex(player => player && player.token === token);
+      if (color < 0) {
+        if (token) return send(ws,{type:"room_error",message:"מפתח החיבור אינו תואם לחדר. פתח את קישור ההזמנה המקורי."});
+        color = room.players[0] === null ? 0 : room.players[1] === null ? 1 : -1;
+        if (color < 0) return send(ws,{type:"room_error",message:"החדר מלא. אפשר להצטרף רק שני שחקנים."});
+        token = makeToken();
+      }
+      attach(room,color,ws,token);
+      send(ws,roomState(room,color,token,"room_joined"));
+      roomStatus(room);
+      return;
+    }
+
+    const room = rooms.get(ws.roomId);
+    if (!room || !room.players[ws.color] || room.players[ws.color].ws !== ws) {
+      return send(ws,{type:"room_error",message:"החיבור לחדר אינו פעיל. פתח את קישור החדר מחדש."});
+    }
+    room.lastActivity = Date.now();
+
+    if (message.type === "move") {
+      if (room.finished || connectedCount(room) !== 2) return send(ws,{type:"room_error",message:"המשחק אינו מוכן לקבל מהלכים."});
+      const side = room.game.turn() === "w" ? 0 : 1;
+      if (ws.color !== side) return send(ws,{type:"room_error",message:"זה לא התור שלך."});
+      const uci = String(message.uci || "");
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return send(ws,{type:"room_error",message:"קידוד המהלך אינו תקין."});
+      let result;
+      try {
+        result = room.game.move({
+          from:uci.slice(0,2), to:uci.slice(2,4),
+          ...(uci.length === 5 ? {promotion:uci[4]} : {})
+        });
+      } catch (_) { result = null; }
+      if (!result) return send(ws,{type:"room_error",message:"המהלך אינו חוקי לפי חוקי השחמט."});
+      room.moves.push(uci);
+      room.history.push(room.game.fen());
+      const state = {fen:room.game.fen(),history:room.history,moves:room.moves};
+      send(ws,{type:"move_accepted",...state});
+      const opponent = room.players[1-ws.color];
+      if (opponent) send(opponent.ws,{type:"opponent_move",uci,color:ws.color,...state});
+      if (room.game.isGameOver()) {
+        let message;
+        if (room.game.isCheckmate()) message = room.game.turn() === "w" ? "מט! השחור ניצח." : "מט! הלבן ניצח.";
+        else if (room.game.isStalemate()) message = "תיקו — פט.";
+        else if (room.game.isThreefoldRepetition()) message = "תיקו — חזרה משולשת.";
+        else if (room.game.isInsufficientMaterial()) message = "תיקו — אין מספיק חומר למט.";
+        else message = "המשחק הסתיים בתיקו.";
+        finishGame(room,message);
+      }
+      return;
+    }
+
+    if (message.type === "resign") {
+      if (room.finished) return;
+      finishGame(room,ws.color === 0 ? "הלבן נכנע — השחור ניצח." : "השחור נכנע — הלבן ניצח.");
+      return;
+    }
+  });
+
+  ws.on("close", () => {
+    const room = rooms.get(ws.roomId);
+    if (!room) return;
+    const player = room.players[ws.color];
+    if (player && player.ws === ws) {
+      player.ws = null;
+      room.lastActivity = Date.now();
+      const opponent = room.players[1-ws.color];
+      send(opponent && opponent.ws,{type:"peer_disconnected"});
+      roomStatus(room);
+    }
+  });
+  ws.on("error", () => {});
+});
+
+// חדרים ריקים נשמרים לזמן קצר כדי לאפשר חיבור מחדש לאחר רענון או ניתוק.
+const cleanup = setInterval(() => {
+  const cutoff = Date.now() - 3 * 60 * 60 * 1000;
+  for (const [id,room] of rooms) if (connectedCount(room) === 0 && room.lastActivity < cutoff) rooms.delete(id);
+}, 60 * 1000);
+server.listen(PORT,"0.0.0.0",() => console.log("Chess server listening on " + PORT));
+process.on("SIGTERM",() => {
+  clearInterval(cleanup);
+  for (const ws of wss.clients) ws.close(1001,"Server restarting");
+  server.close(() => process.exit(0));
+});
