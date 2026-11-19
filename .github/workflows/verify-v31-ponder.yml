@@ -1,0 +1,23 @@
+name: Verify Chess V31 Ponder
+
+on:
+  push:
+    branches:
+      - chess-v31-ponder-2026-11-19
+    paths:
+      - "site/index.html"
+      - "tests/v31-ponder-smoke.cjs"
+      - ".github/workflows/verify-v31-ponder.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify engine, continuation and Ponder
+        run: node tests/v31-ponder-smoke.cjs
