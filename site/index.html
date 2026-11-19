@@ -1234,6 +1234,7 @@ self.onmessage = event => {
     const prepared = ponderBranches.get(board.toFEN()) || null;
     ponderBranches.clear();
     const cached = prepared && (prepared.done || prepared.engine.completedDepth > 0) ? prepared : null;
+    const preparedDepth = cached && cached.engine ? cached.engine.completedDepth : 0;
     let result;
     if (cached && cached.done) {
       result = Object.assign({}, cached.result, { nodes: cached.nodes, timeMs: 0 });
@@ -1244,6 +1245,8 @@ self.onmessage = event => {
       if (cached) result.nodes += cached.nodes;
     }
     result.ponderUsed = Boolean(cached);
+    result.preparedDepth = preparedDepth;
+    result.preparedNodes = cached ? cached.nodes : 0;
     self.postMessage({ id: data.id, result });
   } catch (error) {
     self.postMessage({ id: data.id, error: String(error && error.stack || error) });
