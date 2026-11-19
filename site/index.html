@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#151b28">
-<title>שחמט V30 — מנוע ניסיוני</title>
+<title>שחמט — משחק נגד המחשב ואונליין</title>
 <style>
 :root{color-scheme:dark;--panel:#1b2635;--line:#34465d;--text:#edf3fb;--muted:#aab9ca;--gold:#e6bd72;--light:#e9d6b4;--dark:#8a674b}
 *{box-sizing:border-box}
@@ -45,6 +45,7 @@ input{width:115px;border:1px solid var(--line);border-radius:8px;background:#121
 details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);line-height:1.65}
 summary{color:var(--gold);cursor:pointer;font-weight:bold}
 .foot{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.5}
+.online-info{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#141e2b;line-height:1.5}.online-info input{width:min(100%,340px);direction:ltr;text-align:left}.online-tools input{max-width:130px}.online-info[hidden]{display:none}
 @media(max-width:800px){main{padding:12px}.layout{grid-template-columns:1fr}.panel{padding:12px}.piece{font-size:clamp(25px,9vw,58px)}header{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
@@ -52,7 +53,7 @@ summary{color:var(--gold);cursor:pointer;font-weight:bold}
 <main>
 <header>
 <div><h1>שחמט V30</h1><div class="subtitle">משחק עצמאי מול מנוע חיפוש עם LMP משופר</div></div>
-<div class="subtitle">אתה משחק בלבן · המחשב בשחור</div>
+<div id="modeLabel" class="subtitle">אתה משחק בלבן · המחשב בשחור</div>
 </header>
 <div class="layout">
 <section class="panel">
@@ -62,6 +63,17 @@ summary{color:var(--gold);cursor:pointer;font-weight:bold}
 <button id="undo" class="action" disabled>בטל תור</button>
 <button id="flip" class="action">הפוך לוח</button>
 <button id="resign" class="action">כניעה</button>
+</div>
+<div class="online-tools">
+<div class="controls">
+<button id="createRoom" class="action primary">צור חדר אונליין</button>
+<input id="roomCode" type="text" maxlength="6" placeholder="קוד חדר" aria-label="קוד חדר">
+<button id="joinRoom" class="action">הצטרף לחדר</button>
+</div>
+<div id="onlineInfo" class="online-info" hidden>
+<span id="onlineInfoText"></span>
+<div class="controls"><input id="inviteLink" type="text" readonly aria-label="קישור הזמנה"><button id="copyInvite" class="action">העתק קישור</button></div>
+</div>
 </div>
 </section>
 <aside class="panel">
@@ -1233,12 +1245,12 @@ function applyMove(move) {
 function afterMove() {
   checkGameEnd();
   render();
-  if (!finished && position.turn === 1) window.setTimeout(computerMove, 60);
+  if (!finished && !window.onlineMode && position.turn === 1) window.setTimeout(computerMove, 60);
 }
 
 // שולח למנוע את העמדה הנוכחית ואת זמן החשיבה שהוגדר במילישניות.
 function computerMove() {
-  if (finished || thinking || position.turn !== 1) return;
+  if (finished || thinking || window.onlineMode || position.turn !== 1) return;
   const timeMs = Math.max(1, Math.min(120000, Number(timeInput.value) || 700));
   thinking = true;
   requestId += 1;
@@ -1308,15 +1320,18 @@ function renderMoves() {
 function render() {
   renderBoard();
   renderMoves();
-  undoButton.disabled = thinking || moves.length === 0;
+  undoButton.disabled = window.onlineMode || thinking || moves.length === 0;
   resignButton.disabled = finished || thinking;
-  if (!finished && !thinking) statusEl.textContent = position.turn === 0 ? "תורך — הלבן משחק." : "תור המחשב.";
+  if (!finished && !thinking) {
+    if (window.onlineMode) statusEl.textContent = !window.onlineReady ? "ממתין לחיבור השחקן השני…" : (position.turn === window.onlineColor ? "תורך — בצע מהלך." : "היריב חושב…");
+    else statusEl.textContent = position.turn === 0 ? "תורך — הלבן משחק." : "תור המחשב.";
+  }
 }
 
 // בחירת כלי ואז יעד מתוך רשימת המהלכים החוקיים בלבד.
 function onBoardClick(event) {
   const cell = event.target.closest("button[data-square]");
-  if (!cell || thinking || finished || position.turn !== 0) return;
+  if (!cell || thinking || finished || (window.onlineMode ? (!window.onlineReady || position.turn !== window.onlineColor) : position.turn !== 0)) return;
   const square = Number(cell.dataset.square);
   const piece = position.squares[square];
   if (selected >= 0) {
@@ -1324,12 +1339,14 @@ function onBoardClick(event) {
     if (choices.length) {
       // אם יש כמה קידומים, מלכה נבחרת כברירת מחדל.
       const chosen = choices.find(move => movePromotion(move) === 1) || choices[0];
+      const uci = ChessPositionX88.moveToUci(chosen);
       applyMove(chosen);
+      if (window.onlineMode) window.sendOnlineMove(uci);
       afterMove();
       return;
     }
   }
-  if (piece && piece <= 6) {
+  if (piece && (window.onlineMode ? (piece <= 6 ? 0 : 1) === window.onlineColor : piece <= 6)) {
     selected = square;
     targets = position.generateLegalMoves().filter(move => moveFrom(move) === square);
   } else clearSelection();
@@ -1337,7 +1354,7 @@ function onBoardClick(event) {
 }
 
 function undoTurn() {
-  if (thinking || moves.length === 0) return;
+  if (window.onlineMode || thinking || moves.length === 0) return;
   const count = Math.min(2, moves.length);
   moves.splice(-count, count);
   history.splice(-count, count);
@@ -1353,6 +1370,7 @@ function undoTurn() {
 }
 
 function newGame() {
+  if (window.onlineMode && window.leaveOnlineGame) window.leaveOnlineGame();
   requestId += 1; // פוסל תשובה שעדיין עשויה להגיע מעובד קודם.
   thinking = false;
   finished = false;
@@ -1372,6 +1390,7 @@ undoButton.addEventListener("click", undoTurn);
 document.getElementById("flip").addEventListener("click", () => { flipped = !flipped; renderBoard(); });
 resignButton.addEventListener("click", () => {
   if (thinking || finished) return;
+  if (window.onlineMode) { window.resignOnlineGame(); return; }
   finished = true;
   statusEl.textContent = "נכנעת — המחשב ניצח.";
   render();
@@ -1383,5 +1402,184 @@ timeInput.addEventListener("change", () => {
 startWorker();
 render();
 </script>
+
+<script id="online-client">
+"use strict";
+// שכבת המשחק המקוון: החוקים נשארים במנוע השחמט הקיים, והשרת מסנכרן רק מהלכים חוקיים.
+window.onlineMode = false;
+window.onlineReady = false;
+window.onlineColor = null;
+window.onlineSocket = null;
+window.onlineRoomId = null;
+const onlineInfo = document.getElementById("onlineInfo");
+const onlineInfoText = document.getElementById("onlineInfoText");
+const inviteLinkInput = document.getElementById("inviteLink");
+const roomCodeInput = document.getElementById("roomCode");
+const modeLabelEl = document.getElementById("modeLabel");
+
+function showOnlineInfo(message, link = "") {
+  onlineInfo.hidden = false;
+  onlineInfoText.textContent = message;
+  inviteLinkInput.value = link;
+}
+function updateOnlineLabel() {
+  modeLabelEl.textContent = window.onlineColor === 0 ? "אתה בלבן · היריב בשחור" : "אתה בשחור · היריב בלבן";
+}
+function applyOnlineState(message) {
+  if (message.fen) position = new ChessPositionX88(message.fen);
+  if (Array.isArray(message.history) && message.history.length) history = message.history.slice();
+  else if (message.fen) history = [message.fen];
+  if (Array.isArray(message.moves)) moves = message.moves.slice();
+  lastMove = -1;
+  selected = -1;
+  targets = [];
+  finished = Boolean(message.finished);
+  thinking = false;
+  render();
+}
+function sendOnlineMessage(payload) {
+  const socket = window.onlineSocket;
+  if (!socket || socket.readyState !== WebSocket.OPEN) {
+    statusEl.textContent = "החיבור נותק. רענן את הדף כדי להתחבר מחדש.";
+    return false;
+  }
+  socket.send(JSON.stringify(payload));
+  return true;
+}
+window.sendOnlineMove = function (uci) {
+  sendOnlineMessage({ type: "move", uci });
+};
+window.resignOnlineGame = function () {
+  sendOnlineMessage({ type: "resign" });
+};
+window.leaveOnlineGame = function () {
+  if (window.onlineSocket) {
+    try { window.onlineSocket.close(); } catch (_) {}
+  }
+  window.onlineSocket = null;
+  window.onlineMode = false;
+  window.onlineReady = false;
+  window.onlineColor = null;
+  window.onlineRoomId = null;
+  onlineInfo.hidden = true;
+  modeLabelEl.textContent = "אתה משחק בלבן · המחשב בשחור";
+  const address = new URL(location.href);
+  address.searchParams.delete("room");
+  historyReplace(address);
+  render();
+};
+function historyReplace(address) {
+  window.history.replaceState({}, "", address.pathname + address.search + address.hash);
+}
+function startOnlineGame(action, room) {
+  if (window.onlineMode) window.leaveOnlineGame();
+  newGame(); // כל חדר חדש מתחיל מעמדת פתיחה נקייה.
+  window.onlineMode = true;
+  window.onlineReady = false;
+  window.onlineColor = null;
+  statusEl.textContent = "מתחבר לשרת המשחק…";
+  const socketUrl = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
+  const socket = new WebSocket(socketUrl);
+  window.onlineSocket = socket;
+  socket.addEventListener("open", () => {
+    const token = action === "join" ? sessionStorage.getItem("chess-room-token:" + room) : null;
+    sendOnlineMessage({ type: action, room, token });
+  });
+  socket.addEventListener("message", event => {
+    let message;
+    try { message = JSON.parse(event.data); } catch (_) { return; }
+    if (message.type === "room_created" || message.type === "room_joined") {
+      window.onlineRoomId = message.room;
+      window.onlineColor = message.color;
+      sessionStorage.setItem("chess-room-token:" + message.room, message.token);
+      roomCodeInput.value = message.room;
+      updateOnlineLabel();
+      const share = new URL(location.href);
+      share.searchParams.set("room", message.room);
+      historyReplace(share);
+      showOnlineInfo("קוד החדר: " + message.room + " · שלח את הקישור לחבר", share.href);
+      applyOnlineState(message);
+      statusEl.textContent = message.color === 0 ? "החדר נוצר. ממתין לשחקן השני…" : "הצטרפת לחדר. ממתין לשחקן השני…";
+      return;
+    }
+    if (message.type === "room_status") {
+      window.onlineReady = message.ready;
+      statusEl.textContent = message.ready ? "שני השחקנים מחוברים. הלבן מתחיל!" : "ממתין לחיבור השחקן השני…";
+      render();
+      return;
+    }
+    if (message.type === "opponent_move") {
+      const move = position.generateLegalMoves().find(candidate => ChessPositionX88.moveToUci(candidate) === message.uci);
+      if (!move) {
+        applyOnlineState(message);
+        statusEl.textContent = "סנכרנתי מחדש את מצב הלוח.";
+        return;
+      }
+      applyMove(move);
+      if (message.fen && position.toFEN() !== message.fen) applyOnlineState(message);
+      else if (Array.isArray(message.history)) history = message.history.slice();
+      afterMove();
+      return;
+    }
+    if (message.type === "move_accepted") {
+      if (message.fen && position.toFEN() !== message.fen) applyOnlineState(message);
+      return;
+    }
+    if (message.type === "game_over") {
+      finished = true;
+      thinking = false;
+      statusEl.textContent = message.message || "המשחק הסתיים.";
+      render();
+      return;
+    }
+    if (message.type === "peer_disconnected") {
+      window.onlineReady = false;
+      statusEl.textContent = "היריב התנתק. אפשר להמתין שיתחבר מחדש.";
+      render();
+      return;
+    }
+    if (message.type === "room_error") {
+      statusEl.textContent = message.message || "לא ניתן להצטרף לחדר.";
+      showOnlineInfo(message.message || "שגיאה בחדר.");
+      return;
+    }
+  });
+  socket.addEventListener("close", () => {
+    if (window.onlineSocket === socket && window.onlineMode) {
+      window.onlineReady = false;
+      statusEl.textContent = "החיבור לשרת נסגר. רענן את הדף כדי לנסות שוב.";
+      render();
+    }
+  });
+  socket.addEventListener("error", () => {
+    statusEl.textContent = "שגיאה בחיבור לשרת. בדוק את החיבור לאינטרנט ונסה שוב.";
+  });
+}
+document.getElementById("createRoom").addEventListener("click", () => startOnlineGame("create", ""));
+document.getElementById("joinRoom").addEventListener("click", () => {
+  const code = roomCodeInput.value.trim().toUpperCase();
+  if (!/^[A-F0-9]{6}$/.test(code)) {
+    statusEl.textContent = "הזן קוד חדר בן שש אותיות או ספרות.";
+    return;
+  }
+  startOnlineGame("join", code);
+});
+document.getElementById("copyInvite").addEventListener("click", async () => {
+  inviteLinkInput.focus();
+  inviteLinkInput.select();
+  try {
+    await navigator.clipboard.writeText(inviteLinkInput.value);
+    onlineInfoText.textContent = "הקישור הועתק. שלח אותו לחבר!";
+  } catch (_) {
+    onlineInfoText.textContent = "סמן והעתק את הקישור שמופיע בתיבה.";
+  }
+});
+const invitedRoom = new URLSearchParams(location.search).get("room");
+if (invitedRoom && /^[A-F0-9]{6}$/i.test(invitedRoom)) {
+  roomCodeInput.value = invitedRoom.toUpperCase();
+  startOnlineGame("join", invitedRoom.toUpperCase());
+}
+</script>
+
 </body>
 </html>
