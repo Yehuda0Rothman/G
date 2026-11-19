@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: chess-online
+    runtime: static
+    buildCommand: echo "Publishing standalone chess game"
+    staticPublishPath: ./site
