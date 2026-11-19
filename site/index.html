@@ -1478,7 +1478,9 @@ function startOnlineGame(action, room) {
   window.onlineReady = false;
   window.onlineColor = null;
   statusEl.textContent = "מתחבר לשרת המשחק…";
-  const socketUrl = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
+  // גם הקישור הישן ממשיך לעבוד, אבל כל חדרי המשחק מנוהלים בשרת החדש והקצר.
+  const websocketHost = location.hostname === "chess-online-n9mm.onrender.com" ? "mate-pcqg.onrender.com" : location.host;
+  const socketUrl = (location.protocol === "https:" ? "wss://" : "ws://") + websocketHost + "/ws";
   const socket = new WebSocket(socketUrl);
   window.onlineSocket = socket;
   socket.addEventListener("open", () => {
