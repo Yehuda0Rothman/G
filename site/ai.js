@@ -42,14 +42,9 @@ const PIECE_VALUES = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
 // הסבר: ציון ענק שמייצג מט. הוא הרבה יותר גדול מכל ציון חומרי אפשרי,
 // כך שמט תמיד "מנצח" כל יתרון בכלים.
 const MATE_SCORE = 100000;
-// הסבר: העומק המקסימלי שהחיפוש ינסה להגיע אליו (בפועל הזמן ייגמר קודם).
+// הסבר: עומק החיפוש המרבי שאפשר לבחור בממשק. העומק נמדד בחצאי־מהלכים.
+// ברירת המחדל בממשק נמוכה יותר, כי עומקים גדולים עלולים לדרוש חיפוש ממושך.
 const MAX_DEPTH = 20;
-
-// Thrown when the time limit is reached, to stop the search immediately.
-// הסבר: "שגיאה" מיוחדת שאנחנו זורקים כשנגמר הזמן. החיפוש הוא רקורסיבי
-// ועמוק מאוד, וזריקת שגיאה היא הדרך הכי מהירה "לקפוץ החוצה" מכל
-// הרמות בבת אחת, עד לפונקציה findBestMove שתופסת אותה.
-const TIME_UP = new Error("time up");
 
 // ---------------------------------------------------------------------
 // 1. Evaluation
@@ -150,20 +145,7 @@ function orderMoves(position, moves) {
     .map(item => item.move);
 }
 
-// ---------------------------------------------------------------------
-// Time control: checked every 1000 positions, not every time,
-// because reading the clock is relatively slow.
-// ---------------------------------------------------------------------
-
-// הסבר: בכל פעם שהחיפוש מגיע לעמדה חדשה ("צומת"), סופרים אותה.
-// כל 1000 צמתים מסתכלים בשעון: אם עבר הזמן — זורקים TIME_UP.
-// למה לא לבדוק כל פעם? כי קריאת השעון יחסית איטית, ואנחנו בודקים
-// מאות אלפי עמדות. בדיקה פעם ב-1000 מספיק מדויקת וחוסכת זמן.
-function countNodeAndCheckTime(search) {
-  search.nodes++;
-  if (search.nodes % 1000 === 0 && Date.now() >= search.deadline) throw TIME_UP;
-}
-
+// הספירה מתבצעת בכל צומת חיפוש; היא משמשת להצגת נתונים בלבד ואינה מגבילה את החיפוש.
 // ---------------------------------------------------------------------
 // 3. Quiescence search — only captures, until the position is "quiet".
 // חיפוש "שקט" — ממשיכים לבדוק רק הכאות, עד שהעמדה נרגעת.
@@ -183,7 +165,7 @@ function countNodeAndCheckTime(search) {
 // אחר כך מנסים כל הכאה (מסודרות — הטובות קודם), ובודקים רקורסיבית
 // מה קורה אחריה, עם היפוך סימן והיפוך החלון (-beta, -alpha) לפי נגהמקס.
 function quiescence(position, alpha, beta, ply, search) {
-  countNodeAndCheckTime(search);
+  search.nodes++;
 
   const inCheck = isInCheck(position);
 
@@ -249,7 +231,7 @@ function quiescence(position, alpha, beta, ply, search) {
 //      עומק קטן ב-1, הופכים סימן, ומעדכנים את הציון הטוב ביותר ואת
 //      alpha. אם alpha הגיע ל-beta — חותכים (break).
 function alphaBeta(position, depth, alpha, beta, ply, search) {
-  countNodeAndCheckTime(search);
+  search.nodes++;
 
   if (depth === 0) return quiescence(position, alpha, beta, ply, search);
 
@@ -299,16 +281,13 @@ function searchRoot(position, rootMoves, depth, search) {
 // ---------------------------------------------------------------------
 
 /**
- * Finds a move for the side to move within about `timeLimitMs` milliseconds.
- * Returns { move, depth, nodes, timeMs }; move is null if there are no legal moves.
+ * Finds a move by searching to the requested maximum depth (in half-moves).
+ * Returns { move, depth, nodes, timeMs }; timeMs is measurement only.
  */
-// הסבר: הבעיה: אנחנו לא יודעים מראש לאיזה עומק נספיק להגיע בזמן
-// שקיבלנו. הפתרון החכם — "העמקה הדרגתית":
-//   • מחפשים לעומק 1 (מהיר מאוד) ושומרים את התשובה.
-//   • מחפשים לעומק 2 ושומרים את התשובה.
-//   • עומק 3, 4, 5... וכן הלאה.
-//   • כשהזמן נגמר באמצע עומק כלשהו — זורקים את החיפוש החלקי
-//     ומשתמשים בתשובה של העומק האחרון שהסתיים במלואו.
+// הסבר: "העמקה הדרגתית": מחפשים לעומק 1, אחר כך 2, אחר כך 3,
+// וכן הלאה עד לעומק שהשחקן בחר. בכל שלב שומרים את התשובה המלאה
+// של העומק האחרון. כאן אין מגבלת זמן; עומק גדול יותר עשוי לדרוש
+// הרבה יותר זמן חישוב.
 //
 // "אבל זה בזבוז — אנחנו מחפשים שוב ושוב!" — לא ממש. כל עומק לוקח
 // בערך פי כמה מהקודם, אז העמקים הקודמים הם רק חלק קטן מהזמן.
@@ -318,32 +297,32 @@ function searchRoot(position, rootMoves, depth, search) {
 // עוד פרטים:
 //   • אם אין מהלכים חוקיים בכלל — מחזירים move: null.
 //   • אם מצאנו מט כפוי — אין טעם לחפש עמוק יותר, עוצרים.
-//   • try/catch: תופסים את TIME_UP. כל שגיאה אחרת היא באג אמיתי,
-//     ולכן זורקים אותה הלאה.
-// בסוף מחזירים את המהלך, העומק שהושלם, מספר העמדות שנבדקו, והזמן.
-function findBestMove(position, timeLimitMs) {
+// בסוף מחזירים את המהלך, העומק שהושלם, מספר העמדות שנבדקו ומשך החיפוש.
+function findBestMove(position, maxDepth) {
+  // מתקנים את הקלט לטווח המותר ושומרים על עומק שלם.
+  const targetDepth = Math.max(1, Math.min(MAX_DEPTH, Math.floor(Number(maxDepth) || 5)));
   const startTime = Date.now();
-  const search = { deadline: startTime + timeLimitMs, nodes: 0 };
+  const search = { nodes: 0 };
 
   let rootMoves = orderMoves(position, generateLegalMoves(position));
   if (rootMoves.length === 0) return { move: null, depth: 0, nodes: 0, timeMs: 0 };
 
-  let bestMove = rootMoves[0]; // fallback if not even depth 1 finishes
+  let bestMove = rootMoves[0];
   let completedDepth = 0;
 
-  for (let depth = 1; depth <= MAX_DEPTH; depth++) {
-    try {
-      const result = searchRoot(position, rootMoves, depth, search);
-      bestMove = result.move;
-      completedDepth = depth;
-      // Search the best move first next time: it helps pruning a lot.
-      rootMoves = [bestMove, ...rootMoves.filter(move => move !== bestMove)];
-      if (Math.abs(result.score) > MATE_SCORE - 1000) break; // found a forced mate
-    } catch (error) {
-      if (error === TIME_UP) break; // keep the result of the last finished depth
-      throw error;
-    }
+  // מעמיקים בהדרגה עד לעומק שנבחר. אין עצירה לפי שעון.
+  for (let depth = 1; depth <= targetDepth; depth++) {
+    const result = searchRoot(position, rootMoves, depth, search);
+    bestMove = result.move;
+    completedDepth = depth;
+
+    // המהלך הטוב ביותר מהעומק הקודם נבדק ראשון בעומק הבא.
+    rootMoves = [bestMove, ...rootMoves.filter(move => move !== bestMove)];
+
+    // אם נמצא מט כפוי, אין צורך להמשיך לחפש.
+    if (Math.abs(result.score) > MATE_SCORE - 1000) break;
   }
 
+  // הזמן נמדד ומוצג למשתמש, אך אינו משפיע על משך החיפוש.
   return { move: bestMove, depth: completedDepth, nodes: search.nodes, timeMs: Date.now() - startTime };
 }
