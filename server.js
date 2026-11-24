@@ -8,6 +8,13 @@ const { WebSocketServer, WebSocket } = require("ws");
 const { Chess } = require("chess.js");
 
 const PORT = Number(process.env.PORT) || 10000;
+const STATIC_ASSETS = new Map([
+  ["/style.css", { file: "style.css", contentType: "text/css; charset=utf-8" }],
+  ["/chess-rules.js", { file: "chess-rules.js", contentType: "text/javascript; charset=utf-8" }],
+  ["/ai.js", { file: "ai.js", contentType: "text/javascript; charset=utf-8" }],
+  ["/game.js", { file: "game.js", contentType: "text/javascript; charset=utf-8" }],
+  ["/online.js", { file: "online.js", contentType: "text/javascript; charset=utf-8" }]
+]);
 const rooms = new Map();
 const send = (socket, payload) => {
   if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
