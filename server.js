@@ -26,18 +26,51 @@ const makeRoomId = () => {
   return id;
 };
 const connectedCount = room => room.players.filter(player => player && player.ws && player.ws.readyState === WebSocket.OPEN).length;
-function roomStatus(room) {
-  const count = connectedCount(room);
-  for (const player of room.players) {
-    if (player && player.ws) send(player.ws, { type:"room_status", connectedPlayers:count, ready:count === 2 });
+function clockSnapshot(room) {
+  const now = Date.now();
+  const remaining = room.clock.remainingMs.slice();
+  const activeIndex = room.game.turn() === "w" ? 0 : 1;
+  if (room.clock.startedAt !== null && !room.finished) {
+    remaining[activeIndex] = Math.max(0, remaining[activeIndex] - (now - room.clock.startedAt));
   }
+  return {
+    initialMs:room.clock.initialMs, incrementMs:room.clock.incrementMs, remaining,
+    activeColor:room.game.turn(), running:room.clock.startedAt !== null && !room.finished, serverNow:now
+  };
 }
 function roomState(room, color, token, type) {
   return {
     type, room:room.id, color, token,
     fen:room.game.fen(), history:room.history, moves:room.moves,
-    finished:room.finished
+    finished:room.finished, clock:clockSnapshot(room)
   };
+}
+function finishGame(room, message) {
+  room.finished = true;
+  room.clock.startedAt = null;
+  const clock = clockSnapshot(room);
+  for (const player of room.players) if (player) send(player.ws, { type:"game_over", message, clock });
+}
+function expireRoomClock(room, colorIndex) {
+  if (room.finished) return;
+  room.clock.remainingMs[colorIndex] = 0;
+  room.clock.startedAt = null;
+  const loser = colorIndex === 0 ? "הלבן" : "השחור";
+  const winner = colorIndex === 0 ? "השחור" : "הלבן";
+  const message = room.game.isInsufficientMaterial()
+    ? "הזמן של " + loser + " אזל — תיקו בגלל חומר לא מספיק למט."
+    : "הזמן של " + loser + " אזל — " + winner + " ניצח.";
+  finishGame(room, message);
+}
+function roomStatus(room) {
+  const count = connectedCount(room);
+  if (count === 2 && room.clock.initialMs > 0 && room.clock.startedAt === null && !room.finished) {
+    room.clock.startedAt = Date.now();
+  }
+  const clock = clockSnapshot(room);
+  for (const player of room.players) {
+    if (player && player.ws) send(player.ws, { type:"room_status", connectedPlayers:count, ready:count === 2, clock });
+  }
 }
 function attach(room, color, ws, token) {
   const previous = room.players[color] && room.players[color].ws;
@@ -84,7 +117,17 @@ wss.on("connection", ws => {
 
     if (message.type === "create") {
       const id = makeRoomId();
-      const room = { id, game:new Chess(), players:[null,null], moves:[], history:[], finished:false, lastActivity:Date.now() };
+      const allowedTimes = [0,60000,180000,300000,600000,900000,1800000];
+      const allowedIncrements = [0,1000,2000,3000,5000,10000];
+      const requestedTime = Number(message.initialMs);
+      const requestedIncrement = Number(message.incrementMs);
+      const initialMs = allowedTimes.includes(requestedTime) ? requestedTime : 600000;
+      const incrementMs = initialMs && allowedIncrements.includes(requestedIncrement) ? requestedIncrement : 0;
+      const room = {
+        id, game:new Chess(), players:[null,null], moves:[], history:[],
+        finished:false, lastActivity:Date.now(),
+        clock:{initialMs, incrementMs, remainingMs:[initialMs,initialMs], startedAt:null}
+      };
       room.history.push(room.game.fen());
       const token = makeToken();
       attach(room,0,ws,token);
@@ -125,6 +168,16 @@ wss.on("connection", ws => {
       if (ws.color !== side) return send(ws,{type:"room_error",message:"זה לא התור שלך."});
       const uci = String(message.uci || "");
       if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return send(ws,{type:"room_error",message:"קידוד המהלך אינו תקין."});
+      const now = Date.now();
+      let timeAfterMove = null;
+      if (room.clock.initialMs > 0) {
+        const elapsed = room.clock.startedAt === null ? 0 : now - room.clock.startedAt;
+        timeAfterMove = room.clock.remainingMs[side] - elapsed;
+        if (timeAfterMove <= 0) {
+          expireRoomClock(room, side);
+          return;
+        }
+      }
       let result;
       try {
         result = room.game.move({
@@ -133,21 +186,32 @@ wss.on("connection", ws => {
         });
       } catch (_) { result = null; }
       if (!result) return send(ws,{type:"room_error",message:"המהלך אינו חוקי לפי חוקי השחמט."});
+      if (room.clock.initialMs > 0) {
+        room.clock.remainingMs[side] = timeAfterMove + room.clock.incrementMs;
+        room.clock.startedAt = null;
+      }
       room.moves.push(uci);
       room.history.push(room.game.fen());
-      const state = {fen:room.game.fen(),history:room.history,moves:room.moves};
+
+      let endMessage = null;
+      if (room.game.isGameOver()) {
+        if (room.game.isCheckmate()) endMessage = room.game.turn() === "w" ? "מט! השחור ניצח." : "מט! הלבן ניצח.";
+        else if (room.game.isStalemate()) endMessage = "תיקו — פט.";
+        else if (room.game.isThreefoldRepetition()) endMessage = "תיקו — חזרה משולשת.";
+        else if (room.game.isInsufficientMaterial()) endMessage = "תיקו — אין מספיק חומר למט.";
+        else endMessage = "המשחק הסתיים בתיקו.";
+      } else if (room.clock.initialMs > 0 && connectedCount(room) === 2) {
+        room.clock.startedAt = Date.now();
+      }
+
+      const state = {
+        fen:room.game.fen(), history:room.history, moves:room.moves,
+        finished:Boolean(endMessage), clock:clockSnapshot(room)
+      };
       send(ws,{type:"move_accepted",...state});
       const opponent = room.players[1-ws.color];
       if (opponent) send(opponent.ws,{type:"opponent_move",uci,color:ws.color,...state});
-      if (room.game.isGameOver()) {
-        let message;
-        if (room.game.isCheckmate()) message = room.game.turn() === "w" ? "מט! השחור ניצח." : "מט! הלבן ניצח.";
-        else if (room.game.isStalemate()) message = "תיקו — פט.";
-        else if (room.game.isThreefoldRepetition()) message = "תיקו — חזרה משולשת.";
-        else if (room.game.isInsufficientMaterial()) message = "תיקו — אין מספיק חומר למט.";
-        else message = "המשחק הסתיים בתיקו.";
-        finishGame(room,message);
-      }
+      if (endMessage) finishGame(room,endMessage);
       return;
     }
 
@@ -178,9 +242,21 @@ const cleanup = setInterval(() => {
   const cutoff = Date.now() - 3 * 60 * 60 * 1000;
   for (const [id,room] of rooms) if (connectedCount(room) === 0 && room.lastActivity < cutoff) rooms.delete(id);
 }, 60 * 1000);
+
+// השעון נבדק בשרת גם בלי מהלך נוסף, כדי להכריע נפילת זמן.
+const clockMonitor = setInterval(() => {
+  const now = Date.now();
+  for (const room of rooms.values()) {
+    if (room.finished || room.clock.initialMs <= 0 || room.clock.startedAt === null) continue;
+    const side = room.game.turn() === "w" ? 0 : 1;
+    if (room.clock.remainingMs[side] - (now - room.clock.startedAt) <= 0) expireRoomClock(room, side);
+  }
+}, 250);
+
 server.listen(PORT,"0.0.0.0",() => console.log("Chess server listening on " + PORT));
 process.on("SIGTERM",() => {
   clearInterval(cleanup);
+  clearInterval(clockMonitor);
   for (const ws of wss.clients) ws.close(1001,"Server restarting");
   server.close(() => process.exit(0));
 });

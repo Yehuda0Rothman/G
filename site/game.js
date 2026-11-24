@@ -61,7 +61,17 @@ const ui = {
   newGame: document.getElementById("newGame"),
   undo: document.getElementById("undo"),
   flip: document.getElementById("flip"),
-  resign: document.getElementById("resign")
+  resign: document.getElementById("resign"),
+  clockTime: document.getElementById("clockTime"),
+  clockIncrement: document.getElementById("clockIncrement"),
+  whiteClock: document.getElementById("whiteClock"),
+  blackClock: document.getElementById("blackClock"),
+  whiteClockCard: document.getElementById("whiteClockCard"),
+  blackClockCard: document.getElementById("blackClockCard"),
+  positionScore: document.getElementById("positionScore"),
+  positionAdvantage: document.getElementById("positionAdvantage"),
+  positionBar: document.getElementById("positionBar"),
+  materialBalance: document.getElementById("materialBalance")
 };
 
 // Everything about the current game.
@@ -78,7 +88,11 @@ const game = {
   playerColor: "w", // color the human plays against the computer
   gameMode: "computer", // computer, local two-player, or online
   thinking: false, // is the computer searching right now?
-  finished: false
+  finished: false,
+  clock: {
+    initialMs: 600000, incrementMs: 3000, remaining: [600000, 600000],
+    activeColor: "w", startedAt: 0, running: true, remote: false
+  }
 };
 
 // Online-play state. Filled in by online.js; when active, the opponent
@@ -90,6 +104,145 @@ const online = {
   ready: false, // both players connected
   color: null   // "w" or "b" — our color in the online game
 };
+
+// הגדרות שעון השחמט — לכל שחקן זמן נפרד ותוספת אחרי כל מהלך.
+function getTimeControl() {
+  return {
+    initialMs: Math.max(0, Number(ui.clockTime.value) || 0),
+    incrementMs: Math.max(0, Number(ui.clockIncrement.value) || 0) * 1000
+  };
+}
+
+// מאתחלת שעון במשחק חדש. במשחק אונליין מחכים לשעון הרשמי של השרת.
+function resetClock(mode) {
+  const settings = getTimeControl();
+  game.clock = {
+    initialMs: settings.initialMs,
+    incrementMs: settings.initialMs ? settings.incrementMs : 0,
+    remaining: [settings.initialMs, settings.initialMs],
+    activeColor: "w",
+    startedAt: mode === "online" || !settings.initialMs ? 0 : Date.now(),
+    running: mode !== "online" && settings.initialMs > 0,
+    remote: mode === "online"
+  };
+  updateClockDisplay();
+}
+
+function clockTimeLeft(color) {
+  const index = color === "w" ? 0 : 1;
+  let remaining = game.clock.remaining[index];
+  if (game.clock.running && game.clock.activeColor === color) remaining -= Date.now() - game.clock.startedAt;
+  return Math.max(0, remaining);
+}
+
+function formatClock(milliseconds) {
+  if (!game.clock.initialMs) return "∞";
+  const time = Math.max(0, milliseconds);
+  if (time < 10000) {
+    const tenths = Math.ceil(time / 100);
+    const seconds = Math.floor(tenths / 10);
+    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") + "." + (tenths % 10);
+  }
+  const seconds = Math.ceil(time / 1000);
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+function timeoutMessage(color) {
+  const loser = color === "w" ? "הלבן" : "השחור";
+  const winner = color === "w" ? "השחור" : "הלבן";
+  if (insufficientMaterial(game.position.board)) return "הזמן של " + loser + " אזל — תיקו בגלל חומר לא מספיק למט.";
+  return "הזמן של " + loser + " אזל — " + winner + " ניצח.";
+}
+
+function updateClockDisplay() {
+  const clock = game.clock;
+  let flagFell = false;
+  if (!online.active && !clock.remote && clock.running && !game.finished && clock.initialMs) {
+    const active = clock.activeColor;
+    if (clockTimeLeft(active) <= 0) {
+      clock.remaining[active === "w" ? 0 : 1] = 0;
+      clock.running = false;
+      endGame(timeoutMessage(active));
+      flagFell = true;
+    }
+  }
+  ui.whiteClock.textContent = formatClock(clockTimeLeft("w"));
+  ui.blackClock.textContent = formatClock(clockTimeLeft("b"));
+  ui.whiteClockCard.classList.toggle("active", clock.running && clock.activeColor === "w");
+  ui.blackClockCard.classList.toggle("active", clock.running && clock.activeColor === "b");
+  return flagFell;
+}
+
+// מחייבת את זמן השחקן שביצע מהלך ומוסיפה לו את תוספת הזמן שנבחרה.
+function settleClockForMove(color) {
+  const clock = game.clock;
+  if (online.active || clock.remote || !clock.initialMs) return true;
+  const index = color === "w" ? 0 : 1;
+  if (clock.running && clock.activeColor === color) clock.remaining[index] -= Date.now() - clock.startedAt;
+  if (clock.remaining[index] <= 0) {
+    clock.remaining[index] = 0;
+    clock.running = false;
+    endGame(timeoutMessage(color));
+    render();
+    return false;
+  }
+  clock.remaining[index] += clock.incrementMs;
+  clock.activeColor = color === "w" ? "b" : "w";
+  clock.startedAt = Date.now();
+  clock.running = true;
+  return true;
+}
+
+// מקבלת תמונת שעון רשמית מהשרת במשחק אונליין.
+function applyClockSnapshot(snapshot) {
+  if (!snapshot || !Array.isArray(snapshot.remaining)) return;
+  const now = Date.now();
+  game.clock = {
+    initialMs: Math.max(0, Number(snapshot.initialMs) || 0),
+    incrementMs: Math.max(0, Number(snapshot.incrementMs) || 0),
+    remaining: [Math.max(0, Number(snapshot.remaining[0]) || 0), Math.max(0, Number(snapshot.remaining[1]) || 0)],
+    activeColor: snapshot.activeColor === "b" ? "b" : "w",
+    startedAt: now,
+    running: Boolean(snapshot.running),
+    remote: true
+  };
+  updateClockDisplay();
+}
+
+// מחשבת הערכה קלה לעמדה ומציגה את הפרש החומר בין הצדדים.
+function renderPositionEvaluation() {
+  const sideToMoveScore = evaluate(game.position);
+  const whiteScore = game.position.turn === "w" ? sideToMoveScore : -sideToMoveScore;
+  const score = whiteScore / 100;
+  ui.positionScore.textContent = (score > 0 ? "+" : "") + score.toFixed(2);
+  ui.positionAdvantage.textContent = Math.abs(whiteScore) < 25
+    ? "עמדה מאוזנת" : whiteScore > 0 ? "יתרון ללבן" : "יתרון לשחור";
+
+  const counts = {
+    w: { P: 0, N: 0, B: 0, R: 0, Q: 0 },
+    b: { P: 0, N: 0, B: 0, R: 0, Q: 0 }
+  };
+  for (const row of game.position.board) {
+    for (const piece of row) {
+      if (!piece || piece.toUpperCase() === "K") continue;
+      counts[piece === piece.toUpperCase() ? "w" : "b"][piece.toUpperCase()]++;
+    }
+  }
+  const names = { Q: "מלכה", R: "צריח", B: "רץ", N: "פרש", P: "רגלי" };
+  const plurals = { Q: "מלכות", R: "צריחים", B: "רצים", N: "פרשים", P: "רגלים" };
+  const whiteAdvantage = [];
+  const blackAdvantage = [];
+  for (const type of ["Q", "R", "B", "N", "P"]) {
+    const difference = counts.w[type] - counts.b[type];
+    if (difference > 0) whiteAdvantage.push(difference + " " + (difference === 1 ? names[type] : plurals[type]));
+    if (difference < 0) blackAdvantage.push((-difference) + " " + (difference === -1 ? names[type] : plurals[type]));
+  }
+  const details = [];
+  if (whiteAdvantage.length) details.push("לבן +" + whiteAdvantage.join(", "));
+  if (blackAdvantage.length) details.push("שחור +" + blackAdvantage.join(", "));
+  ui.materialBalance.textContent = details.length ? details.join(" · ") : "החומר שווה";
+  ui.positionBar.style.width = Math.max(2, Math.min(98, 50 + whiteScore / 12)) + "%";
+}
 
 // ---------------------------------------------------------------------
 // Drawing
@@ -284,6 +437,8 @@ function renderMoveList() {
 function render() {
   renderBoard();
   renderMoveList();
+  renderPositionEvaluation();
+  updateClockDisplay();
 
   const canUndo = game.gameMode === "local"
     ? game.moveList.length > 0
@@ -350,10 +505,13 @@ function clearSelection() {
 //   3. שומרת את העמדה החדשה בהיסטוריה (לביטול מהלך ולבדיקת חזרה משולשת).
 //   4. מבטלת את הבחירה.
 function playMove(move) {
+  const movingColor = game.position.turn;
+  if (!settleClockForMove(movingColor)) return false;
   game.moveList.push(moveToUci(move));
   game.position = makeMove(game.position, move);
   game.history.push(toFEN(game.position));
   clearSelection();
+  return true;
 }
 
 /** Called after every move: check for game end, redraw, maybe let the AI play. */
@@ -414,7 +572,7 @@ function onBoardClick(event) {
   if (choices.length > 0) {
     // Promotion creates 4 moves to the same square; always choose the queen.
     const move = choices.find(m => m.promotion === "Q") || choices[0];
-    playMove(move);
+    if (!playMove(move)) return;
     if (online.active) sendOnlineMove(moveToUci(move));
     afterMove();
     return;
@@ -473,7 +631,10 @@ function computerMove() {
     ui.nodes.textContent = result.nodes.toLocaleString("he-IL");
     ui.elapsed.textContent = (result.timeMs / 1000).toFixed(2) + " שניות";
 
-    if (result.move) playMove(result.move);
+    if (result.move && !playMove(result.move)) {
+      render();
+      return;
+    }
     afterMove();
   }, 30);
 }
@@ -516,6 +677,7 @@ function insufficientMaterial(board) {
 // הסבר: מסיימת את המשחק — מסמנת שהוא נגמר ומציגה את ההודעה.
 function endGame(message) {
   game.finished = true;
+  game.clock.running = false;
   setStatus(message);
 }
 
@@ -572,6 +734,7 @@ function newGame(mode = "computer") {
   game.finished = false;
   clearSelection();
   clearStats();
+  resetClock(mode);
 
   if (mode === "local") {
     setStatus("משחק לשני שחקנים — תור הלבן.");
@@ -611,6 +774,11 @@ function undoTurn() {
   game.finished = false;
   clearSelection();
   clearStats();
+  if (!game.clock.remote && game.clock.initialMs) {
+    game.clock.activeColor = game.position.turn;
+    game.clock.startedAt = Date.now();
+    game.clock.running = true;
+  }
   render();
 }
 
@@ -678,3 +846,8 @@ ui.flip.addEventListener("click", () => {
 
 // הסבר: כשהדף נטען — מתחילים משחק חדש מיד.
 newGame();
+
+// מרעננת את השעונים מספר פעמים בשנייה בלי לשנות את מצב הלוח.
+setInterval(() => {
+  if (updateClockDisplay()) render();
+}, 200);

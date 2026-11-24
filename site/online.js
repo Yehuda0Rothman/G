@@ -77,6 +77,7 @@ function setAddress(url) {
 //   • finished — האם המשחק נגמר.
 // בסוף מבטלים בחירה ומציירים מחדש.
 function applyServerState(message) {
+  if (message.clock) applyClockSnapshot(message.clock);
   if (message.fen) game.position = parseFEN(message.fen);
   if (Array.isArray(message.history) && message.history.length) game.history = message.history.slice();
   else if (message.fen) game.history = [message.fen];
@@ -170,6 +171,7 @@ function onRoomEntered(message) {
 //      יש הבדל — השרת צודק, טוענים את המצב שלו.
 //   5. afterMove — בודק סוף משחק ומצייר.
 function onOpponentMove(message) {
+  if (message.clock) applyClockSnapshot(message.clock);
   const move = generateLegalMoves(game.position).find(m => moveToUci(m) === message.uci);
   if (!move) {
     applyServerState(message);
@@ -208,6 +210,7 @@ function onServerMessage(event) {
       onRoomEntered(message);
       break;
     case "room_status":
+      if (message.clock) applyClockSnapshot(message.clock);
       online.ready = message.ready;
       setStatus(message.ready ? "שני השחקנים מחוברים. הלבן מתחיל!" : "ממתין לחיבור השחקן השני…");
       render();
@@ -216,9 +219,11 @@ function onServerMessage(event) {
       onOpponentMove(message);
       break;
     case "move_accepted":
+      if (message.clock) applyClockSnapshot(message.clock);
       if (message.fen && toFEN(game.position) !== message.fen) applyServerState(message);
       break;
     case "game_over":
+      if (message.clock) applyClockSnapshot(message.clock);
       game.thinking = false;
       endGame(message.message || "המשחק הסתיים.");
       render();
@@ -275,7 +280,12 @@ function startOnlineGame(action, room) {
 
   thisSocket.addEventListener("open", () => {
     const token = action === "join" ? sessionStorage.getItem("chess-room-token:" + room) : null;
-    send({ type: action, room, token });
+    if (action === "create") {
+      const timeControl = getTimeControl();
+      send({ type: action, initialMs: timeControl.initialMs, incrementMs: timeControl.incrementMs });
+    } else {
+      send({ type: action, room, token });
+    }
   });
   thisSocket.addEventListener("message", onServerMessage);
   thisSocket.addEventListener("close", () => {
