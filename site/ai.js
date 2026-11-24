@@ -10,8 +10,8 @@
 //   3. quiescence()   — follow captures and legal check evasions at the end of the search so we
 //                       don't stop in the middle of an exchange
 //   4. orderMoves()   — try captures first, which makes alpha-beta prune more
-//   5. findBestMove() — "iterative deepening": search depth 1, 2, 3, ... until
-//                       the time runs out, and keep the last finished answer
+//   5. findBestMove() — iterative deepening: search depth 1, 2, 3, ... up to
+//                       the maximum depth selected by the player
 //
 // Scores use the "negamax" convention: a score is always from the point
 // of view of the side to move. Positive = good for the player whose turn it is.
@@ -220,7 +220,7 @@ function quiescence(position, alpha, beta, ply, search) {
 // להמשיך לחפש בו (beta cut-off).
 //
 // שלבי הפונקציה:
-//   1. סופרים צומת ובודקים זמן.
+//   1. סופרים צומת בחיפוש.
 //   2. אם הגענו לעומק 0 — עוברים לחיפוש השקט (רק הכאות).
 //   3. אם אין מהלכים חוקיים: אם אנחנו בשח — זה מט (ציון נוראי);
 //      אחרת — פט (תיקו, ציון 0).
