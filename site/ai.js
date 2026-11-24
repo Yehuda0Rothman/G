@@ -67,32 +67,34 @@ function centrality(row, col) {
   return 7 - (Math.abs(3.5 - row) + Math.abs(3.5 - col));
 }
 
-/** Small bonus for good piece placement. */
-// הסבר: בונוס קטן על מיקום טוב של כלים — זה מה שמלמד את המחשב
-// "לשחק יפה" ולא רק לספור כלים:
-//   • פרש — אוהב מאוד את המרכז (פי 4), כי משם הוא שולט בהכי הרבה משבצות.
-//     יש אמרה בשחמט: "פרש בקצה — עצוב".
-//   • רץ — גם אוהב את המרכז, אבל פחות (פי 2).
-//   • רגלי — מקבל בונוס על כל שורה שהתקדם (כדי לעודד אותו להתקדם
-//     ולהגיע להכתרה), ועוד קצת על מרכזיות.
-//     לבן מתחיל בשורה 6 ולכן התקדמות = 6 - row; שחור מתחיל בשורה 1
-//     ולכן התקדמות = row - 1.
-//   • שאר הכלים — אין בונוס.
-function placementBonus(type, color, row, col) {
-  if (type === "N") return centrality(row, col) * 4; // knights love the center
-  if (type === "B") return centrality(row, col) * 2;
-  if (type === "P") {
-    const rowsAdvanced = color === "w" ? 6 - row : row - 1;
-    return rowsAdvanced * 7 + centrality(row, col); // push pawns forward
+/** Score contributed by one piece, including its color and placement. */
+// הסבר: מקבלת את הכלי עצמו (למשל "N" או "n") ואת מיקומו.
+// אות גדולה מייצגת לבן ואות קטנה מייצגת שחור.
+// הפונקציה מחשבת את ערך הכלי ואת בונוס המיקום, ואז מחזירה
+// ציון חיובי לכלי לבן וציון שלילי לכלי שחור.
+// כך אין צורך להעביר בנפרד סוג וצבע או לחשב אותם ב-evaluate().
+function pieceScore(piece, row, col) {
+  const type = piece.toUpperCase();
+  const isWhite = piece === type;
+
+  let score = PIECE_VALUES[type];
+
+  if (type === "N") {
+    score += centrality(row, col) * 4; // לפרש יש בונוס גדול על מרכזיות.
+  } else if (type === "B") {
+    score += centrality(row, col) * 2; // לרץ יש בונוס קטן יותר.
+  } else if (type === "P") {
+    const rowsAdvanced = isWhite ? 6 - row : row - 1;
+    score += rowsAdvanced * 7 + centrality(row, col);
   }
-  return 0;
+
+  return isWhite ? score : -score;
 }
 
 /** Score of the position from the side to move's point of view. */
 // הסבר: פונקציית ההערכה הראשית. עוברים על כל המשבצות, ולכל כלי
-// מחשבים: ערך הכלי + בונוס המיקום שלו.
-//   • כלי לבן → מוסיפים לציון.
-//   • כלי שחור → מחסירים מהציון.
+// pieceScore() מחשבת לכל כלי את ערכו ואת בונוס המיקום שלו,
+// ומחזירה סימן חיובי ללבן ושלילי לשחור.
 // כך מקבלים ציון "מנקודת המבט של הלבן" (חיובי = טוב ללבן).
 // בסוף, לפי מוסכמת הנגהמקס: אם תור השחור — הופכים את הסימן, כדי
 // שהציון יהיה תמיד מנקודת המבט של מי שתורו.
@@ -102,10 +104,7 @@ function evaluate(position) {
     for (let col = 0; col < 8; col++) {
       const piece = position.board[row][col];
       if (!piece) continue;
-      const type = typeOf(piece);
-      const color = colorOf(piece);
-      const value = PIECE_VALUES[type] + placementBonus(type, color, row, col);
-      whiteScore += color === "w" ? value : -value;
+      whiteScore += pieceScore(piece, row, col);
     }
   }
   return position.turn === "w" ? whiteScore : -whiteScore;
