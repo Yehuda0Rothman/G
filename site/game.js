@@ -48,7 +48,7 @@ const ui = {
   depth: document.getElementById("depth"),
   nodes: document.getElementById("nodes"),
   elapsed: document.getElementById("elapsed"),
-  thinkTime: document.getElementById("thinkTime"),
+  searchDepth: document.getElementById("searchDepth"),
   playerColor: document.getElementById("playerColor"),
   modeLabel: document.getElementById("modeLabel"),
   newGame: document.getElementById("newGame"),
@@ -338,9 +338,10 @@ function onBoardClick(event) {
 //   Math.max(50, ...)  — לא פחות מ-50.
 //   || 700 — אם הוקלד משהו שאינו מספר, משתמשים ב-700 כברירת מחדל.
 // ואז כותבים את הערך המתוקן בחזרה לתיבה, כדי שהמשתמש יראה אותו.
-function getThinkTime() {
-  const value = Math.max(50, Math.min(10000, Number(ui.thinkTime.value) || 700));
-  ui.thinkTime.value = value;
+function getSearchDepth() {
+  // עומק הוא מספר שלם בין 1 ל-20; 5 הוא ערך ברירת המחדל.
+  const value = Math.max(1, Math.min(20, Math.floor(Number(ui.searchDepth.value) || 5)));
+  ui.searchDepth.value = value;
   return value;
 }
 
@@ -365,7 +366,7 @@ function computerMove() {
     // The player may have started a new game in the meantime.
     if (!game.thinking || game.position.turn === game.playerColor) return;
 
-    const result = findBestMove(game.position, getThinkTime());
+    const result = findBestMove(game.position, getSearchDepth());
     game.thinking = false;
     ui.depth.textContent = result.depth;
     ui.nodes.textContent = result.nodes.toLocaleString("he-IL");
@@ -520,7 +521,7 @@ ui.board.addEventListener("click", onBoardClick);
 ui.newGame.addEventListener("click", newGame);
 ui.undo.addEventListener("click", undoTurn);
 ui.resign.addEventListener("click", resign);
-ui.thinkTime.addEventListener("change", getThinkTime);
+ui.searchDepth.addEventListener("change", getSearchDepth);
 ui.flip.addEventListener("click", () => {
   game.flipped = !game.flipped;
   renderBoard();
