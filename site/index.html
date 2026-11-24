@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#211b17">
   <meta name="description" content="משחק שחמט נגד המחשב ואונליין">
   <title>שחמט</title>
-  <link rel="stylesheet" href="/style.css?v=20261124-depth-1">
+  <link rel="stylesheet" href="/style.css?v=20261124-figurine-moves-1">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23211b17%22/%3E%3Ctext x=%2250%22 y=%2278%22 font-size=%2280%22 text-anchor=%22middle%22 fill=%22%23dab275%22%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
   <style id="v25-inline-style-fallback">
 
@@ -1475,7 +1475,94 @@ button.action:disabled {
     .online-tools .controls { grid-template-columns: minmax(0, 1fr); }
 }
 
-  </style>
+  
+/* רשימת מהלכים ברישום שחמט עם סמלי כלים, בפריסה רב-עמודתית ללא גלילה פנימית. */
+.moves-card {
+    flex: 0 0 auto;
+    min-height: 0;
+}
+.moves-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+}
+.move-legend {
+    color: var(--muted);
+    font-size: 0.68rem;
+    line-height: 1.35;
+}
+.move-history {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.1rem, 1fr));
+    align-content: start;
+    gap: 0.2rem;
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    padding: 0.4rem;
+    scrollbar-width: none;
+}
+.move-history::-webkit-scrollbar {
+    display: none;
+}
+.move-row {
+    display: grid;
+    grid-template-columns: 1.35rem minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.12rem;
+    min-width: 0;
+    min-height: 1.9rem;
+    padding: 0.15rem 0.2rem;
+    border: 1px solid rgba(120, 91, 62, 0.35);
+    border-radius: 0.25rem;
+    background: #1c1510;
+    direction: ltr;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+}
+.move-row span {
+    min-width: 0;
+    padding: 0.1rem 0.05rem;
+    overflow-wrap: anywhere;
+}
+.move-number {
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-align: center;
+}
+.move-notation {
+    display: inline-block;
+    min-width: 0;
+    padding: 0.15rem 0.1rem;
+    border-radius: 0.2rem;
+    font-family: "Segoe UI Symbol", "DejaVu Sans", Arial, sans-serif;
+    font-size: 0.76rem;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: normal;
+}
+.white-notation { color: #fff0d4; }
+.black-notation { color: #d7bd9c; }
+.move-notation.latest {
+    background: #76532f;
+    color: #fff8e9;
+    font-weight: 800;
+}
+@media (max-width: 720px) {
+    .move-history {
+        grid-template-columns: repeat(auto-fit, minmax(6.3rem, 1fr));
+        gap: 0.15rem;
+    }
+    .move-row { min-height: 1.75rem; }
+    .move-notation { font-size: 0.7rem; }
+    .move-legend { font-size: 0.62rem; }
+}
+
+</style>
 </head>
 <body>
 <main class="app-shell">
@@ -1564,8 +1651,9 @@ button.action:disabled {
         </section>
 
         <section class="moves-card" aria-label="היסטוריית מהלכים">
-          <div class="panel-heading">
+          <div class="panel-heading moves-heading">
             <h2>מהלכים</h2>
+            <span class="move-legend" title="סמל הכלי מופיע לפני המשבצת: פרש, רץ, צריח, מלכה ומלך">♘ פרש · ♗ רץ · ♖ צריח · ♕ מלכה · ♔ מלך</span>
           </div>
           <div id="moves" class="moves move-history" aria-label="היסטוריית מהלכים"></div>
         </section>

@@ -169,22 +169,99 @@ function addCoordinate(square, className, text) {
 //   • game.moveList[i + 1] || "" — ייתכן שהשחור עוד לא שיחק, ואז
 //     התא ריק.
 // בסוף גוללים את הרשימה לתחתית, כדי שהמהלך האחרון תמיד ייראה.
+// הסבר: ממירה מהלך לכתיב שחמט מקובל עם סמלי הכלים (FAN).
+// למשל, Nf3 הופך ל-♘f3; רגלי נשאר ללא סמל, כמו ברישום שחמט רגיל.
+function moveToDisplay(position, uci) {
+  const move = uciToMove(uci);
+  const { fromRow, fromCol, toRow, toCol, promotion } = move;
+  const piece = pieceAt(position.board, fromRow, fromCol);
+  if (!piece) return uci;
+
+  const type = typeOf(piece);
+  const symbols = { K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘" };
+  const capture = Boolean(pieceAt(position.board, toRow, toCol)) ||
+    (type === "P" && fromCol !== toCol);
+  let notation = "";
+
+  // הצרחה מקבלת סימון מיוחד ואינה נכתבת לפי משבצות.
+  if (type === "K" && Math.abs(toCol - fromCol) === 2) {
+    notation = toCol === 6 ? "O-O" : "O-O-O";
+  } else {
+    if (type === "P") {
+      // בהכאת רגלי מוסיפים את אות הטור שממנו הוא יצא, למשל exd5.
+      if (capture) notation += "abcdefgh"[fromCol];
+    } else {
+      notation += symbols[type];
+
+      // כששני כלים מאותו סוג יכולים להגיע לאותו יעד, מציינים
+      // את טור המוצא, את השורה, או את כל המשבצת כדי להבחין ביניהם.
+      const alternatives = generateLegalMoves(position).filter(candidate =>
+        candidate.toRow === toRow &&
+        candidate.toCol === toCol &&
+        (candidate.fromRow !== fromRow || candidate.fromCol !== fromCol) &&
+        typeOf(pieceAt(position.board, candidate.fromRow, candidate.fromCol)) === type
+      );
+      if (alternatives.length) {
+        const sameFile = alternatives.some(candidate => candidate.fromCol === fromCol);
+        const sameRank = alternatives.some(candidate => candidate.fromRow === fromRow);
+        if (!sameFile) notation += "abcdefgh"[fromCol];
+        else if (!sameRank) notation += String(8 - fromRow);
+        else notation += squareName(fromRow, fromCol);
+      }
+    }
+
+    if (capture) notation += "x";
+    notation += squareName(toRow, toCol);
+    if (promotion) notation += "=" + symbols[promotion];
+  }
+
+  // מוסיפים + לשח ו-# למט, לאחר שבודקים את העמדה שאחרי המהלך.
+  const nextPosition = makeMove(position, move);
+  if (isInCheck(nextPosition)) {
+    notation += generateLegalMoves(nextPosition).length ? "+" : "#";
+  }
+  return notation;
+}
+
+// הסבר: מציגה כל תור בשורה קומפקטית: מספר, מהלך לבן ומהלך שחור.
+// את הכתיב מחשבים מהעמדה שלפני כל מהלך, שנשמרת בהיסטוריית FEN.
+// כל המהלכים מוצגים יחד בכמה עמודות, בלי פס גלילה פנימי.
 function renderMoveList() {
   ui.moves.replaceChildren();
+
   for (let i = 0; i < game.moveList.length; i += 2) {
     const row = document.createElement("div");
     row.className = "move-row";
+
     const number = document.createElement("span");
     number.className = "move-number";
     number.textContent = (i / 2 + 1) + ".";
+
     const whiteMove = document.createElement("span");
-    whiteMove.textContent = game.moveList[i];
+    whiteMove.className = "move-notation white-notation";
     const blackMove = document.createElement("span");
-    blackMove.textContent = game.moveList[i + 1] || "";
+    blackMove.className = "move-notation black-notation";
+
+    // history[i] היא העמדה שממנה בוצע המהלך הראשון בשורה.
+    const beforeWhite = game.history[i] ? parseFEN(game.history[i]) : null;
+    whiteMove.textContent = beforeWhite
+      ? moveToDisplay(beforeWhite, game.moveList[i])
+      : game.moveList[i];
+
+    if (i + 1 < game.moveList.length) {
+      const beforeBlack = game.history[i + 1] ? parseFEN(game.history[i + 1]) : null;
+      blackMove.textContent = beforeBlack
+        ? moveToDisplay(beforeBlack, game.moveList[i + 1])
+        : game.moveList[i + 1];
+    }
+
+    // מדגישים רק את המהלך האחרון שבוצע, ולא את כל השורה.
+    if (i === game.moveList.length - 1) whiteMove.classList.add("latest");
+    if (i + 1 === game.moveList.length - 1) blackMove.classList.add("latest");
+
     row.append(number, whiteMove, blackMove);
     ui.moves.appendChild(row);
   }
-  ui.moves.scrollTop = ui.moves.scrollHeight;
 }
 
 // הסבר: פונקציית הציור הראשית — מעדכנת את כל המסך:
