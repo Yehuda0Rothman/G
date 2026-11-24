@@ -339,7 +339,7 @@ header { flex: 0 0 auto; margin-bottom: clamp(8px, 1vh, 14px); }
   justify-content: center; overflow: auto;
 }
 #board { flex: 0 1 auto; width: min(100%, max(280px, calc(100svh - 270px))); max-width: none; }
-.game-controls, .online-tools { width: min(100%, max(280px, calc(100svh - 270px))); }
+.controls, .online-tools { width: min(100%, max(280px, calc(100svh - 270px))); }
 .piece { font-size: clamp(30px, 8vh, 80px); }
 .side-panel { overflow-y: auto; }
 .moves { max-height: min(32vh, 320px); }
@@ -347,7 +347,7 @@ header { flex: 0 0 auto; margin-bottom: clamp(8px, 1vh, 14px); }
 @media (max-height: 720px) and (min-width: 821px) {
   main { padding: 9px 12px; }
   header { margin-bottom: 6px; }
-  #board, .game-controls, .online-tools { width: min(100%, max(260px, calc(100svh - 230px))); }
+  #board, .controls, .online-tools { width: min(100%, max(260px, calc(100svh - 230px))); }
   .controls { gap: 6px; margin-top: 8px; }
   button.action { min-height: 36px; padding: 7px 10px; }
   .status { min-height: 38px; margin-bottom: 8px; padding: 8px; }
@@ -359,7 +359,7 @@ header { flex: 0 0 auto; margin-bottom: clamp(8px, 1vh, 14px); }
   header { align-items: flex-start; }
   .layout { flex: none; grid-template-columns: minmax(0, 1fr); }
   .board-panel, .side-panel { overflow: visible; }
-  #board, .game-controls, .online-tools { width: min(100%, 92vw); }
+  #board, .controls, .online-tools { width: min(100%, 92vw); }
   .piece { font-size: clamp(30px, 8.8vw, 58px); }
   .moves { max-height: 260px; }
 }
@@ -370,4 +370,22 @@ header { flex: 0 0 auto; margin-bottom: clamp(8px, 1vh, 14px); }
   .controls { gap: 6px; }
   button.action { padding-inline: 9px; font-size: 13px; }
   .setting { align-items: flex-start; flex-direction: column; }
+}
+
+
+/* Ensure the board and its controls share the same viewport-aware width. */
+.board-panel { min-width: 0; }
+.board-panel #board {
+  width: min(100%, calc(100svh - 230px));
+  max-width: 920px;
+}
+.board-panel > .controls,
+.board-panel > .online-tools {
+  width: min(100%, calc(100svh - 230px));
+  max-width: 920px;
+}
+@media (max-width: 820px) {
+  .board-panel #board,
+  .board-panel > .controls,
+  .board-panel > .online-tools { width: min(100%, 92vw); }
 }
