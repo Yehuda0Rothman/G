@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#211b17">
   <meta name="description" content="משחק שחמט נגד המחשב ואונליין">
   <title>שחמט</title>
-  <link rel="stylesheet" href="/style.css?v=20261124-v25-1">
+  <link rel="stylesheet" href="/style.css?v=20261124-depth-1">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23211b17%22/%3E%3Ctext x=%2250%22 y=%2278%22 font-size=%2280%22 text-anchor=%22middle%22 fill=%22%23dab275%22%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
   <style id="v25-inline-style-fallback">
 
 /* שחמט לשניים — לוח בגווני מייפל ואגוז, בגובה החלון, וכל המידע והפקדים לצדו. כל הוראת עיצוב מוסברת לצדה. */
@@ -1504,13 +1505,14 @@ button.action:disabled {
         <section class="status-card" aria-label="זמן החשיבה ונתוני המנוע">
           <h2 style="margin:0;font-size:1.05rem;">נתוני המנוע</h2>
           <div class="setting">
-            <label for="thinkTime">זמן חשיבה לתור (ms)</label>
-            <input id="thinkTime" type="number" min="50" max="10000" step="50" value="700">
+            <label for="searchDepth">עומק חיפוש (חצאי־מהלכים)</label>
+            <input id="searchDepth" type="number" min="1" max="20" step="1" value="5">
+            <small>עומק גדול יותר עשוי להאריך מאוד את החיפוש.</small>
           </div>
           <div class="stats">
             <div class="stat"><span>עומק</span><strong id="depth">—</strong></div>
             <div class="stat"><span>צמתים</span><strong id="nodes">—</strong></div>
-            <div class="stat"><span>זמן</span><strong id="elapsed">—</strong></div>
+            <div class="stat"><span>זמן בפועל</span><strong id="elapsed">—</strong></div>
           </div>
         </section>
 
@@ -1520,7 +1522,7 @@ button.action:disabled {
           <p><b>Minimax / Negamax:</b> המחשב בודק את המהלכים האפשריים ואת התגובות של היריב, ומניח שכל צד יבחר את המהלך הטוב ביותר עבורו.</p>
           <p><b>Alpha-Beta:</b> מפסיק לבדוק ענף כאשר ברור שהוא לא ישפר את התוצאה שכבר נמצאה.</p>
           <p><b>Quiescence:</b> ממשיך לבדוק לכידות בסוף החיפוש כדי לא להעריך עמדה באמצע חילוף כלים.</p>
-          <p><b>העמקה הדרגתית:</b> מחפש בעומקים הולכים וגדלים ומשתמש בתוצאה של העומק האחרון שהושלם במסגרת הזמן.</p>
+          <p><b>העמקה הדרגתית:</b> מחפש בעומקים הולכים וגדלים עד לעומק שבחרת. הזמן שמוצג הוא למדידה בלבד ואינו עוצר את החיפוש.</p>
         </details>
       </aside>
 
