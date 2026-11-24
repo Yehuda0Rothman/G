@@ -145,6 +145,7 @@ function leaveOnlineGame() {
 function onRoomEntered(message) {
   // The server sends color 0 for white and 1 for black.
   online.color = message.color === 0 ? "w" : "b";
+  game.flipped = online.color === "b";
   // The token lets us rejoin the same seat after a page refresh.
   sessionStorage.setItem("chess-room-token:" + message.room, message.token);
   onlineUi.roomCode.value = message.room;
