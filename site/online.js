@@ -260,7 +260,8 @@ function onServerMessage(event) {
 //      • error — שגיאת חיבור: מציגים הודעה.
 function startOnlineGame(action, room) {
   if (online.active) leaveOnlineGame();
-  newGame(); // every room starts from the opening position
+  closeNewGameDialog();
+  newGame("online"); // every room starts from the opening position
   online.active = true;
   online.ready = false;
   online.color = null;

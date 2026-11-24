@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#211b17">
   <meta name="description" content="משחק שחמט נגד המחשב ואונליין">
   <title>שחמט</title>
-  <link rel="stylesheet" href="/style.css?v=20261124-compact-header-1">
+  <link rel="stylesheet" href="/style.css?v=20261124-game-modes-1">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23211b17%22/%3E%3Ctext x=%2250%22 y=%2278%22 font-size=%2280%22 text-anchor=%22middle%22 fill=%22%23dab275%22%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
   <style id="v25-inline-style-fallback">
 
@@ -1581,6 +1581,143 @@ button.action:disabled {
     margin: 0;
 }
 
+
+/* חלוקת מסך מחודשת: מעט פחות מקום למדדי המנוע, יותר מקום לרשימת המהלכים. */
+@media (min-width: 1200px) and (min-aspect-ratio: 3 / 2) {
+    .game-layout {
+        grid-template-columns: minmax(0, 0.85fr) var(--board-size) minmax(0, 1.15fr);
+    }
+}
+.engine-stats-card {
+    padding: 0.45rem 0.55rem !important;
+}
+.engine-stats-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+}
+.engine-stats-heading label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+.engine-stats-heading input {
+    width: 3.5rem;
+    min-height: 1.65rem;
+    padding: 0.15rem 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.25rem;
+    background: #251b14;
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+}
+.engine-stats-card .stats {
+    gap: 0.25rem;
+    margin-top: 0.35rem;
+}
+.engine-stats-card .stat {
+    padding: 0.2rem 0.15rem;
+    border-radius: 0.25rem;
+}
+.engine-stats-card .stat span {
+    font-size: 0.65rem;
+}
+.engine-stats-card .stat strong {
+    margin-top: 0.08rem;
+    font-size: 0.83rem;
+}
+.game-toolbar {
+    padding: 0.55rem !important;
+}
+.game-toolbar .controls {
+    gap: 0.35rem;
+    margin-top: 0;
+}
+.game-toolbar .action {
+    min-height: 2.15rem;
+    padding: 0.3rem 0.35rem;
+    font-size: 0.82rem;
+}
+.controls-sidebar {
+    min-height: 0;
+}
+.controls-sidebar .moves-card {
+    flex: 1 1 0;
+    min-height: 12rem;
+}
+.controls-sidebar .move-history {
+    flex: 1 1 0;
+    min-height: 0;
+}
+.new-game-dialog {
+    width: min(92vw, 27rem);
+    max-width: 27rem;
+    max-height: min(88vh, 42rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid #806347;
+    border-radius: 0.65rem;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1.5rem 4rem rgba(0,0,0,0.65);
+}
+.new-game-dialog::backdrop {
+    background: rgba(10,7,5,0.78);
+    backdrop-filter: blur(3px);
+}
+.new-game-content {
+    display: grid;
+    gap: 0.65rem;
+    padding: 1.2rem;
+}
+.new-game-content h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+}
+.dialog-label {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+.dialog-select,
+.new-game-content input {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.45rem;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 0.3rem;
+    background: #251b14;
+    color: var(--text);
+    font: inherit;
+}
+.dialog-options {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 0.35rem;
+}
+.join-room-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem;
+}
+.join-room-row .action { min-width: 5rem; }
+.dialog-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+.dialog-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+}
+.dialog-actions .action { flex: 1; }
+
 </style>
 </head>
 <body>
@@ -1603,63 +1740,34 @@ button.action:disabled {
           <div id="status" class="status-message">תורך — הלבן משחק.</div>
         </section>
 
-        <section class="status-card" aria-label="זמן החשיבה ונתוני המנוע">
-          <h2 style="margin:0;font-size:1.05rem;">נתוני המנוע</h2>
-          <div class="setting">
-            <label for="searchDepth">עומק חיפוש (חצאי־מהלכים)</label>
-            <input id="searchDepth" type="number" min="1" max="20" step="1" value="5">
-            <small>עומק גדול יותר עשוי להאריך מאוד את החיפוש.</small>
+        <section id="engineStatsCard" class="status-card engine-stats-card" aria-label="נתוני המנוע">
+          <div class="engine-stats-heading">
+            <strong>מנוע</strong>
+            <label for="searchDepth">עומק
+              <input id="searchDepth" type="number" min="1" max="20" step="1" value="5">
+            </label>
           </div>
           <div class="stats">
             <div class="stat"><span>עומק</span><strong id="depth">—</strong></div>
-            <div class="stat"><span>צמתים</span><strong id="nodes">—</strong></div>
-            <div class="stat"><span>זמן בפועל</span><strong id="elapsed">—</strong></div>
+            <div class="stat"><span>עמדות</span><strong id="nodes">—</strong></div>
+            <div class="stat"><span>זמן</span><strong id="elapsed">—</strong></div>
           </div>
         </section>
-
-        <details class="setup-card engine-explanation">
-          <summary>איך המחשב בוחר מהלך?</summary>
-          <p><b>הערכת עמדה:</b> כל כלי מקבל ערך, ולמיקומו על הלוח נוספים בונוסים קטנים.</p>
-          <p><b>Minimax / Negamax:</b> המחשב בודק את המהלכים האפשריים ואת התגובות של היריב, ומניח שכל צד יבחר את המהלך הטוב ביותר עבורו.</p>
-          <p><b>Alpha-Beta:</b> מפסיק לבדוק ענף כאשר ברור שהוא לא ישפר את התוצאה שכבר נמצאה.</p>
-          <p><b>Quiescence:</b> ממשיך לבדוק לכידות בסוף החיפוש כדי לא להעריך עמדה באמצע חילוף כלים.</p>
-          <p><b>העמקה הדרגתית:</b> מחפש בעומקים הולכים וגדלים עד לעומק שבחרת. הזמן שמוצג הוא למדידה בלבד ואינו עוצר את החיפוש.</p>
-        </details>
       </aside>
 
       <aside class="side-panel controls-sidebar" aria-label="פקדי המשחק והיסטוריית המהלכים">
-        <section class="setup-card">
-          <div class="setup-heading">
-            <h2>בקרת המשחק</h2>
-          </div>
-          <div class="setting color-setting">
-            <label for="playerColor">הצד שלך מול המחשב</label>
-            <select id="playerColor" aria-label="בחר באיזה צבע לשחק">
-              <option value="w">לבן — המחשב בשחור</option>
-              <option value="b">שחור — המחשב בלבן</option>
-            </select>
-            <small>הבחירה תחול במשחק חדש.</small>
-          </div>
+        <section class="setup-card game-toolbar" aria-label="פעולות המשחק">
           <div class="controls">
             <button id="newGame" class="action primary">משחק חדש</button>
             <button id="undo" class="action" disabled>בטל תור</button>
             <button id="flip" class="action">הפוך לוח</button>
             <button id="resign" class="action">כניעה</button>
           </div>
-
-          <div class="online-tools">
-            <div class="setup-heading"><h2>משחק אונליין</h2></div>
+          <div id="onlineInfo" class="online-info" hidden>
+            <span id="onlineInfoText"></span>
             <div class="controls">
-              <button id="createRoom" class="action primary">צור חדר</button>
-              <input id="roomCode" type="text" maxlength="6" placeholder="קוד חדר" aria-label="קוד חדר">
-              <button id="joinRoom" class="action">הצטרף לחדר</button>
-            </div>
-            <div id="onlineInfo" class="online-info" hidden>
-              <span id="onlineInfoText"></span>
-              <div class="controls">
-                <input id="inviteLink" type="text" readonly aria-label="קישור הזמנה">
-                <button id="copyInvite" class="action">העתק קישור</button>
-              </div>
+              <input id="inviteLink" type="text" readonly aria-label="קישור הזמנה">
+              <button id="copyInvite" class="action">העתק קישור</button>
             </div>
           </div>
         </section>
@@ -1675,6 +1783,40 @@ button.action:disabled {
     </div>
   </section>
 </main>
+
+<dialog id="newGameDialog" class="new-game-dialog" aria-labelledby="newGameTitle">
+  <div class="new-game-content">
+    <h2 id="newGameTitle">משחק חדש</h2>
+    <label class="dialog-label" for="gameMode">סוג המשחק</label>
+    <select id="gameMode" class="dialog-select">
+      <option value="computer">נגד המחשב</option>
+      <option value="local">שני שחקנים באותו מכשיר</option>
+      <option value="online">משחק אונליין</option>
+    </select>
+
+    <div id="computerOptions" class="dialog-options">
+      <label class="dialog-label" for="playerColor">הצד שלך</label>
+      <select id="playerColor" class="dialog-select" aria-label="בחר באיזה צבע לשחק">
+        <option value="w">לבן — המחשב בשחור</option>
+        <option value="b">שחור — המחשב בלבן</option>
+      </select>
+    </div>
+
+    <div id="onlineOptions" class="dialog-options" hidden>
+      <button id="createRoom" class="action primary" type="button">צור חדר חדש</button>
+      <div class="join-room-row">
+        <input id="roomCode" type="text" maxlength="6" placeholder="קוד חדר" aria-label="קוד חדר">
+        <button id="joinRoom" class="action" type="button">הצטרף</button>
+      </div>
+      <p class="dialog-note">כדי להצטרף, הזן את קוד החדר שקיבלת.</p>
+    </div>
+
+    <div class="dialog-actions">
+      <button id="startGame" class="action primary" type="button">התחל משחק</button>
+      <button id="cancelNewGame" class="action" type="button">ביטול</button>
+    </div>
+  </div>
+</dialog>
 
 <script src="/chess-rules.js"></script>
 <script src="/ai.js"></script>
