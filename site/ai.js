@@ -231,9 +231,10 @@ function quiescence(position, alpha, beta, ply, search) {
 //      עומק קטן ב-1, הופכים סימן, ומעדכנים את הציון הטוב ביותר ואת
 //      alpha. אם alpha הגיע ל-beta — חותכים (break).
 function alphaBeta(position, depth, alpha, beta, ply, search) {
-  search.nodes++;
-
+  // עומק 0 נספר בתוך quiescence(), כדי שכל עמדה תיספר פעם אחת בלבד.
   if (depth === 0) return quiescence(position, alpha, beta, ply, search);
+
+  search.nodes++;
 
   const moves = generateLegalMoves(position);
   if (moves.length === 0) {
