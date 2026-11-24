@@ -264,16 +264,17 @@ function alphaBeta(position, depth, alpha, beta, ply, search) {
 function searchRoot(position, rootMoves, depth, search) {
   let alpha = -Infinity;
   let bestMove = rootMoves[0];
-  let bestScore = -Infinity;
+
   for (const move of rootMoves) {
     const score = -alphaBeta(makeMove(position, move), depth - 1, -Infinity, -alpha, 1, search);
-    if (score > bestScore) {
-      bestScore = score;
+
+    if (score > alpha) {
+      alpha = score;
       bestMove = move;
     }
-    if (score > alpha) alpha = score;
   }
-  return { move: bestMove, score: bestScore };
+
+  return { move: bestMove, score: alpha };
 }
 
 // ---------------------------------------------------------------------
