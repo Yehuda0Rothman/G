@@ -61,6 +61,17 @@ const server = http.createServer((req,res) => {
     res.writeHead(200, {"content-type":"text/html; charset=utf-8","cache-control":"no-store"});
     return fs.createReadStream(path.join(__dirname,"site","index.html")).pipe(res);
   }
+  const asset = STATIC_ASSETS.get(pathname);
+  if (asset) {
+    return fs.readFile(path.join(__dirname,"site",asset.file),(error,content) => {
+      if (error) {
+        res.writeHead(404, {"content-type":"text/plain; charset=utf-8","cache-control":"no-store"});
+        return res.end("Not found");
+      }
+      res.writeHead(200, {"content-type":asset.contentType,"cache-control":"no-store"});
+      res.end(content);
+    });
+  }
   if (pathname === "/favicon.ico") { res.writeHead(204); return res.end(); }
   res.writeHead(404, {"content-type":"text/plain; charset=utf-8"});
   res.end("Not found");
