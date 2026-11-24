@@ -49,6 +49,8 @@ const ui = {
   nodes: document.getElementById("nodes"),
   elapsed: document.getElementById("elapsed"),
   thinkTime: document.getElementById("thinkTime"),
+  playerColor: document.getElementById("playerColor"),
+  modeLabel: document.getElementById("modeLabel"),
   newGame: document.getElementById("newGame"),
   undo: document.getElementById("undo"),
   flip: document.getElementById("flip"),
@@ -66,6 +68,7 @@ const game = {
   selected: null,  // { row, col } of the piece the player clicked, or null
   targets: [],     // legal moves of the selected piece
   flipped: false,  // draw the board from black's side?
+  playerColor: "w", // color the human plays against the computer
   thinking: false, // is the computer searching right now?
   finished: false
 };
@@ -196,16 +199,28 @@ function renderMoveList() {
 function render() {
   renderBoard();
   renderMoveList();
-  ui.undo.disabled = online.active || game.thinking || game.moveList.length === 0;
+  const canUndo = game.playerColor === "b"
+    ? (game.moveList.length >= 3 && game.position.turn === game.playerColor) ||
+      (game.finished && game.moveList.length >= 2)
+    : game.moveList.length > 0;
+  ui.undo.disabled = online.active || game.thinking || !canUndo;
   ui.resign.disabled = game.finished || game.thinking;
+  ui.playerColor.disabled = online.active || game.thinking;
+  if (!online.active) {
+    ui.modeLabel.textContent = game.playerColor === "w"
+      ? "אתה משחק בלבן · המחשב בשחור"
+      : "אתה משחק בשחור · המחשב בלבן";
+  }
 
   // End-of-game and "thinking" messages are written elsewhere; keep them.
   if (game.finished || game.thinking) return;
   if (online.active) {
     if (!online.ready) setStatus("ממתין לחיבור השחקן השני…");
     else setStatus(game.position.turn === online.color ? "תורך — בצע מהלך." : "היריב חושב…");
+  } else if (game.position.turn === game.playerColor) {
+    setStatus(game.playerColor === "w" ? "תורך — אתה בלבן." : "תורך — אתה בשחור.");
   } else {
-    setStatus(game.position.turn === "w" ? "תורך — הלבן משחק." : "תור המחשב.");
+    setStatus(game.playerColor === "w" ? "תור המחשב — השחור משחק." : "תור המחשב — הלבן משחק.");
   }
 }
 
@@ -254,15 +269,15 @@ function playMove(move) {
 function afterMove() {
   checkGameEnd();
   render();
-  if (!game.finished && !online.active && game.position.turn === "b") {
+  if (!game.finished && !online.active && game.position.turn !== game.playerColor) {
     setTimeout(computerMove, 50);
   }
 }
 
 // הסבר: באיזה צבע אני משחק? במשחק מקוון — הצבע שהשרת נתן לי.
-// מול המחשב — תמיד לבן.
+// מול המחשב — הצבע שנבחר בהגדרות המשחק.
 function myColor() {
-  return online.active ? online.color : "w";
+  return online.active ? online.color : game.playerColor;
 }
 
 // הסבר: האם מותר לשחקן ללחוץ ולזוז עכשיו? בודקים את כל הסיבות שלא:
@@ -339,7 +354,7 @@ function getThinkTime() {
 //   5. מריצים את findBestMove, מציגים סטטיסטיקות (עומק, עמדות, זמן),
 //      משחקים את המהלך, וקוראים ל-afterMove.
 function computerMove() {
-  if (game.finished || online.active || game.position.turn !== "b") return;
+  if (game.finished || online.active || game.position.turn === game.playerColor) return;
   game.thinking = true;
   setStatus("המחשב חושב…");
   render();
@@ -348,7 +363,7 @@ function computerMove() {
   // setTimeout gives the browser a moment to show "thinking" first.
   setTimeout(() => {
     // The player may have started a new game in the meantime.
-    if (!game.thinking || game.position.turn !== "b") return;
+    if (!game.thinking || game.position.turn === game.playerColor) return;
 
     const result = findBestMove(game.position, getThinkTime());
     game.thinking = false;
@@ -444,6 +459,8 @@ function checkGameEnd() {
 // רשימת מהלכים ריקה, אין בחירה, אין סטטיסטיקות — ומציירים.
 function newGame() {
   if (online.active) leaveOnlineGame();
+  game.playerColor = ui.playerColor.value === "b" ? "b" : "w";
+  game.flipped = game.playerColor === "b";
   game.position = parseFEN(START_FEN);
   game.history = [toFEN(game.position)];
   game.moveList = [];
@@ -451,8 +468,11 @@ function newGame() {
   game.finished = false;
   clearSelection();
   clearStats();
-  setStatus("משחק חדש — אתה בלבן.");
+  setStatus(game.playerColor === "w"
+    ? "משחק חדש — אתה בלבן."
+    : "משחק חדש — אתה בשחור. המחשב פותח בלבן.");
   render();
+  if (game.playerColor === "b") setTimeout(computerMove, 50);
 }
 
 /** Takes back the player's last move and the computer's reply. */
@@ -464,7 +484,11 @@ function newGame() {
 // פשוט מוחקים את שתי העמדות האחרונות, וטוענים את העמדה שנשארה אחרונה.
 function undoTurn() {
   if (online.active || game.thinking || game.moveList.length === 0) return;
-  const count = Math.min(2, game.moveList.length);
+  const count = game.playerColor === "w" && game.moveList.length === 1
+    ? 1
+    : game.playerColor === "b" && game.finished && game.moveList.length === 2
+      ? 1
+      : 2;
   game.moveList.splice(-count, count);
   game.history.splice(-count, count);
   game.position = parseFEN(game.history[game.history.length - 1]);

@@ -1353,6 +1353,7 @@ button.action:disabled {
     font-size: 0.875rem;
 }
 .setting input,
+.setting select,
 .online-tools input {
     width: 100%;
     min-width: 0;
@@ -1527,6 +1528,14 @@ button.action:disabled {
         <section class="setup-card">
           <div class="setup-heading">
             <h2>בקרת המשחק</h2>
+          </div>
+          <div class="setting color-setting">
+            <label for="playerColor">הצד שלך מול המחשב</label>
+            <select id="playerColor" aria-label="בחר באיזה צבע לשחק">
+              <option value="w">לבן — המחשב בשחור</option>
+              <option value="b">שחור — המחשב בלבן</option>
+            </select>
+            <small>הבחירה תחול במשחק חדש.</small>
           </div>
           <div class="controls">
             <button id="newGame" class="action primary">משחק חדש</button>

@@ -1343,6 +1343,7 @@ button.action:disabled {
     font-size: 0.875rem;
 }
 .setting input,
+.setting select,
 .online-tools input {
     width: 100%;
     min-width: 0;
