@@ -1550,3 +1550,22 @@ button.action:disabled {
     .move-notation { font-size: 0.7rem; }
     .move-legend { font-size: 0.62rem; }
 }
+
+
+/* כותרת מצב קומפקטית: משאירה את סמל הפרש ומפנה מקום לתוכן המשחק. */
+.status-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.65rem;
+    margin-bottom: 0.15rem;
+}
+.status-heading .brand-mark {
+    flex: 0 0 auto;
+    width: 1.65rem;
+    height: 1.65rem;
+    font-size: 1.65rem;
+}
+.status-heading .status-label {
+    margin: 0;
+}

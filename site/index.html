@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#211b17">
   <meta name="description" content="משחק שחמט נגד המחשב ואונליין">
   <title>שחמט</title>
-  <link rel="stylesheet" href="/style.css?v=20261124-figurine-moves-1">
+  <link rel="stylesheet" href="/style.css?v=20261124-compact-header-1">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23211b17%22/%3E%3Ctext x=%2250%22 y=%2278%22 font-size=%2280%22 text-anchor=%22middle%22 fill=%22%23dab275%22%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
   <style id="v25-inline-style-fallback">
 
@@ -1562,6 +1562,25 @@ button.action:disabled {
     .move-legend { font-size: 0.62rem; }
 }
 
+
+/* כותרת מצב קומפקטית: משאירה את סמל הפרש ומפנה מקום לתוכן המשחק. */
+.status-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 1.65rem;
+    margin-bottom: 0.15rem;
+}
+.status-heading .brand-mark {
+    flex: 0 0 auto;
+    width: 1.65rem;
+    height: 1.65rem;
+    font-size: 1.65rem;
+}
+.status-heading .status-label {
+    margin: 0;
+}
+
 </style>
 </head>
 <body>
@@ -1575,17 +1594,12 @@ button.action:disabled {
 
     <div class="information-area">
       <aside class="side-panel players-sidebar" aria-label="מצב המשחק ונתוני המנוע">
-        <header class="app-header">
-          <div class="brand-mark" aria-hidden="true">♞</div>
-          <div>
-            <h1>שחמט</h1>
-            <p id="modeLabel">אתה משחק בלבן · המחשב בשחור</p>
-          </div>
-          <span class="offline-badge">משחק שחמט</span>
-        </header>
-
         <section class="status-card" aria-live="polite">
-          <span class="status-label">מצב המשחק</span>
+          <div class="status-heading">
+            <span class="brand-mark" aria-hidden="true">♞</span>
+            <span class="status-label">מצב המשחק</span>
+          </div>
+          <span id="modeLabel" hidden></span>
           <div id="status" class="status-message">תורך — הלבן משחק.</div>
         </section>
 
