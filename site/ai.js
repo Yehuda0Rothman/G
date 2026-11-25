@@ -174,24 +174,30 @@ function quiescence(position, alpha, beta, ply, search) {
   search.nodes++;
 
   const inCheck = isInCheck(position);
+  let moves;
 
-  if (!inCheck) {
-    // Stand pat: כשאין שח, אפשר להניח שלא נבצע הכאה כרגע.
+  if (inCheck) {
+    // בשח חייבים לבדוק את כל ההתחמקויות החוקיות, גם מהלכים שקטים.
+    moves = orderMoves(position, generateLegalMoves(position));
+    if (moves.length === 0) return -(MATE_SCORE - ply);
+  } else {
+    // אותו כלל תיקו כמו ב-alphaBeta: 100 חצאי-מהלכים בלי רגלי או הכאה.
+    if (position.halfmoveClock >= 100) return 0;
+
+    // Stand pat: כשאין שח, אפשר להעריך את העמדה בלי לבצע הכאה.
     const standPat = evaluate(position);
-    if (standPat >= beta) return standPat;
+    if (standPat >= beta) {
+      // גם בחיתוך מוקדם צריך לוודא שזו לא עמדת פט.
+      return hasLegalMove(position) ? standPat : 0;
+    }
     if (standPat > alpha) alpha = standPat;
+
+    // ללא שח בודקים רק הכאות והכתרות.
+    moves = orderMoves(position, generateLegalMoves(position, true));
+
+    // אם אין מהלכים טקטיים, ייתכן שיש מהלכים שקטים — או שזה פט.
+    if (moves.length === 0 && !hasLegalMove(position)) return 0;
   }
-
-  // חשוב: מייצרים וממיינים מהלכים רק אחרי בדיקת stand pat.
-  // כך, אם הציון כבר חותך את החיפוש, לא מבזבזים זמן על יצירת מהלכים.
-  // בשח מייצרים את כל המהלכים החוקיים; אחרת רק הכאות והכתרות.
-  const moves = orderMoves(
-    position,
-    generateLegalMoves(position, !inCheck)
-  );
-
-  // בשח: אין "עמידה במקום". חייבים לבצע מהלך חוקי כדי להציל את המלך.
-  if (inCheck && moves.length === 0) return -(MATE_SCORE - ply);
 
   for (const move of moves) {
     const score = -quiescence(
