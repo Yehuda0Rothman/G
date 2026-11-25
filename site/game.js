@@ -71,6 +71,8 @@ const ui = {
   positionScore: document.getElementById("positionScore"),
   positionAdvantage: document.getElementById("positionAdvantage"),
   positionBar: document.getElementById("positionBar"),
+  analysisBar: document.getElementById("analysisBar"),
+  analysisBarWhite: document.getElementById("analysisBarWhite"),
   materialBalance: document.getElementById("materialBalance")
 };
 
@@ -241,7 +243,15 @@ function renderPositionEvaluation() {
   if (whiteAdvantage.length) details.push("לבן +" + whiteAdvantage.join(", "));
   if (blackAdvantage.length) details.push("שחור +" + blackAdvantage.join(", "));
   ui.materialBalance.textContent = details.length ? details.join(" · ") : "החומר שווה";
-  ui.positionBar.style.width = Math.max(2, Math.min(98, 50 + whiteScore / 12)) + "%";
+
+  // אותו אחוז משמש גם לפס הקטן בכרטיס ההערכה וגם ל-Analysis Bar שליד הלוח.
+  const whitePercent = Math.max(2, Math.min(98, 50 + whiteScore / 12));
+  ui.positionBar.style.width = whitePercent + "%";
+  ui.analysisBarWhite.style.height = whitePercent + "%";
+  ui.analysisBar.setAttribute("aria-valuenow", String(Math.round(whitePercent)));
+  ui.analysisBar.setAttribute("aria-valuetext",
+    whiteScore > 25 ? "יתרון ללבן" : whiteScore < -25 ? "יתרון לשחור" : "עמדה מאוזנת"
+  );
 }
 
 // ---------------------------------------------------------------------
