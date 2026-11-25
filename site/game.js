@@ -6,7 +6,7 @@
 // and the computer player (ai.js):
 //   • draws the board and move list
 //   • handles clicks: select a piece, then click a target square
-//   • asks the AI for a move when it is black's turn
+//   • asks the computer to move when it is the side opposite the player
 //   • detects the end of the game (checkmate, stalemate, draws)
 // =====================================================================
 //
@@ -102,7 +102,8 @@ const game = {
 const online = {
   active: false,
   ready: false, // both players connected
-  color: null   // "w" or "b" — our color in the online game
+  color: null,  // "w" or "b" — our color in the online game
+  pendingMove: false // waiting for the server to accept our last move
 };
 
 // הגדרות שעון השחמט — לכל שחקן זמן נפרד ותוספת אחרי כל מהלך.
@@ -519,9 +520,9 @@ function playMove(move) {
 // הסבר: מה קורה אחרי כל מהלך? שלושה דברים, לפי הסדר:
 //   1. בודקים אם המשחק נגמר.
 //   2. מציירים את המסך מחדש.
-//   3. אם המשחק לא נגמר, אנחנו לא במשחק מקוון, ותור השחור — מבקשים
-//      מהמחשב לשחק. setTimeout עם 50 מילישניות נותן לדפדפן רגע לצייר
-//      את המהלך שלנו לפני שהמחשב מתחיל לחשוב.
+//   3. אם המשחק לא נגמר, אנחנו במצב משחק מול המחשב, והגיע תורו
+//      (כלומר, תור הצבע שמנוגד לצבע שבחר המשתמש) — מבקשים ממנו מהלך.
+//      setTimeout קצר נותן לדפדפן לצייר לפני שהחיפוש מתחיל.
 function afterMove() {
   checkGameEnd();
   render();
@@ -545,7 +546,7 @@ function myColor() {
 //   • ולבסוף: מותר רק אם זה התור של הצבע שלי.
 function canPlayerMove() {
   if (game.thinking || game.finished) return false;
-  if (online.active && !online.ready) return false;
+  if (online.active && (!online.ready || online.pendingMove)) return false;
   return game.position.turn === myColor();
 }
 
@@ -573,8 +574,17 @@ function onBoardClick(event) {
   if (choices.length > 0) {
     // Promotion creates 4 moves to the same square; always choose the queen.
     const move = choices.find(m => m.promotion === "Q") || choices[0];
+    if (online.active) {
+      // במשחק מקוון לא משנים את הלוח לפני שהשרת אישר את המהלך.
+      if (!sendOnlineMove(moveToUci(move))) return;
+      online.pendingMove = true;
+      clearSelection();
+      setStatus("המהלך נשלח לשרת וממתין לאישור…");
+      render();
+      return;
+    }
+
     if (!playMove(move)) return;
-    if (online.active) sendOnlineMove(moveToUci(move));
     afterMove();
     return;
   }
@@ -591,12 +601,9 @@ function onBoardClick(event) {
   render();
 }
 
-// הסבר: קוראת כמה זמן המחשב רשאי לחשוב, מתוך תיבת הקלט בדף.
-// לא סומכים על המשתמש! מגבילים את הערך לטווח 50 עד 10,000 מילישניות:
-//   Math.min(10000, x) — לא יותר מ-10,000.
-//   Math.max(50, ...)  — לא פחות מ-50.
-//   || 700 — אם הוקלד משהו שאינו מספר, משתמשים ב-700 כברירת מחדל.
-// ואז כותבים את הערך המתוקן בחזרה לתיבה, כדי שהמשתמש יראה אותו.
+// הסבר: קוראת את עומק החיפוש שנבחר בדף.
+// עומק נמדד בחצאי-מהלכים (ply): כל תור של צד אחד מוסיף 1.
+// מתקנים את הערך לטווח 1–20 ומשתמשים ב-5 אם לא הוזן מספר.
 function getSearchDepth() {
   // עומק הוא מספר שלם בין 1 ל-20; 5 הוא ערך ברירת המחדל.
   const value = Math.max(1, Math.min(20, Math.floor(Number(ui.searchDepth.value) || 5)));
@@ -605,7 +612,7 @@ function getSearchDepth() {
 }
 
 // הסבר: תור המחשב. שלבים:
-//   1. בודקים שבאמת תור המחשב (המשחק לא נגמר, לא מקוון, תור השחור).
+//   1. בודקים שהמשחק פעיל, שאיננו מקוון, ושהגיע תור הצבע שאינו של השחקן.
 //   2. מסמנים "המחשב חושב" ומציירים את המסך — כדי שהשחקן יראה הודעה.
 //   3. בעיה: החיפוש רץ על אותו "חוט" של הדף ומקפיא אותו. אם נתחיל
 //      לחפש מיד — הדפדפן לא יספיק להציג את ההודעה. לכן setTimeout
@@ -626,7 +633,16 @@ function computerMove() {
     // The player may have started a new game in the meantime.
     if (!game.thinking || game.position.turn === game.playerColor) return;
 
-    const result = findBestMove(game.position, getSearchDepth());
+    let result;
+    try {
+      result = findBestMove(game.position, getSearchDepth());
+    } catch (error) {
+      // אם החיפוש נכשל, משחררים את הממשק במקום להשאיר את המשחק במצב "חושב".
+      game.thinking = false;
+      setStatus("החישוב של המחשב נכשל. אפשר לנסות שוב.");
+      render();
+      return;
+    }
     game.thinking = false;
     ui.depth.textContent = result.depth;
     ui.nodes.textContent = result.nodes.toLocaleString("he-IL");
