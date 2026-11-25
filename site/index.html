@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#211b17">
   <meta name="description" content="משחק שחמט נגד המחשב ואונליין">
   <title>שחמט</title>
-  <link rel="stylesheet" href="/style.css?v=20261125-analysis-bar-1">
+  <link rel="stylesheet" href="/style.css?v=20261124-clocks-eval-2">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%23211b17%22/%3E%3Ctext x=%2250%22 y=%2278%22 font-size=%2280%22 text-anchor=%22middle%22 fill=%22%23dab275%22%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
   <style id="v25-inline-style-fallback">
 
@@ -1765,60 +1765,12 @@ button.action.primary:hover:not(:disabled), button.action.primary:active:not(:di
     border-radius: 0.4rem; background: rgba(0,0,0,0.12);
 }
 .time-control-field { display: grid; gap: 0.25rem; }
-
-/* פס אנליזה אנכי לצד הלוח: החלק הבהיר מייצג את יתרון הלבן. */
-.play-area {
-    grid-template-columns: 0.72rem minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(0.2rem, 0.45vw, 0.4rem);
-    direction: ltr;
-}
-.board-frame {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1 / 1;
-    align-self: center;
-}
-.analysis-bar {
-    position: relative;
-    display: block;
-    width: 0.62rem;
-    height: 100%;
-    min-height: 0;
-    justify-self: center;
-    align-self: stretch;
-    overflow: hidden;
-    border: 1px solid #8d7a66;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #31251b 0%, #1a140f 100%);
-    box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.55);
-}
-.analysis-bar-white {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: 50%;
-    background: linear-gradient(90deg, #d8c29f 0%, #f0dfc2 48%, #d8c29f 100%);
-    transition: height 180ms ease;
-}
-@media (max-width: 720px) {
-    .play-area {
-        grid-template-columns: 0.5rem minmax(0, 1fr);
-        gap: 0.2rem;
-    }
-    .analysis-bar { width: 0.45rem; }
-}
 </style>
 </head>
 <body>
 <main class="app-shell">
   <section class="game-layout" aria-label="משחק שחמט">
     <div class="play-area">
-      <div id="analysisBar" class="analysis-bar" role="meter" aria-label="מד יתרון ללבן" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" title="Analysis Bar">
-        <span id="analysisBarWhite" class="analysis-bar-white"></span>
-      </div>
       <div class="board-frame">
         <div id="board" class="chessboard" role="grid" aria-label="לוח שחמט"></div>
       </div>
