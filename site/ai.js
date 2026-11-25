@@ -180,10 +180,13 @@ function quiescence(position, alpha, beta, ply, search) {
     // בשח חייבים לבדוק את כל ההתחמקויות החוקיות, גם מהלכים שקטים.
     moves = orderMoves(position, generateLegalMoves(position));
     if (moves.length === 0) return -(MATE_SCORE - ply);
-  } else {
-    // אותו כלל תיקו כמו ב-alphaBeta: 100 חצאי-מהלכים בלי רגלי או הכאה.
-    if (position.halfmoveClock >= 100) return 0;
+  }
 
+  // אותו כלל תיקו כמו ב-alphaBeta: 100 חצאי-מהלכים בלי רגלי או הכאה.
+  // הבדיקה באה אחרי זיהוי מט, כדי שמט לא יהפוך בטעות לתיקו.
+  if (position.halfmoveClock >= 100) return 0;
+
+  if (!inCheck) {
     // Stand pat: כשאין שח, אפשר להעריך את העמדה בלי לבצע הכאה.
     const standPat = evaluate(position);
     if (standPat >= beta) {
