@@ -124,9 +124,15 @@ function evaluate(position) {
 //   • מהלך שקט רגיל: ציון 0 (ייבדק בסוף).
 function moveOrderScore(position, move) {
   let score = 0;
-  const victim = position.board[move.toRow][move.toCol];
+  const attacker = position.board[move.fromRow][move.fromCol];
+  let victim = position.board[move.toRow][move.toCol];
+
+  // בהכאה דרך הילוכו משבצת היעד ריקה; הרגלי שנאכל נמצא ליד משבצת המוצא.
+  if (!victim && typeOf(attacker) === "P" && move.fromCol !== move.toCol) {
+    victim = position.board[move.fromRow][move.toCol];
+  }
+
   if (victim) {
-    const attacker = position.board[move.fromRow][move.fromCol];
     score += 10 * PIECE_VALUES[typeOf(victim)] - PIECE_VALUES[typeOf(attacker)];
   }
   if (move.promotion) score += PIECE_VALUES[move.promotion];
