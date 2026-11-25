@@ -45,11 +45,35 @@ function roomState(room, color, token, type) {
     finished:room.finished, clock:clockSnapshot(room)
   };
 }
+// דחיית מהלך מחזירה לשחקן את תמונת המצב הרשמית, כדי שיוכל להסתנכרן מחדש.
+function sendRoomError(ws, room, message) {
+  send(ws, {
+    type:"room_error", message,
+    fen:room.game.fen(), history:room.history.slice(), moves:room.moves.slice(),
+    finished:room.finished, clock:clockSnapshot(room)
+  });
+}
+
+// מסיימת משחק פעם אחת ושומרת גם את הזמן שחלף עד רגע הסיום.
 function finishGame(room, message) {
-  room.finished = true;
-  room.clock.startedAt = null;
+  if (room.finished) return;
+
   const clock = clockSnapshot(room);
-  for (const player of room.players) if (player) send(player.ws, { type:"game_over", message, clock });
+  if (room.clock.startedAt !== null && room.clock.initialMs > 0) {
+    const activeIndex = room.game.turn() === "w" ? 0 : 1;
+    room.clock.remainingMs[activeIndex] = clock.remaining[activeIndex];
+  }
+
+  room.clock.startedAt = null;
+  room.finished = true;
+
+  const finalState = {
+    fen:room.game.fen(), history:room.history.slice(), moves:room.moves.slice(),
+    finished:true, clock:clockSnapshot(room)
+  };
+  for (const player of room.players) {
+    if (player) send(player.ws, { type:"game_over", message, ...finalState });
+  }
 }
 function expireRoomClock(room, colorIndex) {
   if (room.finished) return;
@@ -79,10 +103,6 @@ function attach(room, color, ws, token) {
   ws.roomId = room.id;
   ws.color = color;
   room.lastActivity = Date.now();
-}
-function finishGame(room, message) {
-  room.finished = true;
-  for (const player of room.players) if (player) send(player.ws, { type:"game_over", message });
 }
 const server = http.createServer((req,res) => {
   const pathname = new URL(req.url, "http://localhost").pathname;
@@ -163,11 +183,11 @@ wss.on("connection", ws => {
     room.lastActivity = Date.now();
 
     if (message.type === "move") {
-      if (room.finished || connectedCount(room) !== 2) return send(ws,{type:"room_error",message:"המשחק אינו מוכן לקבל מהלכים."});
+      if (room.finished || connectedCount(room) !== 2) return sendRoomError(ws,room,"המשחק אינו מוכן לקבל מהלכים.");
       const side = room.game.turn() === "w" ? 0 : 1;
-      if (ws.color !== side) return send(ws,{type:"room_error",message:"זה לא התור שלך."});
+      if (ws.color !== side) return sendRoomError(ws,room,"זה לא התור שלך.");
       const uci = String(message.uci || "");
-      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return send(ws,{type:"room_error",message:"קידוד המהלך אינו תקין."});
+      if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return sendRoomError(ws,room,"קידוד המהלך אינו תקין.");
       const now = Date.now();
       let timeAfterMove = null;
       if (room.clock.initialMs > 0) {
@@ -185,7 +205,7 @@ wss.on("connection", ws => {
           ...(uci.length === 5 ? {promotion:uci[4]} : {})
         });
       } catch (_) { result = null; }
-      if (!result) return send(ws,{type:"room_error",message:"המהלך אינו חוקי לפי חוקי השחמט."});
+      if (!result) return sendRoomError(ws,room,"המהלך אינו חוקי לפי חוקי השחמט.");
       if (room.clock.initialMs > 0) {
         room.clock.remainingMs[side] = timeAfterMove + room.clock.incrementMs;
         room.clock.startedAt = null;

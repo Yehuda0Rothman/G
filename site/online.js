@@ -94,15 +94,21 @@ function applyServerState(message) {
 function send(payload) {
   if (!socket || socket.readyState !== WebSocket.OPEN) {
     setStatus("החיבור נותק. רענן את הדף כדי להתחבר מחדש.");
-    return;
+    return false;
   }
-  socket.send(JSON.stringify(payload));
+  try {
+    socket.send(JSON.stringify(payload));
+    return true;
+  } catch (error) {
+    setStatus("השליחה נכשלה. בדוק את החיבור ונסה שוב.");
+    return false;
+  }
 }
 
 // הסבר: שולחת לשרת את המהלך ששיחקנו (כטקסט UCI, למשל "e2e4").
 // game.js קורא לפונקציה הזו אחרי שהשחקן לוחץ על מהלך.
 function sendOnlineMove(uci) {
-  send({ type: "move", uci });
+  return send({ type: "move", uci });
 }
 
 // הסבר: מודיעה לשרת שאנחנו נכנעים.
@@ -122,6 +128,7 @@ function leaveOnlineGame() {
   online.active = false;
   online.ready = false;
   online.color = null;
+  online.pendingMove = false;
   onlineUi.info.hidden = true;
   onlineUi.modeLabel.textContent = "אתה משחק בלבן · המחשב בשחור";
   const address = new URL(location.href);
@@ -146,6 +153,7 @@ function leaveOnlineGame() {
 function onRoomEntered(message) {
   // The server sends color 0 for white and 1 for black.
   online.color = message.color === 0 ? "w" : "b";
+  online.pendingMove = false;
   game.flipped = online.color === "b";
   // The token lets us rejoin the same seat after a page refresh.
   sessionStorage.setItem("chess-room-token:" + message.room, message.token);
@@ -171,18 +179,11 @@ function onRoomEntered(message) {
 //      יש הבדל — השרת צודק, טוענים את המצב שלו.
 //   5. afterMove — בודק סוף משחק ומצייר.
 function onOpponentMove(message) {
-  if (message.clock) applyClockSnapshot(message.clock);
-  const move = generateLegalMoves(game.position).find(m => moveToUci(m) === message.uci);
-  if (!move) {
-    applyServerState(message);
-    setStatus("סנכרנתי מחדש את מצב הלוח.");
-    return;
-  }
-  playMove(move);
-  // If our board somehow differs from the server's, trust the server.
-  if (message.fen && toFEN(game.position) !== message.fen) applyServerState(message);
-  else if (Array.isArray(message.history)) game.history = message.history.slice();
-  afterMove();
+  // השרת שולח את כל המצב המעודכן, ולכן אין צורך לשחזר את המהלך בעצמנו.
+  // כך הלוח, ההיסטוריה, רשימת המהלכים והשעון נשארים תמיד מסונכרנים.
+  online.pendingMove = false;
+  applyServerState(message);
+  setStatus("היריב שיחק.");
 }
 
 // הסבר: "מרכזיית הטלפונים" — כל הודעה מהשרת מגיעה לכאן קודם.
@@ -219,12 +220,14 @@ function onServerMessage(event) {
       onOpponentMove(message);
       break;
     case "move_accepted":
-      if (message.clock) applyClockSnapshot(message.clock);
-      if (message.fen && toFEN(game.position) !== message.fen) applyServerState(message);
+      online.pendingMove = false;
+      applyServerState(message);
+      setStatus("המהלך אושר על ידי השרת.");
       break;
     case "game_over":
-      if (message.clock) applyClockSnapshot(message.clock);
-      game.thinking = false;
+      online.pendingMove = false;
+      if (message.fen) applyServerState(message);
+      else game.thinking = false;
       endGame(message.message || "המשחק הסתיים.");
       render();
       break;
@@ -234,6 +237,9 @@ function onServerMessage(event) {
       render();
       break;
     case "room_error":
+      online.pendingMove = false;
+      // בשגיאת מהלך השרת מצרף מצב מלא כדי לתקן כל פער שנוצר אצל הלקוח.
+      if (message.fen) applyServerState(message);
       setStatus(message.message || "לא ניתן להצטרף לחדר.");
       showOnlineInfo(message.message || "שגיאה בחדר.");
       break;
@@ -270,6 +276,7 @@ function startOnlineGame(action, room) {
   online.active = true;
   online.ready = false;
   online.color = null;
+  online.pendingMove = false;
   setStatus("מתחבר לשרת המשחק…");
 
   // The old address still works, but its rooms live on the newer server.
@@ -292,6 +299,7 @@ function startOnlineGame(action, room) {
     // Ignore old sockets we closed ourselves.
     if (socket === thisSocket && online.active) {
       online.ready = false;
+      online.pendingMove = false;
       setStatus("החיבור לשרת נסגר. רענן את הדף כדי לנסות שוב.");
       render();
     }

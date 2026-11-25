@@ -1,0 +1,31 @@
+name: Active chess server tests
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "server.js"
+      - "package.json"
+      - "tests/online-server.test.js"
+      - ".github/workflows/online-server-tests.yml"
+  pull_request:
+    paths:
+      - "server.js"
+      - "package.json"
+      - "tests/online-server.test.js"
+      - ".github/workflows/online-server-tests.yml"
+
+jobs:
+  online-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Run online server tests
+        run: npm test
