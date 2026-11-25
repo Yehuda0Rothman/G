@@ -531,6 +531,15 @@ function isCapture(position, move) {
 //      אם המלך שלנו בשח אחרי המהלך. אם כן — המהלך אסור ונזרק.
 // כך מטפלים בבת אחת בכל המצבים המסובכים: כלי "מסומר" שאסור לו לזוז,
 // מלך שמנסה לזוז למשבצת מותקפת, וחובה לצאת משח.
+// בדיקה מהירה האם קיים לפחות מהלך חוקי אחד, בלי לבנות רשימה מלאה.
+function hasLegalMove(position) {
+  const moves = generatePseudoMoves(position);
+  for (const move of moves) {
+    if (!isInCheck(makeMove(position, move), position.turn)) return true;
+  }
+  return false;
+}
+
 function generateLegalMoves(position, capturesOnly = false) {
   let moves = generatePseudoMoves(position);
   if (capturesOnly) {
