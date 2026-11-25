@@ -102,7 +102,8 @@ const game = {
 const online = {
   active: false,
   ready: false, // both players connected
-  color: null   // "w" or "b" — our color in the online game
+  color: null,  // "w" or "b" — our color in the online game
+  pendingMove: false // waiting for the server to accept our last move
 };
 
 // הגדרות שעון השחמט — לכל שחקן זמן נפרד ותוספת אחרי כל מהלך.
@@ -545,7 +546,7 @@ function myColor() {
 //   • ולבסוף: מותר רק אם זה התור של הצבע שלי.
 function canPlayerMove() {
   if (game.thinking || game.finished) return false;
-  if (online.active && !online.ready) return false;
+  if (online.active && (!online.ready || online.pendingMove)) return false;
   return game.position.turn === myColor();
 }
 
@@ -573,8 +574,17 @@ function onBoardClick(event) {
   if (choices.length > 0) {
     // Promotion creates 4 moves to the same square; always choose the queen.
     const move = choices.find(m => m.promotion === "Q") || choices[0];
+    if (online.active) {
+      // במשחק מקוון לא משנים את הלוח לפני שהשרת אישר את המהלך.
+      if (!sendOnlineMove(moveToUci(move))) return;
+      online.pendingMove = true;
+      clearSelection();
+      setStatus("המהלך נשלח לשרת וממתין לאישור…");
+      render();
+      return;
+    }
+
     if (!playMove(move)) return;
-    if (online.active) sendOnlineMove(moveToUci(move));
     afterMove();
     return;
   }
