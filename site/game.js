@@ -80,6 +80,7 @@ const ui = {
 // איזה כלי נבחר, האם הלוח הפוך, האם המחשב חושב כרגע.
 const game = {
   position: parseFEN(START_FEN),
+  started: false,  // המשחק מתחיל רק אחרי לחיצה מפורשת על התחלה
   history: [],     // FEN of every position so far (for undo and repetition)
   moveList: [],    // every move played, in UCI text ("e2e4")
   selected: null,  // { row, col } of the piece the player clicked, or null
@@ -90,8 +91,8 @@ const game = {
   thinking: false, // is the computer searching right now?
   finished: false,
   clock: {
-    initialMs: 600000, incrementMs: 3000, remaining: [600000, 600000],
-    activeColor: "w", startedAt: 0, running: true, remote: false
+    initialMs: 0, incrementMs: 0, remaining: [0, 0],
+    activeColor: "w", startedAt: 0, running: false, remote: false
   }
 };
 
@@ -157,6 +158,13 @@ function timeoutMessage(color) {
 
 function updateClockDisplay() {
   const clock = game.clock;
+  if (!game.started) {
+    ui.whiteClock.textContent = "—";
+    ui.blackClock.textContent = "—";
+    ui.whiteClockCard.classList.remove("active");
+    ui.blackClockCard.classList.remove("active");
+    return false;
+  }
   let flagFell = false;
   if (!online.active && !clock.remote && clock.running && !game.finished && clock.initialMs) {
     const active = clock.activeColor;
@@ -287,6 +295,7 @@ function renderBoard() {
       square.className = "square " + ((row + col) % 2 === 0 ? "light" : "dark");
       square.dataset.row = row;
       square.dataset.col = col;
+      square.disabled = !game.started;
       square.setAttribute("aria-label", squareName(row, col) + ", " + (piece ? PIECE_NAMES[piece] : "ריק"));
 
       // Highlights
@@ -449,18 +458,26 @@ function render() {
         (game.finished && game.moveList.length >= 2)
       : game.moveList.length > 0;
 
-  ui.undo.disabled = online.active || game.thinking || !canUndo;
+  ui.undo.disabled = !game.started || online.active || game.thinking || !canUndo;
   ui.undo.textContent = game.gameMode === "local" ? "בטל מהלך" : "בטל תור";
-  ui.resign.disabled = game.finished || game.thinking;
-  ui.engineStatsCard.hidden = game.gameMode !== "computer";
+  ui.resign.disabled = !game.started || game.finished || game.thinking;
+  ui.engineStatsCard.hidden = !game.started || game.gameMode !== "computer";
   ui.playerColor.disabled = online.active || game.thinking;
 
-  if (!online.active) {
+  if (!online.active && game.started) {
     ui.modeLabel.textContent = game.gameMode === "local"
       ? "שני שחקנים באותו מכשיר"
       : game.playerColor === "w"
         ? "אתה משחק בלבן · המחשב בשחור"
         : "אתה משחק בשחור · המחשב בלבן";
+  } else {
+    ui.modeLabel.textContent = "";
+  }
+
+  // כל עוד לא התחילו משחק, מציגים מצב המתנה ולא מפעילים שעון או מהלכים.
+  if (!game.started) {
+    setStatus("לחץ על «משחק חדש» כדי לבחור סוג משחק ולהתחיל.");
+    return;
   }
 
   // הודעות סיום וחשיבה כבר נכתבו במקום אחר, ואין להחליף אותן.
@@ -545,7 +562,7 @@ function myColor() {
 //   • במשחק מקוון והיריב עוד לא התחבר → לא.
 //   • ולבסוף: מותר רק אם זה התור של הצבע שלי.
 function canPlayerMove() {
-  if (game.thinking || game.finished) return false;
+  if (!game.started || game.thinking || game.finished) return false;
   if (online.active && (!online.ready || online.pendingMove)) return false;
   return game.position.turn === myColor();
 }
@@ -741,6 +758,7 @@ function checkGameEnd() {
 function newGame(mode = "computer") {
   if (online.active && mode !== "online") leaveOnlineGame();
 
+  game.started = true;
   game.gameMode = mode;
   game.playerColor = mode === "computer" && ui.playerColor.value === "b" ? "b" : "w";
   game.flipped = mode === "computer" && game.playerColor === "b";
@@ -832,7 +850,13 @@ function updateNewGameOptions() {
 }
 
 function openNewGameDialog() {
-  ui.gameMode.value = game.gameMode;
+  const invitedRoom = !game.started
+    ? (new URLSearchParams(location.search).get("room") || "").toUpperCase()
+    : "";
+  ui.gameMode.value = /^[A-Z0-9]{6}$/.test(invitedRoom)
+    ? "online"
+    : game.started ? game.gameMode : "computer";
+  if (invitedRoom) document.getElementById("roomCode").value = invitedRoom;
   updateNewGameOptions();
   if (!ui.newGameDialog.open) ui.newGameDialog.showModal();
 }
@@ -845,6 +869,11 @@ function startSelectedGame() {
   const mode = ui.gameMode.value;
   if (mode === "online") return;
   closeNewGameDialog();
+  if (!game.started) {
+    const address = new URL(location.href);
+    address.searchParams.delete("room");
+    history.replaceState({}, "", address.pathname + address.search + address.hash);
+  }
   newGame(mode);
 }
 
@@ -861,8 +890,9 @@ ui.flip.addEventListener("click", () => {
   renderBoard();
 });
 
-// הסבר: כשהדף נטען — מתחילים משחק חדש מיד.
-newGame();
+// הסבר: בטעינת הדף מציגים לוח במצב המתנה בלבד.
+ // לא מתחילים שעון, לא מפעילים את המחשב ולא מתחברים לחדר עד שהמשתמש בוחר להתחיל.
+render();
 
 // מרעננת את השעונים מספר פעמים בשנייה בלי לשנות את מצב הלוח.
 setInterval(() => {
