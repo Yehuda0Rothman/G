@@ -346,13 +346,10 @@ document.getElementById("copyInvite").addEventListener("click", async () => {
   }
 });
 
-// Opened from an invite link (…?room=ABC123)? Join that room automatically.
-// הסבר: הקוד הזה רץ פעם אחת כשהדף נטען. אם הגענו דרך קישור הזמנה
-// (שהכתובת שלו מכילה ?room=ABC123), קוראים את קוד החדר מהכתובת.
-// אם הוא תקין — ממלאים אותו בתיבה ומצטרפים לחדר אוטומטית, בלי
-// שהחבר יצטרך ללחוץ על כלום.
+// קישור הזמנה אינו מחבר אוטומטית ואינו מתחיל משחק.
+// ממלאים את קוד החדר ומבקשים מהמשתמש לאשר הצטרפות דרך חלון "משחק חדש".
 const invitedRoom = (new URLSearchParams(location.search).get("room") || "").toUpperCase();
 if (ROOM_CODE_PATTERN.test(invitedRoom)) {
   onlineUi.roomCode.value = invitedRoom;
-  startOnlineGame("join", invitedRoom);
+  setStatus("קיבלת הזמנה למשחק. לחץ על «משחק חדש» ואז על «הצטרף» כדי להתחבר.");
 }
