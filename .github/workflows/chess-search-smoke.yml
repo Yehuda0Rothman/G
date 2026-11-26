@@ -1,0 +1,25 @@
+name: Chess search regression tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/ai.js"
+      - "site/chess-rules.js"
+      - "site/game.js"
+      - "tests/chess-search-smoke.cjs"
+      - ".github/workflows/chess-search-smoke.yml"
+  workflow_dispatch:
+
+jobs:
+  chess-search-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run chess search regression tests
+        run: node --test tests/chess-search-smoke.cjs
