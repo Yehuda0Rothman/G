@@ -521,16 +521,12 @@ function isCapture(position, move) {
 
 /**
  * All legal moves for the side to move.
- * capturesOnly = true returns only captures and promotions (used by the AI).
+ * capturesOnly = true keeps captures/promotions.
+ * includeChecks = true also keeps quiet moves that give check.
  */
-// הסבר: זה שלב 2 — הסינון. כאן נמצא הרעיון הכי חשוב בקובץ:
-//   1. מקבלים את כל המהלכים ה"כמעט חוקיים" משלב 1.
-//   2. (אופציונלי) אם ביקשו רק הכאות — מסננים ומשאירים רק הכאות
-//      והכתרות. המחשב משתמש בזה בחיפוש שלו (ראו ai.js).
-//   3. לכל מהלך: "משחקים" אותו על עותק של הלוח (makeMove), ובודקים
-//      אם המלך שלנו בשח אחרי המהלך. אם כן — המהלך אסור ונזרק.
-// כך מטפלים בבת אחת בכל המצבים המסובכים: כלי "מסומר" שאסור לו לזוז,
-// מלך שמנסה לזוז למשבצת מותקפת, וחובה לצאת משח.
+// הסבר: זה שלב 2 — הסינון. קודם מסננים לפי סוג המהלך כשאפשר,
+// אחר כך בודקים חוקיות: המהלך אסור אם הוא משאיר את המלך שלנו בשח.
+// בחיפוש השקט אפשר לבקש גם מהלכים שקטים שנותנים שח.
 // בדיקה מהירה האם קיים לפחות מהלך חוקי אחד, בלי לבנות רשימה מלאה.
 function hasLegalMove(position) {
   const moves = generatePseudoMoves(position);
@@ -540,11 +536,27 @@ function hasLegalMove(position) {
   return false;
 }
 
-function generateLegalMoves(position, capturesOnly = false) {
+function generateLegalMoves(position, capturesOnly = false, includeChecks = false) {
   let moves = generatePseudoMoves(position);
-  if (capturesOnly) {
+
+  // במסלול הרגיל של הכאות/הכתרות מסננים לפני יצירת עמדות חדשות.
+  // אם מבקשים גם שח, חייבים לבדוק גם מהלכים שקטים.
+  if (capturesOnly && !includeChecks) {
     moves = moves.filter(move => isCapture(position, move) || move.promotion);
   }
+
+  if (capturesOnly && includeChecks) {
+    return moves.filter(move => {
+      const nextPosition = makeMove(position, move);
+
+      // קודם מוודאים שהמהלך חוקי מבחינת המלך שלנו.
+      if (isInCheck(nextPosition, position.turn)) return false;
+
+      // הכאות והכתרות נשארות; מהלך שקט נשאר רק אם הוא נותן שח.
+      return isCapture(position, move) || move.promotion || isInCheck(nextPosition);
+    });
+  }
+
   // Try each move; keep it only if our own king is safe afterwards.
   return moves.filter(move => !isInCheck(makeMove(position, move), position.turn));
 }
