@@ -106,6 +106,77 @@ function evaluate(position) {
 }
 
 // ---------------------------------------------------------------------
+// Search draw detection — repetition and insufficient material.
+// בדיקות תיקו בחיפוש: החזרה השלישית של אותה עמדה וחוסר חומר למט.
+// ---------------------------------------------------------------------
+
+// מפתח עמדה: הכלים, תור מי, זכויות ההצרחה ומשבצת הכאה דרך הילוכו.
+// זה תואם למפתח שבו game.js משתמש בהיסטוריית המשחק.
+function searchPositionKey(position) {
+  return toFEN(position).split(" ").slice(0, 4).join(" ");
+}
+
+// בונה מונה הופעות מתוך היסטוריית המשחק.
+// אם לא נמסרה היסטוריה, לפחות העמדה הנוכחית נספרת פעם אחת.
+function createSearchState(position, history) {
+  const positionCounts = new Map();
+
+  if (Array.isArray(history)) {
+    for (const fen of history) {
+      if (typeof fen !== "string" || !fen) continue;
+      const key = fen.split(" ").slice(0, 4).join(" ");
+      positionCounts.set(key, (positionCounts.get(key) || 0) + 1);
+    }
+  }
+
+  const currentKey = searchPositionKey(position);
+  if (!positionCounts.has(currentKey)) positionCounts.set(currentKey, 1);
+
+  return { nodes: 0, positionCounts };
+}
+
+// רושם עמדה זמנית בזמן חיפוש ומסיר אותה גם אם החיפוש נכשל.
+function withSearchPosition(position, search, searchFunction) {
+  const key = searchPositionKey(position);
+  const previousCount = search.positionCounts.get(key) || 0;
+  search.positionCounts.set(key, previousCount + 1);
+
+  try {
+    return searchFunction();
+  } finally {
+    if (previousCount) search.positionCounts.set(key, previousCount);
+    else search.positionCounts.delete(key);
+  }
+}
+
+// בודק אם אין אפשרות למט לפי אותה בדיקה שמשמשת את ממשק המשחק.
+function hasInsufficientMaterial(board) {
+  let minorPieces = 0;
+
+  for (const row of board) {
+    for (const piece of row) {
+      if (!piece) continue;
+
+      const type = typeOf(piece);
+      if (type === "P" || type === "R" || type === "Q") return false;
+      if (type === "N" || type === "B") {
+        minorPieces++;
+        if (minorPieces > 1) return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+// כללי התיקו שהמשחק עצמו בודק לאחר מהלך.
+function isSearchDraw(position, search) {
+  return position.halfmoveClock >= 100 ||
+    hasInsufficientMaterial(position.board) ||
+    search.positionCounts.get(searchPositionKey(position)) >= 3;
+}
+
+// ---------------------------------------------------------------------
 // 4. Move ordering
 // Alpha-beta is fastest when good moves are tried first. A simple rule:
 // capture the most valuable piece with the least valuable attacker
@@ -182,9 +253,8 @@ function quiescence(position, alpha, beta, ply, search) {
     if (moves.length === 0) return -(MATE_SCORE - ply);
   }
 
-  // אותו כלל תיקו כמו ב-alphaBeta: 100 חצאי-מהלכים בלי רגלי או הכאה.
-  // הבדיקה באה אחרי זיהוי מט, כדי שמט לא יהפוך בטעות לתיקו.
-  if (position.halfmoveClock >= 100) return 0;
+  // בודקים תיקו רק אחרי שווידאנו שאין כאן מט.
+  if (isSearchDraw(position, search)) return 0;
 
   if (!inCheck) {
     // Stand pat: כשאין שח, אפשר להעריך את העמדה בלי לבצע הכאה.
@@ -203,8 +273,9 @@ function quiescence(position, alpha, beta, ply, search) {
   }
 
   for (const move of moves) {
-    const score = -quiescence(
-      makeMove(position, move), -beta, -alpha, ply + 1, search
+    const child = makeMove(position, move);
+    const score = -withSearchPosition(child, search, () =>
+      quiescence(child, -beta, -alpha, ply + 1, search)
     );
     if (score >= beta) return score;
     if (score > alpha) alpha = score;
@@ -256,11 +327,14 @@ function alphaBeta(position, depth, alpha, beta, ply, search) {
     // No legal moves: checkmate (very bad for us) or stalemate (draw).
     return isInCheck(position) ? -(MATE_SCORE - ply) : 0;
   }
-  if (position.halfmoveClock >= 100) return 0; // 50-move rule draw
+  if (isSearchDraw(position, search)) return 0;
 
   let bestScore = -Infinity;
   for (const move of orderMoves(position, moves)) {
-    const score = -alphaBeta(makeMove(position, move), depth - 1, -beta, -alpha, ply + 1, search);
+    const child = makeMove(position, move);
+    const score = -withSearchPosition(child, search, () =>
+      alphaBeta(child, depth - 1, -beta, -alpha, ply + 1, search)
+    );
     if (score > bestScore) bestScore = score;
     if (score > alpha) alpha = score;
     if (alpha >= beta) break; // beta cut-off
@@ -281,7 +355,10 @@ function searchRoot(position, rootMoves, depth, search) {
   let bestMove = rootMoves[0];
 
   for (const move of rootMoves) {
-    const score = -alphaBeta(makeMove(position, move), depth - 1, -Infinity, -alpha, 1, search);
+    const child = makeMove(position, move);
+    const score = -withSearchPosition(child, search, () =>
+      alphaBeta(child, depth - 1, -Infinity, -alpha, 1, search)
+    );
 
     if (score > alpha) {
       alpha = score;
@@ -315,14 +392,16 @@ function searchRoot(position, rootMoves, depth, search) {
 //   • אם אין מהלכים חוקיים בכלל — מחזירים move: null.
 //   • אם מצאנו מט כפוי — אין טעם לחפש עמוק יותר, עוצרים.
 // בסוף מחזירים את המהלך, העומק שהושלם, מספר העמדות שנבדקו ומשך החיפוש.
-function findBestMove(position, maxDepth) {
+function findBestMove(position, maxDepth, history = []) {
   // מתקנים את הקלט לטווח המותר ושומרים על עומק שלם.
   const targetDepth = Math.max(1, Math.min(MAX_DEPTH, Math.floor(Number(maxDepth) || 5)));
   const startTime = Date.now();
-  const search = { nodes: 0 };
+  const search = createSearchState(position, history);
 
   let rootMoves = orderMoves(position, generateLegalMoves(position));
-  if (rootMoves.length === 0) return { move: null, depth: 0, nodes: 0, timeMs: 0 };
+  if (rootMoves.length === 0 || isSearchDraw(position, search)) {
+    return { move: null, depth: 0, nodes: 0, timeMs: 0 };
+  }
 
   let bestMove = rootMoves[0];
   let completedDepth = 0;
