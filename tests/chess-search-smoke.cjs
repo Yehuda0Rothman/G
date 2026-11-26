@@ -87,3 +87,25 @@ test("castling, en passant, and all four promotion choices are generated", () =>
     .filter(move => chess.moveToUci(move).startsWith("a7a8"));
   assert.deepEqual(promotions.map(move => move.promotion).sort(), ["B", "N", "Q", "R"]);
 });
+
+test("quiescence move generation includes quiet checks but keeps ordinary quiet moves out", () => {
+  const position = chess.parseFEN("4k3/8/8/8/8/8/8/R6K w - - 0 1");
+  const ordinaryTacticalMoves = chess.generateLegalMoves(position, true);
+  const quiescenceMoves = chess.generateLegalMoves(position, true, true);
+
+  const checkingMove = quiescenceMoves.find(
+    move => chess.moveToUci(move) === "a1e1"
+  );
+  assert.ok(checkingMove, "rook move a1-e1 should be included because it checks the king");
+  assert.equal(chess.isCapture(position, checkingMove), false);
+  assert.equal(chess.isInCheck(chess.makeMove(position, checkingMove)), true);
+
+  assert.ok(
+    !ordinaryTacticalMoves.some(move => chess.moveToUci(move) === "a1e1"),
+    "the original captures/promotions-only mode should remain unchanged"
+  );
+  assert.ok(
+    !quiescenceMoves.some(move => chess.moveToUci(move) === "a1a2"),
+    "an ordinary quiet rook move should not be included"
+  );
+});
