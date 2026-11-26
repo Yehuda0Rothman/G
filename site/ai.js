@@ -224,24 +224,26 @@ function orderMoves(position, moves) {
 
 // הספירה מתבצעת בכל צומת חיפוש; היא משמשת להצגת נתונים בלבד ואינה מגבילה את החיפוש.
 // ---------------------------------------------------------------------
-// 3. Quiescence search — captures, promotions, and checking moves.
-// חיפוש "שקט" — בודקים הכאות, הכתרות וגם מהלכים שנותנים שח, עד שהעמדה נרגעת.
+// 3. Quiescence search — captures, promotions, and one quiet-check extension.
+// חיפוש "שקט" — הכאות והכתרות; שח שקט נוסף רק כשאין מהלך טקטי חוקי, פעם אחת בענף.
 // ---------------------------------------------------------------------
 
 // הסבר: למה צריך את זה? דמיינו שהחיפוש נעצר בדיוק אחרי שהמלכה שלנו
 // אכלה רגלי. הציון ייראה מצוין — אבל אולי בתור הבא היריב אוכל את
 // המלכה! זו "בעיית האופק": המחשב לא רואה מה שקורה מעבר לעומק שלו.
-// הפתרון: בסוף החיפוש הרגיל ממשיכים לבדוק הכאות, הכתרות ומהלכים
-// שקטים שנותנים שח — ורק כשהעמדה נרגעת סומכים על פונקציית ההערכה.
+// הפתרון: בסוף החיפוש הרגיל ממשיכים לבדוק הכאות והכתרות.
+// אם אין כאלה, בודקים גם מהלך שקט שנותן שח. אחרי שמגיעים לעמדה בשח,
+// בודקים את כל ההתחמקויות החוקיות ולא מוסיפים עוד שח שקט באותו ענף.
 //
 // "עמידה במקום" (stand pat): לשחקן תמיד מותר לא להכות. לכן הציון
 // הנוכחי הוא "רצפה" — הוא לפחות יכול לקבל אותו.
 //   • אם הציון הזה כבר גבוה מ-beta — היריב לא ייתן לנו להגיע לכאן,
 //     אז אפשר לעצור מיד.
 //   • אם הוא טוב מ-alpha — מעדכנים את alpha.
-// אחר כך מנסים את כל המהלכים הטקטיים שנבחרו (מסודרים — הטובים קודם), ובודקים רקורסיבית
-// מה קורה אחריה, עם היפוך סימן והיפוך החלון (-beta, -alpha) לפי נגהמקס.
-function quiescence(position, alpha, beta, ply, search) {
+// אחר כך מנסים את המהלכים שנבחרו (מסודרים — הטובים קודם), ובודקים רקורסיבית
+// מה קורה אחריהם, עם היפוך סימן והיפוך החלון (-beta, -alpha) לפי נגהמקס.
+// allowQuietChecks מתיר להוסיף שח שקט רק בענף שעדיין לא הגיע לעמדת שח.
+function quiescence(position, alpha, beta, ply, search, allowQuietChecks = true) {
   search.nodes++;
 
   const inCheck = isInCheck(position);
@@ -265,8 +267,8 @@ function quiescence(position, alpha, beta, ply, search) {
     }
     if (standPat > alpha) alpha = standPat;
 
-    // ללא שח בודקים הכאות, הכתרות וגם מהלכים שקטים שנותנים שח.
-    moves = orderMoves(position, generateLegalMoves(position, true, true));
+    // בודקים הכאות והכתרות; אם אין מהן מהלך חוקי, אפשר לבדוק שח שקט.
+    moves = orderMoves(position, generateLegalMoves(position, true, allowQuietChecks));
 
     // אם אין מהלכים טקטיים, ייתכן שיש מהלכים שקטים — או שזה פט.
     if (moves.length === 0 && !hasLegalMove(position)) return 0;
@@ -274,8 +276,10 @@ function quiescence(position, alpha, beta, ply, search) {
 
   for (const move of moves) {
     const child = makeMove(position, move);
+    // אחרי עמדה בשח או מהלך שנותן שח, לא מוסיפים שח שקט נוסף בענף.
+    const nextAllowQuietChecks = allowQuietChecks && !inCheck && !isInCheck(child);
     const score = -withSearchPosition(child, search, () =>
-      quiescence(child, -beta, -alpha, ply + 1, search)
+      quiescence(child, -beta, -alpha, ply + 1, search, nextAllowQuietChecks)
     );
     if (score >= beta) return score;
     if (score > alpha) alpha = score;
