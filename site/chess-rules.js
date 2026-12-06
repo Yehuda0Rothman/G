@@ -521,106 +521,20 @@ function isCapture(position, move) {
 
 /**
  * All legal moves for the side to move.
- * capturesOnly = true keeps captures/promotions.
- * includeQuietChecks = true also checks quiet moves, but only if no legal
- * capture or promotion exists.
+ * capturesOnly = true keeps captures and promotions.
  */
-// הסבר: זה שלב 2 — הסינון. קודם בודקים אם יש הכאות/הכתרות חוקיות.
-// אם אין כאלה וביקשו includeQuietChecks, מחפשים מהלכים שקטים שנותנים שח.
-// בכל מקרה, מחזירים רק מהלכים שמשאירים את המלך שלנו בטוח.
-// בדיקה מהירה האם קיים לפחות מהלך חוקי אחד, בלי לבנות רשימה מלאה.
-function hasLegalMove(position) {
-  const moves = generatePseudoMoves(position);
-  for (const move of moves) {
-    if (!isInCheck(makeMove(position, move), position.turn)) return true;
-  }
-  return false;
-}
+// בדיקת מהלך חוקי: מסננים תחילה לפי סוג המהלך אם ביקשו capturesOnly,
+// ואז מוודאים שהמלך שלנו אינו נשאר בשח.
+function generateLegalMoves(position, capturesOnly = false) {
+  let moves = generatePseudoMoves(position);
 
-// מסנן מועמדים לשח שקט בלי ליצור עמדה חדשה לכל מהלך.
-// זו בדיקה מקדימה; לאחריה מוודאים במדויק שהמהלך חוקי ונותן שח.
-function mayGiveCheck(position, move, enemyKing) {
-  const board = position.board;
-  const piece = board[move.fromRow][move.fromCol];
-  const type = typeOf(piece);
-  const rowDiff = enemyKing.row - move.toRow;
-  const colDiff = enemyKing.col - move.toCol;
-  const absRow = Math.abs(rowDiff);
-  const absCol = Math.abs(colDiff);
-
-  // שח ישיר מהמשבצת שאליה הכלי עובר.
-  if (type === "N" && ((absRow === 2 && absCol === 1) || (absRow === 1 && absCol === 2))) return true;
-  if (type === "P" && absCol === 1 && rowDiff === (position.turn === "w" ? -1 : 1)) return true;
-  if (type === "K" && Math.max(absRow, absCol) === 1) return true;
-  if (type === "B" && absRow === absCol && absRow > 0) return true;
-  if (type === "R" && (rowDiff === 0 || colDiff === 0) && absRow + absCol > 0) return true;
-  if (type === "Q" && ((absRow === absCol && absRow > 0) || ((rowDiff === 0 || colDiff === 0) && absRow + absCol > 0))) return true;
-
-  // בהצרחה גם הצריח זז; נבדוק אותה במדויק בהמשך.
-  if (type === "K" && Math.abs(move.toCol - move.fromCol) === 2) return true;
-
-  // שח נפתח: הכלי שזז היה החוסם הראשון בין המלך לכלי ארוך-טווח שלנו.
-  const fromRowDiff = move.fromRow - enemyKing.row;
-  const fromColDiff = move.fromCol - enemyKing.col;
-  if (fromRowDiff !== 0 && fromColDiff !== 0 && Math.abs(fromRowDiff) !== Math.abs(fromColDiff)) return false;
-
-  const rowStep = Math.sign(fromRowDiff);
-  const colStep = Math.sign(fromColDiff);
-  let row = enemyKing.row + rowStep;
-  let col = enemyKing.col + colStep;
-
-  while (row !== move.fromRow || col !== move.fromCol) {
-    if (!isOnBoard(row, col) || board[row][col]) return false;
-    row += rowStep;
-    col += colStep;
-  }
-
-  row += rowStep;
-  col += colStep;
-  while (isOnBoard(row, col) && !board[row][col]) {
-    row += rowStep;
-    col += colStep;
-  }
-
-  const slider = pieceAt(board, row, col);
-  if (!slider || colorOf(slider) !== position.turn) return false;
-
-  const sliderType = typeOf(slider);
-  if (fromRowDiff === 0 || fromColDiff === 0) return sliderType === "R" || sliderType === "Q";
-  return sliderType === "B" || sliderType === "Q";
-}
-
-function generateLegalMoves(position, capturesOnly = false, includeQuietChecks = false) {
-  const moves = generatePseudoMoves(position);
-
-  if (capturesOnly && includeQuietChecks) {
-    const legalTactical = [];
-    for (const move of moves) {
-      if (!isCapture(position, move) && !move.promotion) continue;
-      const child = makeMove(position, move);
-      if (!isInCheck(child, position.turn)) legalTactical.push(move);
-    }
-
-    // אם יש הכאות או הכתרות חוקיות, נבדוק אותן לפני שח שקט.
-    if (legalTactical.length) return legalTactical;
-
-    const enemyKing = findKing(position.board, opponent(position.turn));
-    const quietChecks = [];
-    for (const move of moves) {
-      if (isCapture(position, move) || move.promotion) continue;
-      if (!mayGiveCheck(position, move, enemyKing)) continue;
-
-      const child = makeMove(position, move);
-      if (!isInCheck(child, position.turn) && isInCheck(child)) quietChecks.push(move);
-    }
-    return quietChecks;
-  }
-
-  let candidates = moves;
   if (capturesOnly) {
-    candidates = candidates.filter(move => isCapture(position, move) || move.promotion);
+    moves = moves.filter(move => isCapture(position, move) || move.promotion);
   }
-  return candidates.filter(move => !isInCheck(makeMove(position, move), position.turn));
+
+  return moves.filter(
+    move => !isInCheck(makeMove(position, move), position.turn)
+  );
 }
 
 // ---------------------------------------------------------------------
