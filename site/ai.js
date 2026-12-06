@@ -132,7 +132,7 @@ function createSearchState(position, history) {
   const currentKey = searchPositionKey(position);
   if (!positionCounts.has(currentKey)) positionCounts.set(currentKey, 1);
 
-  return { nodes: 0, positionCounts };
+  return { nodes: 0, positionCounts, maxPly: 0 };
 }
 
 // רושם עמדה זמנית בזמן חיפוש ומסיר אותה גם אם החיפוש נכשל.
@@ -292,12 +292,12 @@ function quiescence(position, alpha, beta, ply, search) {
 
 // ---------------------------------------------------------------------
 // 2. Alpha-beta search (negamax form)
-//   depth = how many more half-moves to look ahead
-//   alpha = the best score we are already guaranteed elsewhere
-//   beta  = the best score the opponent will allow us
+//   maxPly = the last ply searched before switching to quiescence
+//   alpha  = the best score we are already guaranteed elsewhere
+//   beta   = the best score the opponent will allow us
 //   If a move reaches beta, the opponent will avoid this line anyway,
 //   so we can stop searching it ("beta cut-off").
-//   ply   = distance from the root, used to prefer faster checkmates
+//   ply    = distance from the root, used to prefer faster checkmates
 // ---------------------------------------------------------------------
 
 // הסבר: זה לב המחשב — חיפוש אלפא-בטא. נבין אותו בעזרת דוגמה:
@@ -313,19 +313,16 @@ function quiescence(position, alpha, beta, ply, search) {
 // להמשיך לחפש בו (beta cut-off).
 //
 // שלבי הפונקציה:
-//   1. אם העומק הגיע ל-0 — עוברים ל-quiescence(), שסופרת את הצומת בעצמה.
+//   1. כש-ply מגיע ל-search.maxPly — עוברים ל-quiescence(), שסופרת את הצומת.
 //   2. אחרת סופרים כאן צומת רגיל פעם אחת בלבד.
-//   3. אם אין מהלכים חוקיים: אם אנחנו בשח — זה מט (ציון נוראי);
+//   3. אם אין מהלכים חוקיים: אם אנחנו בשח — זה מט;
 //      אחרת — פט (תיקו, ציון 0).
-//      שימו לב ל-(MATE_SCORE - ply): מט קרוב (ply קטן) גרוע יותר
-//      מאשר מט רחוק. כך המחשב מעדיף לתת מט מהר ולדחות מט נגדו.
-//   4. אם עברו 50 מהלכים בלי הכאה או מהלך רגלי — תיקו.
-//   5. לכל מהלך (מסודר): משחקים אותו, קוראים לעצמנו רקורסיבית עם
-//      עומק קטן ב-1, הופכים סימן, ומעדכנים את הציון הטוב ביותר ואת
-//      alpha. אם alpha הגיע ל-beta — חותכים (break).
-function alphaBeta(position, depth, alpha, beta, ply, search) {
-  // עומק 0 נספר בתוך quiescence(), כדי שכל עמדה תיספר פעם אחת בלבד.
-  if (depth === 0) return quiescence(position, alpha, beta, ply, search);
+//   4. בודקים תיקו לפי כלל 50 המסעים, חזרה על עמדה וחוסר חומר.
+//   5. לכל מהלך (מסודר): משחקים אותו, מתקדמים ל-ply הבא, הופכים סימן,
+//      ומעדכנים את הציון הטוב ביותר ואת alpha. אם alpha הגיע ל-beta — חותכים.
+function alphaBeta(position, alpha, beta, ply, search) {
+  // maxPly הוא גבול החיפוש הרגיל; אחריו ממשיכים ב-quiescence.
+  if (ply >= search.maxPly) return quiescence(position, alpha, beta, ply, search);
 
   search.nodes++;
 
@@ -340,7 +337,7 @@ function alphaBeta(position, depth, alpha, beta, ply, search) {
   for (const move of orderMoves(position, moves)) {
     const child = makeMove(position, move);
     const score = -withSearchPosition(child, search, () =>
-      alphaBeta(child, depth - 1, -beta, -alpha, ply + 1, search)
+      alphaBeta(child, -beta, -alpha, ply + 1, search)
     );
     if (score > bestScore) bestScore = score;
     if (score > alpha) alpha = score;
@@ -349,22 +346,22 @@ function alphaBeta(position, depth, alpha, beta, ply, search) {
   return bestScore;
 }
 
-/** Searches every root move to `depth` and returns the best one. */
+/** Searches every root move up to search.maxPly and returns the best one. */
 // הסבר: "השורש" הוא העמדה הנוכחית על הלוח. הפונקציה הזו דומה מאוד
 // ל-alphaBeta, אבל עם הבדל חשוב: היא צריכה לזכור לא רק את הציון
 // הטוב ביותר, אלא גם *איזה מהלך* הוביל אליו — כי זה המהלך שהמחשב
 // באמת ישחק.
-// לכל מהלך אפשרי: משחקים אותו, מחפשים לעומק depth-1, הופכים סימן.
+// לכל מהלך אפשרי: משחקים אותו, ממשיכים מ-ply 1, והופכים סימן.
 // אם הציון הכי טוב עד עכשיו — זוכרים גם את הציון וגם את המהלך.
 // בשורש אין beta (אין "יריב" מעלינו שמגביל), ולכן beta הוא אינסוף.
-function searchRoot(position, rootMoves, depth, search) {
+function searchRoot(position, rootMoves, search) {
   let alpha = -Infinity;
   let bestMove = rootMoves[0];
 
   for (const move of rootMoves) {
     const child = makeMove(position, move);
     const score = -withSearchPosition(child, search, () =>
-      alphaBeta(child, depth - 1, -Infinity, -alpha, 1, search)
+      alphaBeta(child, -Infinity, -alpha, 1, search)
     );
 
     if (score > alpha) {
@@ -415,7 +412,8 @@ function findBestMove(position, maxDepth, history = []) {
 
   // מעמיקים בהדרגה עד לעומק שנבחר. אין עצירה לפי שעון.
   for (let depth = 1; depth <= targetDepth; depth++) {
-    const result = searchRoot(position, rootMoves, depth, search);
+    search.maxPly = depth;
+    const result = searchRoot(position, rootMoves, search);
     bestMove = result.move;
     completedDepth = depth;
 
