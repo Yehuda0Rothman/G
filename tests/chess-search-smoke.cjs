@@ -88,56 +88,12 @@ test("castling, en passant, and all four promotion choices are generated", () =>
   assert.deepEqual(promotions.map(move => move.promotion).sort(), ["B", "N", "Q", "R"]);
 });
 
-test("quiescence move generation includes quiet checks but keeps ordinary quiet moves out", () => {
-  const position = chess.parseFEN("4k3/8/8/8/8/8/8/R6K w - - 0 1");
-  const ordinaryTacticalMoves = chess.generateLegalMoves(position, true);
-  const quiescenceMoves = chess.generateLegalMoves(position, true, true);
-
-  const checkingMove = quiescenceMoves.find(
-    move => chess.moveToUci(move) === "a1e1"
-  );
-  assert.ok(checkingMove, "rook move a1-e1 should be included because it checks the king");
-  assert.equal(chess.isCapture(position, checkingMove), false);
-  assert.equal(chess.isInCheck(chess.makeMove(position, checkingMove)), true);
-
-  assert.ok(
-    !ordinaryTacticalMoves.some(move => chess.moveToUci(move) === "a1e1"),
-    "the original captures/promotions-only mode should remain unchanged"
-  );
-  assert.ok(
-    !quiescenceMoves.some(move => chess.moveToUci(move) === "a1a2"),
-    "an ordinary quiet rook move should not be included"
-  );
-});
-
-test("quiet checks include direct, discovered, and castling checks", () => {
-  const direct = chess.parseFEN("4k3/8/8/8/8/8/8/R6K w - - 0 1");
-  assert.ok(chess.generateLegalMoves(direct, true, true)
-    .some(move => chess.moveToUci(move) === "a1e1"));
-
-  const discovered = chess.parseFEN("7k/8/7N/8/8/8/8/K6R w - - 0 1");
-  assert.ok(chess.generateLegalMoves(discovered, true, true)
-    .some(move => chess.moveToUci(move) === "h6f7"));
-
-  const castle = chess.parseFEN("5k2/8/8/8/8/8/8/4K2R w K - 0 1");
-  assert.ok(chess.generateLegalMoves(castle, true, true)
-    .some(move => chess.moveToUci(move) === "e1g1"));
-});
-
-test("quiet checks are skipped when a legal capture or promotion exists", () => {
-  const position = chess.parseFEN("4k3/8/8/3p4/8/2N5/8/R6K w - - 0 1");
-  const moves = chess.generateLegalMoves(position, true, true).map(chess.moveToUci);
-  assert.ok(moves.includes("c3d5"), "the legal knight capture should be searched");
-  assert.ok(!moves.includes("a1e1"), "the quiet rook check is deferred while a capture exists");
-});
-
-test("quiescence finds a quiet mate that static evaluation alone misses", () => {
+test("quiescence does not extend quiet checking moves", () => {
   const position = chess.parseFEN("7k/5Q2/5K2/8/8/8/8/8 w - - 0 1");
+  const tacticalMoves = chess.generateLegalMoves(position, true);
+  assert.equal(tacticalMoves.length, 0, "the position has no legal captures or promotions");
+
   const search = chess.createSearchState(position, []);
   const score = chess.quiescence(position, -Infinity, Infinity, 0, search);
-  assert.ok(score >= chess.MATE_SCORE - 10, "the quiet queen checkmate should be found");
-
-  const noChecksSearch = chess.createSearchState(position, []);
-  const staticOnlyScore = chess.quiescence(position, -Infinity, Infinity, 0, noChecksSearch, false);
-  assert.ok(staticOnlyScore < chess.MATE_SCORE - 10, "without quiet checks the mate is not searched");
+  assert.ok(score < chess.MATE_SCORE - 10, "a quiet mate is outside this quiescence search");
 });
