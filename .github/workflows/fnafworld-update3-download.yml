@@ -1,0 +1,57 @@
+name: Download FNaF World Update 3 (Reimagined)
+
+on:
+  workflow_dispatch:
+    inputs:
+      game_id:
+        description: Game Jolt game ID
+        required: true
+        default: "488610"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-update3-download.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install downloader dependency
+        run: python -m pip install requests
+
+      - name: Download Game Jolt builds and package ZIP
+        id: fetch
+        env:
+          GAME_ID: ${{ inputs.game_id || '488610' }}
+        run: python .github/scripts/download_fnafworld_update3.py
+
+      - name: Upload download result for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-download-result
+          path: dist/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Publish the confirmed Part 1 ZIP as a Release
+        if: steps.fetch.outputs.part1 == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create fnaf-world-update3-part1-2026-12-07 \
+            "${{ steps.fetch.outputs.archive }}" \
+            --title "FNaF World Update 3 Reimagined - Part 1 (latest available)" \
+            --notes "Downloaded from the creator's public Game Jolt page. Demo and thumbnail-render packs are excluded. Source: https://gamejolt.com/games/FnafWorldUpdate3/488610"
