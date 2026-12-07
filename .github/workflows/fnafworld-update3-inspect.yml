@@ -83,6 +83,110 @@ jobs:
           } | tee inspection-report.md
           cat inspection-report.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Parse and compare embedded game projects (without running EXEs)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/livinginanicebox/Clickteam-To-Scratch /tmp/cts
+          python3 -m pip install -r /tmp/cts/requirements.txt
+          PYTHONPATH=/tmp/cts python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          from cts2.gamedata import find_game_data_offset, load_game_data_from_exe
+          from cts2.exe_pack import pack_summary
+
+          root = Path("inspect")
+          names = {
+              "halloween": "01-fwu3r-halloween-build-patch-1.0.3.exe",
+              "christmas": "02-fwu3r-christmas-dlc-updated.exe",
+              "xbox": "04-fwu3r-xbox-controller-patch-2-v1.2.89.exe",
+          }
+          parsed = {}
+
+          def frame_summary(frame):
+              data = frame.as_dict()
+              raw = json.dumps(data, sort_keys=True, ensure_ascii=False, default=str).encode()
+              return {
+                  "name": frame.name,
+                  "handle": frame.handle,
+                  "items": sorted({item.name for item in frame.items}),
+                  "event_groups": len(frame.event_groups),
+                  "conditions": sum(len(g.conditions) for g in frame.event_groups),
+                  "actions": sum(len(g.actions) for g in frame.event_groups),
+                  "signature": hashlib.sha256(raw).hexdigest(),
+              }
+
+          for key, filename in names.items():
+              path = root / filename
+              print(f"\n===== {key.upper()} =====", flush=True)
+              data = path.read_bytes()
+              offset = find_game_data_offset(data)
+              print("game_data_offset:", offset, flush=True)
+              try:
+                  pack = pack_summary(str(path))
+                  print("packed_files:", json.dumps(pack.get("files", []), ensure_ascii=False), flush=True)
+              except Exception as exc:
+                  print("pack_summary_error:", repr(exc), flush=True)
+              mfa, notes = load_game_data_from_exe(str(path))
+              frames = [frame_summary(f) for f in mfa.frames]
+              parsed[key] = {
+                  "name": mfa.name,
+                  "author": mfa.author,
+                  "build_version": mfa.build_version,
+                  "frame_rate": mfa.frame_rate,
+                  "window": [mfa.window_x, mfa.window_y],
+                  "images": len(mfa.images),
+                  "sounds": len(mfa.sounds),
+                  "fonts": len(mfa.fonts),
+                  "global_values": [x.as_dict() for x in mfa.global_values],
+                  "global_strings": [x.as_dict() for x in mfa.global_strings],
+                  "frames": frames,
+                  "warnings": [n for n in notes if n.startswith("warning:")],
+                  "notes": notes[:30],
+              }
+              Path(f"inspect/{key}-parsed-summary.json").write_text(
+                  json.dumps(parsed[key], indent=2, ensure_ascii=False), encoding="utf-8"
+              )
+              print("project:", mfa.name, "| Fusion build:", mfa.build_version,
+                    "| frames:", len(frames), "| images:", len(mfa.images),
+                    "| sounds:", len(mfa.sounds), flush=True)
+              print("frame_names:", json.dumps([f["name"] for f in frames], ensure_ascii=False), flush=True)
+              print("warnings:", json.dumps(parsed[key]["warnings"][:12], ensure_ascii=False), flush=True)
+
+          def compare(patch, base):
+              pframes = {f["name"]: f for f in parsed[patch]["frames"]}
+              bframes = {f["name"]: f for f in parsed[base]["frames"]}
+              shared = sorted(set(pframes) & set(bframes))
+              exact = [name for name in shared if pframes[name]["signature"] == bframes[name]["signature"]]
+              return {
+                  "patch": patch, "compared_to": base,
+                  "patch_frame_count": len(pframes), "base_frame_count": len(bframes),
+                  "patch_frames_missing_from_base": sorted(set(pframes) - set(bframes)),
+                  "base_frames_not_in_patch": sorted(set(bframes) - set(pframes)),
+                  "same_name_frames": shared,
+                  "exactly_matching_frames": exact,
+                  "patch_frames_with_different_contents": sorted(set(shared) - set(exact)),
+                  "patch_frame_event_counts": {
+                      name: {"groups": pframes[name]["event_groups"],
+                             "conditions": pframes[name]["conditions"],
+                             "actions": pframes[name]["actions"]}
+                      for name in sorted(pframes)
+                  },
+              }
+
+          comparisons = [compare("christmas", "xbox"), compare("halloween", "xbox")]
+          report = {"projects": {
+              k: {key: value for key, value in v.items() if key != "frames"}
+              for k, v in parsed.items()
+          }, "comparisons": comparisons}
+          Path("inspect/project-comparison.json").write_text(
+              json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
+          )
+          print("\n===== PROJECT COMPARISON =====", flush=True)
+          print(json.dumps(comparisons, indent=2, ensure_ascii=False), flush=True)
+          PY
+          cat inspect/project-comparison.json >> "$GITHUB_STEP_SUMMARY"
+
       - name: Save inspection report
         uses: actions/upload-artifact@v4
         with:
