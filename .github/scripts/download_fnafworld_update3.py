@@ -251,6 +251,8 @@ def main():
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
         output.write(f"part1={'true' if part1 else 'false'}\n")
         output.write(f"archive={archive.as_posix()}\n")
+        for index, file in enumerate(downloaded, start=1):
+            output.write(f"file_{index}={file.as_posix()}\\n")
 
 if __name__ == "__main__":
     main()
