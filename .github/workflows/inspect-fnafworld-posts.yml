@@ -1,0 +1,59 @@
+name: Inspect FNaF World Update 3 posts
+
+on:
+  push:
+    branches:
+      - fnafworld-update3-import
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect Game Jolt public page and post references
+        shell: bash
+        run: |
+          python - <<'PY'
+          import requests, re, json
+          from bs4 import BeautifulSoup
+          urls = [
+            "https://ssr.gamejolt.net/games/FnafWorldUpdate3/488610",
+            "https://gamejolt.com/games/FnafWorldUpdate3/488610",
+            "https://ssr.gamejolt.net/c/FnafWorldCommunity-twu5ee/news",
+          ]
+          s = requests.Session()
+          s.headers.update({"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"})
+          for url in urls:
+            print("\nPAGE",url)
+            try:
+              r=s.get(url,timeout=60)
+              print("STATUS",r.status_code,"FINAL",r.url,"LENGTH",len(r.text))
+              print("TITLE",re.search(r"<title[^>]*>(.*?)</title>",r.text,re.I|re.S).group(1)[:300] if re.search(r"<title[^>]*>(.*?)</title>",r.text,re.I|re.S) else "none")
+              soup=BeautifulSoup(r.text,"html.parser")
+              for a in soup.find_all("a",href=True):
+                text=" ".join(a.get_text(" ",strip=True).split())
+                href=a["href"]
+                if any(k in (text+" "+href).lower() for k in ["full game","update 1 story","1.1.1","1.1.2","part 1","article","read"]):
+                  print("LINK",text[:180],href)
+              for term in ["Full Game part 1","Update 1 Story","1.1.1","Full Game part 3"]:
+                idx=r.text.lower().find(term.lower())
+                if idx>=0:
+                  print("TEXT",term, r.text[max(0,idx-600):idx+1800].replace("\\n"," ")[:2400])
+              # Search all embedded URLs and post-like identifiers in the page.
+              links=sorted(set(re.findall(r'https?[^"\\\\\\s<>]+',r.text)))
+              for link in links:
+                if "gamejolt.com/p/" in link or "fluxer.gg" in link or "drive.google" in link or "mediafire" in link:
+                  print("EXTERNAL",link[:500])
+              with open("gj-page-"+str(urls.index(url))+".html","w",encoding="utf-8") as f: f.write(r.text)
+            except Exception as e:
+              print("ERROR",repr(e))
+          PY
+      - name: Upload HTML for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnafworld-gamejolt-page-inspection
+          path: gj-page-*.html
+          retention-days: 3
