@@ -92,7 +92,20 @@ jobs:
           PYTHONPATH=/tmp/cts python3 - <<'PY'
           import hashlib, json, os
           from pathlib import Path
+          import cts2.gamedata as gd
           from cts2.gamedata import find_game_data_offset, load_game_data_from_exe
+
+          # Exclude large image/audio/font banks: they do not affect frame names,
+          # object lists or event logic, which are the data compared here.
+          _original_interpret = gd._GameReader.interpret
+          def _interpret_without_media(self, chunks):
+              skip = {
+                  gd.CHUNK_IMAGE_BANK, gd.CHUNK_SOUND_BANK, gd.CHUNK_FONT_BANK,
+                  gd.CHUNK_APP_ICON, gd.CHUNK_BINARY_FILES, gd.CHUNK_EXT_DATA,
+                  gd.CHUNK_SHADERS, gd.CHUNK_TRUE_TYPE_FONTS,
+              }
+              return _original_interpret(self, [c for c in chunks if c.id not in skip])
+          gd._GameReader.interpret = _interpret_without_media
           from cts2.exe_pack import pack_summary
 
           root = Path("inspect")
@@ -119,8 +132,7 @@ jobs:
           for key, filename in names.items():
               path = root / filename
               print(f"\n===== {key.upper()} =====", flush=True)
-              data = path.read_bytes()
-              offset = find_game_data_offset(data)
+              offset = find_game_data_offset(path.read_bytes())
               print("game_data_offset:", offset, flush=True)
               try:
                   pack = pack_summary(str(path))
