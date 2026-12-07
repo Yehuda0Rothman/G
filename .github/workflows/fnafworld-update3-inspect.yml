@@ -1,0 +1,67 @@
+name: Inspect FNaF World Update 3 Windows downloads
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-update3-inspect.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download the published Windows executables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p inspect
+          gh release download fnaf-world-update3-builds-6 \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pattern "*.exe" \
+            --dir inspect
+
+      - name: Install safe inspection tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq p7zip-full innoextract file binutils
+
+      - name: Inspect executable containers without running them
+        shell: bash
+        run: |
+          set -uo pipefail
+          {
+            echo "# FNaF World Update 3 — Windows executable inspection"
+            echo
+            echo "No executable was run. This report inspects file signatures, installer/container metadata, embedded file listings, and printable strings."
+            echo
+            for exe in inspect/*.exe; do
+              [ -e "$exe" ] || continue
+              echo "## $(basename "$exe")"
+              echo
+              stat -c "Size: %s bytes" "$exe"
+              file "$exe"
+              echo
+              echo "### Inno Setup listing"
+              if innoextract --list "$exe" 2>&1 | head -n 100; then :; fi
+              echo
+              echo "### 7-Zip listing"
+              if 7z l -slt "$exe" 2>&1 | grep -E '^(Path|Type|Physical Size|Size|Method|Encrypted) = ' | head -n 100; then :; else echo "No recognized 7-Zip container listing."; fi
+              echo
+              echo "### Relevant embedded strings"
+              strings -a -n 5 "$exe" 2>/dev/null | grep -iE 'fnaf|five nights|freddy|reimagined|unity|assembly-csharp|data\.unity3d|gameassembly|\.(assets|bundle|dll|exe)|patch|update|install|uninstall' | head -n 120 || true
+              echo
+            done
+          } | tee inspection-report.md
+          cat inspection-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-inspection-report
+          path: inspection-report.md
+          retention-days: 14
