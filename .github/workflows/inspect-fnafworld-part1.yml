@@ -1,0 +1,57 @@
+name: Inspect Game Jolt Part 1 post
+
+on:
+  push:
+    branches: [fnafworld-update3-import]
+    paths:
+      - ".github/workflows/inspect-fnafworld-part1.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Game Jolt page HTML and extract article links
+        run: |
+          python - <<'PY'
+          import requests, re, json, html
+          from bs4 import BeautifulSoup
+          urls = [
+            "https://gamejolt.com/games/FnafWorldUpdate3/488610",
+            "https://gamejolt.com/games/FnafWorldUpdate3/488610?feed_last_id=%7B%22ver%22%3A%221%22%2C%22pos%22%3A%221748015137.19%22%7D",
+            "https://gamejolt.com/games/FnafWorldUpdate3/488610?feed_last_id=%7B%22ver%22%3A%221%22%2C%22pos%22%3A%221730496667.809%22%7D",
+          ]
+          s=requests.Session()
+          s.headers.update({"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36","Accept":"text/html,application/xhtml+xml"})
+          for n,url in enumerate(urls):
+            try:
+              r=s.get(url,timeout=60)
+              print("PAGE",n,"STATUS",r.status_code,"URL",r.url,"LENGTH",len(r.content))
+              t=r.text
+              with open(f"gj-{n}.html","w",encoding="utf-8") as f:f.write(t)
+              soup=BeautifulSoup(t,"html.parser")
+              print("TITLE",soup.title.get_text(" ",strip=True) if soup.title else "none")
+              for a in soup.find_all("a",href=True):
+                label=" ".join(a.get_text(" ",strip=True).split())
+                href=a["href"]
+                if any(k in (label+" "+href).lower() for k in ["full game","update 1 story","1.1.1","1.1.2","read article","download","itch.io","drive.google","mediafire","mega.nz","article"]):
+                  print("A",label[:160],href[:1000])
+              for tag in soup.find_all(["script","meta"]):
+                raw=tag.get("src") or tag.get("content") or (tag.string or "")
+                if raw and any(k in raw.lower() for k in ["feed_last_id","post","article","488610"]):
+                  print("TAG",str(raw)[:1200])
+              # dump all page URL-like values that could link an article/build
+              for u in sorted(set(re.findall(r'https?[^"\\\\\\s<>]+',t))):
+                if any(k in u.lower() for k in ["gamejolt.com/p/","itch.io","drive.google","mediafire","mega.nz","gamejolt.com/games/"]):
+                  print("URL",html.unescape(u)[:1000])
+            except Exception as e: print("ERROR",n,repr(e))
+          PY
+      - name: Upload HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnafworld-part1-post-page-html
+          path: gj-*.html
+          retention-days: 5
