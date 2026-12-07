@@ -6,14 +6,35 @@
 
 ## הורדות שנשמרו במאגר הפרטי
 
-### 1. FNaF World: Refreshed 1.6.1 — מחשב
+### 1. FNaF World Update 3 (Reimagined) — Builds זמינים מ־Game Jolt
+
+[עמוד היוצר ב־Game Jolt](https://gamejolt.com/games/FnafWorldUpdate3/488610)
+
+[Release — כל הקבצים שהורדו](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-update3-builds-6)
+
+- [Halloween Build Patch 1.0.3 — EXE, כ־33.5MB](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-builds-6/01-fwu3r-halloween-build-patch-1.0.3.exe)
+- [Christmas DLC updated — EXE, כ־261.3MB](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-builds-6/02-fwu3r-christmas-dlc-updated.exe)
+- [Xbox Controller Patch 2 v1.2.89 — EXE, כ־557.6MB](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-builds-6/04-fwu3r-xbox-controller-patch-2-v1.2.89.exe)
+- [Thumbnail Renders 0.5.0 — ZIP, כ־17.1MB](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-builds-6/03-fnaf-world-update-3-reimagined-thumbnail-renders-0.5.0.zip)
+- [חבילת ZIP מאוחדת של כל ההורדות — כ־779.6MB](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-builds-6/GameJolt-builds-unverified-not-confirmed-as-full-game.zip)
+- [Manifest של הקבצים והמטא־נתונים](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-builds-6/manifest.json)
+- [דוח בדיקת הקבצים ו־SHA-256](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-builds-6/build-report.txt)
+
+הערות:
+- Game Jolt החזיר ארבעה קבצים להורדה: שלושה קובצי EXE וחבילת תמונות. הקבצים עצמם זוהו כקובצי Windows PE או ZIP; לא הרצתי אותם.
+- ה־Xbox Controller Patch שנשלף הוא v1.2.89 (Patch 2), אף שהטקסט בעמוד מציג גם v1.2.88.
+- Part 1 / Update 1 Story לא זוהה במטא־נתונים. לכן אין להתייחס לארכיון כאל המשחק המלא.
+- Last Seasonal Patch v1.2.8 לא הופיע ברשימת ה־Builds שה־API החזיר בהרצה הזאת, ולכן לא הועלה.
+- קישור Halloween החיצוני של Fluxer לא נכלל; הקובץ שנשמר הוא ה־Halloween Build Patch שהוחזר מ־Game Jolt.
+
+### 2. FNaF World: Refreshed 1.6.1 — מחשב
 - קובץ: `refreshed-1-fw1.6.1-pc.rar`
 - גודל: כ־610MB
 - [הורדה ישירה של קובץ Windows](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-refreshed-personal-backup/refreshed-1-fw1.6.1-pc.rar)
 - [עמוד היוצר ב־Game Jolt](https://gamejolt.com/games/FWrefreshed/946129)
 - זהו שדרוג למשחק המקורי. לא נכללו קובצי Android.
 
-### 2. FNaF World Ultra — מחשב
+### 3. FNaF World Ultra — מחשב
 שתי חבילות Windows שהופיעו ברשימת ההורדות של היוצר ונשמרו:
 - [חבילת 7z — fnaf-world-ultra.7z, כ־380MB](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-ultra-personal-backup/ultra-1-fnaf-world-ultra.7z)
 - [חבילת ZIP — fnaf-world-fixed.zip, כ־450MB](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-ultra-personal-backup/ultra-2-fnaf-world-fixed.zip)
@@ -21,13 +42,13 @@
 
 הערה: שני הקבצים נשמרו בנפרד כפי שהיוצר פרסם אותם. לא מיזגתי או שיניתי את תוכנם.
 
-### 3. FNaF World המקורי — מחשב
+### 4. FNaF World המקורי — מחשב
 - קובץ: `original-1-fnaf-world.exe`
 - גודל: כ־346MB
 - [הורדה ישירה](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-original-personal-backup/original-1-fnaf-world.exe)
 - [עמוד ההורדה של המשחק](https://gamejolt.com/games/fnaf-world/124921)
 
-### 4. FNaF World Randomizer — מחשב
+### 5. FNaF World Randomizer — מחשב
 - קובץ: `randomizer-1-fnaf-world-randomizer.zip`
 - גודל: כ־296MB
 - [הורדה ישירה](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-randomizer-personal-backup/randomizer-1-fnaf-world-randomizer.zip)
@@ -53,16 +74,12 @@
 - [עמוד הפרויקט](https://gamejolt.com/games/fwrewritten/1063023)
 - פרויקט בפיתוח; לא נשמר כמשחק מלא.
 
-### FNaF World Update 3 (Reimagined)
-- [העמוד הרשמי של BendysGame15](https://gamejolt.com/games/FnafWorldUpdate3/488610)
-- קיימת הכרזה על Part 1, אך לא אותר קובץ התקנה מאומת של Part 1 ברשימת ההורדות הנוכחית. לא הוכנס דמו במקום המשחק המלא.
-
 ## אינדקס הגיבוי
 - [עמוד Release עם רשימת הקבצים ונתוני SHA-256](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-private-backup-index)
 
 ## הערות
 - הקטלוג הזה מיועד לשימוש פרטי של בעל המאגר.
 - כל קובץ נשמר בנפרד ובשמו המקורי ככל האפשר; לא שיניתי את קובצי המשחק.
-- נכללו רק קובצי Windows. קובצי APK וגרסאות Android הוסרו.
+- נכללו רק קובצי Windows וארטיפקט תמונות אחד. קובצי APK וגרסאות Android הוסרו.
 - הגיבויים אינם בדיקת אבטחה של קובצי EXE/ארכיונים, ולא הרצתי את המשחקים. מומלץ לסרוק כל קובץ לפני הפעלה.
 - מקור, יוצר וגרסה מפורטים בקישורים לעמודי היוצרים.
