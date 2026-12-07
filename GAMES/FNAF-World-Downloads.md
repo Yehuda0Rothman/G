@@ -1,83 +1,68 @@
-# קטלוג הורדות — FNaF World
+# קטלוג FNaF World — גרסאות Windows
 
 עודכן: 7 בדצמבר 2026
 
-הקטלוג מרכז את גרסאות FNaF World הטובות שמצאתי, עם הבחנה בין משחק מלא, מוד, דמו ופרויקט בפיתוח. הקישורים מובילים לעמודי היוצרים או לקבצים שכבר פורסמו ב-GitHub.
+הקבצים הבאים נשמרו כ־Release assets במאגר הפרטי. הקישורים הישירים דורשים גישה לחשבון GitHub שמורשה לפתוח את המאגר.
 
-## 1. FNaF World: Refreshed — הבחירה הראשונה
+## הורדות שנשמרו במאגר הפרטי
 
-- יוצר: Pyturret וצוות Refreshed.
-- גרסה שמוצגת בעמוד היוצר: 1.6.1 (Windows) וגם 1.6.1 (Android).
-- סוג: שדרוג והרחבה של משחק הבסיס, לא המשך Part 2.
-- מצב: Part 1 / משחק הבסיס זמין; Part 2 אינו בפיתוח כרגע לפי תיאור היוצר.
-- עמוד היוצר: https://gamejolt.com/games/FWrefreshed/946129
-- Release קהילתי קיים ב-GitHub (אינו המאגר של היוצר, ולא נמצא בו רישיון להפצה מחדש):
-  - PC ZIP 1.6.1: https://github.com/fnafworldmodding/fnaf-world-refreshed-archive/releases/download/1.6.1/fwr-1.6.1.zip
-  - Android APK 1.6.1: https://github.com/fnafworldmodding/fnaf-world-refreshed-archive/releases/download/1.6.1.0/fw1.6.1-mobile.apk
-- גודל קובץ PC במאגר הקהילתי: 697,899,269 bytes.
-- SHA-256 PC: 785908142714b7e20735cf9417e6945dc639158eb5a517f81a7678ba6902abcd
-- גודל APK במאגר הקהילתי: 393,190,212 bytes.
-- SHA-256 APK: aaca292238582971ab102464c7f872984d5a73a8e383c47ab0fed09332b61711
+### 1. FNaF World: Refreshed 1.6.1 — מחשב
+- קובץ: `refreshed-1-fw1.6.1-pc.rar`
+- גודל: כ־610MB
+- [הורדה ישירה של קובץ Windows](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-refreshed-personal-backup/refreshed-1-fw1.6.1-pc.rar)
+- [עמוד היוצר ב־Game Jolt](https://gamejolt.com/games/FWrefreshed/946129)
+- זהו שדרוג למשחק המקורי. לא נכללו קובצי Android.
 
-הערה: עמוד היוצר מאשר שהמשחק חינמי להורדה. לא מצאתי בעמוד רישיון שמאשר להעלות מחדש את קובצי המשחק למאגר אחר. הקבצים שבקישורי GitHub הם מראה קהילתית קיימת, לא העלאה שבוצעה למאגר הזה.
+### 2. FNaF World Ultra — מחשב
+שתי חבילות Windows שהופיעו ברשימת ההורדות של היוצר ונשמרו:
+- [חבילת 7z — fnaf-world-ultra.7z, כ־380MB](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-ultra-personal-backup/ultra-1-fnaf-world-ultra.7z)
+- [חבילת ZIP — fnaf-world-fixed.zip, כ־450MB](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-ultra-personal-backup/ultra-2-fnaf-world-fixed.zip)
+- [עמוד היוצר ב־Game Jolt](https://gamejolt.com/games/FWU/996891)
 
-## 2. FNaF World Ultra — הכי גדול מבחינת כמות תוכן
+הערה: שני הקבצים נשמרו בנפרד כפי שהיוצר פרסם אותם. לא מיזגתי או שיניתי את תוכנם.
 
-- יוצר: LimerenceYT.
-- בעמוד ההורדות מופיעות גרסאות PC ו-Android 3.0.9.
-- תיאור: יותר מ-300 דמויות, אזורים חדשים והתקפות נוספות.
-- עמוד היוצר וההורדות: https://gamejolt.com/games/FWU/996891
-- הסתייגות: תיאור העמוד מציין במקום אחר build 3.0.5, בעוד רשימת ההורדות מציגה 3.0.9. כדאי לבדוק את שם הקובץ והגרסה אחרי ההורדה.
+### 3. FNaF World המקורי — מחשב
+- קובץ: `original-1-fnaf-world.exe`
+- גודל: כ־346MB
+- [הורדה ישירה](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-original-personal-backup/original-1-fnaf-world.exe)
+- [עמוד ההורדה של המשחק](https://gamejolt.com/games/fnaf-world/124921)
 
-## 3. FNaF World המקורי — הגרסה השלמה הרשמית
+### 4. FNaF World Randomizer — מחשב
+- קובץ: `randomizer-1-fnaf-world-randomizer.zip`
+- גודל: כ־296MB
+- [הורדה ישירה](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-randomizer-personal-backup/randomizer-1-fnaf-world-randomizer.zip)
+- [עמוד היוצר ב־Game Jolt](https://gamejolt.com/games/fnafworldrandom/679779)
 
-- יוצר: Scott Cawthon.
-- גרסה: 0.1.24.
-- מצב: Complete; כולל את Update 2.
-- עמוד ההורדה הרשמי: https://gamejolt.com/games/fnaf-world/124921
+ה־Randomizer הוא מוד, לא משחק בסיס נפרד. יש להשתמש בו לצד עותק תואם של FNaF World המקורי.
 
-## 4. FNaF World Randomizer — מוד מלא למשחק המקורי
+## פרויקטים מובילים נוספים שאותרו — לא נשמרו במאגר
 
-- יוצר: K-C_rwq.
-- Windows: גרסה 1.2.7.
-- Android port: גרסה 1.0.4.
-- מצב: Complete.
-- תכונה מרכזית: ערבוב אקראי של מפגשי אויבים, בוסים, דמויות, מתקפות, תיבות Chips וחנויות Bytes.
-- עמוד ההורדה: https://gamejolt.com/games/fnafworldrandom/679779
-- הערה: זהו מוד ל-FNaF World ולא תחליף למשחק הבסיס; יש להשתמש בו עם עותק של המשחק המקורי.
+### FNaF World: The Plushie Saga
+- [עמוד ההורדה ב־itch.io](https://sincerelyproductions.itch.io/fwppe)
+- ניסיון ההורדה האוטומטי נחסם זמנית על ידי itch.io (HTTP 429); לכן אין קובץ במאגר.
 
-## 5. FNaF World: The Plushie Saga — משחק מעריצים קצר ונפרד
+### FNaF World Battle
+- [עמוד הפרויקט ב־itch.io](https://porifera-atoll.itch.io/fnaf-world)
+- פרויקט חדש שנמצא בפיתוח; לא נכלל כאילו הוא משחק מלא.
 
-- יוצר: Sincerely Productions.
-- Windows EXE: 118 MB.
-- מצב: Released.
-- תיאור: משחק מעריצים קצר עם סיפור חדש, דמויות חדשות ומערכת קרבות שונה.
-- עמוד ההורדה: https://sincerelyproductions.itch.io/fwppe
+### FNaF World: Restocked
+- [עמוד הפרויקט](https://gamejolt.com/games/FnafWorldRestocked/917345)
+- פרויקט בפיתוח; לא נשמר כמשחק מלא.
 
-## 6. FNaF World Battle — פרויקט חדש, עדיין בפיתוח
+### FNaF World: Rewritten
+- [עמוד הפרויקט](https://gamejolt.com/games/fwrewritten/1063023)
+- פרויקט בפיתוח; לא נשמר כמשחק מלא.
 
-- יוצר: Porifera_Atoll.
-- פורסם באוקטובר 2026.
-- תיאור: 48 דמויות, 9 עולמות, 7 בוסים וקרבות בזמן אמת.
-- עמוד הפרויקט: https://porifera-atoll.itch.io/fnaf-world
-- מצב: In development; לא לסווג כמשחק שלם עדיין.
+### FNaF World Update 3 (Reimagined)
+- [העמוד הרשמי של BendysGame15](https://gamejolt.com/games/FnafWorldUpdate3/488610)
+- קיימת הכרזה על Part 1, אך לא אותר קובץ התקנה מאומת של Part 1 ברשימת ההורדות הנוכחית. לא הוכנס דמו במקום המשחק המלא.
 
-## 7. פרויקטים שלא סומנו כהורדה מלאה
+## אינדקס הגיבוי
+- [עמוד Release עם רשימת הקבצים ונתוני SHA-256](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-private-backup-index)
 
-- FNaF World: Restocked — https://gamejolt.com/games/FnafWorldRestocked/917345 — פרויקט בפיתוח, לא משחק מלא מאומת.
-- FNaF World: Rewritten — https://gamejolt.com/games/fwrewritten/1063023 — פרויקט בפיתוח.
-- FNaF World Update 3 (Reimagined) של BendysGame15 — https://gamejolt.com/games/FnafWorldUpdate3/488610 — קיימת הכרזה על Part 1, אך לא אימתתי קובץ התקנה של Part 1 ברשימת הבניות הזמינות; לא להחליף אותו בדמו.
-
-## הערת זכויות והעלאה ל-GitHub
-
-הקבצים לא הועתקו למאגר הזה. העובדה שעמוד מציג Download חינמי אינה כשלעצמה רישיון להפצה מחדש. גם מאגר פרטי אינו הופך אוטומטית כל העלאה למותרת: הוא מצמצם את החשיפה לציבור, אך עדיין מעלה עותק לשרת אחר. תנאי Game Jolt מתארים שימוש אישי בשירות, ולא מצאתי בהם הרשאה כללית למראה קבצים. כדי להעלות את קובצי המשחק עצמם למאגר נדרש רישיון או אישור מתאים מבעלי הזכויות, או בסיס חוקי ברור שנבדק לגבי המקרה המסוים.
-
-## מקורות עיקריים
-
-- Refreshed — עמוד היוצר: https://gamejolt.com/games/FWrefreshed/946129
-- Refreshed — ארכיון קהילתי ב-GitHub: https://github.com/fnafworldmodding/fnaf-world-refreshed-archive/releases
-- FNaF World Ultra: https://gamejolt.com/games/FWU/996891
-- FNaF World המקורי: https://gamejolt.com/games/fnaf-world/124921
-- Randomizer: https://gamejolt.com/games/fnafworldrandom/679779
-- Plushie Saga: https://sincerelyproductions.itch.io/fwppe
-- Game Jolt Terms: https://gamejolt.com/terms
+## הערות
+- הקטלוג הזה מיועד לשימוש פרטי של בעל המאגר.
+- כל קובץ נשמר בנפרד ובשמו המקורי ככל האפשר; לא שיניתי את קובצי המשחק.
+- נכללו רק קובצי Windows. קובצי APK וגרסאות Android הוסרו.
+- הגיבויים אינם בדיקת אבטחה של קובצי EXE/ארכיונים, ולא הרצתי את המשחקים. מומלץ לסרוק כל קובץ לפני הפעלה.
+- מקור, יוצר וגרסה מפורטים בקישורים לעמודי היוצרים.
