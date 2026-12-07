@@ -155,6 +155,67 @@ def main():
     manifest["part1_identified"] = part1
     (ROOT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
+    # Emit a factual inventory of the downloaded builds so a name-matching
+    # failure cannot be mistaken for proof that no game build exists.
+    import hashlib
+    import zipfile as zipfile_module
+
+    report_lines = []
+    for item in manifest["builds"]:
+        metadata = item.get("metadata") or {}
+        selected = {
+            key: metadata.get(key)
+            for key in ("id", "title", "name", "description", "version", "version_number",
+                        "platform", "type", "created_on", "updated_on", "files")
+            if key in metadata
+        }
+        report_lines.append("BUILD_METADATA " + json.dumps(
+            {"id": item.get("id"), "status": item.get("status"),
+             "fields": selected}, ensure_ascii=False
+        ))
+        if item.get("status") != "downloaded":
+            continue
+        file_path = ROOT / item["filename"]
+        sha256 = hashlib.sha256()
+        with file_path.open("rb") as source_file:
+            header = source_file.read(32)
+            sha256.update(header)
+            for chunk in iter(lambda: source_file.read(1024 * 1024), b""):
+                sha256.update(chunk)
+        kind = "unknown"
+        inner_entries = []
+        if header.startswith(b"MZ"):
+            kind = "Windows executable (PE)"
+        elif header.startswith(b"PK\\x03\\x04"):
+            kind = "ZIP archive"
+            try:
+                with zipfile_module.ZipFile(file_path) as inner:
+                    inner_entries = inner.namelist()[:40]
+                    bad = inner.testzip()
+                    if bad:
+                        kind += f" (CRC ERROR: {bad})"
+            except Exception as exc:
+                kind += f" (unreadable: {exc})"
+        elif header.startswith(b"7z\\xbc\\xaf\\x27\\x1c"):
+            kind = "7-Zip archive"
+        elif header.startswith(b"Rar!"):
+            kind = "RAR archive"
+        elif header.startswith(b"\\x1f\\x8b"):
+            kind = "GZIP archive"
+        elif header.startswith(b"\\x89PNG"):
+            kind = "PNG image"
+        elif header.startswith(b"UnityFS"):
+            kind = "Unity asset bundle"
+        report_lines.append("DOWNLOADED_FILE " + json.dumps(
+            {"filename": item["filename"], "size_bytes": item["size_bytes"],
+             "kind": kind, "sha256": sha256.hexdigest(),
+             "inner_entries_preview": inner_entries},
+            ensure_ascii=False
+        ))
+    (ROOT / "build-report.txt").write_text("\\n".join(report_lines) + "\\n", encoding="utf-8")
+    for line in report_lines:
+        print(line)
+
     if not downloaded:
         raise RuntimeError("No downloadable build files were obtained. See manifest.json.")
 
