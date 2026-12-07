@@ -12,7 +12,7 @@ permissions:
 jobs:
   inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Download the published Windows executables
         env:
@@ -57,11 +57,49 @@ jobs:
               echo
             done
           } | tee inspection-report.md
+
+      - name: Parse embedded Clickteam game data
+        shell: bash
+        run: |
+          set -uo pipefail
+          git clone --depth 1 https://github.com/livinginanicebox/Clickteam-To-Scratch.git /tmp/cts2
+          for exe in inspect/*.exe; do
+            [ -e "$exe" ] || continue
+            echo "### Clickteam parser: $(basename "$exe")" | tee -a inspection-report.md
+            report="${exe%.exe}.project.json"
+            error="${exe%.exe}.parser-error.txt"
+            if python3 /tmp/cts2/cts2_cli.py "$exe" --inspect --progress off > "$report" 2> "$error"; then
+              python3 - "$report" <<'PY' | tee -a inspection-report.md
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as f:
+              p = json.load(f)
+          frames = p.get("frames") or []
+          print("Parser result: VALID Clickteam game project")
+          print("Project name:", p.get("name"))
+          print("Author:", p.get("author"))
+          print("Version:", p.get("version"))
+          print("Frame count:", len(frames))
+          print("Image count:", len(p.get("images") or {}))
+          print("Sound count:", len(p.get("sounds") or []))
+          print("Frame names:", " | ".join(str(x.get("name", "")) for x in frames[:100]))
+          object_names = sorted({str(obj.get("name", "")) for frame in frames for obj in frame.get("items", []) if obj.get("name")})
+          print("Object names (sample):", " | ".join(object_names[:100]))
+          PY
+            else
+              echo "Parser could not fully decode this EXE:" | tee -a inspection-report.md
+              head -n 30 "$error" | tee -a inspection-report.md
+            fi
+            echo >> inspection-report.md
+          done
           cat inspection-report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save inspection report
         uses: actions/upload-artifact@v4
         with:
           name: fnaf-world-update3-inspection-report
-          path: inspection-report.md
+          path: |
+            inspection-report.md
+            inspect/*.project.json
+            inspect/*.parser-error.txt
+          if-no-files-found: warn
           retention-days: 14
