@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/fnafworld-update3-download.yml"
+      - ".github/scripts/download_fnafworld_update3.py"
 
 permissions:
   contents: write
@@ -42,7 +43,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fnaf-world-update3-download-result
-          path: dist/
+          path: |
+            dist/manifest.json
+            dist/build-report.txt
           if-no-files-found: warn
           retention-days: 14
 
