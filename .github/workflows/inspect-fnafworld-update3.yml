@@ -1,0 +1,41 @@
+name: Inspect FNaF World Update 3 downloads
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/inspect-fnafworld-update3.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Game Jolt build metadata
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, requests
+          url = "https://gamejolt.com/site-api/web/discover/games/overview/488610?ignore"
+          headers = {"User-Agent": "Mozilla/5.0"}
+          r = requests.get(url, headers=headers, timeout=60)
+          print("OVERVIEW_STATUS", r.status_code)
+          r.raise_for_status()
+          data = r.json()
+          payload = data.get("payload", {})
+          builds = payload.get("builds", [])
+          print("BUILD_COUNT", len(builds))
+          for b in builds:
+              print("BUILD", json.dumps(b, ensure_ascii=False, sort_keys=True))
+          with open("gamejolt-builds.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+          PY
+      - name: Save metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnafworld-update3-metadata
+          path: gamejolt-builds.json
+          retention-days: 3
