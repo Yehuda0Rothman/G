@@ -22,7 +22,7 @@ for url in urls:
         for term in ("Last Seasonal", "1.2.8", "download", "get-download-url"):
             for m in list(re.finditer(re.escape(term), html, re.I))[:8]:
                 snippets.append({"term": term, "offset": m.start(), "context": html[max(0,m.start()-800):m.end()+1200]})
-        ids = sorted(set(re.findall(r"(?:build_id|game_build_id|buildId|build)\\?["':= ]{1,8}(\\d{5,})", html)))
+        ids = sorted(set(re.findall(r"(?:build_id|game_build_id|buildId)\\W{0,10}(\\d{5,})", html)))
         out["pages"].append({
             "url": url, "status_code": r.status_code, "final_url": r.url,
             "bytes": len(r.content), "seasonal_mentions": len(re.findall("Last Seasonal", html, re.I)),
