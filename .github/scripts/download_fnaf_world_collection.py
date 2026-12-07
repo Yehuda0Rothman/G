@@ -25,7 +25,7 @@ ITCH_GAMES = [
     {"slug":"new-horizons","name":"FNaF World: New Horizons","base":"https://grandcaesar1987.itch.io","page":"fnafwnh","source":"https://grandcaesar1987.itch.io/fnafwnh"},
 ]
 EXCLUDE = ("thumbnail","render pack","soundtrack","music pack","ost","wallpaper","trailer","demo","teaser","concept art")
-EXTS = {".exe",".zip",".7z",".rar",".apk",".msi",".html"}
+EXTS = {".exe",".zip",".7z",".rar",".msi"}
 
 def flatten(x):
     if isinstance(x,dict):
@@ -83,6 +83,10 @@ def get_gamejolt_build(game):
         dr=S.get(file_url,stream=True,timeout=(30,300)); dr.raise_for_status()
         fname=response_name(dr,f"{game['slug']}-{bid}.bin")
         ext=pathlib.Path(fname).suffix.lower()
+        # Keep Windows/desktop builds only; exclude APK and explicitly mobile files.
+        if ext == ".apk" or any(term in fname.lower() for term in ("android", "mobile", "arm64")):
+            print(f"SKIPPED non-Windows build: {fname}", flush=True)
+            continue
         if ext not in EXTS:
             # Retain an informative extension where the server supplied one;
             # executable/game archives only are retained in the personal backup.
@@ -138,7 +142,10 @@ def download_itch(game):
         if not file_url: continue
         dr=S.get(file_url,stream=True,timeout=(30,300)); dr.raise_for_status()
         fname=response_name(dr,f"{game['slug']}-{uid}.zip")
-        if pathlib.Path(fname).suffix.lower() not in EXTS: continue
+        ext=pathlib.Path(fname).suffix.lower()
+        if ext == ".apk" or any(term in fname.lower() for term in ("android", "mobile", "arm64")):
+            continue
+        if ext not in EXTS: continue
         dest=ASSETS/f"{game['slug']}-{fname}"
         size=0
         with open(dest,"wb") as f:
