@@ -55,13 +55,14 @@ jobs:
           publish_game() {
             slug="$1"
             tag="fnaf-world-${slug}-personal-backup"
-            mapfile -t files < <(jq -r --arg slug "$slug" '.games[] | select(.file | startswith($slug + "-")) | "dist/assets/" + .file' dist/manifest.json)
+            prefix="$slug-"
+    mapfile -t files < <(jq -r --arg prefix "$prefix" '.games[] | select(.file | startswith($slug + "-")) | "dist/assets/" + .file' dist/manifest.json)
             if [ "${#files[@]}" -eq 0 ]; then
               echo "No files for $slug; skipping."
               return 0
             fi
-            title=$(jq -r --arg slug "$slug" '.games[] | select(.file | startswith($slug + "-")) | .game' dist/manifest.json | head -n 1)
-            source=$(jq -r --arg slug "$slug" '.games[] | select(.file | startswith($slug + "-")) | .source' dist/manifest.json | head -n 1)
+            title=$(jq -r --arg prefix "$prefix" '.games[] | select(.file | startswith($slug + "-")) | .game' dist/manifest.json | head -n 1)
+            source=$(jq -r --arg prefix "$prefix" '.games[] | select(.file | startswith($slug + "-")) | .source' dist/manifest.json | head -n 1)
             notes=$(printf '%s\n\n%s\n%s\n%s\n'               "$title — personal backup"               "Private backup for the repository owner only. Not for redistribution."               "Original download/source page: $source"               "Original creator and project credits remain with their respective owners.")
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
