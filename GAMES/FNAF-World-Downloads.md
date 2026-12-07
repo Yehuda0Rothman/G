@@ -2,6 +2,8 @@
 
 עודכן: 7 בדצמבר 2026
 
+[דוח בדיקה: האם קובצי Reimagined כוללים את המשחק?](https://github.com/Yehuda0Rothman/desktop-tutorial/blob/main/GAMES/FNAF-World-Update-3-Inspection.md)
+
 הקבצים הבאים נשמרו כ־Release assets במאגר הפרטי. הקישורים הישירים דורשים גישה לחשבון GitHub שמורשה לפתוח את המאגר.
 
 ## הורדות שנשמרו במאגר הפרטי
@@ -23,9 +25,9 @@
 הערות:
 - Game Jolt החזיר ארבעה קבצים להורדה: שלושה קובצי EXE וחבילת תמונות. הקבצים עצמם זוהו כקובצי Windows PE או ZIP; לא הרצתי אותם.
 - ה־Xbox Controller Patch שנשלף הוא v1.2.89 (Patch 2), אף שהטקסט בעמוד מציג גם v1.2.88.
-- Part 1 / Update 1 Story לא זוהה במטא־נתונים. לכן אין להתייחס לארכיון כאל המשחק המלא.
+- סריקה סטטית נוספת מצאה שכל שלושת קובצי ה־EXE מכילים נתוני Clickteam Fusion מקומפלים (PAME/PAMU). בקובץ Xbox Controller Patch זוהה גם שם הפרויקט המלא FNaF World Update 3 (Reimagined) Updated MFA, וכן שמות תוכן מהמשחק. לכן הוא מכיל Build מקומפל של המשחק, ולא רק תיקון קטן. עדיין לא אומתה שלמות Part 1 או עצמאות ההפעלה ללא קבצים חיצוניים.
 - Last Seasonal Patch v1.2.8 לא הופיע ברשימת ה־Builds שה־API החזיר בהרצה הזאת, ולכן לא הועלה.
-- קישור Halloween החיצוני של Fluxer לא נכלל; הקובץ שנשמר הוא ה־Halloween Build Patch שהוחזר מ־Game Jolt.
+- קישור Halloween החיצוני של Fluxer לא נכלל; הקובץ שנשמר הוא ה־Halloween Build Patch שהוחזר מ־Game Jolt. גם בו נמצאו חתימות Clickteam ונתוני פרויקט, אך לא זוהה שם פרויקט/תוכן שמאפשר לקבוע אם הוא משחק מלא או רכיב Halloween ייעודי.
 
 ### 2. FNaF World: Refreshed 1.6.1 — מחשב
 - קובץ: `refreshed-1-fw1.6.1-pc.rar`
