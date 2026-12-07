@@ -12,6 +12,8 @@ on:
     paths:
       - ".github/workflows/fnafworld-update3-download.yml"
       - ".github/scripts/download_fnafworld_update3.py"
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: write
@@ -47,6 +49,60 @@ jobs:
             dist/manifest.json
             dist/build-report.txt
           if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload Game Jolt build 1
+        if: steps.fetch.outputs.file_1 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-build-1
+          path: ${{ steps.fetch.outputs.file_1 }}
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Game Jolt build 2
+        if: steps.fetch.outputs.file_2 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-build-2
+          path: ${{ steps.fetch.outputs.file_2 }}
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Game Jolt build 3
+        if: steps.fetch.outputs.file_3 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-build-3
+          path: ${{ steps.fetch.outputs.file_3 }}
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Game Jolt build 4
+        if: steps.fetch.outputs.file_4 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-build-4
+          path: ${{ steps.fetch.outputs.file_4 }}
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Game Jolt build 5
+        if: steps.fetch.outputs.file_5 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-build-5
+          path: ${{ steps.fetch.outputs.file_5 }}
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload Game Jolt build 6
+        if: steps.fetch.outputs.file_6 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-build-6
+          path: ${{ steps.fetch.outputs.file_6 }}
+          if-no-files-found: ignore
           retention-days: 14
 
       - name: Publish the confirmed Part 1 ZIP as a Release
