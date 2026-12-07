@@ -83,113 +83,168 @@ jobs:
           } | tee inspection-report.md
           cat inspection-report.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Parse and compare embedded game projects (without running EXEs)
+      - name: Compare embedded Clickteam packs and game-data chunks
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth 1 https://github.com/livinginanicebox/Clickteam-To-Scratch /tmp/cts
-          python3 -m pip install -r /tmp/cts/requirements.txt
-          PYTHONPATH=/tmp/cts python3 - <<'PY'
-          import hashlib, json, os
-          from pathlib import Path
-          import cts2.gamedata as gd
-          from cts2.gamedata import find_game_data_offset, load_game_data_from_exe
+          python3 - <<'PY'
+          import collections, hashlib, json, pathlib, struct
 
-          # Exclude large image/audio/font banks: they do not affect frame names,
-          # object lists or event logic, which are the data compared here.
-          _original_interpret = gd._GameReader.interpret
-          def _interpret_without_media(self, chunks):
-              skip = {
-                  gd.CHUNK_IMAGE_BANK, gd.CHUNK_SOUND_BANK, gd.CHUNK_FONT_BANK,
-                  gd.CHUNK_APP_ICON, gd.CHUNK_BINARY_FILES, gd.CHUNK_EXT_DATA,
-                  gd.CHUNK_SHADERS, gd.CHUNK_TRUE_TYPE_FONTS,
-              }
-              return _original_interpret(self, [c for c in chunks if c.id not in skip])
-          gd._GameReader.interpret = _interpret_without_media
-
-          root = Path("inspect")
-          names = {
-              "halloween": "01-fwu3r-halloween-build-patch-1.0.3.exe",
-              "christmas": "02-fwu3r-christmas-dlc-updated.exe",
-              "xbox": "04-fwu3r-xbox-controller-patch-2-v1.2.89.exe",
+          files = {
+              "halloween": pathlib.Path("inspect/01-fwu3r-halloween-build-patch-1.0.3.exe"),
+              "christmas": pathlib.Path("inspect/02-fwu3r-christmas-dlc-updated.exe"),
+              "xbox": pathlib.Path("inspect/04-fwu3r-xbox-controller-patch-2-v1.2.89.exe"),
           }
-          parsed = {}
 
-          def frame_summary(frame):
-              data = frame.as_dict()
-              raw = json.dumps(data, sort_keys=True, ensure_ascii=False, default=str).encode()
+          IMPORTANT = {8739,8740,8741,8745,8747,8754,8755,8756,8760,8763,8767,8787,8788,8790,13107,26214,26215,26216}
+          LABELS = {
+              8739:"app_header",8740:"app_name",8741:"app_author",
+              8745:"frame_items_old1",8747:"frame_handles",
+              8754:"global_values",8755:"global_strings",8756:"extensions",
+              8760:"binary_files",8763:"copyright",8767:"frame_items_old2",
+              8787:"frame_items_25",8788:"frame_item_names_25",8790:"frame_item_props_25",
+              13107:"frame",26214:"image_bank",26215:"font_bank",26216:"sound_bank"
+          }
+          END_CHUNK=32639
+
+          def pe_overlay(data):
+              if data[:2] != b"MZ" or len(data)<64: return None
+              pe=struct.unpack_from("<I",data,60)[0]
+              if pe+24>len(data) or data[pe:pe+4]!=b"PE\\0\\0": return None
+              n=struct.unpack_from("<H",data,pe+6)[0]
+              opt=struct.unpack_from("<H",data,pe+20)[0]
+              pos=pe+24+opt
+              extra=None; overlay=0
+              for _ in range(n):
+                  if pos+40>len(data): break
+                  name=data[pos:pos+8].split(b"\\0",1)[0]
+                  size,ptr=struct.unpack_from("<II",data,pos+16)
+                  overlay=max(overlay,ptr+size)
+                  if name==b".extra": extra=ptr
+                  pos+=40
+              value=extra if extra is not None else overlay
+              return value if 0<value<len(data) else None
+
+          def game_header(data):
+              candidates=[]
+              for magic in (b"PAMU",b"PAME"):
+                  p=0
+                  while True:
+                      p=data.find(magic,p)
+                      if p<0: break
+                      if p+16<=len(data):
+                          runtime,sub=struct.unpack_from("<HH",data,p+4)
+                          product,build=struct.unpack_from("<ii",data,p+8)
+                          if 0x200<=runtime<=0x500 and 0<build<=9999:
+                              candidates.append((p,magic.decode(),runtime,sub,product,build))
+                      p+=1
+              return min(candidates,key=lambda x:x[0]) if candidates else None
+
+          def pack_inventory(data):
+              start=pe_overlay(data)
+              if start is None or start+36>len(data): return []
+              if struct.unpack_from("<II",data,start)!=(0x77777777,0x12478749): return []
+              header_size,data_size=struct.unpack_from("<II",data,start+8)
+              if header_size!=32 or data_size<64 or start+data_size>len(data): return []
+              magic=data[start+data_size-32:start+data_size-28]
+              if magic not in (b"PAMU",b"PAME"): return []
+              unicode=magic==b"PAMU"
+              count=struct.unpack_from("<I",data,start+28)[0]
+              if count>4096: return []
+              pos=start+32; end=start+data_size-32; result=[]
+              for _ in range(count):
+                  if pos+2>end: break
+                  n=struct.unpack_from("<H",data,pos)[0]; pos+=2
+                  nb=n*2 if unicode else n
+                  if pos+nb+8>end: break
+                  name=data[pos:pos+nb].decode("utf-16-le" if unicode else "utf-8","replace")
+                  pos+=nb
+                  size=struct.unpack_from("<i",data,pos+4)[0]; pos+=8
+                  if size<0 or pos+size>end: break
+                  compressed=data[pos:pos+2]==b"\\xf8\\xd9"
+                  if compressed:
+                      payload_start=pos+2; payload_size=size
+                      pos+=2+size
+                  else:
+                      payload_start=pos; payload_size=size
+                      pos+=size
+                  digest=hashlib.sha256(memoryview(data)[payload_start:payload_start+payload_size]).hexdigest()
+                  result.append({"name":name,"stored_size":payload_size,"compressed":compressed,"sha256":digest})
+              return result
+
+          def inspect(path):
+              data=path.read_bytes()
+              header=game_header(data)
+              if not header: raise RuntimeError(f"No valid PAME/PAMU game-data header: {path}")
+              off,magic,runtime,sub,product,build=header
+              pos=off+16; chunks=[]; counts=collections.Counter(); parse_stop="end marker not found"
+              while pos+8<=len(data):
+                  cid,flags,size=struct.unpack_from("<hhi",data,pos)
+                  pos+=8
+                  if cid==END_CHUNK:
+                      parse_stop="end marker"
+                      break
+                  if size<0 or pos+size>len(data):
+                      parse_stop=f"invalid chunk size {size} at {pos-8}"
+                      break
+                  counts[cid]+=1
+                  if cid in IMPORTANT:
+                      digest=hashlib.sha256(memoryview(data)[pos:pos+size]).hexdigest()
+                      chunks.append({"id":cid,"label":LABELS.get(cid,str(cid)),"flags":flags,"size":size,"sha256":digest})
+                  pos+=size
+              inventory=pack_inventory(data)
+              strings={s: (s.encode() in data or s.encode("utf-16-le") in data)
+                       for s in ["F.ccn","Negative Virtua Freddy","Constructor Freddy 2","FNaF Simulator"]}
+              out={
+                  "file":path.name,"size":len(data),
+                  "game_header":{"offset":off,"magic":magic,"runtime":runtime,"runtime_subversion":sub,
+                                 "product_version":product,"build":build},
+                  "pack_files":inventory,
+                  "chunk_parse_stop":parse_stop,"total_root_chunks":sum(counts.values()),
+                  "chunk_counts":{LABELS.get(k,str(k)):v for k,v in sorted(counts.items())},
+                  "important_chunks":chunks,"strings_found":strings
+              }
+              del data
+              return out
+
+          results={key:inspect(path) for key,path in files.items()}
+
+          def compare_chunks(patch,base):
+              p=collections.Counter((x["id"],x["flags"],x["size"],x["sha256"]) for x in results[patch]["important_chunks"])
+              b=collections.Counter((x["id"],x["flags"],x["size"],x["sha256"]) for x in results[base]["important_chunks"])
+              detail={}
+              for cid,label in LABELS.items():
+                  pp=collections.Counter({k:v for k,v in p.items() if k[0]==cid})
+                  bb=collections.Counter({k:v for k,v in b.items() if k[0]==cid})
+                  total=sum(pp.values()); same=sum((pp & bb).values())
+                  if total:
+                      detail[label]={"patch_chunks":total,"exact_chunks_also_in_xbox":same,
+                                      "patch_chunks_not_byte_identical_in_xbox":total-same}
+              pnames=collections.Counter((x["name"],x["stored_size"],x["compressed"],x["sha256"]) for x in results[patch]["pack_files"])
+              bnames=collections.Counter((x["name"],x["stored_size"],x["compressed"],x["sha256"]) for x in results[base]["pack_files"])
+              same_pack=sum((pnames&bnames).values())
               return {
-                  "name": frame.name,
-                  "handle": frame.handle,
-                  "items": sorted({item.name for item in frame.items}),
-                  "event_groups": len(frame.event_groups),
-                  "conditions": sum(len(g.conditions) for g in frame.event_groups),
-                  "actions": sum(len(g.actions) for g in frame.event_groups),
-                  "signature": hashlib.sha256(raw).hexdigest(),
+                  "patch":patch,"base":base,"pack_files_in_patch":sum(pnames.values()),
+                  "pack_files_exactly_present_in_xbox":same_pack,
+                  "pack_files_not_byte_identical_in_xbox":sum(pnames.values())-same_pack,
+                  "patch_pack_names_missing_or_different_in_xbox":sorted({k[0] for k in pnames if pnames[k]>bnames[k]}),
+                  "chunk_comparison":detail
               }
 
-          for key, filename in names.items():
-              path = root / filename
-              print(f"\n===== {key.upper()} =====", flush=True)
-              mfa, notes = load_game_data_from_exe(str(path))
-              frames = [frame_summary(f) for f in mfa.frames]
-              parsed[key] = {
-                  "name": mfa.name,
-                  "author": mfa.author,
-                  "build_version": mfa.build_version,
-                  "frame_rate": mfa.frame_rate,
-                  "window": [mfa.window_x, mfa.window_y],
-                  "images": len(mfa.images),
-                  "sounds": len(mfa.sounds),
-                  "fonts": len(mfa.fonts),
-                  "global_values": [x.as_dict() for x in mfa.global_values],
-                  "global_strings": [x.as_dict() for x in mfa.global_strings],
-                  "frames": frames,
-                  "warnings": [n for n in notes if n.startswith("warning:")],
-                  "notes": notes[:30],
-              }
-              Path(f"inspect/{key}-parsed-summary.json").write_text(
-                  json.dumps(parsed[key], indent=2, ensure_ascii=False), encoding="utf-8"
-              )
-              print("project:", mfa.name, "| Fusion build:", mfa.build_version,
-                    "| frames:", len(frames), "| images:", len(mfa.images),
-                    "| sounds:", len(mfa.sounds), flush=True)
-              print("frame_names:", json.dumps([f["name"] for f in frames], ensure_ascii=False), flush=True)
-              print("warnings:", json.dumps(parsed[key]["warnings"][:12], ensure_ascii=False), flush=True)
-
-          def compare(patch, base):
-              pframes = {f["name"]: f for f in parsed[patch]["frames"]}
-              bframes = {f["name"]: f for f in parsed[base]["frames"]}
-              shared = sorted(set(pframes) & set(bframes))
-              exact = [name for name in shared if pframes[name]["signature"] == bframes[name]["signature"]]
-              return {
-                  "patch": patch, "compared_to": base,
-                  "patch_frame_count": len(pframes), "base_frame_count": len(bframes),
-                  "patch_frames_missing_from_base": sorted(set(pframes) - set(bframes)),
-                  "base_frames_not_in_patch": sorted(set(bframes) - set(pframes)),
-                  "same_name_frames": shared,
-                  "exactly_matching_frames": exact,
-                  "patch_frames_with_different_contents": sorted(set(shared) - set(exact)),
-                  "patch_frame_event_counts": {
-                      name: {"groups": pframes[name]["event_groups"],
-                             "conditions": pframes[name]["conditions"],
-                             "actions": pframes[name]["actions"]}
-                      for name in sorted(pframes)
-                  },
-              }
-
-          comparisons = [compare("christmas", "xbox"), compare("halloween", "xbox")]
-          report = {"projects": {
-              k: {key: value for key, value in v.items() if key != "frames"}
-              for k, v in parsed.items()
-          }, "comparisons": comparisons}
-          Path("inspect/project-comparison.json").write_text(
-              json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
-          )
-          print("\n===== PROJECT COMPARISON =====", flush=True)
-          print(json.dumps(comparisons, indent=2, ensure_ascii=False), flush=True)
+          comparisons=[compare_chunks("christmas","xbox"),compare_chunks("halloween","xbox")]
+          report={"projects":results,"comparisons":comparisons,
+                  "note":"Only byte-identical embedded pack entries and root game-data chunks are counted as included. A changed encrypted/compressed chunk may represent a rebuilt version rather than missing content; this comparison does not execute any EXE."}
+          pathlib.Path("inspection-report.md").write_text(
+              "# FNaF World Update 3 — embedded build comparison\\n\\n"
+              + json.dumps(report,indent=2,ensure_ascii=False)+"\\n",encoding="utf-8")
+          print(json.dumps({"projects":{
+              k:{"game_header":v["game_header"],"pack_files":v["pack_files"],
+                 "chunk_parse_stop":v["chunk_parse_stop"],"total_root_chunks":v["total_root_chunks"],
+                 "chunk_counts":v["chunk_counts"],"strings_found":v["strings_found"]}
+              for k,v in results.items()
+          },"comparisons":comparisons,"note":report["note"]},indent=2,ensure_ascii=False),flush=True)
           PY
-          cat inspect/project-comparison.json >> "$GITHUB_STEP_SUMMARY"
+          cat inspection-report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Save inspection report
         uses: actions/upload-artifact@v4
