@@ -106,7 +106,6 @@ jobs:
               }
               return _original_interpret(self, [c for c in chunks if c.id not in skip])
           gd._GameReader.interpret = _interpret_without_media
-          from cts2.exe_pack import pack_summary
 
           root = Path("inspect")
           names = {
@@ -132,13 +131,6 @@ jobs:
           for key, filename in names.items():
               path = root / filename
               print(f"\n===== {key.upper()} =====", flush=True)
-              offset = find_game_data_offset(path.read_bytes())
-              print("game_data_offset:", offset, flush=True)
-              try:
-                  pack = pack_summary(str(path))
-                  print("packed_files:", json.dumps(pack.get("files", []), ensure_ascii=False), flush=True)
-              except Exception as exc:
-                  print("pack_summary_error:", repr(exc), flush=True)
               mfa, notes = load_game_data_from_exe(str(path))
               frames = [frame_summary(f) for f in mfa.frames]
               parsed[key] = {
