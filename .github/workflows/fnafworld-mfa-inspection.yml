@@ -265,6 +265,11 @@ jobs:
               optimize=False
           )
           print(f"Created {output} from {len(images)} of 21 original frames.")
+          import base64
+          encoded = base64.b64encode(output.read_bytes()).decode("ascii")
+          for offset in range(0, len(encoded), 3000):
+              chunk = encoded[offset:offset + 3000]
+              print(f"FNAF_GIF_B64_CHUNK|{offset // 3000:04d}|{chunk}")
           '@ | Set-Content -Path merge-investigation\assemble-glitch-intro-gif.py -Encoding utf8
           python merge-investigation\assemble-glitch-intro-gif.py
 
