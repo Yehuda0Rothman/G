@@ -613,6 +613,11 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                         var fileName = $"{safeObjectName}_anim{animationIndex}_dir{direction.Index}_frame{frameIndex:D3}_image{imageHandle}.png";
                         var imagePath = Path.Combine(visualRoot, fileName);
                         image.bitmap.Save(imagePath, System.Drawing.Imaging.ImageFormat.Png);
+                        using (var pngStream = new System.IO.MemoryStream())
+                        {
+                            image.bitmap.Save(pngStream, System.Drawing.Imaging.ImageFormat.Png);
+                            Console.WriteLine($"FNAF_VISUAL_FRAME_B64|{fileName}|{Convert.ToBase64String(pngStream.ToArray())}");
+                        }
                         exportedVisuals.Add(new
                         {
                             objectName = target.objectName,
