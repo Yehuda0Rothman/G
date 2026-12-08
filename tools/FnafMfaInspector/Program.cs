@@ -24,7 +24,7 @@ static object ReadProject(string path)
     var frames = data.Frames ?? new List<MFAFrame>();
     var frameRows = frames.Select((frame, index) =>
     {
-        var groups = frame.Events?.Items ?? new List<CTFAK.CCN.Chunks.Frame.Events.EventGroup>();
+        var groups = frame.Events?.Items ?? new List<CTFAK.CCN.Chunks.Frame.EventGroup>();
         return new
         {
             index,
