@@ -43,19 +43,20 @@ jobs:
           git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
           $framePath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAFrame.cs'
           $frameSource = Get-Content -Raw $framePath
-          $palettePattern = 'Palette = new List<Color>();\s*for \(int i = 0; i < 256; i\+\+\)\s*\{\s*Palette\.Add\(reader\.ReadColor\(\)\);\s*\}'
-          $paletteReplacement = @'
-          Palette = new List<Color>();
-          if (PaletteSize < 0 || PaletteSize > 256)
-              throw new InvalidDataException($"Invalid palette size {PaletteSize}");
-          for (int i = 0; i < PaletteSize; i++)
-          {
-              Palette.Add(reader.ReadColor());
-          }
-          '@
-          $updatedFrameSource = [regex]::Replace($frameSource, $palettePattern, $paletteReplacement.Trim(), 1)
-          if ($updatedFrameSource -eq $frameSource) { throw 'MFAFrame palette reader patch did not match' }
-          Set-Content -Path $framePath -Value $updatedFrameSource -Encoding utf8
+          $paletteMarker = 'Palette = new List<Color>();'
+          $paletteStart = $frameSource.IndexOf($paletteMarker)
+          if ($paletteStart -lt 0) { throw 'MFAFrame palette initialiser not found' }
+          $loopText = 'for (int i = 0; i < 256; i++)'
+          $loopStart = $frameSource.IndexOf($loopText, $paletteStart)
+          if ($loopStart -lt 0) { throw 'MFAFrame fixed palette loop not found' }
+          $frameSource = $frameSource.Remove($loopStart, $loopText.Length).Insert($loopStart, 'for (int i = 0; i < PaletteSize; i++)')
+          $sizeMarker = 'PaletteSize = reader.ReadInt32();'
+          $sizePos = $frameSource.IndexOf($sizeMarker)
+          if ($sizePos -lt 0) { throw 'MFAFrame PaletteSize read not found' }
+          $checkText = 'if (PaletteSize < 0 || PaletteSize > 256) throw new InvalidDataException("Invalid palette size");'
+          $insertPos = $sizePos + $sizeMarker.Length
+          $frameSource = $frameSource.Insert($insertPos, "`r`n            " + $checkText)
+          Set-Content -Path $framePath -Value $frameSource -Encoding utf8
           $transitionPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFATransition.cs'
           $transitionSource = @'
           using CTFAK.CCN.Chunks;
