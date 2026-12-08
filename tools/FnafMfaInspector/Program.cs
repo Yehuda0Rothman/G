@@ -288,8 +288,25 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                     }).ToArray()
                 }).OrderBy(x => x.objectType).ThenBy(x => x.actionNum).ToArray(),
             objects = (frame.Items ?? new List<MFAObjectInfo>())
-                .Select(item => new { item.Handle, item.Name, item.ObjectType })
-                .ToArray()
+                .Select(item => new
+                {
+                    item.Handle,
+                    item.Name,
+                    item.ObjectType,
+                    areaNameAnimations = string.Equals(item.Name, "Area name", StringComparison.OrdinalIgnoreCase) &&
+                        item.Loader is CTFAK.MFA.MFAObjectLoaders.MFAAnimationObject animationObject
+                        ? animationObject.Items.Select(animation => new
+                        {
+                            index = animation.Key,
+                            name = animation.Value.Name,
+                            directions = animation.Value.Directions.Select(direction => new
+                            {
+                                direction.Index,
+                                direction.Frames
+                            }).ToArray()
+                        }).ToArray()
+                        : null
+                }).ToArray()
         };
     }).ToArray();
 
