@@ -12,6 +12,10 @@ static object ReadProject(string path)
 {
     var data = new MFAData();
     Settings.isMFA = true;
+    // MFA projects are serialized with Unicode font names, regardless of the
+    // original compiled EXE's PAME/PAMU setting. Do not inherit the EXE flag.
+    var originalUnicode = Settings.Unicode;
+    Settings.Unicode = true;
     try
     {
         using var reader = new ByteReader(path, FileMode.Open);
@@ -19,6 +23,7 @@ static object ReadProject(string path)
     }
     finally
     {
+        Settings.Unicode = originalUnicode;
         Settings.isMFA = false;
     }
 
