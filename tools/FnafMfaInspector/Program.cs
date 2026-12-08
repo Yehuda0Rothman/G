@@ -468,6 +468,8 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         .Where(entry =>
             string.Equals(entry.frame.Name, "TCE Splash Screen", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(entry.frame.Name, "Update 3 Team Splash Screen", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(entry.frame.Name, "Warning Screen", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(entry.frame.Name, "Glitch Fredbear Intro Check", StringComparison.OrdinalIgnoreCase) ||
             (entry.frame.Items ?? new List<MFAObjectInfo>()).Any(item =>
                 (item.Name ?? "").Contains("troph", StringComparison.OrdinalIgnoreCase) ||
                 (item.Name ?? "").Contains("pearl", StringComparison.OrdinalIgnoreCase) ||
@@ -544,15 +546,28 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                 }).ToArray()
         }).ToArray();
 
-    foreach (var splashFrameName in new[] { "TCE Splash Screen", "Update 3 Team Splash Screen" })
+    foreach (var frameName in new[]
     {
-        var splashDump = detailedEventFrames.FirstOrDefault(entry =>
-            string.Equals(entry.name, splashFrameName, StringComparison.OrdinalIgnoreCase));
-        if (splashDump == null) continue;
-        var token = splashFrameName == "TCE Splash Screen" ? "TCE" : "UPDATE3";
-        Console.WriteLine($"FNAF_{token}_SPLASH_EVENTS_BEGIN");
-        Console.WriteLine(JsonSerializer.Serialize(splashDump));
-        Console.WriteLine($"FNAF_{token}_SPLASH_EVENTS_END");
+        "TCE Splash Screen",
+        "Update 3 Team Splash Screen",
+        "Warning Screen",
+        "Glitch Fredbear Intro Check"
+    })
+    {
+        var frameDump = detailedEventFrames.FirstOrDefault(entry =>
+            string.Equals(entry.name, frameName, StringComparison.OrdinalIgnoreCase));
+        if (frameDump == null) continue;
+        var token = frameName switch
+        {
+            "TCE Splash Screen" => "TCE_SPLASH",
+            "Update 3 Team Splash Screen" => "UPDATE3_SPLASH",
+            "Warning Screen" => "WARNING_SCREEN",
+            "Glitch Fredbear Intro Check" => "GLITCH_FREDBEAR_INTRO_CHECK",
+            _ => "FRAME"
+        };
+        Console.WriteLine($"FNAF_{token}_EVENTS_BEGIN");
+        Console.WriteLine(JsonSerializer.Serialize(frameDump));
+        Console.WriteLine($"FNAF_{token}_EVENTS_END");
     }
 
     var globals = new
