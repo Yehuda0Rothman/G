@@ -60,7 +60,7 @@ jobs:
           $chunkPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAChunks.cs'
           $chunkSource = Get-Content -Raw $chunkPath
           if (!$chunkSource.Contains('var size = Reader.ReadInt32();')) { throw 'MFAChunk size reader not found' }
-          $chunkSource = $chunkSource.Replace('var size = Reader.ReadInt32();', 'var size = Reader.ReadInt32();' + [Environment]::NewLine + 'if (size < 0) throw new InvalidDataException($`"Bad MFA chunk size {size} for id={Id} at {Reader.Tell()}`");')
+          $chunkSource = $chunkSource.Replace('var size = Reader.ReadInt32();', 'var size = Reader.ReadInt32();' + [Environment]::NewLine + 'if (size < 0) throw new InvalidDataException($"Bad MFA chunk size {size} for id={Id} at {Reader.Tell()}");')
           Set-Content -Path $chunkPath -Value $chunkSource -Encoding utf8
           $objectPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAObjectInfo.cs'
           $objectSource = Get-Content -Raw $objectPath
