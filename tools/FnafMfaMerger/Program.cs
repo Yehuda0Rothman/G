@@ -297,7 +297,7 @@ static void RemapEventObjectReferences(object? node, IReadOnlyDictionary<int, in
             RemapEventObjectReferences(type.GetField("Items")?.GetValue(node), objectMap, depth + 1);
             return;
         default:
-            foreach (var fieldName in new[] { "Items", "Loader", "Position", "ShootPos" })
+            foreach (var fieldName in new[] { "Items", "Loader", "Position", "ShootPos", "Conditions", "Actions" })
             {
                 var field = type.GetField(fieldName, BindingFlags.Instance | BindingFlags.Public);
                 if (field != null && !field.FieldType.IsPrimitive && field.FieldType != typeof(string))
