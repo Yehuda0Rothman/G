@@ -8,6 +8,30 @@ using CTFAK.Utils;
 
 static string TextValue(object? value) => value?.ToString() ?? "";
 
+static Dictionary<string, long[]> FindTags(string path, string[] tags)
+{
+    var found = tags.ToDictionary(tag => tag, _ => new List<long>());
+    using var stream = File.OpenRead(path);
+    // The sound bank is near the beginning of an MFA file. Scanning the first
+    // 32 MiB is enough to diagnose a font-bank offset error without reading
+    // the much larger image and sound payloads into memory.
+    var scanLength = (int)Math.Min(stream.Length, 32L * 1024 * 1024);
+    var buffer = new byte[scanLength];
+    var read = stream.Read(buffer, 0, buffer.Length);
+    foreach (var tag in tags)
+    {
+        var bytes = Encoding.ASCII.GetBytes(tag);
+        for (var i = 0; i <= read - bytes.Length; i++)
+        {
+            var match = true;
+            for (var j = 0; j < bytes.Length; j++)
+                if (buffer[i + j] != bytes[j]) { match = false; break; }
+            if (match) found[tag].Add(i);
+        }
+    }
+    return found.ToDictionary(pair => pair.Key, pair => pair.Value.ToArray());
+}
+
 static object ReadProject(string path)
 {
     var data = new MFAData();
@@ -16,10 +40,23 @@ static object ReadProject(string path)
     // original compiled EXE's PAME/PAMU setting. Do not inherit the EXE flag.
     var originalUnicode = Settings.Unicode;
     Settings.Unicode = true;
+    using var reader = new ByteReader(path, FileMode.Open);
     try
     {
-        using var reader = new ByteReader(path, FileMode.Open);
-        data.Read(reader);
+        try
+        {
+            data.Read(reader);
+        }
+        catch (Exception ex)
+        {
+            var offset = reader.Tell();
+            var remaining = Math.Min(48, (int)(reader.Size() - offset));
+            var nextBytes = reader.ReadBytes(remaining);
+            var nextHex = Convert.ToHexString(nextBytes);
+            var tags = FindTags(path, new[] { "ATNF", "APMS", "ASUM", "AGMI" });
+            throw new InvalidDataException(
+                $"MFA parse error at offset {offset}; next bytes={nextHex}; tag offsets={JsonSerializer.Serialize(tags)}; inner={ex.GetType().Name}: {ex.Message}", ex);
+        }
     }
     finally
     {
