@@ -33,6 +33,62 @@ static Dictionary<string, long[]> FindTags(ByteReader reader, string[] tags)
     return found.ToDictionary(pair => pair.Key, pair => pair.Value.ToArray());
 }
 
+static object? SnapshotEventValue(object? value, int depth = 0)
+{
+    if (value == null) return null;
+    var type = value.GetType();
+
+    if (value is string || value is char || type.IsPrimitive || type.IsEnum ||
+        value is decimal || value is DateTime || value is Guid)
+        return value;
+
+    if (value is byte[] bytes)
+        return new { type = "byte[]", length = bytes.Length,
+            sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() };
+
+    if (depth >= 7)
+        return TextValue(value);
+
+    if (value is System.Collections.IDictionary dictionary)
+    {
+        var entries = new List<object?>();
+        foreach (System.Collections.DictionaryEntry entry in dictionary)
+        {
+            if (entries.Count >= 80) break;
+            entries.Add(new {
+                key = SnapshotEventValue(entry.Key, depth + 1),
+                value = SnapshotEventValue(entry.Value, depth + 1)
+            });
+        }
+        return new { type = type.Name, entries };
+    }
+
+    if (value is System.Collections.IEnumerable enumerable)
+    {
+        var items = new List<object?>();
+        foreach (var item in enumerable)
+        {
+            if (items.Count >= 80) break;
+            items.Add(SnapshotEventValue(item, depth + 1));
+        }
+        return new { type = type.Name, items, truncated = items.Count == 80 };
+    }
+
+    var fields = type.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+        .Where(field => !field.IsStatic)
+        .Take(32)
+        .ToArray();
+    if (fields.Length == 0) return TextValue(value);
+
+    var values = new Dictionary<string, object?>();
+    foreach (var field in fields)
+    {
+        try { values[field.Name] = SnapshotEventValue(field.GetValue(value), depth + 1); }
+        catch (Exception ex) { values[field.Name] = "<field read failed: " + ex.GetType().Name + ">"; }
+    }
+    return new { type = type.FullName ?? type.Name, fields = values };
+}
+
 static object ReadProject(string path, string originalExePath, string roundtripRoot)
 {
     var data = new MFAData();
@@ -221,6 +277,38 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         };
     }).ToArray();
 
+    // Deep-dump the event logic of the trophy screen and the two shops.
+    // The ordinary inventory above intentionally records only a few samples;
+    // this focused dump preserves the conditions/actions and their nested
+    // expression parameters so we can identify the exact unlock requirements.
+    var detailedEventFrames = frames.Select((frame, index) => new { frame, index })
+        .Where(entry =>
+            (entry.frame.Items ?? new List<MFAObjectInfo>()).Any(item =>
+                (item.Name ?? "").Contains("troph", StringComparison.OrdinalIgnoreCase) ||
+                (item.Name ?? "").Contains("pearl", StringComparison.OrdinalIgnoreCase) ||
+                (item.Name ?? "").Equals("fan", StringComparison.OrdinalIgnoreCase)) ||
+            (entry.frame.Name ?? "").Contains("Lolbit", StringComparison.OrdinalIgnoreCase) ||
+            (entry.frame.Name ?? "").Contains("Mendo", StringComparison.OrdinalIgnoreCase))
+        .Select(entry => new
+        {
+            index = entry.index,
+            handle = entry.frame.Handle,
+            name = entry.frame.Name,
+            objects = (entry.frame.Items ?? new List<MFAObjectInfo>())
+                .Select(item => new { item.Handle, item.Name, item.ObjectType }).ToArray(),
+            eventGroups = (entry.frame.Events?.Items ?? new List<CTFAK.CCN.Chunks.Frame.EventGroup>())
+                .Select((group, groupIndex) => new
+                {
+                    groupIndex,
+                    conditionCount = group.Conditions?.Count ?? 0,
+                    actionCount = group.Actions?.Count ?? 0,
+                    conditions = (group.Conditions ?? new List<CTFAK.CCN.Chunks.Frame.Condition>())
+                        .Select(condition => SnapshotEventValue(condition)).ToArray(),
+                    actions = (group.Actions ?? new List<CTFAK.CCN.Chunks.Frame.Action>())
+                        .Select(action => SnapshotEventValue(action)).ToArray()
+                }).ToArray()
+        }).ToArray();
+
     var globals = new
     {
         values = data.GlobalValues?.Items?.Select(x => new { x.Name, value = TextValue(x.Value) }).ToArray(),
@@ -269,7 +357,8 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         soundHandles,
         fontHandles,
         globals,
-        frames = frameRows
+        frames = frameRows,
+        detailedEventFrames
     };
 }
 
