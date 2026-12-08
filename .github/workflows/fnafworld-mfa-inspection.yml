@@ -185,14 +185,18 @@ jobs:
           $inputDir = (Resolve-Path 'merge-investigation\decompiled').Path
           $report = Join-Path $PWD 'merge-investigation\mfa-inspection.json'
           $exeDir = (Resolve-Path 'merge-investigation\inputs').Path
+          $roundtripDir = Join-Path $PWD 'merge-investigation\mfa-roundtrip'
+          New-Item -ItemType Directory -Force $roundtripDir | Out-Null
           Push-Location $out
-          try { dotnet FnafMfaInspector.dll $inputDir $report $exeDir } finally { Pop-Location }
+          try { dotnet FnafMfaInspector.dll $inputDir $report $exeDir $roundtripDir } finally { Pop-Location }
           if (!(Test-Path $report)) { throw 'MFA inspection report was not created' }
       - name: Upload MFA inventory and comparison report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fnaf-world-mfa-inspection
-          path: merge-investigation/mfa-inspection.json
+          path: |
+            merge-investigation/mfa-inspection.json
+            merge-investigation/mfa-roundtrip/*.mfa
           if-no-files-found: warn
           retention-days: 30
