@@ -32,14 +32,32 @@ static Dictionary<string, long[]> FindTags(string path, string[] tags)
     return found.ToDictionary(pair => pair.Key, pair => pair.Value.ToArray());
 }
 
-static object ReadProject(string path)
+static object ReadProject(string path, string originalExePath)
 {
     var data = new MFAData();
-    Settings.isMFA = true;
-    // MFA projects are serialized with Unicode font names, regardless of the
-    // original compiled EXE's PAME/PAMU setting. Do not inherit the EXE flag.
+    var magicBytes = new byte[4];
+    using (var exe = File.OpenRead(originalExePath))
+    {
+        if (exe.Read(magicBytes, 0, magicBytes.Length) != magicBytes.Length)
+            throw new InvalidDataException("Original EXE header is too short.");
+    }
+
+    var magic = Encoding.ASCII.GetString(magicBytes);
+    if (magic != "PAME" && magic != "PAMU")
+        throw new InvalidDataException($"Unsupported original EXE header '{magic}'.");
+
+    // CTFAK's MFA exporter preserves the encoding mode of the source EXE.
+    // The MFA header itself does not record PAME/PAMU, so recover it from the
+    // matching original EXE rather than guessing or forcing Unicode.
     var originalUnicode = Settings.Unicode;
-    Settings.Unicode = true;
+    var originalIsMfa = Settings.isMFA;
+    var originalGameType = Settings.gameType;
+    var originalFusion3Seed = Settings.Fusion3Seed;
+    Settings.Unicode = magic == "PAMU";
+    Settings.isMFA = true;
+    Settings.gameType = Settings.GameType.NORMAL;
+    Settings.Fusion3Seed = false;
+
     using var reader = new ByteReader(path, FileMode.Open);
     try
     {
@@ -55,13 +73,15 @@ static object ReadProject(string path)
             var nextHex = Convert.ToHexString(nextBytes);
             var tags = FindTags(path, new[] { "ATNF", "APMS", "ASUM", "AGMI" });
             throw new InvalidDataException(
-                $"MFA parse error at offset {offset}; next bytes={nextHex}; tag offsets={JsonSerializer.Serialize(tags)}; inner={ex.GetType().Name}: {ex.Message}", ex);
+                $"MFA parse error at offset {offset}; source EXE magic={magic}; next bytes={nextHex}; tag offsets={JsonSerializer.Serialize(tags)}; inner={ex.GetType().Name}: {ex.Message}", ex);
         }
     }
     finally
     {
         Settings.Unicode = originalUnicode;
-        Settings.isMFA = false;
+        Settings.isMFA = originalIsMfa;
+        Settings.gameType = originalGameType;
+        Settings.Fusion3Seed = originalFusion3Seed;
     }
 
     var frames = data.Frames ?? new List<MFAFrame>();
@@ -139,14 +159,18 @@ CTFAKCore.Init();
 
 var root = args.Length > 0 ? args[0] : "merge-investigation/decompiled";
 var output = args.Length > 1 ? args[1] : "merge-investigation/mfa-inspection.json";
+var exeRoot = args.Length > 2 ? args[2] : "merge-investigation/inputs";
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
 var projects = new List<object>();
 foreach (var file in Directory.GetFiles(root, "*.mfa", SearchOption.TopDirectoryOnly).OrderBy(x => x))
 {
+    var originalExe = Path.Combine(exeRoot, Path.GetFileNameWithoutExtension(file) + ".exe");
     Console.WriteLine($"Reading MFA project: {Path.GetFileName(file)}");
     try
     {
-        projects.Add(ReadProject(file));
+        if (!File.Exists(originalExe))
+            throw new FileNotFoundException("Matching original EXE is missing.", originalExe);
+        projects.Add(ReadProject(file, originalExe));
         Console.WriteLine("  OK");
     }
     catch (Exception ex)
