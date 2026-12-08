@@ -33,6 +33,14 @@ jobs:
         shell: pwsh
         run: |
           git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
+          # Fix the MFA writer's object-flag chunk length: it includes 10 bytes that are not emitted.
+          $flagsPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAObjectFlags.cs'
+          $flagsSource = Get-Content -Raw $flagsPath
+          $oldFlagsLength = '14 + (Items.Count * 12)'
+          $newFlagsLength = '4 + (Items.Count * 12)'
+          if (!$flagsSource.Contains($oldFlagsLength)) { throw 'MFAObjectFlags length expression not found' }
+          $flagsSource = $flagsSource.Replace($oldFlagsLength, $newFlagsLength)
+          Set-Content -Path $flagsPath -Value $flagsSource -Encoding utf8
           # Make the legacy CLI safe in a headless Actions console (it probes WindowWidth and clears the screen).
           $artPath = 'tools\CTFAK2.0\Interface\CTFAK.Cli\ASCIIArt.cs'
           $art = Get-Content $artPath -Raw
