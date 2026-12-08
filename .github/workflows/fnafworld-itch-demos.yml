@@ -1,0 +1,46 @@
+name: Retrieve FNaF World Update 3 older itch.io demos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-itch-demos.yml"
+      - ".github/scripts/download_fnafworld_itch_demos.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install downloader dependencies
+        run: python -m pip install requests beautifulsoup4
+      - name: Download and validate the official itch.io demo builds
+        id: retrieve
+        run: python .github/scripts/download_fnafworld_itch_demos.py
+      - name: Upload retrieval report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-itch-demo-retrieval
+          path: dist/fnafworld-itch-demos/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Publish validated demo builds
+        if: success() && steps.retrieve.outputs.downloaded_count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="fnaf-world-update3-itch-demos-${GITHUB_RUN_NUMBER}"
+          FILES=(dist/fnafworld-itch-demos/*.exe dist/fnafworld-itch-demos/*.zip dist/fnafworld-itch-demos/download-report.md dist/fnafworld-itch-demos/download-report.json)
+          gh release create "$TAG" "${FILES[@]}" \
+            --title "FNaF World Update 3 — earlier itch.io demos" \
+            --notes "Historical demo builds retrieved from the creator's itch.io page. These are separate older demos, not incremental patches and not a merged game. Source: https://toychicaentertainment.itch.io/fnaf-world-update-3-reimagined"
