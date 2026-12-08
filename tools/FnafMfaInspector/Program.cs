@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using CTFAK;
 using CTFAK.MFA;
 using CTFAK.FileReaders;
@@ -87,6 +88,69 @@ static object? SnapshotEventValue(object? value, int depth = 0)
         catch (Exception ex) { values[field.Name] = "<field read failed: " + ex.GetType().Name + ">"; }
     }
     return new { type = type.FullName ?? type.Name, fields = values };
+}
+
+static object[] DescribeBehaviours(MFAObjectInfo item)
+{
+    if (item.Loader is not CTFAK.MFA.MFAObjectLoaders.ObjectLoader loader || loader.Behaviours == null)
+        return Array.Empty<object>();
+
+    var listField = loader.Behaviours.GetType().GetField(
+        "_items", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+    if (listField?.GetValue(loader.Behaviours) is not System.Collections.IEnumerable behaviours)
+        return Array.Empty<object>();
+
+    var result = new List<object>();
+    foreach (var behaviour in behaviours)
+    {
+        if (behaviour == null) continue;
+        var type = behaviour.GetType();
+        var name = type.GetField("Name", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+            ?.GetValue(behaviour)?.ToString() ?? "";
+        var data = type.GetField("Data", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+            ?.GetValue(behaviour) as byte[] ?? Array.Empty<byte>();
+        var tempPath = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllBytes(tempPath, data);
+            var parsedGroups = new List<object>();
+            string? parseError = null;
+            try
+            {
+                using var behaviorReader = new ByteReader(tempPath, FileMode.Open);
+                var events = new MFAEvents();
+                events.Read(behaviorReader);
+                parsedGroups = events.Items.Select((group, index) => (object)new
+                {
+                    groupIndex = index,
+                    conditionCount = group.Conditions?.Count ?? 0,
+                    actionCount = group.Actions?.Count ?? 0,
+                    conditions = (group.Conditions ?? new List<CTFAK.CCN.Chunks.Frame.Condition>())
+                        .Select(condition => SnapshotEventValue(condition)).ToArray(),
+                    actions = (group.Actions ?? new List<CTFAK.CCN.Chunks.Frame.Action>())
+                        .Select(action => SnapshotEventValue(action)).ToArray()
+                }).ToList();
+            }
+            catch (Exception ex)
+            {
+                parseError = ex.GetType().Name + ": " + ex.Message;
+                if (parseError.Length > 240) parseError = parseError[..240];
+            }
+            result.Add(new
+            {
+                name,
+                dataLength = data.Length,
+                dataSha256 = Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant(),
+                parseError,
+                eventGroups = parsedGroups
+            });
+        }
+        finally
+        {
+            try { File.Delete(tempPath); } catch { }
+        }
+    }
+    return result.ToArray();
 }
 
 static object ReadProject(string path, string originalExePath, string roundtripRoot)
@@ -305,6 +369,9 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                                 direction.Frames
                             }).ToArray()
                         }).ToArray()
+                        : null,
+                    behaviours = Regex.IsMatch(item.Name ?? "", "area|hitbox|challenger|new member|character 2|in room|map", RegexOptions.IgnoreCase)
+                        ? DescribeBehaviours(item)
                         : null
                 }).ToArray()
         };
