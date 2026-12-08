@@ -1,0 +1,75 @@
+name: Test newer CTFAK EXE to MFA converter
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-ctfak-legacy-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-xbox-build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and extract CTFAK 0.5 beta
+        shell: pwsh
+        run: |
+          $package = Join-Path $PWD 'ctfak-0.5-beta.zip'
+          Invoke-WebRequest 'https://github.com/CTFAK/CTFAK/releases/download/0.5-b/CTFAK.zip' -OutFile $package
+          Expand-Archive $package -DestinationPath 'tools\CTFAK-0.5' -Force
+          $app = Get-ChildItem 'tools\CTFAK-0.5' -Recurse -Filter 'CTFAK.exe' | Select-Object -First 1
+          if (!$app) { throw 'CTFAK.exe was not found in the beta package' }
+          $template = Get-ChildItem 'tools\CTFAK-0.5' -Recurse -Filter 'template.mfa' | Select-Object -First 1
+          if (!$template) { throw 'template.mfa was not found in the beta package' }
+          Copy-Item $template.FullName (Join-Path $app.DirectoryName 'template.mfa') -Force
+          "CTFAK_EXE=$($app.FullName)" | Out-File $env:GITHUB_ENV -Append
+          "CTFAK_DIR=$($app.DirectoryName)" | Out-File $env:GITHUB_ENV -Append
+          Write-Host "Using $($app.FullName)"
+          Get-ChildItem $app.DirectoryName | Select-Object Name,Length
+
+      - name: Download Xbox Controller Patch 2 v1.2.89
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force 'merge-investigation\legacy-input' | Out-Null
+          gh release download fnaf-world-update3-builds-6 --repo $env:GITHUB_REPOSITORY --pattern '04-fwu3r-xbox-controller-patch-2-v1.2.89.exe' --dir 'merge-investigation\legacy-input'
+          $game = Get-ChildItem 'merge-investigation\legacy-input' -Filter '*.exe' | Select-Object -First 1
+          if (!$game) { throw 'Xbox build download failed' }
+          "FNAF_GAME_EXE=$($game.FullName)" | Out-File $env:GITHUB_ENV -Append
+          Write-Host "Downloaded $($game.Name), $($game.Length) bytes"
+
+      - name: Run CTFAK and generate MFA
+        shell: pwsh
+        run: |
+          Push-Location $env:CTFAK_DIR
+          try {
+            & $env:CTFAK_EXE $env:FNAF_GAME_EXE
+            $exitCode = $LASTEXITCODE
+          } finally {
+            Pop-Location
+          }
+          Write-Host "CTFAK process exit code: $exitCode"
+          $outputs = Get-ChildItem (Join-Path $env:CTFAK_DIR 'Dumps') -Recurse -Filter '*.mfa' -ErrorAction SilentlyContinue
+          if (!$outputs) { throw 'CTFAK did not generate any MFA project' }
+          New-Item -ItemType Directory -Force 'merge-investigation\legacy-output' | Out-Null
+          foreach ($file in $outputs) {
+            Copy-Item $file.FullName (Join-Path 'merge-investigation\legacy-output' $file.Name) -Force
+            Write-Host "Generated MFA: $($file.Name) ($($file.Length) bytes)"
+          }
+          if ($exitCode -ne 0) { throw "CTFAK returned exit code $exitCode" }
+
+      - name: Upload newer CTFAK MFA output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-ctfak-0.5-mfa-test
+          path: merge-investigation/legacy-output/*.mfa
+          if-no-files-found: warn
+          retention-days: 14
