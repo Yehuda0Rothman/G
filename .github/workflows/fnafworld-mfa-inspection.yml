@@ -1,0 +1,60 @@
+name: Inspect reconstructed FNaF World MFA projects
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-mfa-inspection.yml"
+      - "tools/FnafMfaInspector/**"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+      - name: Download reconstructed MFA files from the decompiler run
+        uses: actions/download-artifact@v4
+        with:
+          name: fnaf-world-reconstructed-mfa-projects
+          repository: ${{ github.repository }}
+          run-id: 47968225920
+          github-token: ${{ github.token }}
+          path: merge-investigation/decompiled
+      - name: Build Clickteam MFA reader
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
+          dotnet build tools\FnafMfaInspector\FnafMfaInspector.csproj -c Release
+      - name: Install CTFAK native decompression dependencies
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/CTFAK/.github/raw/main/ctfakrequirements.zip' -OutFile 'merge-investigation\ctfakrequirements.zip'
+          Expand-Archive 'merge-investigation\ctfakrequirements.zip' -DestinationPath 'merge-investigation\ctfak-runtime' -Force
+          $out = 'tools\FnafMfaInspector\bin\Release\net6.0-windows'
+          Copy-Item 'merge-investigation\ctfak-runtime\x64' $out -Recurse -Force
+      - name: Inspect all reconstructed projects and compare frame inventories
+        shell: pwsh
+        run: |
+          $out = (Resolve-Path 'tools\FnafMfaInspector\bin\Release\net6.0-windows').Path
+          $inputDir = (Resolve-Path 'merge-investigation\decompiled').Path
+          $report = Join-Path $PWD 'merge-investigation\mfa-inspection.json'
+          Push-Location $out
+          try { dotnet FnafMfaInspector.dll $inputDir $report } finally { Pop-Location }
+          if (!(Test-Path $report)) { throw 'MFA inspection report was not created' }
+      - name: Upload MFA inventory and comparison report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-mfa-inspection
+          path: merge-investigation/mfa-inspection.json
+          if-no-files-found: warn
+          retention-days: 30
