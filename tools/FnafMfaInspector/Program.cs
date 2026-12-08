@@ -409,6 +409,8 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                     item.Handle,
                     item.Name,
                     item.ObjectType,
+                    loaderType = item.Loader?.GetType().FullName,
+                    loaderState = SnapshotEventValue(item.Loader),
                     areaNameAnimations = string.Equals(item.Name, "Area name", StringComparison.OrdinalIgnoreCase) &&
                         item.Loader is CTFAK.MFA.MFAObjectLoaders.MFAAnimationObject animationObject
                         ? animationObject.Items.Select(animation => new
@@ -464,6 +466,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
     // expression parameters so we can identify the exact unlock requirements.
     var detailedEventFrames = frames.Select((frame, index) => new { frame, index })
         .Where(entry =>
+            string.Equals(entry.frame.Name, "TCE Splash Screen", StringComparison.OrdinalIgnoreCase) ||
             (entry.frame.Items ?? new List<MFAObjectInfo>()).Any(item =>
                 (item.Name ?? "").Contains("troph", StringComparison.OrdinalIgnoreCase) ||
                 (item.Name ?? "").Contains("pearl", StringComparison.OrdinalIgnoreCase) ||
@@ -518,6 +521,13 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                     item.InstanceHandle,
                     item.SystemQualifier
                 }).ToArray(),
+            instances = (entry.frame.Instances ?? new List<MFAObjectInstance>())
+                .Select(instance => new
+                {
+                    instance.Handle, instance.ItemHandle, instance.X, instance.Y,
+                    instance.Layer, instance.Flags, instance.Instance,
+                    instance.ParentType, instance.ParentHandle
+                }).ToArray(),
             objects = (entry.frame.Items ?? new List<MFAObjectInfo>())
                 .Select(item => new { item.Handle, item.Name, item.ObjectType }).ToArray(),
             eventGroups = (entry.frame.Events?.Items ?? new List<CTFAK.CCN.Chunks.Frame.EventGroup>())
@@ -532,6 +542,15 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                         .Select(action => SnapshotEventValue(action)).ToArray()
                 }).ToArray()
         }).ToArray();
+
+    var tceSplashDump = detailedEventFrames.FirstOrDefault(entry =>
+        string.Equals(entry.name, "TCE Splash Screen", StringComparison.OrdinalIgnoreCase));
+    if (tceSplashDump != null)
+    {
+        Console.WriteLine("FNAF_TCE_SPLASH_EVENTS_BEGIN");
+        Console.WriteLine(JsonSerializer.Serialize(tceSplashDump));
+        Console.WriteLine("FNAF_TCE_SPLASH_EVENTS_END");
+    }
 
     var globals = new
     {
