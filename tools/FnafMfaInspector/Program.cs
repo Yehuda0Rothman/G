@@ -489,6 +489,22 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             index = entry.index,
             handle = entry.frame.Handle,
             name = entry.frame.Name,
+            eventObjectMap = Enumerable.Range(0, entry.frame.Events?.ObjectHandles?.Count ?? 0)
+                .Select(objectIndex =>
+                {
+                    var objectHandle = entry.frame.Events!.ObjectHandles[objectIndex];
+                    var item = (entry.frame.Items ?? new List<MFAObjectInfo>())
+                        .FirstOrDefault(candidate => candidate.Handle == objectHandle);
+                    return new
+                    {
+                        index = objectIndex,
+                        handle = objectHandle,
+                        objectType = objectIndex < (entry.frame.Events?.ObjectTypes?.Count ?? 0)
+                            ? entry.frame.Events!.ObjectTypes[objectIndex]
+                            : (ushort)0,
+                        name = item?.Name
+                    };
+                }).ToArray(),
             eventObjects = (entry.frame.Events?.Objects ?? new List<CTFAK.MFA.EventObject>())
                 .Select(item => new
                 {
