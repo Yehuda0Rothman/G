@@ -33,7 +33,7 @@ static Dictionary<string, long[]> FindTags(ByteReader reader, string[] tags)
     return found.ToDictionary(pair => pair.Key, pair => pair.Value.ToArray());
 }
 
-static object ReadProject(string path, string originalExePath)
+static object ReadProject(string path, string originalExePath, string roundtripRoot)
 {
     var data = new MFAData();
 
@@ -85,6 +85,58 @@ static object ReadProject(string path, string originalExePath)
         Settings.Fusion3Seed = originalFusion3Seed;
     }
 
+    var roundtripVerified = false;
+    string? roundtripFile = null;
+    if (!string.IsNullOrWhiteSpace(roundtripRoot))
+    {
+        Directory.CreateDirectory(roundtripRoot);
+        roundtripFile = Path.Combine(roundtripRoot, Path.GetFileName(path));
+        var savedUnicode = Settings.Unicode;
+        var savedIsMfa = Settings.isMFA;
+        var savedGameType = Settings.gameType;
+        var savedFusion3Seed = Settings.Fusion3Seed;
+        try
+        {
+            Settings.Unicode = sourceUnicode;
+            Settings.isMFA = true;
+            Settings.gameType = Settings.GameType.NORMAL;
+            Settings.Fusion3Seed = false;
+
+            using (var writer = new ByteWriter(roundtripFile, FileMode.Create))
+                data.Write(writer);
+
+            var verification = new MFAData();
+            using (var verifyReader = new ByteReader(roundtripFile, FileMode.Open))
+                verification.Read(verifyReader);
+
+            var expectedNames = (data.Frames ?? new List<MFAFrame>()).Select(x => x.Name).ToArray();
+            var actualNames = (verification.Frames ?? new List<MFAFrame>()).Select(x => x.Name).ToArray();
+            if (!expectedNames.SequenceEqual(actualNames))
+                throw new InvalidDataException("Round-trip changed frame names or order.");
+
+            if ((data.Images?.Items?.Count ?? 0) != (verification.Images?.Items?.Count ?? 0))
+                throw new InvalidDataException("Round-trip changed image count.");
+            if ((data.Sounds?.Items?.Count ?? 0) != (verification.Sounds?.Items?.Count ?? 0))
+                throw new InvalidDataException("Round-trip changed sound count.");
+            if ((data.Fonts?.Items?.Count ?? 0) != (verification.Fonts?.Items?.Count ?? 0))
+                throw new InvalidDataException("Round-trip changed font count.");
+
+            var expectedEventGroups = (data.Frames ?? new List<MFAFrame>()).Sum(x => x.Events?.Items?.Count ?? 0);
+            var actualEventGroups = (verification.Frames ?? new List<MFAFrame>()).Sum(x => x.Events?.Items?.Count ?? 0);
+            if (expectedEventGroups != actualEventGroups)
+                throw new InvalidDataException($"Round-trip changed event groups ({expectedEventGroups} -> {actualEventGroups}).");
+
+            roundtripVerified = true;
+        }
+        finally
+        {
+            Settings.Unicode = savedUnicode;
+            Settings.isMFA = savedIsMfa;
+            Settings.gameType = savedGameType;
+            Settings.Fusion3Seed = savedFusion3Seed;
+        }
+    }
+
     var frames = data.Frames ?? new List<MFAFrame>();
     var frameRows = frames.Select((frame, index) =>
     {
@@ -125,6 +177,8 @@ static object ReadProject(string path, string originalExePath)
     {
         file = Path.GetFileName(path),
         sizeBytes = new FileInfo(path).Length,
+        roundtripVerified,
+        roundtripFile = roundtripVerified ? Path.GetFileName(roundtripFile!) : null,
         status = "parsed",
         app = new
         {
@@ -161,6 +215,7 @@ CTFAKCore.Init();
 var root = args.Length > 0 ? args[0] : "merge-investigation/decompiled";
 var output = args.Length > 1 ? args[1] : "merge-investigation/mfa-inspection.json";
 var exeRoot = args.Length > 2 ? args[2] : "merge-investigation/inputs";
+var roundtripRoot = args.Length > 3 ? args[3] : "";
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
 var projects = new List<object>();
 foreach (var file in Directory.GetFiles(root, "*.mfa", SearchOption.TopDirectoryOnly).OrderBy(x => x))
@@ -171,7 +226,7 @@ foreach (var file in Directory.GetFiles(root, "*.mfa", SearchOption.TopDirectory
     {
         if (!File.Exists(originalExe))
             throw new FileNotFoundException("Matching original EXE is missing.", originalExe);
-        projects.Add(ReadProject(file, originalExe));
+        projects.Add(ReadProject(file, originalExe, roundtripRoot));
         Console.WriteLine("  OK");
     }
     catch (Exception ex)
