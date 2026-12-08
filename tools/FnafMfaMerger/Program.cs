@@ -366,6 +366,20 @@ static void RemapFrameObjectHandles(
             if (objectMap.TryGetValue((int)folder.Items[i], out var newHandle))
                 folder.Items[i] = checked((uint)newHandle);
 
+    if (frame.Events?.Objects != null)
+    {
+        foreach (var eventObject in frame.Events.Objects)
+            if (eventObject.ObjectType == 1 && objectMap.TryGetValue((int)eventObject.ItemHandle, out var mappedItemHandle))
+                eventObject.ItemHandle = checked((uint)mappedItemHandle);
+    }
+
+    if (frame.Events?.ObjectHandles != null)
+    {
+        for (var i = 0; i < frame.Events.ObjectHandles.Count; i++)
+            if (objectMap.TryGetValue(frame.Events.ObjectHandles[i], out var mappedHandle))
+                frame.Events.ObjectHandles[i] = checked((ushort)mappedHandle);
+    }
+
     if (frame.Events?.Items != null)
         RemapEventObjectReferences(frame.Events.Items, objectMap, globalValueMap, globalStringMap);
 }
