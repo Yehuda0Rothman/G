@@ -60,6 +60,43 @@ try:
 except Exception as e:
     out["all_packages_api"]={"error":repr(e)}
 
+
+out["package_visibility_tests"]={}
+for suffix in [
+    "?include_removed=true","?includeRemoved=true","?includeRemoved=1",
+    "?showRemoved=true","?status=removed","?all=true","?show_all=true",
+    "?include_hidden=true","?withRemoved=true","?package_id=1060306",
+    "/1060306","/1060306/builds",
+]:
+    try:
+        url="https://gamejolt.com/site-api/web/discover/games/packages/488610"+suffix
+        rr=S.get(url,timeout=18)
+        try: body=rr.json()
+        except: body=rr.text[:500]
+        payload=body.get("payload",{}) if isinstance(body,dict) else {}
+        out["package_visibility_tests"][suffix]={
+            "status":rr.status_code,
+            "payload_keys":list(payload.keys()) if isinstance(payload,dict) else [],
+            "package_ids":[x.get("id") for x in payload.get("packages",[]) if isinstance(x,dict)] if isinstance(payload,dict) else [],
+            "package_titles":[x.get("title") for x in payload.get("packages",[]) if isinstance(x,dict)] if isinstance(payload,dict) else [],
+            "builds":[{"id":x.get("id"),"package_id":x.get("game_package_id"),"filename":x.get("primary_file",{}).get("filename")} for x in payload.get("builds",[]) if isinstance(x,dict)] if isinstance(payload,dict) else [],
+            "error":body.get("payload") if isinstance(body,dict) and body.get("success") is False else None
+        }
+    except Exception as e: out["package_visibility_tests"][suffix]={"error":repr(e)}
+out["fluxer_probe"]={}
+for label,url in {
+    "invite_page":"https://fluxer.gg/ce3RVi0S",
+    "invite_api":"https://api.fluxer.app/v1/invites/ce3RVi0S",
+}.items():
+    try:
+        rr=S.get(url,timeout=25,allow_redirects=True)
+        out["fluxer_probe"][label]={
+            "status":rr.status_code,"final_url":rr.url,"content_type":rr.headers.get("Content-Type"),
+            "bytes":len(rr.content),"headers":{k:v for k,v in rr.headers.items() if k.lower() in ("content-disposition","location","content-type")},
+            "body":rr.text[:2500] if "text" in rr.headers.get("Content-Type","") or "json" in rr.headers.get("Content-Type","") else ""
+        }
+    except Exception as e: out["fluxer_probe"][label]={"error":repr(e)}
+
 out["package_api_tests"]={}
 for method,path in [
  ("GET","/site-api/web/discover/games/packages/1060306"),
