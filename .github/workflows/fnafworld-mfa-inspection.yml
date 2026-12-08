@@ -224,7 +224,7 @@ jobs:
           Copy-Item 'merge-investigation\ctfak-runtime\x64' $out -Recurse -Force
       - name: Inspect all reconstructed projects and compare frame inventories
         env:
-          FNAF_VISUAL_OUTPUT: merge-investigation/visual-assets
+          FNAF_VISUAL_OUTPUT: ${{ github.workspace }}/merge-investigation/visual-assets
         shell: pwsh
         run: |
           $out = (Resolve-Path 'tools\FnafMfaInspector\bin\Release\net6.0-windows').Path
