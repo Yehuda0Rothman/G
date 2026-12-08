@@ -55,8 +55,9 @@ jobs:
           $out = (Resolve-Path 'tools\FnafMfaInspector\bin\Release\net6.0-windows').Path
           $inputDir = (Resolve-Path 'merge-investigation\decompiled').Path
           $report = Join-Path $PWD 'merge-investigation\mfa-inspection.json'
+          $exeDir = (Resolve-Path 'merge-investigation\inputs').Path
           Push-Location $out
-          try { dotnet FnafMfaInspector.dll $inputDir $report (Resolve-Path "merge-investigation\inputs").Path } finally { Pop-Location }
+          try { dotnet FnafMfaInspector.dll $inputDir $report $exeDir } finally { Pop-Location }
           if (!(Test-Path $report)) { throw 'MFA inspection report was not created' }
       - name: Upload MFA inventory and comparison report
         if: always()
