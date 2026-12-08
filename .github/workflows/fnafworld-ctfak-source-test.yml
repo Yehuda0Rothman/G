@@ -30,6 +30,8 @@ jobs:
           Set-Content -Path $source -Value $code -Encoding utf8
           Write-Host 'Patched negative extension payload length'
 
+      - uses: microsoft/setup-msbuild@v2
+
       - name: Restore NuGet packages and build CTFAK
         shell: pwsh
         run: |
