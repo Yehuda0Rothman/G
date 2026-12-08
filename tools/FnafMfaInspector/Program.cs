@@ -288,7 +288,9 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                 (item.Name ?? "").Contains("pearl", StringComparison.OrdinalIgnoreCase) ||
                 (item.Name ?? "").Equals("fan", StringComparison.OrdinalIgnoreCase)) ||
             (entry.frame.Name ?? "").Contains("Lolbit", StringComparison.OrdinalIgnoreCase) ||
-            (entry.frame.Name ?? "").Contains("Mendo", StringComparison.OrdinalIgnoreCase))
+            (entry.frame.Name ?? "").Contains("Mendo", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(entry.frame.Name, "Character Selection Screen 2", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(entry.frame.Name, "Got A New Character", StringComparison.OrdinalIgnoreCase))
         .Select(entry => new
         {
             index = entry.index,
