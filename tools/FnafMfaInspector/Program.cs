@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using CTFAK;
 using CTFAK.MFA;
+using CTFAK.FileReaders;
 using CTFAK.Memory;
 using CTFAK.Utils;
 
@@ -35,25 +36,25 @@ static Dictionary<string, long[]> FindTags(string path, string[] tags)
 static object ReadProject(string path, string originalExePath)
 {
     var data = new MFAData();
-    var magicBytes = new byte[4];
-    using (var exe = File.OpenRead(originalExePath))
-    {
-        if (exe.Read(magicBytes, 0, magicBytes.Length) != magicBytes.Length)
-            throw new InvalidDataException("Original EXE header is too short.");
-    }
 
-    var magic = Encoding.ASCII.GetString(magicBytes);
-    if (magic != "PAME" && magic != "PAMU")
-        throw new InvalidDataException($"Unsupported original EXE header '{magic}'.");
-
-    // CTFAK's MFA exporter preserves the encoding mode of the source EXE.
-    // The MFA header itself does not record PAME/PAMU, so recover it from the
-    // matching original EXE rather than guessing or forcing Unicode.
+    // Let CTFAK inspect the PE executable and its embedded PAME/PAMU game-data
+    // stream. The first bytes of a Windows EXE are always MZ, so they cannot
+    // reveal the app's text encoding directly.
     var originalUnicode = Settings.Unicode;
     var originalIsMfa = Settings.isMFA;
     var originalGameType = Settings.gameType;
     var originalFusion3Seed = Settings.Fusion3Seed;
-    Settings.Unicode = magic == "PAMU";
+    Settings.isMFA = false;
+    Settings.gameType = Settings.GameType.NORMAL;
+    Settings.Fusion3Seed = false;
+    CTFAKCore.parameters = "";
+    CTFAKCore.path = originalExePath;
+    var sourceReader = new ExeFileReader();
+    sourceReader.PatchMethods();
+    sourceReader.LoadGame(originalExePath);
+    var sourceUnicode = Settings.Unicode;
+
+    Settings.Unicode = sourceUnicode;
     Settings.isMFA = true;
     Settings.gameType = Settings.GameType.NORMAL;
     Settings.Fusion3Seed = false;
@@ -73,7 +74,7 @@ static object ReadProject(string path, string originalExePath)
             var nextHex = Convert.ToHexString(nextBytes);
             var tags = FindTags(path, new[] { "ATNF", "APMS", "ASUM", "AGMI" });
             throw new InvalidDataException(
-                $"MFA parse error at offset {offset}; source EXE magic={magic}; next bytes={nextHex}; tag offsets={JsonSerializer.Serialize(tags)}; inner={ex.GetType().Name}: {ex.Message}", ex);
+                $"MFA parse error at offset {offset}; source encoding={(sourceUnicode ? "PAMU/Unicode" : "PAME/ANSI")}; next bytes={nextHex}; tag offsets={JsonSerializer.Serialize(tags)}; inner={ex.GetType().Name}: {ex.Message}", ex);
         }
     }
     finally
