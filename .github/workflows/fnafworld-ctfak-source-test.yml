@@ -36,7 +36,7 @@ jobs:
         shell: pwsh
         run: |
           nuget restore tools\CTFAK-0.5-source\CTFAK.sln
-          msbuild tools\CTFAK-0.5-source\CTFAK\CTFAK.csproj /p:Configuration=Release /p:Platform="Any CPU" /m
+          msbuild tools\CTFAK-0.5-source\CTFAK\CTFAK.csproj /p:Configuration=Release /p:Platform=AnyCPU /m
           if ($LASTEXITCODE -ne 0) { throw 'CTFAK source build failed' }
           $out = 'tools\CTFAK-0.5-source\CTFAK\bin\Release'
           Copy-Item 'tools\CTFAK-0.5-source\Dependencies\template.mfa' (Join-Path $out 'template.mfa') -Force
