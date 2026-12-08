@@ -138,9 +138,85 @@ def main():
     save_json("packages-response.json", packages)
     diagnostics.append(f"packages HTTP {packages['status_code']}")
 
-    feed = json_request("GET", f"https://gamejolt.com/site-api/web/posts/fetch/game/{GAME_ID}?ignore")
+    feed_url = f"https://gamejolt.com/site-api/web/posts/fetch/game/{GAME_ID}?ignore"
+    feed = json_request("GET", feed_url)
     save_json("feed-response.json", feed)
     diagnostics.append(f"feed HTTP {feed['status_code']}")
+
+    # The public feed is cursor-paginated. Walk back to older devlogs so that
+    # announcements that no longer appear on the game overview are inspected.
+    all_feed_items = []
+    first_payload = (feed.get("json") or {}).get("payload") or {}
+    all_feed_items.extend(first_payload.get("items") or [])
+    cursor = None
+    if all_feed_items:
+        cursor = all_feed_items[-1].get("scroll_id")
+    page_summaries = []
+    for page_number in range(1, 61):
+        if not cursor:
+            break
+        page_response = json_request(
+            "POST", feed_url,
+            json={"scrollId": cursor, "scrollDirection": "from"},
+        )
+        page_payload = (page_response.get("json") or {}).get("payload") or {}
+        page_items = page_payload.get("items") or []
+        page_summaries.append({
+            "page": page_number, "http": page_response.get("status_code"),
+            "count": len(page_items),
+            "first_added_on": page_items[0].get("added_on") if page_items else None,
+            "last_added_on": page_items[-1].get("added_on") if page_items else None,
+        })
+        if not page_items:
+            break
+        all_feed_items.extend(page_items)
+        cursor = page_items[-1].get("scroll_id")
+        oldest = min((i.get("added_on", 0) for i in page_items), default=0)
+        if oldest and oldest < 1609459200000:  # stop before 2021
+            break
+    save_json("feed-pages.json", {"items": all_feed_items, "pages": page_summaries})
+    diagnostics.append(f"feed pages fetched: {len(page_summaries)}; items: {len(all_feed_items)}")
+
+    def extract_texts(value):
+        found = []
+        if isinstance(value, dict):
+            if isinstance(value.get("text"), str):
+                found.append(value["text"])
+            for child in value.values():
+                found.extend(extract_texts(child))
+        elif isinstance(value, list):
+            for child in value:
+                found.extend(extract_texts(child))
+        return found
+
+    post_candidates = []
+    for feed_item in all_feed_items:
+        post = feed_item.get("action_resource_model") or {}
+        lead = post.get("lead_content") or ""
+        try:
+            lead_obj = json.loads(lead) if isinstance(lead, str) else lead
+        except Exception:
+            lead_obj = {}
+        text_content = " ".join(extract_texts(lead_obj))
+        lowered = text_content.lower()
+        if post.get("hash") and any(term in lowered for term in (
+            "patch", "seasonal", "download", "build", "1.0.1", "1.1.1", "1.1.2", "1.2.4", "1.2.8"
+        )):
+            post_candidates.append({
+                "hash": post["hash"], "post_id": post.get("id"),
+                "added_on": feed_item.get("added_on"), "lead_text": text_content,
+            })
+
+    post_details = []
+    for candidate in post_candidates:
+        details = json_request(
+            "GET", f"https://gamejolt.com/site-api/web/posts/view/{candidate['hash']}"
+        )
+        details_json = details.get("json") or {}
+        save_json(f"post-{candidate['hash']}.json", details)
+        post_details.append({"candidate": candidate, "response": details})
+    save_json("historical-post-details.json", post_details)
+    diagnostics.append(f"full historical posts loaded: {len(post_details)}")
 
     build_records = {}
     package_names = {}
