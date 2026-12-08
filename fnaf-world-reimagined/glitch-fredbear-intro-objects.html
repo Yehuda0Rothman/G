@@ -46,6 +46,7 @@ input{width:110px;accent-color:#ddd}
 <div id="controls">
  <button id="play">▶ Play</button>
  <button id="restart">↺ Restart</button>
+ <button id="download">⬇ Download HTML</button>
  <label>Speed <input id="speed" type="range" min=".5" max="2" step=".1" value="1"><span id="speedVal">1×</span></label>
 </div>
 <div id="hint">The scene is built from separate original sprites; movement and timing are handled live in the browser.</div>
@@ -106,9 +107,18 @@ function restart(){
 }
 document.getElementById('play').addEventListener('click',()=>playing?pause():play());
 document.getElementById('restart').addEventListener('click',restart);
+document.getElementById('download').addEventListener('click',async()=>{
+ try{
+  const response=await fetch(location.href);
+  if(!response.ok)throw new Error('Could not fetch this page');
+  const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='glitch-fredbear-intro-objects.html';a.click();URL.revokeObjectURL(url);
+ }catch(error){alert('Use the GitHub file page to download the HTML file.');}
+});
 document.getElementById('speed').addEventListener('input',e=>document.getElementById('speedVal').textContent=Number(e.target.value).toFixed(1).replace('.0','')+'×');
 box.src=boxFrames[0];dialogue.src=dialogueImages[0];
 window.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();playing?pause():play()}});
+play();
 </script>
 </body>
 </html>
