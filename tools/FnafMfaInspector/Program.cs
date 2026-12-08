@@ -433,7 +433,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                         }).ToArray()
                         : null,
                     areaNamePreviews = DescribeAreaNamePreviews(data, item),
-                    behaviours = Regex.IsMatch(item.Name ?? "", "area|hitbox|challenger|new member|character 2|in room|map", RegexOptions.IgnoreCase)
+                    behaviours = Regex.IsMatch(item.Name ?? "", "area|hitbox|challenger|new member|character 2|in room|map|make box", RegexOptions.IgnoreCase)
                         ? DescribeBehaviours(item)
                         : null
                 }).ToArray()
@@ -533,7 +533,28 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                     instance.ParentType, instance.ParentHandle
                 }).ToArray(),
             objects = (entry.frame.Items ?? new List<MFAObjectInfo>())
-                .Select(item => new { item.Handle, item.Name, item.ObjectType }).ToArray(),
+                .Select(item => new
+                {
+                    item.Handle,
+                    item.Name,
+                    item.ObjectType,
+                    animations = item.Loader is CTFAK.MFA.MFAObjectLoaders.MFAAnimationObject animationObject
+                        ? animationObject.Items.Select(animation => new
+                        {
+                            index = animation.Key,
+                            name = animation.Value.Name,
+                            directions = animation.Value.Directions.Select(direction => new
+                            {
+                                direction.Index,
+                                frameCount = direction.Frames.Count,
+                                direction.Frames
+                            }).ToArray()
+                        }).ToArray()
+                        : null,
+                    behaviours = Regex.IsMatch(item.Name ?? "", "make box", RegexOptions.IgnoreCase)
+                        ? DescribeBehaviours(item)
+                        : null
+                }).ToArray(),
             eventGroups = (entry.frame.Events?.Items ?? new List<CTFAK.CCN.Chunks.Frame.EventGroup>())
                 .Select((group, groupIndex) => new
                 {
