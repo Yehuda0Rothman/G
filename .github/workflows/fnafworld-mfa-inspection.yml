@@ -228,7 +228,12 @@ jobs:
         shell: pwsh
         run: |
           $out = (Resolve-Path 'tools\FnafMfaInspector\bin\Release\net6.0-windows').Path
-          $inputDir = (Resolve-Path 'merge-investigation\decompiled').Path
+          $inputDir = Join-Path $PWD 'merge-investigation\target-mfa'
+          New-Item -ItemType Directory -Force $inputDir | Out-Null
+          $target = @(Get-ChildItem 'merge-investigation\decompiled' -Recurse -File -Filter '*xbox-controller-patch-2-v1.2.89.mfa')
+          if ($target.Count -ne 1) { throw "Expected exactly one target Update 3 MFA; found $($target.Count)" }
+          Copy-Item $target[0].FullName (Join-Path $inputDir $target[0].Name)
+          Write-Host ("Inspecting only the target scene project: " + $target[0].Name)
           $report = Join-Path $PWD 'merge-investigation\mfa-inspection.json'
           $exeDir = (Resolve-Path 'merge-investigation\inputs').Path
           $roundtripDir = Join-Path $PWD 'merge-investigation\mfa-roundtrip'
