@@ -16,7 +16,7 @@ FILES = ROOT / "downloads"
 ROOT.mkdir(parents=True, exist_ok=True)
 FILES.mkdir(parents=True, exist_ok=True)
 KNOWN_CURRENT_BUILD_IDS = {"1664357", "1730230", "1754595", "2069701"}
-TARGET_VERSIONS = ("1.0.1", "1.1.1", "1.1.2", "1.2.4", "1.2.8")
+TARGET_VERSIONS = ("1.0.1", "1.1.1", "1.1.2", "1.2.4", "1.2.5", "1.2.7", "1.2.8")
 ARCHIVED_PACKAGE_ID = "1060306"
 
 session = requests.Session()
@@ -200,7 +200,7 @@ def main():
         text_content = " ".join(extract_texts(lead_obj))
         lowered = text_content.lower()
         if post.get("hash") and any(term in lowered for term in (
-            "patch", "seasonal", "download", "build", "1.0.1", "1.1.1", "1.1.2", "1.2.4", "1.2.8"
+            "patch", "seasonal", "download", "build", "1.0.1", "1.1.1", "1.1.2", "1.2.4", "1.2.5", "1.2.7", "1.2.8"
         )):
             post_candidates.append({
                 "hash": post["hash"], "post_id": post.get("id"),
@@ -279,8 +279,7 @@ def main():
     # this is only a probe, not an assumption that package IDs are build IDs.
     direct_probe_url, direct_probe = resolve_download_url(ARCHIVED_PACKAGE_ID)
     diagnostics.append("direct ID 1060306 probe: " + json.dumps(direct_probe, ensure_ascii=False))
-    if direct_probe_url:
-        candidate_ids.add(ARCHIVED_PACKAGE_ID)
+    # Do not treat a package ID as a build ID. This probe is diagnostic only.
 
     # Older SSR-rendered copies of the Game Jolt page may retain package
     # references that are no longer returned by the current public API.
@@ -309,9 +308,7 @@ def main():
         ssr_text
     )))
     diagnostics.append(f"SSR candidate build IDs: {ssr_build_ids}")
-    for build_id in ssr_build_ids:
-        if build_id not in KNOWN_CURRENT_BUILD_IDS:
-            candidate_ids.add(build_id)
+    # SSR IDs are recorded for diagnostics only; they are not trusted as build IDs.
 
     # Attempt Wayback CDX metadata lookup in case an older page snapshot has
     # a build identifier missing from the current SSR cache.
@@ -354,9 +351,8 @@ def main():
                     r"(?:/get/build[?]game=488610&build=|get-download-url/|game_build_id.{0,5})([0-9]{6,9})",
                     html
                 )))
-                for build_id in ids:
-                    if build_id not in KNOWN_CURRENT_BUILD_IDS:
-                        candidate_ids.add(build_id)
+                # Archived HTML IDs are diagnostic only; require current Game Jolt
+                # package/build metadata before any download is attempted.
                 archive_summaries.append({
                     "timestamp": timestamp, "http": archived.status_code,
                     "bytes": len(html), "build_ids": ids,
@@ -420,6 +416,19 @@ def main():
         diagnostics.append(f"Wayback API snapshots checked: {api_archive_summaries}")
     except Exception as exc:
         diagnostics.append(f"Wayback CDX request failed: {type(exc).__name__}: {exc}")
+
+    # Strictly restrict downloads to build IDs whose package belongs to this
+    # exact Game Jolt game. Do not download arbitrary numeric IDs scraped from
+    # archived HTML or SSR markup: those can belong to unrelated games.
+    valid_package_ids = set(package_by_id.keys())
+    candidate_ids = {
+        build_id for build_id in candidate_ids
+        if build_id in build_records
+        and str(build_records[build_id].get('game_package_id')) in valid_package_ids
+    }
+    diagnostics.append(
+        f"safe candidate IDs restricted to official game packages: {sorted(candidate_ids)}"
+    )
 
     save_json("build-inventory.json", reports)
 
