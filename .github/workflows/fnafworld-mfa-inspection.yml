@@ -246,17 +246,26 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check Pillow
 
-      - name: Assemble the complete Glitch Fredbear intro on the game background
+      - name: Assemble the complete Glitch Fredbear intro on its original frame background
         if: success()
         shell: pwsh
         run: |
           @'
           from pathlib import Path
-          from PIL import Image
+          from PIL import Image, GifImagePlugin
           import base64
+          import json
           import re
 
           folder = Path("merge-investigation/visual-assets")
+          report_path = Path("merge-investigation/mfa-inspection.json")
+          reports = json.loads(report_path.read_text(encoding="utf-8-sig"))
+          project = next(p for p in reports if p.get("file", "").startswith("04-fwu3r-xbox-controller-patch-2-v1.2.89"))
+          scene = next(f for f in project["frames"] if f.get("name") == "Glitch Fredbear Intro")
+          bg = scene["background"]
+          background = (bg["r"], bg["g"], bg["b"], 255)
+          print(f"FNAF_FRAME_BACKGROUND|R={bg['r']}|G={bg['g']}|B={bg['b']}|A={bg['a']}")
+
           black_paths = sorted(
               folder.glob("black_box_anim0_dir0_frame*_image*.png"),
               key=lambda p: int(re.search(r"frame(\d+)", p.name).group(1))
@@ -265,45 +274,56 @@ jobs:
               folder.glob("Active_anim*_dir0_frame*.png"),
               key=lambda p: int(re.search(r"Active_anim(\d+)", p.name).group(1))
           )
+          active2_paths = list(folder.glob("Active_2_anim0_dir0_frame*.png"))
           if len(black_paths) != 21:
               raise SystemExit(f"Expected all 21 original black-box frames; found {len(black_paths)}")
           if len(text_paths) != 5:
               raise SystemExit(f"Expected all 5 original dialogue sprites; found {len(text_paths)}")
+          if len(active2_paths) != 1:
+              raise SystemExit(f"Expected one Active 2 sprite; found {len(active2_paths)}")
 
-          # Inspect the original alpha channel so a transparent sprite is never
-          # mistaken for an all-black opaque image.
           sample = Image.open(black_paths[0]).convert("RGBA")
           alpha = sample.getchannel("A")
-          alpha_extrema = alpha.getextrema()
           opaque_pixels = sum(1 for value in alpha.getdata() if value > 0)
-          print(f"BLACK_BOX_ALPHA|mode=RGBA|range={alpha_extrema}|visible_pixels={opaque_pixels}|size={sample.size}")
+          print(f"BLACK_BOX_ALPHA|range={alpha.getextrema()}|visible_pixels={opaque_pixels}|size={sample.size}")
 
           messages = [Image.open(path).convert("RGBA") for path in text_paths]
+          active2 = Image.open(active2_paths[0]).convert("RGBA")
           frames = []
-          for message_index, message in enumerate(messages):
-              for frame_index, path in enumerate(black_paths):
-                  canvas = Image.new("RGBA", (800, 480), (0, 0, 0, 255))
+          for message in messages:
+              for path in black_paths:
+                  canvas = Image.new("RGBA", (800, 480), background)
                   effect = Image.open(path).convert("RGBA")
-                  # Original event positions from the MFA: black box at (59,25),
-                  # dialogue sprite at (169,119), on an 800x480 black frame.
                   canvas.alpha_composite(effect, (59, 25))
                   canvas.alpha_composite(message, (169, 119))
+                  canvas.alpha_composite(active2, (374, 307))
+                  canvas.alpha_composite(active2, (408, 307))
                   frames.append(canvas.convert("RGB"))
 
+          if len(frames) != 105:
+              raise SystemExit(f"Expected 105 composed frames; found {len(frames)}")
+
+          palette_reference = frames[0].quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+          pal_frames = [
+              frame.quantize(palette=palette_reference, dither=Image.Dither.NONE)
+              for frame in frames
+          ]
           output = Path("merge-investigation/glitch-fredbear-intro-complete.gif")
-          frames[0].save(
-              output,
-              save_all=True,
-              append_images=frames[1:],
-              duration=100,
-              loop=0,
-              optimize=True,
-              disposal=2
-          )
+          with output.open("wb") as gif:
+              header, _ = GifImagePlugin.getheader(pal_frames[0], info={"loop": 0})
+              for block in header:
+                  gif.write(block)
+              for frame in pal_frames:
+                  for block in GifImagePlugin.getdata(frame, duration=100, disposal=2):
+                      gif.write(block)
+              gif.write(b";")
+
           check = Image.open(output)
-          print(f"FNAF_COMPLETE_GIF|file={output}|frames={check.n_frames}|size={check.size}|dialogues={len(messages)}|source_frames_per_dialogue={len(black_paths)}")
+          if check.n_frames != 105:
+              raise SystemExit(f"Expected all 105 GIF frames; encoded {check.n_frames}")
+          print(f"FNAF_COMPLETE_GIF|file={output}|frames={check.n_frames}|size={check.size}|dialogues={len(messages)}|source_frames_per_dialogue={len(black_paths)}|background={background[:3]}")
           encoded = base64.b64encode(output.read_bytes()).decode("ascii")
           for offset in range(0, len(encoded), 3000):
               print(f"FNAF_COMPLETE_GIF_B64|{offset // 3000:04d}|{encoded[offset:offset + 3000]}")
-          '@ | Set-Content -Path merge-investigation\\assemble-glitch-intro-gif.py -Encoding utf8
-          python merge-investigation\\assemble-glitch-intro-gif.py
+          '@ | Set-Content -Path merge-investigation\assemble-glitch-intro-gif.py -Encoding utf8
+          python merge-investigation\assemble-glitch-intro-gif.py
