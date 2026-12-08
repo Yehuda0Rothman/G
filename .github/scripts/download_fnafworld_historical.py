@@ -368,6 +368,56 @@ def main():
                 })
         save_json("wayback-snapshot-summary.json", archive_summaries)
         diagnostics.append(f"Wayback snapshots checked: {len(archive_summaries)}; candidates: {archive_summaries}")
+
+        # The HTML archive keeps package IDs but not build IDs. Check whether
+        # the corresponding historical JSON API responses were archived too.
+        api_paths = [
+            f"gamejolt.com/site-api/web/discover/games/packages/{GAME_ID}",
+            f"gamejolt.com/site-api/web/discover/games/overview/{GAME_ID}",
+            f"gamejolt.com/site-api/web/discover/games/overview/{GAME_ID}?ignore",
+        ]
+        api_archive_summaries = []
+        for api_path in api_paths:
+            try:
+                api_cdx = session.get(
+                    "https://web.archive.org/cdx/search/cdx",
+                    params={
+                        "url": api_path,
+                        "output": "json",
+                        "filter": "statuscode:200",
+                        "collapse": "digest",
+                        "limit": "100",
+                    },
+                    timeout=(30, 90),
+                )
+                rows = json.loads(api_cdx.text) if api_cdx.status_code == 200 else []
+                snapshots = rows[1:] if isinstance(rows, list) and rows else []
+                endpoint_record = {"api_path": api_path, "cdx_status": api_cdx.status_code, "snapshots": []}
+                for row in snapshots:
+                    if not isinstance(row, list) or len(row) < 2:
+                        continue
+                    timestamp = row[1]
+                    archived_url = f"https://web.archive.org/web/{timestamp}id_/https://{api_path}"
+                    archived_api = session.get(archived_url, timeout=(30, 120))
+                    raw = archived_api.text
+                    (ROOT / f"archive-api-{len(api_archive_summaries)}-{timestamp}.txt").write_text(raw, encoding="utf-8")
+                    endpoint_record["snapshots"].append({
+                        "timestamp": timestamp, "http": archived_api.status_code, "bytes": len(raw)
+                    })
+                    for build_id in re.findall(
+                        r"(?:game_build_id.{0,5}|/get/build[?]game=488610&build=|get-download-url/)([0-9]{6,9})",
+                        raw
+                    ):
+                        if build_id not in KNOWN_CURRENT_BUILD_IDS:
+                            candidate_ids.add(build_id)
+                api_archive_summaries.append(endpoint_record)
+            except Exception as api_exc:
+                api_archive_summaries.append({
+                    "api_path": api_path,
+                    "error": f"{type(api_exc).__name__}: {api_exc}",
+                })
+        save_json("wayback-api-summary.json", api_archive_summaries)
+        diagnostics.append(f"Wayback API snapshots checked: {api_archive_summaries}")
     except Exception as exc:
         diagnostics.append(f"Wayback CDX request failed: {type(exc).__name__}: {exc}")
 
