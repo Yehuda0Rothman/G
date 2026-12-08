@@ -27,7 +27,10 @@ jobs:
           if (!$app) { throw 'CTFAK.exe was not found in the beta package' }
           $template = Get-ChildItem 'tools\CTFAK-0.5' -Recurse -Filter 'template.mfa' | Select-Object -First 1
           if (!$template) { throw 'template.mfa was not found in the beta package' }
-          Copy-Item $template.FullName (Join-Path $app.DirectoryName 'template.mfa') -Force
+          $targetTemplate = Join-Path $app.DirectoryName 'template.mfa'
+          if (![string]::Equals($template.FullName, $targetTemplate, [StringComparison]::OrdinalIgnoreCase)) {
+            Copy-Item $template.FullName $targetTemplate -Force
+          }
           "CTFAK_EXE=$($app.FullName)" | Out-File $env:GITHUB_ENV -Append
           "CTFAK_DIR=$($app.DirectoryName)" | Out-File $env:GITHUB_ENV -Append
           Write-Host "Using $($app.FullName)"
