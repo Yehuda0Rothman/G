@@ -244,6 +244,7 @@ static bool RemapObjectField(object node, string fieldName, IReadOnlyDictionary<
     else if (field.FieldType == typeof(ushort)) replacement = checked((ushort)newHandle);
     else if (field.FieldType == typeof(short)) replacement = checked((short)newHandle);
     else if (field.FieldType == typeof(int)) replacement = newHandle;
+    else if (field.FieldType == typeof(object) && current is int) replacement = newHandle;
     else return false;
 
     field.SetValue(node, replacement);
