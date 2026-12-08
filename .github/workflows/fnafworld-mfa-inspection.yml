@@ -86,16 +86,33 @@ jobs:
           
                       reader.Seek(start);
                       PrefixData = reader.ReadBytes(prefixLength);
+                      long moduleStart = reader.Tell();
                       Module = reader.AutoReadUnicode();
+                      long moduleEnd = reader.Tell();
+                      long nameStart = reader.Tell();
                       Name = reader.AutoReadUnicode();
+                      long nameEnd = reader.Tell();
                       Id = reader.ReadAscii(4);
                       TransitionId = reader.ReadAscii(4);
                       Duration = reader.ReadInt32();
                       Flags = reader.ReadInt32();
                       Color = reader.ReadColor();
+                      long lengthOffset = reader.Tell();
                       int parameterLength = reader.ReadInt32();
                       if (parameterLength < 0 || parameterLength > reader.Size() - reader.Tell())
-                          throw new InvalidDataException($"Invalid transition parameter length {parameterLength} at {reader.Tell()}");
+                      {
+                          long afterLength = reader.Tell();
+                          long save = reader.Tell();
+                          reader.Seek(start);
+                          int rawLength = (int)Math.Min(96, reader.Size() - reader.Tell());
+                          string raw = Convert.ToHexString(reader.ReadBytes(rawLength));
+                          reader.Seek(save);
+                          throw new InvalidDataException(
+                              $"Invalid transition parameter length {parameterLength}; start={start}, prefix={Convert.ToHexString(PrefixData)}, " +
+                              $"module='{Module}'[{moduleStart}..{moduleEnd}], name='{Name}'[{nameStart}..{nameEnd}], " +
+                              $"id='{Id}', transitionId='{TransitionId}', duration={Duration}, flags=0x{Flags:X8}, " +
+                              $"color=0x{Color.ToArgb():X8}, lengthOffset={lengthOffset}, afterLength={afterLength}, raw={raw}");
+                      }
                       ParameterData = reader.ReadBytes(parameterLength);
                   }
           
