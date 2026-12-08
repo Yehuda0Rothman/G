@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/fnafworld-mfa-decompile.yml"
+      - "tools/FnafMfaInspector/**"
   workflow_dispatch:
 
 permissions:
