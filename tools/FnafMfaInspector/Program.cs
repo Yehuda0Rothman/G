@@ -92,6 +92,8 @@ static object ReadProject(string path)
     };
 }
 
+CTFAKCore.Init();
+
 var root = args.Length > 0 ? args[0] : "merge-investigation/decompiled";
 var output = args.Length > 1 ? args[1] : "merge-investigation/mfa-inspection.json";
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
