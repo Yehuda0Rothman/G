@@ -290,7 +290,18 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             (entry.frame.Name ?? "").Contains("Lolbit", StringComparison.OrdinalIgnoreCase) ||
             (entry.frame.Name ?? "").Contains("Mendo", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(entry.frame.Name, "Character Selection Screen 2", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(entry.frame.Name, "Got A New Character", StringComparison.OrdinalIgnoreCase))
+            string.Equals(entry.frame.Name, "Got A New Character", StringComparison.OrdinalIgnoreCase) ||
+            new[]
+            {
+                "The Flipside 1", "The Flipside 2", "The Flipside 3",
+                "Old Man Consequences", "Fredbear Cutscene", "Scott Boss Cutscene",
+                "Clock Minigame", "Desk Man", "Fredbear Halloween Cutscene",
+                "Halloween Backstage", "Foxy Fighters", "Foxy Fighters Death",
+                "Freddy In Space", "Freddy In Space Game Over",
+                "Foxy.exe Minigame", "Foxy.exe Game Over",
+                "Chicas Magic Rainbow", "Killed The Rainbow",
+                "Fredbear Update 3 Cutscene"
+            }.Contains(entry.frame.Name ?? "", StringComparer.OrdinalIgnoreCase))
         .Select(entry => new
         {
             index = entry.index,
