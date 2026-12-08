@@ -29,6 +29,14 @@ jobs:
           run-id: 47968225920
           github-token: ${{ github.token }}
           path: merge-investigation/decompiled
+      - name: Download matching original EXEs to recover PAME/PAMU encoding
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force merge-investigation\inputs | Out-Null
+          gh release download fnaf-world-update3-builds-6 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
+          gh release download fnaf-world-update3-itch-demos-1 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
       - name: Build Clickteam MFA reader
         shell: pwsh
         run: |
@@ -48,7 +56,7 @@ jobs:
           $inputDir = (Resolve-Path 'merge-investigation\decompiled').Path
           $report = Join-Path $PWD 'merge-investigation\mfa-inspection.json'
           Push-Location $out
-          try { dotnet FnafMfaInspector.dll $inputDir $report } finally { Pop-Location }
+          try { dotnet FnafMfaInspector.dll $inputDir $report (Resolve-Path "merge-investigation\inputs").Path } finally { Pop-Location }
           if (!(Test-Path $report)) { throw 'MFA inspection report was not created' }
       - name: Upload MFA inventory and comparison report
         if: always()
