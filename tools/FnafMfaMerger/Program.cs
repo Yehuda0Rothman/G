@@ -250,13 +250,18 @@ static bool RemapObjectField(object node, string fieldName, IReadOnlyDictionary<
     return true;
 }
 
-static void RemapEventObjectReferences(object? node, IReadOnlyDictionary<int, int> objectMap, int depth = 0)
+static void RemapEventObjectReferences(
+    object? node,
+    IReadOnlyDictionary<int, int> objectMap,
+    IReadOnlyDictionary<int, int> globalValueMap,
+    IReadOnlyDictionary<int, int> globalStringMap,
+    int depth = 0)
 {
     if (node == null || depth > 16 || node is string) return;
     if (node is IEnumerable sequence)
     {
         foreach (var child in sequence)
-            RemapEventObjectReferences(child, objectMap, depth + 1);
+            RemapEventObjectReferences(child, objectMap, globalValueMap, globalStringMap, depth + 1);
         return;
     }
 
@@ -267,7 +272,7 @@ static void RemapEventObjectReferences(object? node, IReadOnlyDictionary<int, in
         case "Action":
             if (ReadIntField(node, "ObjectType") >= 0)
                 RemapObjectField(node, "ObjectInfo", objectMap);
-            RemapEventObjectReferences(type.GetField("Items")?.GetValue(node), objectMap, depth + 1);
+            RemapEventObjectReferences(type.GetField("Items")?.GetValue(node), objectMap, globalValueMap, globalStringMap, depth + 1);
             return;
         case "ParamObject":
             if (ReadIntField(node, "ObjectType") >= 0)
@@ -275,11 +280,11 @@ static void RemapEventObjectReferences(object? node, IReadOnlyDictionary<int, in
             return;
         case "Create":
             RemapObjectField(node, "ObjectInfo", objectMap);
-            RemapEventObjectReferences(type.GetField("Position")?.GetValue(node), objectMap, depth + 1);
+            RemapEventObjectReferences(type.GetField("Position")?.GetValue(node), objectMap, globalValueMap, globalStringMap, depth + 1);
             return;
         case "Shoot":
             RemapObjectField(node, "ObjectInfo", objectMap);
-            RemapEventObjectReferences(type.GetField("ShootPos")?.GetValue(node), objectMap, depth + 1);
+            RemapEventObjectReferences(type.GetField("ShootPos")?.GetValue(node), objectMap, globalValueMap, globalStringMap, depth + 1);
             return;
         case "Position":
             if (ReadIntField(node, "Flags") != 0 || ReadIntField(node, "TypeParent") != 0)
@@ -287,21 +292,33 @@ static void RemapEventObjectReferences(object? node, IReadOnlyDictionary<int, in
             return;
         case "Expression":
             var expressionObjectType = ReadIntField(node, "ObjectType");
+            var expressionNum = ReadIntField(node, "Num");
             if (expressionObjectType >= 2 || expressionObjectType == -7)
                 RemapObjectField(node, "ObjectInfo", objectMap);
+            else if (expressionObjectType == 0 && (expressionNum == 24 || expressionNum == 50))
+            {
+                var expressionLoader = type.GetField("Loader")?.GetValue(node);
+                if (expressionNum == 24 && expressionLoader != null)
+                    RemapObjectField(expressionLoader, "Value", globalValueMap);
+                else if (expressionNum == 50 && expressionLoader != null)
+                    RemapObjectField(expressionLoader, "Value", globalStringMap);
+            }
             return;
         case "Parameter":
-            RemapEventObjectReferences(type.GetField("Loader")?.GetValue(node), objectMap, depth + 1);
+            var loader = type.GetField("Loader")?.GetValue(node);
+            if (ReadIntField(node, "Code") == 49 && loader != null)
+                RemapObjectField(loader, "Value", globalValueMap);
+            RemapEventObjectReferences(loader, objectMap, globalValueMap, globalStringMap, depth + 1);
             return;
         case "ExpressionParameter":
-            RemapEventObjectReferences(type.GetField("Items")?.GetValue(node), objectMap, depth + 1);
+            RemapEventObjectReferences(type.GetField("Items")?.GetValue(node), objectMap, globalValueMap, globalStringMap, depth + 1);
             return;
         default:
             foreach (var fieldName in new[] { "Items", "Loader", "Position", "ShootPos", "Conditions", "Actions" })
             {
                 var field = type.GetField(fieldName, BindingFlags.Instance | BindingFlags.Public);
                 if (field != null && !field.FieldType.IsPrimitive && field.FieldType != typeof(string))
-                    RemapEventObjectReferences(field.GetValue(node), objectMap, depth + 1);
+                    RemapEventObjectReferences(field.GetValue(node), objectMap, globalValueMap, globalStringMap, depth + 1);
             }
             return;
     }
@@ -326,7 +343,11 @@ static Dictionary<int, int> AllocateObjectHandleMap(MFAData source, ref int next
     return map;
 }
 
-static void RemapFrameObjectHandles(MFAFrame frame, IReadOnlyDictionary<int, int> objectMap)
+static void RemapFrameObjectHandles(
+    MFAFrame frame,
+    IReadOnlyDictionary<int, int> objectMap,
+    IReadOnlyDictionary<int, int> globalValueMap,
+    IReadOnlyDictionary<int, int> globalStringMap)
 {
     foreach (var item in frame.Items ?? new List<MFAObjectInfo>())
     {
@@ -345,7 +366,7 @@ static void RemapFrameObjectHandles(MFAFrame frame, IReadOnlyDictionary<int, int
                 folder.Items[i] = checked((uint)newHandle);
 
     if (frame.Events?.Items != null)
-        RemapEventObjectReferences(frame.Events.Items, objectMap);
+        RemapEventObjectReferences(frame.Events.Items, objectMap, globalValueMap, globalStringMap);
 }
 
 static void RemapFrameResources(
@@ -435,10 +456,31 @@ static void RemapFrameResources(
     }
 }
 
-static void AddGlobalItems(MFAValueList target, MFAValueList source)
+static Dictionary<int, int> MergeGlobalItems(MFAValueList target, MFAValueList source)
 {
-    foreach (var item in source.Items)
+    var map = new Dictionary<int, int>();
+    var namedTargets = target.Items
+        .Select((item, index) => new { item.Name, index })
+        .Where(x => !string.IsNullOrWhiteSpace(x.Name))
+        .GroupBy(x => x.Name, StringComparer.OrdinalIgnoreCase)
+        .ToDictionary(g => g.Key, g => g.First().index, StringComparer.OrdinalIgnoreCase);
+
+    for (var sourceIndex = 0; sourceIndex < source.Items.Count; sourceIndex++)
+    {
+        var item = source.Items[sourceIndex];
+        if (!string.IsNullOrWhiteSpace(item.Name) && namedTargets.TryGetValue(item.Name, out var existingIndex))
+        {
+            map[sourceIndex] = existingIndex;
+            continue;
+        }
+
+        var newIndex = target.Items.Count;
         target.Items.Add(item);
+        map[sourceIndex] = newIndex;
+        if (!string.IsNullOrWhiteSpace(item.Name))
+            namedTargets[item.Name] = newIndex;
+    }
+    return map;
 }
 
 static object Summarize(MFAData data) => new
@@ -503,6 +545,8 @@ foreach (var mfaPath in mfaFiles.Where(x => !String.Equals(x, baseMfaPath, Strin
 
     var objectMap = AllocateObjectHandleMap(source, ref nextObjectHandle);
     objectRemapCount += objectMap.Count;
+    var globalValueMap = MergeGlobalItems(merged.GlobalValues, source.GlobalValues);
+    var globalStringMap = MergeGlobalItems(merged.GlobalStrings, source.GlobalStrings);
 
     var imageMap = MergeImages(merged.Images, source.Images);
     var iconMap = MergeImages(merged.Icons, source.Icons);
@@ -546,7 +590,7 @@ foreach (var mfaPath in mfaFiles.Where(x => !String.Equals(x, baseMfaPath, Strin
     // base handle; unresolved handles are reported and fail verification below.
     foreach (var frame in appended)
     {
-        RemapFrameObjectHandles(frame, objectMap);
+        RemapFrameObjectHandles(frame, objectMap, globalValueMap, globalStringMap);
 
         foreach (var group in frame.Events?.Items ?? new List<CTFAK.CCN.Chunks.Frame.EventGroup>())
         foreach (var action in group.Actions)
@@ -567,8 +611,6 @@ foreach (var mfaPath in mfaFiles.Where(x => !String.Equals(x, baseMfaPath, Strin
             soundNames, musicNames, warnings);
     }
 
-    AddGlobalItems(merged.GlobalValues, source.GlobalValues);
-    AddGlobalItems(merged.GlobalStrings, source.GlobalStrings);
     if (source.CustomQuals != null)
     {
         merged.CustomQuals ??= new List<Tuple<string, int>>();
