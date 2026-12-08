@@ -1,9 +1,12 @@
-using System.Text.Json;
+using System.Text.Json;\nusing System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using CTFAK;
 using CTFAK.CCN;
 using CTFAK.FileReaders;
 using CTFAK.Utils;
+
+static string Hash(byte[]? bytes) =>
+    Convert.ToHexString(SHA256.HashData(bytes ?? Array.Empty<byte>())).ToLowerInvariant();
 
 static string Normalize(string value) =>
     Regex.Replace(value.ToLowerInvariant(), "[^a-z0-9]+", " ").Trim();
@@ -70,6 +73,36 @@ static object Inspect(string path)
         imageCount = game.Images?.Items?.Count ?? 0,
         soundCount = game.Sounds?.Items?.Count ?? 0,
         fontCount = game.Fonts?.Items?.Count ?? 0,
+        imageResources = game.Images?.Items?.Values
+            .Select(image => new
+            {
+                handle = image.Handle,
+                width = image.Width,
+                height = image.Height,
+                checksum = image.Checksum,
+                sha256 = Hash(image.imageData)
+            })
+            .OrderBy(image => image.handle)
+            .ToArray(),
+        soundResources = game.Sounds?.Items
+            .Select(sound => new
+            {
+                handle = sound.Handle,
+                name = sound.Name,
+                checksum = sound.Checksum,
+                sha256 = Hash(sound.Data)
+            })
+            .OrderBy(sound => sound.handle)
+            .ToArray(),
+        fontResources = game.Fonts?.Items
+            .Select(font => new
+            {
+                handle = font.Handle,
+                checksum = font.Checksum,
+                references = font.References
+            })
+            .OrderBy(font => font.handle)
+            .ToArray(),
         frames
     };
 }
