@@ -41,6 +41,50 @@ jobs:
         shell: pwsh
         run: |
           git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
+          $transitionPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFATransition.cs'
+          $transition = Get-Content $transitionPath -Raw
+          $oldRead = @'
+          public override void Read(ByteReader reader)
+          {
+              Module = reader.AutoReadUnicode();
+              Name = reader.AutoReadUnicode();
+              Id = reader.ReadAscii(4);
+              TransitionId = reader.ReadAscii(4);
+              Duration = reader.ReadInt32();
+              Flags = reader.ReadInt32();
+              Color = reader.ReadColor();
+              ParameterData = reader.ReadBytes(reader.ReadInt32());
+
+          }
+          '@
+          $newRead = @'
+          public override void Read(ByteReader reader)
+          {
+              var moduleOffset = reader.Tell();
+              Module = reader.AutoReadUnicode();
+              var nameOffset = reader.Tell();
+              Name = reader.AutoReadUnicode();
+              var idOffset = reader.Tell();
+              Id = reader.ReadAscii(4);
+              TransitionId = reader.ReadAscii(4);
+              Duration = reader.ReadInt32();
+              Flags = reader.ReadInt32();
+              Color = reader.ReadColor();
+              var lengthOffset = reader.Tell();
+              var parameterLength = reader.ReadInt32();
+              if (parameterLength < 0 || parameterLength > reader.Size() - reader.Tell())
+                  throw new InvalidDataException(
+                      $"Bad MFA transition at {moduleOffset}: Module='{Module}', Name='{Name}', " +
+                      $"moduleEnd={nameOffset}, nameEnd={idOffset}, Id='{Id}', TransitionId='{TransitionId}', " +
+                      $"Duration={Duration}, Flags=0x{Flags:X8}, Color={Color}, " +
+                      $"lengthOffset={lengthOffset}, parameterLength={parameterLength}, " +
+                      $"readerPos={reader.Tell()}, fileSize={reader.Size()}");
+              ParameterData = reader.ReadBytes(parameterLength);
+          }
+          '@
+          if (!$transition.Contains($oldRead)) { throw 'Expected CTFAK transition reader source was not found' }
+          $transition = $transition.Replace($oldRead, $newRead)
+          Set-Content -Path $transitionPath -Value $transition -Encoding utf8
           dotnet build tools\FnafMfaInspector\FnafMfaInspector.csproj -c Release
       - name: Install CTFAK native decompression dependencies
         shell: pwsh
