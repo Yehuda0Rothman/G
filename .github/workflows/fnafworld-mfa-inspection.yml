@@ -26,9 +26,18 @@ jobs:
         with:
           name: fnaf-world-reconstructed-mfa-projects
           repository: ${{ github.repository }}
-          run-id: 47981905983
+          run-id: 47990540319
           github-token: ${{ github.token }}
           path: merge-investigation/decompiled
+      - name: Verify reconstructed MFA input set
+        shell: pwsh
+        run: |
+          $projects = @(Get-ChildItem 'merge-investigation\decompiled' -Recurse -File -Filter '*.mfa')
+          if ($projects.Count -ne 5) {
+            $listing = ($projects | ForEach-Object FullName) -join [Environment]::NewLine
+            throw ('Expected 5 reconstructed MFA projects; found ' + $projects.Count + '. Files: ' + $listing)
+          }
+          $projects | ForEach-Object { Write-Host ('MFA input: ' + $_.FullName) }
       - name: Download matching original EXEs to recover PAME/PAMU encoding
         env:
           GH_TOKEN: ${{ github.token }}
