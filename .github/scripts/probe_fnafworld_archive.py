@@ -50,6 +50,26 @@ for ts in ["20260629205115","20261116211752","20250530165333","20250417200653"]:
         out["snapshots"][ts]={"status":rr.status_code,"final_url":rr.url,"content_type":rr.headers.get("Content-Type"),"length":len(rr.content),"hits":found[:20],"start":body[:1000]}
     except Exception as e: out["snapshots"][ts]={"error":repr(e)}
 
+
+out["package_api_tests"]={}
+for method,path in [
+ ("GET","/site-api/web/discover/games/packages/1060306"),
+ ("GET","/site-api/web/discover/games/packages/1060306?ignore"),
+ ("GET","/site-api/web/discover/games/packages/1060306/builds"),
+ ("GET","/site-api/web/discover/games/builds?game_package_id=1060306"),
+ ("GET","/site-api/web/discover/games/releases/"),
+ ("POST","/site-api/web/discover/games/builds/get-download-url/1060306"),
+]:
+    try:
+        url="https://gamejolt.com"+path
+        if method=="GET": rr=S.get(url,timeout=20)
+        else: rr=S.post(url,data="forceDownload:true",headers={"Content-Type":"application/x-www-form-urlencoded"},timeout=20)
+        try: body=rr.json()
+        except: body=rr.text[:1000]
+        out["package_api_tests"][method+" "+path]={"status":rr.status_code,"content_type":rr.headers.get("Content-Type"),"body":body}
+    except Exception as e: out["package_api_tests"][method+" "+path]={"error":repr(e)}
+# Try historical package ID as the build ID in the actual download endpoint.
+
 Path("seasonal-archive-probe.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
 for source,data in out["cdx"].items():
  print("\\nCDX",source,data.get("status"),data.get("url"))
