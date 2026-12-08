@@ -325,6 +325,12 @@ static object ReadProject(string path, string originalExePath, string roundtripR
     }
 
     var frames = data.Frames ?? new List<MFAFrame>();
+    foreach (var sceneFrame in frames.Where(frame =>
+        string.Equals(frame.Name, "Glitch Fredbear Intro", StringComparison.OrdinalIgnoreCase)))
+    {
+        var bg = sceneFrame.Background;
+        Console.WriteLine($"FNAF_FRAME_BACKGROUND|R={bg.R}|G={bg.G}|B={bg.B}|A={bg.A}|ARGB=0x{bg.ToArgb():X8}");
+    }
     string DescribeParameter(CTFAK.CCN.Chunks.Frame.Parameter parameter)
     {
         var loader = parameter.Loader;
