@@ -252,7 +252,7 @@ jobs:
         run: |
           @'
           from pathlib import Path
-          from PIL import Image, GifImagePlugin
+          from PIL import Image, ImageChops, GifImagePlugin
           import base64
           import json
           import re
@@ -313,15 +313,46 @@ jobs:
               header, _ = GifImagePlugin.getheader(pal_frames[0], info={"loop": 0})
               for block in header:
                   gif.write(block)
-              for frame in pal_frames:
-                  for block in GifImagePlugin.getdata(frame, duration=100, disposal=2):
+
+              previous = None
+              for index, frame in enumerate(pal_frames):
+                  if previous is None:
+                      crop = frame
+                      offset = (0, 0)
+                  else:
+                      bounds = ImageChops.difference(
+                          previous.convert("RGB"), frame.convert("RGB")
+                      ).getbbox()
+                      if bounds is None:
+                          # Keep a real GIF frame and its 100 ms delay even
+                          # when the source animation repeats an identical image.
+                          crop = frame.crop((0, 0, 1, 1))
+                          offset = (0, 0)
+                      else:
+                          left, top, right, bottom = bounds
+                          crop = frame.crop(bounds)
+                          offset = (left, top)
+
+                  for block in GifImagePlugin.getdata(
+                      crop, offset=offset, duration=100, disposal=1
+                  ):
                       gif.write(block)
+                  previous = frame
+
               gif.write(b";")
 
           check = Image.open(output)
           if check.n_frames != 105:
               raise SystemExit(f"Expected all 105 GIF frames; encoded {check.n_frames}")
-          print(f"FNAF_COMPLETE_GIF|file={output}|frames={check.n_frames}|size={check.size}|dialogues={len(messages)}|source_frames_per_dialogue={len(black_paths)}|background={background[:3]}")
+
+          # Verify every decoded composited GIF frame against its source.
+          for index, expected in enumerate(frames):
+              check.seek(index)
+              actual = check.convert("RGB")
+              if ImageChops.difference(actual, expected).getbbox() is not None:
+                  raise SystemExit(f"GIF visual verification failed at frame {index}")
+
+          print(f"FNAF_COMPLETE_GIF|file={output}|frames={check.n_frames}|size={check.size}|bytes={output.stat().st_size}|dialogues={len(messages)}|source_frames_per_dialogue={len(black_paths)}|background={background[:3]}")
           encoded = base64.b64encode(output.read_bytes()).decode("ascii")
           for offset in range(0, len(encoded), 3000):
               print(f"FNAF_COMPLETE_GIF_B64|{offset // 3000:04d}|{encoded[offset:offset + 3000]}")
