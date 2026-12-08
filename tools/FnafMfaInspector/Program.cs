@@ -90,6 +90,42 @@ static object? SnapshotEventValue(object? value, int depth = 0)
     return new { type = type.FullName ?? type.Name, fields = values };
 }
 
+static object[] DescribeAreaNamePreviews(MFAData data, MFAObjectInfo item)
+{
+    if (!string.Equals(item.Name, "Area name", StringComparison.OrdinalIgnoreCase) ||
+        item.Loader is not CTFAK.MFA.MFAObjectLoaders.MFAAnimationObject animations)
+        return Array.Empty<object>();
+
+    var previews = new List<object>();
+    foreach (var animationIndex in new[] { 21, 23 })
+    {
+        if (!animations.Items.TryGetValue(animationIndex, out var animation))
+            continue;
+
+        foreach (var imageHandle in animation.Directions
+            .SelectMany(direction => direction.Frames)
+            .Distinct()
+            .Take(2))
+        {
+            if (data.Images?.Items == null ||
+                !data.Images.Items.TryGetValue(imageHandle, out var image))
+                continue;
+
+            using var stream = new System.IO.MemoryStream();
+            image.bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+            previews.Add(new
+            {
+                animation = animationIndex,
+                imageHandle,
+                image.Width,
+                image.Height,
+                pngBase64 = Convert.ToBase64String(stream.ToArray())
+            });
+        }
+    }
+    return previews.ToArray();
+}
+
 static object[] DescribeBehaviours(MFAObjectInfo item)
 {
     if (item.Loader is not CTFAK.MFA.MFAObjectLoaders.ObjectLoader loader || loader.Behaviours == null)
@@ -394,6 +430,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                             name = animation.Value.Name
                         }).ToArray()
                         : null,
+                    areaNamePreviews = DescribeAreaNamePreviews(data, item),
                     behaviours = Regex.IsMatch(item.Name ?? "", "area|hitbox|challenger|new member|character 2|in room|map", RegexOptions.IgnoreCase)
                         ? DescribeBehaviours(item)
                         : null
