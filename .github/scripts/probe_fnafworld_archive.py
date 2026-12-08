@@ -35,6 +35,21 @@ try:
  d=r.json(); p=d.get("payload") or {}
  out["current_api"]={"status":r.status_code,"packages":p.get("packages"),"builds":p.get("builds"),"releases":p.get("releases")}
 except Exception as e:out["current_api"]={"error":repr(e)}
+
+# Fetch historical public Game Jolt HTML snapshots around the period when v1.2.8 was listed.
+out["snapshots"]={}
+for ts in ["20260629205115","20261116211752","20250530165333","20250417200653"]:
+    url=f"https://web.archive.org/web/{ts}id_/https://gamejolt.com/games/FnafWorldUpdate3/488610"
+    try:
+        rr=S.get(url,timeout=40)
+        body=rr.text
+        found=[]
+        for pat in ("Last Seasonal","1.2.8","Seasonal patch"):
+            for mm in list(re.finditer(pat,body,re.I))[:8]:
+                found.append({"term":pat,"offset":mm.start(),"context":body[max(0,mm.start()-3000):mm.end()+5000]})
+        out["snapshots"][ts]={"status":rr.status_code,"final_url":rr.url,"content_type":rr.headers.get("Content-Type"),"length":len(rr.content),"hits":found[:20],"start":body[:1000]}
+    except Exception as e: out["snapshots"][ts]={"error":repr(e)}
+
 Path("seasonal-archive-probe.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
 for source,data in out["cdx"].items():
  print("\\nCDX",source,data.get("status"),data.get("url"))
