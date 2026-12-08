@@ -470,6 +470,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             string.Equals(entry.frame.Name, "Update 3 Team Splash Screen", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(entry.frame.Name, "Warning Screen", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(entry.frame.Name, "Glitch Fredbear Intro Check", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(entry.frame.Name, "Glitch Fredbear Intro", StringComparison.OrdinalIgnoreCase) ||
             (entry.frame.Items ?? new List<MFAObjectInfo>()).Any(item =>
                 (item.Name ?? "").Contains("troph", StringComparison.OrdinalIgnoreCase) ||
                 (item.Name ?? "").Contains("pearl", StringComparison.OrdinalIgnoreCase) ||
@@ -551,7 +552,8 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         "TCE Splash Screen",
         "Update 3 Team Splash Screen",
         "Warning Screen",
-        "Glitch Fredbear Intro Check"
+        "Glitch Fredbear Intro Check",
+        "Glitch Fredbear Intro"
     })
     {
         var frameDump = detailedEventFrames.FirstOrDefault(entry =>
@@ -563,6 +565,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             "Update 3 Team Splash Screen" => "UPDATE3_SPLASH",
             "Warning Screen" => "WARNING_SCREEN",
             "Glitch Fredbear Intro Check" => "GLITCH_FREDBEAR_INTRO_CHECK",
+            "Glitch Fredbear Intro" => "GLITCH_FREDBEAR_INTRO",
             _ => "FRAME"
         };
         Console.WriteLine($"FNAF_{token}_EVENTS_BEGIN");
