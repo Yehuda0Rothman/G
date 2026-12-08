@@ -336,7 +336,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                 : null,
             challengeObjectInstances = string.Equals(frame.Name, "Overworld And Battle normal", StringComparison.OrdinalIgnoreCase)
                 ? (frame.Instances ?? new List<MFAObjectInstance>())
-                    .Where(instance => new uint[] { 486, 514, 522, 523, 525, 576, 580 }.Contains(instance.ItemHandle))
+                    .Where(instance => new uint[] { 486, 514, 522, 523, 525, 576, 580, 606, 1069 }.Contains(instance.ItemHandle))
                     .Select(instance => new
                     {
                         instance.X,
