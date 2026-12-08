@@ -87,6 +87,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
 
     var roundtripVerified = false;
     string? roundtripFile = null;
+    string? roundtripError = null;
     if (!string.IsNullOrWhiteSpace(roundtripRoot))
     {
         Directory.CreateDirectory(roundtripRoot);
@@ -109,10 +110,14 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             using (var verifyReader = new ByteReader(roundtripFile, FileMode.Open))
                 verification.Read(verifyReader);
 
-            var expectedNames = (data.Frames ?? new List<MFAFrame>()).Select(x => x.Name).ToArray();
-            var actualNames = (verification.Frames ?? new List<MFAFrame>()).Select(x => x.Name).ToArray();
+            var expectedFrames = data.Frames ?? new List<MFAFrame>();
+            var actualFrames = verification.Frames ?? new List<MFAFrame>();
+            var expectedNames = expectedFrames.Select(x => x.Name).ToArray();
+            var actualNames = actualFrames.Select(x => x.Name).ToArray();
             if (!expectedNames.SequenceEqual(actualNames))
                 throw new InvalidDataException("Round-trip changed frame names or order.");
+            if (!expectedFrames.Select(x => x.Handle).SequenceEqual(actualFrames.Select(x => x.Handle)))
+                throw new InvalidDataException("Round-trip changed frame handles.");
 
             if ((data.Images?.Items?.Count ?? 0) != (verification.Images?.Items?.Count ?? 0))
                 throw new InvalidDataException("Round-trip changed image count.");
@@ -120,13 +125,39 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                 throw new InvalidDataException("Round-trip changed sound count.");
             if ((data.Fonts?.Items?.Count ?? 0) != (verification.Fonts?.Items?.Count ?? 0))
                 throw new InvalidDataException("Round-trip changed font count.");
+            if (!(data.Images?.Items?.Keys.OrderBy(x => x).SequenceEqual(verification.Images?.Items?.Keys.OrderBy(x => x)) ?? true))
+                throw new InvalidDataException("Round-trip changed image handles.");
+            if (!(data.Sounds?.Items?.Select(x => x.Handle).OrderBy(x => x).SequenceEqual(verification.Sounds?.Items?.Select(x => x.Handle).OrderBy(x => x)) ?? true))
+                throw new InvalidDataException("Round-trip changed sound handles.");
+            if (!(data.Fonts?.Items?.Select(x => x.Handle).OrderBy(x => x).SequenceEqual(verification.Fonts?.Items?.Select(x => x.Handle).OrderBy(x => x)) ?? true))
+                throw new InvalidDataException("Round-trip changed font handles.");
 
-            var expectedEventGroups = (data.Frames ?? new List<MFAFrame>()).Sum(x => x.Events?.Items?.Count ?? 0);
-            var actualEventGroups = (verification.Frames ?? new List<MFAFrame>()).Sum(x => x.Events?.Items?.Count ?? 0);
+            var expectedEventGroups = expectedFrames.Sum(x => x.Events?.Items?.Count ?? 0);
+            var actualEventGroups = actualFrames.Sum(x => x.Events?.Items?.Count ?? 0);
             if (expectedEventGroups != actualEventGroups)
                 throw new InvalidDataException($"Round-trip changed event groups ({expectedEventGroups} -> {actualEventGroups}).");
+            var expectedActions = expectedFrames.Sum(x => x.Events?.Items?.Sum(g => g.Actions?.Count ?? 0) ?? 0);
+            var actualActions = actualFrames.Sum(x => x.Events?.Items?.Sum(g => g.Actions?.Count ?? 0) ?? 0);
+            if (expectedActions != actualActions)
+                throw new InvalidDataException($"Round-trip changed actions ({expectedActions} -> {actualActions}).");
+            var expectedConditions = expectedFrames.Sum(x => x.Events?.Items?.Sum(g => g.Conditions?.Count ?? 0) ?? 0);
+            var actualConditions = actualFrames.Sum(x => x.Events?.Items?.Sum(g => g.Conditions?.Count ?? 0) ?? 0);
+            if (expectedConditions != actualConditions)
+                throw new InvalidDataException($"Round-trip changed conditions ({expectedConditions} -> {actualConditions}).");
+            if (expectedFrames.Sum(x => x.Items?.Count ?? 0) != actualFrames.Sum(x => x.Items?.Count ?? 0))
+                throw new InvalidDataException("Round-trip changed object definitions.");
+            if (expectedFrames.Sum(x => x.Instances?.Count ?? 0) != actualFrames.Sum(x => x.Instances?.Count ?? 0))
+                throw new InvalidDataException("Round-trip changed frame object instances.");
+            if ((data.GlobalValues?.Items?.Count ?? 0) != (verification.GlobalValues?.Items?.Count ?? 0))
+                throw new InvalidDataException("Round-trip changed global values.");
+            if ((data.GlobalStrings?.Items?.Count ?? 0) != (verification.GlobalStrings?.Items?.Count ?? 0))
+                throw new InvalidDataException("Round-trip changed global strings.");
 
             roundtripVerified = true;
+        }
+        catch (Exception ex)
+        {
+            roundtripError = ex.ToString();
         }
         finally
         {
@@ -209,7 +240,8 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         file = Path.GetFileName(path),
         sizeBytes = new FileInfo(path).Length,
         roundtripVerified,
-        roundtripFile = roundtripVerified ? Path.GetFileName(roundtripFile!) : null,
+        roundtripFile = string.IsNullOrWhiteSpace(roundtripRoot) ? null : Path.GetFileName(roundtripFile!),
+        roundtripError,
         status = "parsed",
         app = new
         {
@@ -249,7 +281,7 @@ var exeRoot = args.Length > 2 ? args[2] : "merge-investigation/inputs";
 var roundtripRoot = args.Length > 3 ? args[3] : "";
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
 var projects = new List<object>();
-foreach (var file in Directory.GetFiles(root, "*.mfa", SearchOption.TopDirectoryOnly).OrderBy(x => x))
+foreach (var file in Directory.GetFiles(root, "*.mfa", SearchOption.AllDirectories).OrderBy(x => x))
 {
     var originalExe = Path.Combine(exeRoot, Path.GetFileNameWithoutExtension(file) + ".exe");
     Console.WriteLine($"Reading MFA project: {Path.GetFileName(file)}");
