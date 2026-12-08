@@ -17,12 +17,12 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 6.0.x
       - name: Download reconstructed MFA files from the decompiler run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: fnaf-world-reconstructed-mfa-projects
           repository: ${{ github.repository }}
@@ -272,23 +272,3 @@ jobs:
               print(f"FNAF_GIF_B64_CHUNK|{offset // 3000:04d}|{chunk}")
           '@ | Set-Content -Path merge-investigation\assemble-glitch-intro-gif.py -Encoding utf8
           python merge-investigation\assemble-glitch-intro-gif.py
-
-      - name: Upload complete animation and source frames
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fnaf-glitch-fredbear-intro-animation
-          path: |
-            merge-investigation/glitch-fredbear-intro-black-box.gif
-            merge-investigation/visual-assets/
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Upload MFA inventory and comparison report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fnaf-world-mfa-inspection
-          path: merge-investigation/mfa-inspection.json
-          if-no-files-found: warn
-          retention-days: 30
