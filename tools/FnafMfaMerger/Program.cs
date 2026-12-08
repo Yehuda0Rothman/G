@@ -732,6 +732,39 @@ if (brokenInstanceReferences.Length > 0)
     throw new InvalidDataException("Merged project contains unresolved object-instance references: " +
         string.Join(", ", brokenInstanceReferences.Take(30)));
 
+object ccnConversionProbe;
+try
+{
+    Settings.Unicode = baseProject.Unicode;
+    Settings.isMFA = true;
+    Settings.gameType = Settings.GameType.NORMAL;
+    Settings.Fusion3Seed = false;
+    Settings.Build = verify.BuildVersion;
+    var ccnGame = CTFAK.Core.MFA.MFA2Pame.ConvertMFA2Pame(verify);
+    ccnConversionProbe = new
+    {
+        status = "conversion_model_created",
+        headerCreated = ccnGame.header != null,
+        frameCount = ccnGame.frames?.Count ?? 0,
+        objectDefinitionCount = ccnGame.frameitems?.Count ?? 0,
+        imageCount = ccnGame.Images?.Items?.Count ?? 0,
+        soundCount = ccnGame.Sounds?.Items?.Count ?? 0,
+        fontCount = ccnGame.Fonts?.Items?.Count ?? 0,
+        globalValueCount = ccnGame.globalValues?.Items?.Count ?? 0,
+        globalStringCount = ccnGame.globalStrings?.Items?.Count ?? 0
+    };
+}
+catch (Exception ex)
+{
+    ccnConversionProbe = new
+    {
+        status = "conversion_model_failed",
+        errorType = ex.GetType().FullName,
+        error = ex.Message,
+        stack = ex.StackTrace
+    };
+}
+
 var report = new
 {
     status = "merged_mfa_verified",
@@ -742,7 +775,8 @@ var report = new
     importedFrameCount = verify.Frames.Count - baseFrameCount,
     remappedSourceObjectHandleCount = objectRemapCount,
     importedFrames = verify.Frames.Skip(baseFrameCount).Select((f, i) => new { index = baseFrameCount + i, f.Handle, f.Name }).ToArray(),
-    warnings
+    warnings,
+    ccnConversionProbe
 };
 File.WriteAllText(reportPath, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }), Encoding.UTF8);
 Console.WriteLine($"Merged MFA created and re-opened successfully: {outputPath}");
