@@ -31,7 +31,7 @@ jobs:
           path: merge-investigation/decompiled
       - name: Download matching original EXEs to recover PAME/PAMU encoding
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force merge-investigation\inputs | Out-Null
