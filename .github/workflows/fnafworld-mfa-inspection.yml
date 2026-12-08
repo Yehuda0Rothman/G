@@ -254,11 +254,11 @@ jobs:
           folder = Path("merge-investigation/visual-assets")
           black_paths = sorted(
               folder.glob("black_box_anim0_dir0_frame*_image*.png"),
-              key=lambda p: int(re.search(r"frame(\\d+)", p.name).group(1))
+              key=lambda p: int(re.search(r"frame(\d+)", p.name).group(1))
           )
           text_paths = sorted(
               folder.glob("Active_anim*_dir0_frame*.png"),
-              key=lambda p: int(re.search(r"Active_anim(\\d+)", p.name).group(1))
+              key=lambda p: int(re.search(r"Active_anim(\d+)", p.name).group(1))
           )
           if len(black_paths) != 21:
               raise SystemExit(f"Expected all 21 original black-box frames; found {len(black_paths)}")
