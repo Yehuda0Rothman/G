@@ -29,6 +29,18 @@
 - Last Seasonal Patch v1.2.8 לא הופיע ברשימת ה־Builds שה־API החזיר בהרצה הזאת, ולכן לא הועלה.
 - קישור Halloween החיצוני של Fluxer לא נכלל; הקובץ שנשמר הוא ה־Halloween Build Patch שהוחזר מ־Game Jolt. גם בו נמצאו חתימות Clickteam ונתוני פרויקט, אך לא זוהה שם פרויקט/תוכן שמאפשר לקבוע אם הוא משחק מלא או רכיב Halloween ייעודי.
 
+### 1א. גרסאות דמו מוקדמות מ־itch.io — הורדו ואומתו ב־8 בדצמבר 2026
+
+[עמוד היוצר ב־itch.io](https://toychicaentertainment.itch.io/fnaf-world-update-3-reimagined)
+
+[Release — שתי גרסאות הדמו](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-update3-itch-demos-1)
+
+- [Demo 0.8.8 — EXE, 183,253,908 bytes](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-itch-demos-1/Fnaf.World.Update.3.Reimagined.Demo.0.8.8.exe)
+- [Demo 0.8.9 — EXE, 196,213,205 bytes](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-itch-demos-1/Demo.0.8.9.8-bit.illlusion.exe)
+- [שתי הגרסאות יחד — ZIP, 376,259,485 bytes](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-itch-demos-1/fnaf-world-update3-older-demos.zip)
+
+אלה שני Builds מוקדמים ונפרדים של Reimagined, לא מתקיני תיקון ולא תוספים להתקנה על v1.2.89. הקבצים נבדקו כקובצי EXE תקינים מבחינת חתימת MZ וגודל; לא הרצתי אותם.
+
 ### 2. FNaF World: Refreshed 1.6.1 — מחשב
 - קובץ: `refreshed-1-fw1.6.1-pc.rar`
 - גודל: כ־610MB
@@ -120,7 +132,7 @@
 | 27.05.2025 | [Patch 1.2.1](https://gamejolt.com/p/fnaf-world-update-3-reimagined-patch-build-1-2-1-is-live-yaapbhqx) | תיקון חסימת הכניסה אצל Desk Man |
 | 29.05.2025 | [Patch 1.2.3](https://gamejolt.com/p/fnaf-world-update-3-reimagined-1-2-3-is-live-tp74kb49) | הודעת שחרור; לא נמצאו פרטי תיקון נוספים בפוסט |
 | 30.05.2025 | [Patch 1.2.4](https://gamejolt.com/p/fnaf-world-update-3-reimagined-1-2-4-patch-is-live-wcqchfgd) | תיקון כפתור הקפיצה; שינוי הופעת Supergoon אחרי ניצחון; עדכון סיום Update 2 |
-| 20–21.07.2025 | [Patch 1.2.5](https://gamejolt.com/p/fnaf-world-update-3-reimagined-a-new-1-2-5-patch-has-been-rele-gfk9rx2k) | תיקון Boat Freddy כך שיהיה גלוי |
+| 21.07.2025 | [Patch 1.2.5](https://gamejolt.com/p/fnaf-world-update-3-reimagined-a-new-1-2-5-patch-has-been-rele-gfk9rx2k) | תיקון Boat Freddy כך שיהיה גלוי |
 | 16.12.2025 | [Seasonal Update](https://gamejolt.com/p/fnaf-world-update-3-reimagined-seasonal-update-is-live-j88gvqdy) | נושאי Halloween, Christmas, Easter ו־Anniversary; דילוג על קטעי מעבר; עדכונים לאזורים ולמיני־משחקים |
 | 21.12.2025 | [Seasonal Patch 1.2.7](https://gamejolt.com/p/fnaf-world-update-3-reimagined-seasonal-patch-1-2-7-is-live-cypv76sh) | תיקון Deskman; כפתור Done במסך האזהרה; הגדלת זמן Mimic Ball |
 | 20.01.2026 | [Last Seasonal Patch 1.2.8](https://gamejolt.com/p/fnaf-world-update-3-reimagined-the-last-seasonal-patch-is-out-7k4gtpph) | תיקוני Challenger ו־Freddy in Space; שיפור אנימציית Souldozer; תיקון גביע Pearl; מונה רמות שניתן להציג/להסתיר; Slot 4; עדכון קרדיטים |
@@ -134,7 +146,10 @@
 - עותק ארכיוני מ־29.06.2026 מציג את **Last Seasonal Patch 1.2.8** כחבילת Windows בגודל 513MB עם מזהה חבילה 1060306. מזהה זה אינו מזהה Build; ניסיון להוריד אותו כ־Build החזיר 404.
 - עותקי Wayback מ־2024, 2025 ו־2026 שומרים את כרטיסי החבילות, אך לא את מזהי ה־Build או כתובות הקבצים שמאחורי כפתורי ההורדה.
 - הודעות התיקון הישנות אינן מכילות קובצי EXE או קישורי הורדה ישירים.
-- **תיקון חשוב:** ניסיון אוטומטי לשחזר מזהי Build מה־HTML הארכיוני החזיר קובץ בשם Pokemon-Jenny-Version.rar (348,876,797 bytes), שאינו קשור ל־FNaF World. הוא זוהה כקובץ לא קשור ולא ייכלל במשחק. נוצר Release בדיקה שגוי בשם fnaf-world-update3-historical-7; הוספתי Workflow שמסיר את ה־Release וה־asset השגויים, כדי שלא ייחשבו כחלק מהגיבוי.
-- לכן **לא הושג קובץ היסטורי נוסף של FNaF World**. אין להוסיף קובץ שאינו מזוהה כמשחק או כתיקון של המשחק.
+- **תיקון חשוב:** ניסיון אוטומטי קודם לשחזר מזהי Build מה־HTML הארכיוני החזיר קובץ בשם Pokemon-Jenny-Version.rar (348,876,797 bytes), שאינו קשור ל־FNaF World. הוא זוהה כקובץ לא קשור ולא ייכלל במשחק. ה־Release השגוי נבדק שוב לפי תגית וקיבל 404; הוא אינו חלק מההורדות המאומתות.
+- **הודעת Patch 1.2.5:** רשומת Game Jolt הישירה מתוארכת ל־21.07.2025 (ולא ל־9 ימים לפני 8.12.2026; תצוגת הזמן היחסי בדף הייתה מיושנת). בקטלוג ההורדות הפעיל של Game Jolt אין כרגע חבילה נפרדת בשם 1.2.5.
+- **נמצאו גם שתי גרסאות דמו מוקדמות נפרדות ב־itch.io, 0.8.8 ו־0.8.9.** הן הורדו ונוספו ל־[Release נפרד](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-update3-itch-demos-1); הן אינן מתקיני תיקון.
+- בדיקת API נוספת מ־08.12.2026 החזירה ארבע חבילות Game Jolt פעילות בלבד, שכבר נמצאות ב־Release builds-6. לא נמצא Build נוסף מאומת להורדה מממשק החבילות הרשמי.
+- לכן, נכון לבדיקה זו, לא נמצא קובץ התקנה נפרד נוסף של תיקוני 1.0.1–1.2.8. הודעות תיקון היסטוריות אינן קבצי התקנה כשלעצמן.
 
-הקבצים שהורדו בפועל נשארים ארבעת הקבצים שב־[Release הקיים](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-update3-builds-6). אין להסיק מההודעות בלבד שכל התיקונים הישנים כלולים ב־Xbox v1.2.89; לכך נדרש Build ישן שניתן להשוות או קובץ מקור.
+הקבצים שנשמרו בפועל נמצאים ב־[Release של Game Jolt](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-update3-builds-6) וב־[Release של גרסאות הדמו המוקדמות](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-update3-itch-demos-1). אין להסיק מההודעות בלבד שכל התיקונים הישנים כלולים ב־Xbox v1.2.89; לכך נדרש Build ישן שניתן להשוות או קובץ מקור.
