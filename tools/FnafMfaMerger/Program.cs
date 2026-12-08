@@ -20,6 +20,8 @@ using CTFAK.Core.CCN.Chunks.Banks.SoundBank;
 using CTFAK.MMFParser.EXE.Loaders.Events.Parameters;
 using CTFAK.Utils;
 
+internal static class Program
+{
 sealed class ProjectInput
 {
     public string FileName { get; init; } = "";
@@ -331,6 +333,8 @@ static object Summarize(MFAData data) => new
     fonts = data.Fonts?.Items?.Count ?? 0
 };
 
+public static void Main(string[] args)
+{
 CTFAKCore.Init();
 
 var root = args.Length > 0 ? args[0] : "merge-investigation/decompiled";
@@ -539,3 +543,6 @@ var report = new
 File.WriteAllText(reportPath, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }), Encoding.UTF8);
 Console.WriteLine($"Merged MFA created and re-opened successfully: {outputPath}");
 Console.WriteLine($"Frames: {verify.Frames.Count}; objects: {expectedObjects}; instances: {expectedInstances}; groups: {expectedGroups}; actions: {expectedActions}; conditions: {expectedConditions}");
+
+}
+}
