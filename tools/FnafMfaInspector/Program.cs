@@ -254,6 +254,22 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             height = frame.SizeY,
             itemCount = frame.Items?.Count ?? 0,
             instanceCount = frame.Instances?.Count ?? 0,
+            character2Instances = (frame.Name ?? "").StartsWith("Overworld And Battle", StringComparison.OrdinalIgnoreCase)
+                ? (frame.Instances ?? new List<MFAObjectInstance>())
+                    .Where(instance => instance.ItemHandle == 708)
+                    .Select(instance => new
+                    {
+                        instance.X,
+                        instance.Y,
+                        instance.Layer,
+                        instance.Handle,
+                        instance.Flags,
+                        instance.Instance,
+                        instance.ParentType,
+                        instance.ParentHandle,
+                        instance.ItemHandle
+                    }).ToArray()
+                : null,
             eventGroups = groups.Count,
             conditions = groups.Sum(g => (int)g.NumberOfConditions),
             actions = groups.Sum(g => (int)g.NumberOfActions),
