@@ -14,6 +14,7 @@ using CTFAK.Memory;
 using CTFAK.MFA;
 using CTFAK.MFA.MFAObjectLoaders;
 using CTFAK.MMFParser.MFA.Loaders;
+using CTFAK.CCN.Chunks.Banks;
 using CTFAK.Core.CCN.Chunks.Banks.ImageBank;
 using CTFAK.Core.CCN.Chunks.Banks.SoundBank;
 using CTFAK.MMFParser.EXE.Loaders.Events.Parameters;
@@ -21,9 +22,9 @@ using CTFAK.Utils;
 
 sealed class ProjectInput
 {
-    public required string FileName { get; init; }
-    public required string ExePath { get; init; }
-    public required MFAData Data { get; init; }
+    public string FileName { get; init; } = "";
+    public string ExePath { get; init; } = "";
+    public MFAData Data { get; init; } = new MFAData();
     public bool Unicode { get; init; }
 }
 
@@ -348,7 +349,10 @@ var baseProject = projects.SingleOrDefault(p => p.FileName.Contains("xbox-contro
 var merged = baseProject.Data;
 var warnings = new List<string>();
 
-var baseFrameHandles = new HashSet<int>(merged.Frames.Select(x => x.Handle));
+var baseFrameCount = merged.Frames.Count;
+var baseProjectSummaries = projects.Select(p => new { p.FileName, summary = Summarize(p.Data) }).ToArray();
+var originalBaseFrameHandles = new HashSet<int>(merged.Frames.Select(x => x.Handle));
+var baseFrameHandles = new HashSet<int>(originalBaseFrameHandles);
 var frameNameToHandle = merged.Frames
     .GroupBy(x => NormalizeName(x.Name))
     .ToDictionary(g => g.Key, g => g.First().Handle);
@@ -425,7 +429,7 @@ foreach (var project in projects)
                 var oldTarget = (int)shortParameter.Value;
                 if (frameMap.TryGetValue(oldTarget, out var mappedTarget))
                     shortParameter.Value = checked((short)mappedTarget);
-                else if (!baseFrameHandles.Contains(oldTarget))
+                else if (!originalBaseFrameHandles.Contains(oldTarget))
                     warnings.Add($"Unresolved frame target in '{frame.Name}': old handle {oldTarget}");
             }
         }
@@ -526,10 +530,10 @@ var report = new
     status = "merged_mfa_verified",
     baseProject = baseProject.FileName,
     sourceProjects = projects.Select(p => p.FileName).ToArray(),
-    before = projects.Select(p => new { p.FileName, summary = Summarize(p.Data) }).ToArray(),
+    before = baseProjectSummaries,
     after = Summarize(verify),
-    importedFrameCount = verify.Frames.Count - baseProject.Data.Frames.Count,
-    importedFrames = verify.Frames.Skip(baseProject.Data.Frames.Count).Select((f, i) => new { index = baseProject.Data.Frames.Count + i, f.Handle, f.Name }).ToArray(),
+    importedFrameCount = verify.Frames.Count - baseFrameCount,
+    importedFrames = verify.Frames.Skip(baseFrameCount).Select((f, i) => new { index = baseFrameCount + i, f.Handle, f.Name }).ToArray(),
     warnings
 };
 File.WriteAllText(reportPath, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }), Encoding.UTF8);
