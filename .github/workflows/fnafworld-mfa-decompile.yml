@@ -32,6 +32,16 @@ jobs:
         shell: pwsh
         run: |
           git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
+          # Make the legacy CLI safe in a headless Actions console (it probes WindowWidth and clears the screen).
+          $artPath = 'tools\CTFAK2.0\Interface\CTFAK.Cli\ASCIIArt.cs'
+          $art = Get-Content $artPath -Raw
+          $art = $art.Replace('var coeff = Console.WindowWidth / Console.WindowHeight;', 'var coeff = 1;')
+          $art = $art.Replace('Console.Title = $"{version}. Status: {msg}";', 'try { Console.Title = $"{version}. Status: {msg}"; } catch { }')
+          Set-Content -Path $artPath -Value $art -Encoding utf8
+          $programPath = 'tools\CTFAK2.0\Interface\CTFAK.Cli\Program.cs'
+          $program = Get-Content $programPath -Raw
+          $program = $program.Replace('Console.Clear();', 'try { Console.Clear(); } catch { }')
+          Set-Content -Path $programPath -Value $program -Encoding utf8
           nuget restore tools\CTFAK2.0\CTFAK.sln
           msbuild tools\CTFAK2.0\CTFAK.sln /m /p:Configuration=Release
       - name: Assemble CTFAK runtime and template
