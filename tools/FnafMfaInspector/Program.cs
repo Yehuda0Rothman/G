@@ -438,6 +438,26 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         };
     }).ToArray();
 
+    // Emit only the area-name sign images needed to identify internal area IDs.
+    // The full inspection JSON is large; keeping these tiny previews in the job
+    // log lets us inspect the labels even when GitHub Actions artifact storage is full.
+    var mapFrame = frames.FirstOrDefault(frame =>
+        string.Equals(frame.Name, "Overworld And Battle normal", StringComparison.OrdinalIgnoreCase));
+    var areaNameObject = mapFrame?.Items?.FirstOrDefault(item =>
+        string.Equals(item.Name, "Area name", StringComparison.OrdinalIgnoreCase));
+    if (areaNameObject != null)
+    {
+        foreach (var preview in DescribeAreaNamePreviews(data, areaNameObject))
+        {
+            var previewType = preview.GetType();
+            var animation = (int)(previewType.GetProperty("animation")?.GetValue(preview) ?? -1);
+            var imageHandle = (int)(previewType.GetProperty("imageHandle")?.GetValue(preview) ?? -1);
+            var pngBase64 = previewType.GetProperty("pngBase64")?.GetValue(preview)?.ToString();
+            if (animation == 21 || animation == 23)
+                Console.WriteLine($"FNAF_AREA_SIGN animation={animation} image={imageHandle} pngBase64={pngBase64}");
+        }
+    }
+
     // Deep-dump the event logic of the trophy screen and the two shops.
     // The ordinary inventory above intentionally records only a few samples;
     // this focused dump preserves the conditions/actions and their nested
