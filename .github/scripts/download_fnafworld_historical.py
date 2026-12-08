@@ -333,6 +333,41 @@ def main():
             encoding="utf-8",
         )
         diagnostics.append(f"Wayback CDX HTTP {cdx_response.status_code}; bytes: {len(cdx_response.text)}")
+
+        # Fetch snapshots from dates when the retired Seasonal package was
+        # still visible, then extract actual Game Jolt build IDs from its links.
+        cdx_rows = json.loads(cdx_response.text) if cdx_response.status_code == 200 else []
+        snapshot_rows = cdx_rows[1:] if isinstance(cdx_rows, list) and cdx_rows else []
+        archive_summaries = []
+        for row in snapshot_rows:
+            if not isinstance(row, list) or len(row) < 2:
+                continue
+            timestamp = row[1]
+            if not timestamp.startswith(("202606", "202602", "202505", "202504", "202410")):
+                continue
+            snapshot_url = f"https://web.archive.org/web/{timestamp}id_/https://gamejolt.com/games/FnafWorldUpdate3/{GAME_ID}"
+            try:
+                archived = session.get(snapshot_url, timeout=(30, 120))
+                html = archived.text
+                (ROOT / f"archive-page-{timestamp}.html").write_text(html, encoding="utf-8")
+                ids = sorted(set(re.findall(
+                    r"(?:/get/build[?]game=488610&build=|get-download-url/|game_build_id.{0,5})([0-9]{6,9})",
+                    html
+                )))
+                for build_id in ids:
+                    if build_id not in KNOWN_CURRENT_BUILD_IDS:
+                        candidate_ids.add(build_id)
+                archive_summaries.append({
+                    "timestamp": timestamp, "http": archived.status_code,
+                    "bytes": len(html), "build_ids": ids,
+                })
+            except Exception as archive_exc:
+                archive_summaries.append({
+                    "timestamp": timestamp,
+                    "error": f"{type(archive_exc).__name__}: {archive_exc}",
+                })
+        save_json("wayback-snapshot-summary.json", archive_summaries)
+        diagnostics.append(f"Wayback snapshots checked: {len(archive_summaries)}; candidates: {archive_summaries}")
     except Exception as exc:
         diagnostics.append(f"Wayback CDX request failed: {type(exc).__name__}: {exc}")
 
