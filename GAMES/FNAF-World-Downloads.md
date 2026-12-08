@@ -85,3 +85,24 @@
 - נכללו רק קובצי Windows וארטיפקט תמונות אחד. קובצי APK וגרסאות Android הוסרו.
 - הגיבויים אינם בדיקת אבטחה של קובצי EXE/ארכיונים, ולא הרצתי את המשחקים. מומלץ לסרוק כל קובץ לפני הפעלה.
 - מקור, יוצר וגרסה מפורטים בקישורים לעמודי היוצרים.
+
+
+## מצב עדכני — FNaF World Update 3 (Reimagined), 8 בדצמבר 2026
+
+בדיקה חוזרת של הקטלוג הפעיל ב־Game Jolt אישרה ארבעה קבצים להורדה:
+
+| קובץ | גודל |
+|---|---:|
+| Xbox Controller Patch 2 v1.2.89 — EXE | 557,578,668 bytes |
+| Christmas DLC 1.3.7 — EXE | 261,264,789 bytes |
+| Halloween Edition DLC 1.0.3 — EXE | 33,494,106 bytes |
+| Thumbnail Renders 0.5.0 — ZIP (חומרי תמונה, לא משחק) | 17,146,072 bytes |
+
+כל ארבעת הקבצים נמצאים ב־[Release הקיים](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-update3-builds-6), יחד עם [ZIP מאוחד של כל ארבע ההורדות](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/download/fnaf-world-update3-builds-6/GameJolt-builds-unverified-not-confirmed-as-full-game.zip).
+
+### פריטים שנמצאו אך לא ניתן היה להוריד
+
+- **Last Seasonal patch v1.2.8** — צילום ארכיון של עמוד היוצר מ־29 ביוני 2026 מציג את החבילה, בגודל 513MB, עם package ID ‏1060306. היא אינה נמצאת בקטלוג הפעיל כעת. מזהה החבילה אינו מזהה Build, ו־API ההורדות אינו מחזיר עבורה Build פעיל. חיפשתי גם עותק ארכיוני של תגובת ה־API, אך לא נמצא. לכן לא נוצר קובץ הורדה ולא נטען שהיא כלולה ב־Xbox 1.2.89.
+- **קישור Halloween ב־Fluxer** — הקישור `https://fluxer.gg/ce3RVi0S` מוביל להזמנה לשרת TCEVerse ולערוץ `welcome`, ולא לכתובת של קובץ. לא נמצא ממנו קובץ הורדה ציבורי.
+
+הקבצים לא הורצו. לא בוצע מיזוג בין ה־EXE-ים; ה־ZIP הוא אוסף הורדות בלבד ולא משחק מאוחד.
