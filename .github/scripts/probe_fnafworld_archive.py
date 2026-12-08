@@ -7,6 +7,7 @@ S=requests.Session()
 S.headers.update({"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"})
 targets=[
  "gamejolt.com/site-api/web/discover/games/overview/488610",
+ "gamejolt.com/site-api/web/discover/games/packages/488610",
  "gamejolt.com/games/FnafWorldUpdate3/488610",
  "ssr.gamejolt.net/games/FnafWorldUpdate3/488610",
 ]
