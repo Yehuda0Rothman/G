@@ -484,6 +484,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             string.Equals(entry.frame.Name, "Warning Screen", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(entry.frame.Name, "Glitch Fredbear Intro Check", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(entry.frame.Name, "Glitch Fredbear Intro", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(entry.frame.Name, "New Title Screen", StringComparison.OrdinalIgnoreCase) ||
             (entry.frame.Items ?? new List<MFAObjectInfo>()).Any(item =>
                 (item.Name ?? "").Contains("troph", StringComparison.OrdinalIgnoreCase) ||
                 (item.Name ?? "").Contains("pearl", StringComparison.OrdinalIgnoreCase) ||
@@ -811,13 +812,191 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         Console.WriteLine($"FNAF_STATIC_SCREEN_MANIFEST|{JsonSerializer.Serialize(staticManifest)}");
     }
 
+
+    // Create a self-contained, JavaScript-rendered New Title Screen from the original MFA.
+    // Source images remain individual image assets positioned at the original instance coordinates.
+    var titleFrame = frames.FirstOrDefault(frame =>
+        string.Equals(frame.Name, "New Title Screen", StringComparison.OrdinalIgnoreCase));
+    if (titleFrame != null && data.Images?.Items != null)
+    {
+        var repositoryRoot = Environment.GetEnvironmentVariable("GITHUB_WORKSPACE");
+        if (string.IsNullOrWhiteSpace(repositoryRoot))
+            repositoryRoot = Directory.GetCurrentDirectory();
+
+        var images = new Dictionary<int, object>();
+        var imageSources = new Dictionary<int, string>();
+        string? ImageSource(int handle)
+        {
+            if (!data.Images.Items.TryGetValue(handle, out var image))
+                return null;
+            if (!imageSources.TryGetValue(handle, out var src))
+            {
+                using var stream = new MemoryStream();
+                image.bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+                src = "data:image/png;base64," + Convert.ToBase64String(stream.ToArray());
+                imageSources[handle] = src;
+                images[handle] = new { src, width = image.Width, height = image.Height };
+            }
+            return src;
+        }
+
+        var instanceByHandle = (titleFrame.Instances ?? new List<MFAObjectInstance>())
+            .GroupBy(item => item.Handle)
+            .ToDictionary(group => group.Key, group => group.First());
+        (int X, int Y) Position(MFAObjectInstance instance, HashSet<int>? seen = null)
+        {
+            seen ??= new HashSet<int>();
+            if (!seen.Add(instance.Handle)) return (instance.X, instance.Y);
+            var x = instance.X;
+            var y = instance.Y;
+            if (instance.ParentType == 2 &&
+                instanceByHandle.TryGetValue(unchecked((int)instance.ParentHandle), out var parent))
+            {
+                var parentPosition = Position(parent, seen);
+                x += parentPosition.X;
+                y += parentPosition.Y;
+            }
+            return (x, y);
+        }
+
+        string FontFamily(uint handle)
+        {
+            var font = data.Fonts?.Items?.FirstOrDefault(item => item.Handle == handle)?.Value;
+            return font?.GetType().GetField("_faceName",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                ?.GetValue(font)?.ToString() ?? "Arial, sans-serif";
+        }
+        int FontSize(uint handle, int fallback)
+        {
+            var font = data.Fonts?.Items?.FirstOrDefault(item => item.Handle == handle)?.Value;
+            var raw = font?.GetType().GetField("_height",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                ?.GetValue(font);
+            return raw is int value && value != 0 ? Math.Clamp(Math.Abs(value), 8, 72) : Math.Max(10, fallback);
+        }
+        string ColorCss(System.Drawing.Color color) =>
+            $"rgba({color.R},{color.G},{color.B},{(color.A / 255.0).ToString(System.Globalization.CultureInfo.InvariantCulture)})";
+
+        var itemsByHandle = (titleFrame.Items ?? new List<MFAObjectInfo>())
+            .ToDictionary(item => item.Handle, item => item);
+        var sceneObjects = new List<Dictionary<string, object>>();
+        var order = 0;
+
+        foreach (var instance in (titleFrame.Instances ?? new List<MFAObjectInstance>())
+            .OrderBy(instance => instance.Layer).ThenBy(instance => instance.Handle))
+        {
+            if (!itemsByHandle.TryGetValue(unchecked((int)instance.ItemHandle), out var item) || item.Loader == null)
+                continue;
+            var position = Position(instance);
+            var node = new Dictionary<string, object>
+            {
+                ["name"] = item.Name ?? "",
+                ["x"] = position.X,
+                ["y"] = position.Y,
+                ["layer"] = instance.Layer,
+                ["order"] = order++
+            };
+            var visible = false;
+
+            if (item.Loader is CTFAK.MFA.MFAObjectLoaders.MFAAnimationObject animation)
+            {
+                var defaultAnimation = animation.Items.ContainsKey(0)
+                    ? animation.Items[0]
+                    : animation.Items.OrderBy(pair => pair.Key).Select(pair => pair.Value).FirstOrDefault();
+                var direction = defaultAnimation?.Directions.FirstOrDefault(direction => direction.Index == 0)
+                    ?? defaultAnimation?.Directions.FirstOrDefault();
+                var frameHandles = direction?.Frames.Where(handle => ImageSource(handle) != null).ToArray()
+                    ?? Array.Empty<int>();
+                if (frameHandles.Length > 0)
+                {
+                    var first = (System.Text.Json.JsonElement?)null;
+                    node["kind"] = "sprite";
+                    node["frames"] = frameHandles;
+                    node["speed"] = direction?.MaxSpeed ?? 4;
+                    node["width"] = ((dynamic)data.Images.Items[frameHandles[0]]).Width;
+                    node["height"] = ((dynamic)data.Images.Items[frameHandles[0]]).Height;
+                    visible = true;
+                }
+            }
+            else if (item.Loader is CTFAK.MFA.MFAObjectLoaders.MFAText textObject)
+            {
+                node["kind"] = "text";
+                node["text"] = string.Join("\n", (textObject.Items ?? new List<CTFAK.MFA.MFAObjectLoaders.MFAParagraph>())
+                    .Select(paragraph => paragraph.Value ?? ""));
+                node["width"] = textObject.Width;
+                node["height"] = textObject.Height;
+                node["fontFamily"] = FontFamily(textObject.Font);
+                node["fontSize"] = FontSize(textObject.Font, (int)textObject.Height / 2);
+                node["color"] = ColorCss(textObject.Color);
+                visible = true;
+            }
+            else if (item.Loader is CTFAK.MFA.MFAObjectLoaders.MFACounter counterObject)
+            {
+                node["kind"] = "counter";
+                node["text"] = counterObject.Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                node["width"] = counterObject.Width;
+                node["height"] = counterObject.Height;
+                node["fontFamily"] = FontFamily(counterObject.Font);
+                node["fontSize"] = FontSize(counterObject.Font, counterObject.Height / 2);
+                node["color"] = ColorCss(counterObject.Color1);
+                visible = true;
+            }
+            else if (item.Loader is CTFAK.MFA.MFAObjectLoaders.MFABackdrop backdrop)
+            {
+                if (ImageSource(backdrop.Handle) != null)
+                {
+                    node["kind"] = "backdrop";
+                    node["image"] = backdrop.Handle;
+                    visible = true;
+                }
+            }
+
+            if (visible) sceneObjects.Add(node);
+        }
+
+        var background = titleFrame.Background;
+        var scene = new
+        {
+            width = titleFrame.SizeX,
+            height = titleFrame.SizeY,
+            background = new { r = background.R, g = background.G, b = background.B, a = background.A },
+            images,
+            objects = sceneObjects
+        };
+        var json = JsonSerializer.Serialize(scene);
+        var html = new StringBuilder();
+        html.AppendLine("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">");
+        html.AppendLine("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>FNaF World — New Title Screen</title>");
+        html.AppendLine("<style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#080808}body{display:flex;align-items:center;justify-content:center;overflow:hidden}#viewport{width:min(100vw,166.6667vh);aspect-ratio:5/3;overflow:hidden;position:relative}#stage{position:absolute;left:0;top:0;width:800px;height:480px;transform-origin:top left;overflow:hidden}.obj{position:absolute;display:block;max-width:none;margin:0;padding:0;user-select:none;-webkit-user-drag:none}.txt{white-space:pre-wrap;line-height:1}.menu-option{pointer-events:auto;cursor:pointer}.menu-option.selected{filter:brightness(1.35);text-shadow:0 0 5px #fff,0 0 10px #fff}</style></head><body>");
+        html.AppendLine("<main id=\"viewport\"><div id=\"stage\"></div></main><script>");
+        html.AppendLine("const scene=" + json + ";const viewport=document.getElementById('viewport');const stage=document.getElementById('stage');");
+        html.AppendLine("stage.style.width=scene.width+'px';stage.style.height=scene.height+'px';stage.style.background='rgba('+scene.background.r+','+scene.background.g+','+scene.background.b+','+(scene.background.a/255)+')';");
+        html.AppendLine("const menu=[];for(const item of scene.objects.slice().sort((a,b)=>a.layer-b.layer||a.order-b.order)){let el=null;");
+        html.AppendLine("if(item.kind==='sprite'){const frames=item.frames||[];const first=scene.images[frames[0]];if(!first)continue;el=new Image();el.src=first.src;el.style.width=item.width+'px';el.style.height=item.height+'px';el.draggable=false;el.alt='';el.className='obj';");
+        html.AppendLine("if(frames.length>1){let i=0;const delay=Math.max(70,Math.round(1000/60*Math.max(1,item.speed||4)));setInterval(()=>{i=(i+1)%frames.length;const frame=scene.images[frames[i]];if(frame)el.src=frame.src;},delay);}");
+        html.AppendLine("}else if(item.kind==='backdrop'){const image=scene.images[item.image];if(!image)continue;el=new Image();el.src=image.src;el.style.width=image.width+'px';el.style.height=image.height+'px';el.draggable=false;el.alt='';el.className='obj';");
+        html.AppendLine("}else if(item.kind==='text'||item.kind==='counter'){el=document.createElement('div');el.className='obj txt';el.textContent=item.text||'';el.style.width=item.width+'px';el.style.height=item.height+'px';el.style.color=item.color||'#fff';el.style.fontFamily=item.fontFamily||'Arial,sans-serif';el.style.fontSize=(item.fontSize||20)+'px';");
+        html.AppendLine("if(/^String(\\s|$)/i.test(item.name)&&item.text?.trim()){el.classList.add('menu-option');el.tabIndex=0;menu.push(el);}}");
+        html.AppendLine("if(!el)continue;el.style.left=item.x+'px';el.style.top=item.y+'px';el.style.zIndex=String(Number(item.layer)+1);stage.appendChild(el);}");
+        html.AppendLine("let selected=0;function select(i){if(!menu.length)return;selected=(i+menu.length)%menu.length;menu.forEach((node,n)=>node.classList.toggle('selected',n===selected));}menu.forEach((node,i)=>node.addEventListener('click',()=>select(i)));");
+        html.AppendLine("window.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();select(selected+1);}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();select(selected-1);}else if(e.key==='Enter'&&menu.length){e.preventDefault();menu[selected].click();}});");
+        html.AppendLine("function fit(){const scale=Math.min(viewport.clientWidth/scene.width,viewport.clientHeight/scene.height);stage.style.transform='scale('+scale+')';}window.addEventListener('resize',fit,{passive:true});fit();select(0);");
+        html.AppendLine("</script></body></html>");
+
+        var titlePath = Path.Combine(repositoryRoot, "fnaf-world-reimagined", "new-title-screen.html");
+        Directory.CreateDirectory(Path.GetDirectoryName(titlePath)!);
+        File.WriteAllText(titlePath, html.ToString(), new UTF8Encoding(false));
+        Console.WriteLine($"FNAF_NEW_TITLE_SCREEN_HTML_READY|path={titlePath}|objects={sceneObjects.Count}|images={images.Count}|bytes={Encoding.UTF8.GetByteCount(html.ToString())}");
+    }
+
     foreach (var frameName in new[]
     {
         "TCE Splash Screen",
         "Update 3 Team Splash Screen",
         "Warning Screen",
         "Glitch Fredbear Intro Check",
-        "Glitch Fredbear Intro"
+        "Glitch Fredbear Intro",
+        "New Title Screen"
     })
     {
         var frameDump = detailedEventFrames.FirstOrDefault(entry =>
@@ -830,6 +1009,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             "Warning Screen" => "WARNING_SCREEN",
             "Glitch Fredbear Intro Check" => "GLITCH_FREDBEAR_INTRO_CHECK",
             "Glitch Fredbear Intro" => "GLITCH_FREDBEAR_INTRO",
+            "New Title Screen" => "NEW_TITLE_SCREEN",
             _ => "FRAME"
         };
         Console.WriteLine($"FNAF_{token}_EVENTS_BEGIN");
