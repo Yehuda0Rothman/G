@@ -1,4 +1,5 @@
-using System.Text.Json;\nusing System.Security.Cryptography;
+using System.Text.Json;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using CTFAK;
 using CTFAK.CCN;
