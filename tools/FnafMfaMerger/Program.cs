@@ -347,14 +347,15 @@ var mfaFiles = Directory.GetFiles(root, "*.mfa", SearchOption.AllDirectories)
 if (mfaFiles.Length != 5)
     throw new InvalidDataException($"Expected five source projects; found {mfaFiles.Length}.");
 
-var projects = mfaFiles.Select(x => ReadProject(x, exeRoot)).ToList();
-var baseProject = projects.SingleOrDefault(p => p.FileName.Contains("xbox-controller-patch-2", StringComparison.OrdinalIgnoreCase))
+var baseMfaPath = mfaFiles.SingleOrDefault(x => Path.GetFileName(x).Contains("xbox-controller-patch-2", StringComparison.OrdinalIgnoreCase))
     ?? throw new InvalidDataException("Xbox Controller Patch 2 v1.2.89 base project was not found.");
+var baseProject = ReadProject(baseMfaPath, exeRoot);
 var merged = baseProject.Data;
 var warnings = new List<string>();
 
 var baseFrameCount = merged.Frames.Count;
-var baseProjectSummaries = projects.Select(p => new { p.FileName, summary = Summarize(p.Data) }).ToArray();
+var sourceProjectNames = new List<string> { baseProject.FileName };
+var projectSummaries = new List<object> { new { baseProject.FileName, summary = Summarize(baseProject.Data) } };
 var originalBaseFrameHandles = new HashSet<int>(merged.Frames.Select(x => x.Handle));
 var baseFrameHandles = new HashSet<int>(originalBaseFrameHandles);
 var frameNameToHandle = merged.Frames
@@ -362,33 +363,21 @@ var frameNameToHandle = merged.Frames
     .ToDictionary(g => g.Key, g => g.First().Handle);
 var nextFrameHandle = baseFrameHandles.DefaultIfEmpty(0).Max() + 1;
 
-var allImageMaps = new Dictionary<string, Dictionary<int, int>>(StringComparer.OrdinalIgnoreCase);
-var allIconMaps = new Dictionary<string, Dictionary<int, int>>(StringComparer.OrdinalIgnoreCase);
-var allFontMaps = new Dictionary<string, Dictionary<int, int>>(StringComparer.OrdinalIgnoreCase);
-var allSoundMaps = new Dictionary<string, Dictionary<int, int>>(StringComparer.OrdinalIgnoreCase);
-var allMusicMaps = new Dictionary<string, Dictionary<int, int>>(StringComparer.OrdinalIgnoreCase);
-var importedFrames = new List<(ProjectInput Project, MFAFrame Frame,
-    Dictionary<int, int> ImageMap, Dictionary<int, int> IconMap, Dictionary<int, int> FontMap,
-    Dictionary<int, int> SoundMap, Dictionary<int, int> MusicMap,
-    Dictionary<string, int> SoundNames, Dictionary<string, int> MusicNames,
-    Dictionary<int, int> FrameMap)>();
-
-foreach (var project in projects)
+foreach (var mfaPath in mfaFiles.Where(x => !String.Equals(x, baseMfaPath, StringComparison.OrdinalIgnoreCase)))
 {
-    if (ReferenceEquals(project, baseProject)) continue;
+    // Load one source version at a time. Frames and unique bank entries are
+    // transferred into the base project, so the temporary source can be
+    // collected before the next (large) project is opened.
+    var project = ReadProject(mfaPath, exeRoot);
     var source = project.Data;
+    sourceProjectNames.Add(project.FileName);
+    projectSummaries.Add(new { project.FileName, summary = Summarize(source) });
 
     var imageMap = MergeImages(merged.Images, source.Images);
     var iconMap = MergeImages(merged.Icons, source.Icons);
     var fontMap = MergeFonts(merged.Fonts, source.Fonts);
     var soundMap = MergeSounds(merged.Sounds, source.Sounds);
     var musicMap = MergeMusic(merged.Music, source.Music);
-
-    allImageMaps[project.FileName] = imageMap;
-    allIconMaps[project.FileName] = iconMap;
-    allFontMaps[project.FileName] = fontMap;
-    allSoundMaps[project.FileName] = soundMap;
-    allMusicMaps[project.FileName] = musicMap;
 
     var soundNames = source.Sounds.Items
         .GroupBy(x => (x.Name ?? "").Trim(), StringComparer.OrdinalIgnoreCase)
@@ -460,11 +449,10 @@ foreach (var project in projects)
     }
 
     merged.Frames.AddRange(appended);
-    foreach (var frame in appended)
-    {
-        importedFrames.Add((project, frame, imageMap, iconMap, fontMap, soundMap, musicMap,
-            soundNames, musicNames, frameMap));
-    }
+    project = null!;
+    source = null!;
+    GC.Collect();
+    GC.WaitForPendingFinalizers();
 }
 
 if (warnings.Any(x => x.StartsWith("Unresolved frame target", StringComparison.Ordinal)))
@@ -533,8 +521,8 @@ var report = new
 {
     status = "merged_mfa_verified",
     baseProject = baseProject.FileName,
-    sourceProjects = projects.Select(p => p.FileName).ToArray(),
-    before = baseProjectSummaries,
+    sourceProjects = sourceProjectNames.ToArray(),
+    before = projectSummaries,
     after = Summarize(verify),
     importedFrameCount = verify.Frames.Count - baseFrameCount,
     importedFrames = verify.Frames.Skip(baseFrameCount).Select((f, i) => new { index = baseFrameCount + i, f.Handle, f.Name }).ToArray(),
