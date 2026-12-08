@@ -59,21 +59,8 @@ jobs:
           Set-Content -Path $framePath -Value $frameSource -Encoding utf8
           $chunkPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAChunks.cs'
           $chunkSource = Get-Content -Raw $chunkPath
-          $chunkOld = '            var size = Reader.ReadInt32();`r`n            Data = Reader.ReadBytes(size);'
-          $chunkNew = @'
-                      var size = Reader.ReadInt32();
-                      if (size < 0 || size > Reader.Size() - Reader.Tell())
-                      {
-                          long save = Reader.Tell();
-                          Reader.Seek(start);
-                          var raw = Convert.ToHexString(Reader.ReadBytes((int)Math.Min(40, Reader.Size() - start)));
-                          Reader.Seek(save);
-                          throw new InvalidDataException($"Bad MFA chunk header: id={Id}, size={size}, start={start}, afterSize={save}, raw={raw}");
-                      }
-                      Data = Reader.ReadBytes(size);
-          '@
           if (!$chunkSource.Contains('var size = Reader.ReadInt32();')) { throw 'MFAChunk size reader not found' }
-          $chunkSource = $chunkSource.Replace('var size = Reader.ReadInt32();', 'var size = Reader.ReadInt32();`r`n            if (size < 0) throw new InvalidDataException($"Bad MFA chunk size {size} for id={Id} at {Reader.Tell()}");')
+          $chunkSource = $chunkSource.Replace('var size = Reader.ReadInt32();', 'var size = Reader.ReadInt32();' + [Environment]::NewLine + 'if (size < 0) throw new InvalidDataException($`"Bad MFA chunk size {size} for id={Id} at {Reader.Tell()}`");')
           Set-Content -Path $chunkPath -Value $chunkSource -Encoding utf8
           $objectPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAObjectInfo.cs'
           $objectSource = Get-Content -Raw $objectPath
