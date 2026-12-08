@@ -52,7 +52,7 @@ jobs:
           {
               Palette.Add(reader.ReadColor());
           }
-'@
+          '@
           $updatedFrameSource = [regex]::Replace($frameSource, $palettePattern, $paletteReplacement.Trim(), 1)
           if ($updatedFrameSource -eq $frameSource) { throw 'MFAFrame palette reader patch did not match' }
           Set-Content -Path $framePath -Value $updatedFrameSource -Encoding utf8
