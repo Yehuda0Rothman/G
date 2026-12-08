@@ -12,7 +12,7 @@ static string TextValue(object? value) => value?.ToString() ?? "";
 static Dictionary<string, long[]> FindTags(string path, string[] tags)
 {
     var found = tags.ToDictionary(tag => tag, _ => new List<long>());
-    using var stream = File.OpenRead(path);
+    using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
     // The sound bank is near the beginning of an MFA file. Scanning the first
     // 32 MiB is enough to diagnose a font-bank offset error without reading
     // the much larger image and sound payloads into memory.
