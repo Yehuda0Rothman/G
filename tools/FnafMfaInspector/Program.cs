@@ -336,7 +336,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                 : null,
             challengeObjectInstances = string.Equals(frame.Name, "Overworld And Battle normal", StringComparison.OrdinalIgnoreCase)
                 ? (frame.Instances ?? new List<MFAObjectInstance>())
-                    .Where(instance => new[] { 486, 514, 522, 523, 525, 576, 580 }.Contains(instance.ItemHandle))
+                    .Where(instance => new uint[] { 486, 514, 522, 523, 525, 576, 580 }.Contains(instance.ItemHandle))
                     .Select(instance => new
                     {
                         instance.X,
@@ -415,6 +415,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             (entry.frame.Name ?? "").Contains("Mendo", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(entry.frame.Name, "Character Selection Screen 2", StringComparison.OrdinalIgnoreCase) ||
             string.Equals(entry.frame.Name, "Got A New Character", StringComparison.OrdinalIgnoreCase) ||
+            (entry.frame.Name ?? "").StartsWith("Overworld And Battle", StringComparison.OrdinalIgnoreCase) ||
             new[]
             {
                 "The Flipside 1", "The Flipside 2", "The Flipside 3",
