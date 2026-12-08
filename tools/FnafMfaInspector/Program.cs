@@ -568,6 +568,54 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                 }).ToArray()
         }).ToArray();
 
+
+    // Emit actual sprite images from Glitch Fredbear Intro so the visual sequence
+    // can be viewed directly, not inferred from animation IDs.
+    var glitchIntroFrame = frames.FirstOrDefault(frame =>
+        string.Equals(frame.Name, "Glitch Fredbear Intro", StringComparison.OrdinalIgnoreCase));
+    if (glitchIntroFrame != null && data.Images?.Items != null)
+    {
+        var visualTargets = new[]
+        {
+            (objectName: "make box", animationIndex: 0, selectedFrames: new[] { 0 }),
+            (objectName: "Active", animationIndex: 0, selectedFrames: new[] { 0 }),
+            (objectName: "Active", animationIndex: 12, selectedFrames: new[] { 0 }),
+            (objectName: "Active", animationIndex: 13, selectedFrames: new[] { 0 }),
+            (objectName: "Active", animationIndex: 14, selectedFrames: new[] { 0 }),
+            (objectName: "Active", animationIndex: 15, selectedFrames: new[] { 0 }),
+            (objectName: "black box", animationIndex: 0, selectedFrames: new[] { 0, 5, 10, 15, 20 }),
+            (objectName: "Active 2", animationIndex: 0, selectedFrames: new[] { 0 })
+        };
+
+        foreach (var target in visualTargets)
+        {
+            var item = glitchIntroFrame.Items?.FirstOrDefault(candidate =>
+                string.Equals(candidate.Name, target.objectName, StringComparison.OrdinalIgnoreCase));
+            if (item?.Loader is not CTFAK.MFA.MFAObjectLoaders.MFAAnimationObject animationObject ||
+                !animationObject.Items.TryGetValue(target.animationIndex, out var animation))
+                continue;
+
+            var framesToEmit = animation.Directions
+                .SelectMany(direction => direction.Frames)
+                .Distinct()
+                .Select((imageHandle, frameIndex) => new { imageHandle, frameIndex })
+                .Where(x => target.selectedFrames.Contains(x.frameIndex));
+
+            foreach (var selected in framesToEmit)
+            {
+                if (!data.Images.Items.TryGetValue(selected.imageHandle, out var image))
+                    continue;
+
+                using var stream = new System.IO.MemoryStream();
+                image.bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
+                var pngBase64 = Convert.ToBase64String(stream.ToArray());
+                Console.WriteLine(
+                    $"FNAF_VISUAL|object={target.objectName}|animation={target.animationIndex}|" +
+                    $"frame={selected.frameIndex}|image={selected.imageHandle}|" +
+                    $"size={image.Width}x{image.Height}|pngBase64={pngBase64}");
+            }
+        }
+    }
     foreach (var frameName in new[]
     {
         "TCE Splash Screen",
