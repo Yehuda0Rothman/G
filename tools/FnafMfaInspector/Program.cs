@@ -370,6 +370,14 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                             }).ToArray()
                         }).ToArray()
                         : null,
+                    characterAnimations = Regex.IsMatch(item.Name ?? "", "^(char|character|character 2)$", RegexOptions.IgnoreCase) &&
+                        item.Loader is CTFAK.MFA.MFAObjectLoaders.MFAAnimationObject characterAnimationObject
+                        ? characterAnimationObject.Items.Select(animation => new
+                        {
+                            index = animation.Key,
+                            name = animation.Value.Name
+                        }).ToArray()
+                        : null,
                     behaviours = Regex.IsMatch(item.Name ?? "", "area|hitbox|challenger|new member|character 2|in room|map", RegexOptions.IgnoreCase)
                         ? DescribeBehaviours(item)
                         : null
