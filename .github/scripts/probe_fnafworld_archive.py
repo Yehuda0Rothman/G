@@ -51,6 +51,15 @@ for ts in ["20260629205115","20261116211752","20250530165333","20250417200653"]:
     except Exception as e: out["snapshots"][ts]={"error":repr(e)}
 
 
+
+try:
+    rr=S.get("https://gamejolt.com/site-api/web/discover/games/packages/488610",timeout=35)
+    try: payload=rr.json()
+    except: payload=rr.text[:2000]
+    out["all_packages_api"]={"status":rr.status_code,"body":payload}
+except Exception as e:
+    out["all_packages_api"]={"error":repr(e)}
+
 out["package_api_tests"]={}
 for method,path in [
  ("GET","/site-api/web/discover/games/packages/1060306"),
