@@ -358,6 +358,13 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             name = frame.Name,
             width = frame.SizeX,
             height = frame.SizeY,
+            background = new
+            {
+                r = frame.Background.R,
+                g = frame.Background.G,
+                b = frame.Background.B,
+                a = frame.Background.A
+            },
             itemCount = frame.Items?.Count ?? 0,
             instanceCount = frame.Instances?.Count ?? 0,
             character2Instances = (frame.Name ?? "").StartsWith("Overworld And Battle", StringComparison.OrdinalIgnoreCase)
