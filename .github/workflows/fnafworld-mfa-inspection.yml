@@ -358,3 +358,12 @@ jobs:
               print(f"FNAF_COMPLETE_GIF_B64|{offset // 3000:04d}|{encoded[offset:offset + 3000]}")
           '@ | Set-Content -Path merge-investigation\assemble-glitch-intro-gif.py -Encoding utf8
           python merge-investigation\assemble-glitch-intro-gif.py
+
+      - name: Upload Static screen original images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-static-screen-assets
+          path: merge-investigation/visual-assets/static-screen/
+          if-no-files-found: warn
+          retention-days: 30

@@ -655,6 +655,98 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         foreach (var item in exportedVisuals)
             Console.WriteLine("FNAF_VISUAL_FRAME|" + JsonSerializer.Serialize(item));
     }
+
+    // Export the next source scene, "Static", from its actual Backdrop objects.
+    // Each Backdrop stores the handle of its original image; instances supply
+    // the source coordinates and layer order. No substitute artwork is added.
+    var staticFrame = frames.FirstOrDefault(frame =>
+        string.Equals(frame.Name, "Static", StringComparison.OrdinalIgnoreCase));
+    if (staticFrame != null && data.Images?.Items != null)
+    {
+        var staticVisualRoot = Environment.GetEnvironmentVariable("FNAF_VISUAL_OUTPUT");
+        if (string.IsNullOrWhiteSpace(staticVisualRoot))
+            staticVisualRoot = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "visual-assets");
+        staticVisualRoot = Path.Combine(staticVisualRoot, "static-screen");
+        Directory.CreateDirectory(staticVisualRoot);
+
+        var staticObjects = new List<object>();
+        foreach (var item in (staticFrame.Items ?? new List<MFAObjectInfo>()).OrderBy(item => item.Handle))
+        {
+            if (item.Loader is not CTFAK.MFA.MFAObjectLoaders.MFABackdrop backdrop)
+                continue;
+
+            var instances = (staticFrame.Instances ?? new List<MFAObjectInstance>())
+                .Where(instance => instance.ItemHandle == (uint)item.Handle)
+                .OrderBy(instance => instance.Layer)
+                .Select(instance => new
+                {
+                    instance.X,
+                    instance.Y,
+                    instance.Layer,
+                    instance.Handle,
+                    instance.Flags,
+                    instance.Instance,
+                    instance.ParentType,
+                    instance.ParentHandle,
+                    instance.ItemHandle
+                }).ToArray();
+
+            if (!data.Images.Items.TryGetValue(backdrop.Handle, out var image))
+            {
+                staticObjects.Add(new
+                {
+                    objectHandle = item.Handle,
+                    objectName = item.Name,
+                    imageHandle = backdrop.Handle,
+                    imageFound = false,
+                    fileName = (string?)null,
+                    instances
+                });
+                Console.WriteLine($"FNAF_STATIC_SCREEN_IMAGE_MISSING|object={item.Name}|handle={backdrop.Handle}");
+                continue;
+            }
+
+            var safeName = Regex.Replace(item.Name ?? "Backdrop", @"[^A-Za-z0-9_-]", "_");
+            var fileName = $"{safeName}_object{item.Handle}_image{backdrop.Handle}.png";
+            image.bitmap.Save(Path.Combine(staticVisualRoot, fileName), System.Drawing.Imaging.ImageFormat.Png);
+
+            staticObjects.Add(new
+            {
+                objectHandle = item.Handle,
+                objectName = item.Name,
+                imageHandle = backdrop.Handle,
+                imageFound = true,
+                image.Width,
+                image.Height,
+                fileName,
+                instances
+            });
+        }
+
+        var staticBackground = staticFrame.Background;
+        var staticManifest = new
+        {
+            frameName = staticFrame.Name,
+            frameIndex = frames.IndexOf(staticFrame),
+            width = staticFrame.SizeX,
+            height = staticFrame.SizeY,
+            background = new
+            {
+                r = staticBackground.R,
+                g = staticBackground.G,
+                b = staticBackground.B,
+                a = staticBackground.A
+            },
+            objects = staticObjects
+        };
+
+        File.WriteAllText(
+            Path.Combine(staticVisualRoot, "static-manifest.json"),
+            JsonSerializer.Serialize(staticManifest, new JsonSerializerOptions { WriteIndented = true }),
+            Encoding.UTF8);
+        Console.WriteLine($"FNAF_STATIC_SCREEN_EXPORT_COMPLETE|objects={staticObjects.Count}|folder={staticVisualRoot}");
+    }
+
     foreach (var frameName in new[]
     {
         "TCE Splash Screen",
