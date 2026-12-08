@@ -74,6 +74,8 @@ static object Inspect(string path)
     };
 }
 
+CTFAKCore.Init();
+
 var inputDir = args.Length > 0 ? args[0] : "merge-investigation/inputs";
 var output = args.Length > 1 ? args[1] : "merge-investigation/exe-inventory.json";
 var results = new List<object>();
