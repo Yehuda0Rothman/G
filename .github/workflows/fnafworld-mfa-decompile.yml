@@ -90,11 +90,33 @@ jobs:
           $summary = Get-ChildItem $out -Filter '*.mfa' -File
           "Successfully exported $($summary.Count) of $($inputs.Count) builds." | Tee-Object -FilePath (Join-Path $out 'summary.txt')
           if ($summary.Count -eq 0) { throw 'No MFA project was exported from any EXE' }
+      - name: Inspect reconstructed MFA projects in the same job
+        shell: pwsh
+        run: |
+          dotnet build tools\FnafMfaInspector\FnafMfaInspector.csproj -c Release
+          $out = (Resolve-Path 'tools\FnafMfaInspector\bin\Release\net6.0-windows').Path
+          Copy-Item 'merge-investigation\ctfak\x64' $out -Recurse -Force
+          $mfaDir = (Resolve-Path 'merge-investigation\decompiled').Path
+          $exeDir = (Resolve-Path 'merge-investigation\inputs').Path
+          $report = Join-Path $PWD 'merge-investigation\mfa-inspection.json'
+          Push-Location $out
+          try { dotnet FnafMfaInspector.dll $mfaDir $report $exeDir } finally { Pop-Location }
+          if (!(Test-Path $report)) { throw 'MFA inspection report was not created' }
+      - name: Upload MFA structural inspection report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-mfa-inspection-same-run
+          path: merge-investigation/mfa-inspection.json
+          if-no-files-found: warn
+          retention-days: 30
       - name: Upload reconstructed project files for the merge step
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: fnaf-world-reconstructed-mfa-projects
-          path: merge-investigation/decompiled/
+          path: |
+            merge-investigation/decompiled/
+            merge-investigation/mfa-inspection.json
           if-no-files-found: warn
           retention-days: 14
