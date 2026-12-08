@@ -1,0 +1,93 @@
+name: Test patched CTFAK source converter
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-ctfak-source-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-xbox:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone CTFAK 0.5 beta source and patch extension parameter length
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch 0.5-b https://github.com/CTFAK/CTFAK.git tools\CTFAK-0.5-source
+          $source = 'tools\CTFAK-0.5-source\CTFAK\MMFParser\EXE\Loaders\Events\Parameters\Extension.cs'
+          $code = Get-Content -Raw $source
+          $old = 'Data = Reader.ReadBytes(Size-20);'
+          $new = 'Data = Reader.ReadBytes(Math.Max(0, Size-20));'
+          if (!$code.Contains($old)) { throw 'Expected Extension.Read line not found in CTFAK source' }
+          $code = $code.Replace($old,$new)
+          Set-Content -Path $source -Value $code -Encoding utf8
+          Write-Host 'Patched negative extension payload length'
+
+      - name: Restore NuGet packages and build CTFAK
+        shell: pwsh
+        run: |
+          nuget restore tools\CTFAK-0.5-source\CTFAK.sln
+          msbuild tools\CTFAK-0.5-source\CTFAK\CTFAK.csproj /p:Configuration=Release /p:Platform="Any CPU" /m
+          if ($LASTEXITCODE -ne 0) { throw 'CTFAK source build failed' }
+          $out = 'tools\CTFAK-0.5-source\CTFAK\bin\Release'
+          Copy-Item 'tools\CTFAK-0.5-source\Dependencies\template.mfa' (Join-Path $out 'template.mfa') -Force
+          New-Item -ItemType Directory -Force (Join-Path $out 'x64'),(Join-Path $out 'x86') | Out-Null
+          Copy-Item 'tools\CTFAK-0.5-source\Dependencies\Decrypter-x64.dll' (Join-Path $out 'x64\Decrypter-x64.dll') -Force
+          Copy-Item 'tools\CTFAK-0.5-source\Dependencies\Decrypter-x86.dll' (Join-Path $out 'x86\Decrypter-x86.dll') -Force
+          Copy-Item 'tools\CTFAK-0.5-source\Dependencies\zlibwapi.dll' (Join-Path $out 'x64\zlibwapi.dll') -Force
+          Copy-Item 'tools\CTFAK-0.5-source\Dependencies\zlibwapi.dll' (Join-Path $out 'x86\zlibwapi.dll') -Force
+          Get-ChildItem $out | Select-Object Name,Length
+          "CTFAK_EXE=$((Resolve-Path (Join-Path $out 'CTFAK.exe')).Path)" | Out-File $env:GITHUB_ENV -Append
+          "CTFAK_DIR=$((Resolve-Path $out).Path)" | Out-File $env:GITHUB_ENV -Append
+
+      - name: Download Xbox Controller Patch 2 v1.2.89
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force 'merge-investigation\legacy-input' | Out-Null
+          gh release download fnaf-world-update3-builds-6 --repo $env:GITHUB_REPOSITORY --pattern '04-fwu3r-xbox-controller-patch-2-v1.2.89.exe' --dir 'merge-investigation\legacy-input'
+          $game = Get-ChildItem 'merge-investigation\legacy-input' -Filter '*.exe' | Select-Object -First 1
+          if (!$game) { throw 'Xbox build download failed' }
+          "FNAF_GAME_EXE=$($game.FullName)" | Out-File $env:GITHUB_ENV -Append
+          Write-Host "Downloaded $($game.Name), $($game.Length) bytes"
+
+      - name: Run patched CTFAK and generate MFA
+        shell: pwsh
+        run: |
+          Push-Location $env:CTFAK_DIR
+          try {
+            & $env:CTFAK_EXE $env:FNAF_GAME_EXE
+            $exitCode = $LASTEXITCODE
+          } finally {
+            Pop-Location
+          }
+          Write-Host "CTFAK process exit code: $exitCode"
+          $outputs = Get-ChildItem (Join-Path $env:CTFAK_DIR 'Dumps') -Recurse -Filter '*.mfa' -ErrorAction SilentlyContinue
+          if ($outputs) {
+            New-Item -ItemType Directory -Force 'merge-investigation\legacy-source-output' | Out-Null
+            foreach ($file in $outputs) {
+              Copy-Item $file.FullName (Join-Path 'merge-investigation\legacy-source-output' $file.Name) -Force
+              Write-Host "Generated MFA: $($file.Name) ($($file.Length) bytes)"
+            }
+          }
+          if ($exitCode -ne 0) { throw "CTFAK returned exit code $exitCode" }
+          if (!$outputs) { throw 'CTFAK did not generate any MFA project' }
+
+      - name: Upload patched CTFAK MFA output and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-ctfak-source-mfa-test
+          path: |
+            merge-investigation/legacy-source-output/*.mfa
+            tools/CTFAK-0.5-source/Dumps/**/*.log
+          if-no-files-found: warn
+          retention-days: 14
