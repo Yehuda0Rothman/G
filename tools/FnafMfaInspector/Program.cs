@@ -569,52 +569,73 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         }).ToArray();
 
 
-    // Emit actual sprite images from Glitch Fredbear Intro so the visual sequence
-    // can be viewed directly, not inferred from animation IDs.
+    // Export every source sprite frame from Glitch Fredbear Intro.
+    // No frame sampling: every direction and every image in its original order is saved.
     var glitchIntroFrame = frames.FirstOrDefault(frame =>
         string.Equals(frame.Name, "Glitch Fredbear Intro", StringComparison.OrdinalIgnoreCase));
     if (glitchIntroFrame != null && data.Images?.Items != null)
     {
+        var visualRoot = Environment.GetEnvironmentVariable("FNAF_VISUAL_OUTPUT");
+        if (string.IsNullOrWhiteSpace(visualRoot))
+            visualRoot = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "visual-assets");
+        Directory.CreateDirectory(visualRoot);
+
         var visualTargets = new[]
         {
-            (objectName: "make box", animationIndex: 0, selectedFrames: new[] { 0 }),
-            (objectName: "Active", animationIndex: 0, selectedFrames: new[] { 0 }),
-            (objectName: "Active", animationIndex: 12, selectedFrames: new[] { 0 }),
-            (objectName: "Active", animationIndex: 13, selectedFrames: new[] { 0 }),
-            (objectName: "Active", animationIndex: 14, selectedFrames: new[] { 0 }),
-            (objectName: "Active", animationIndex: 15, selectedFrames: new[] { 0 }),
-            (objectName: "black box", animationIndex: 0, selectedFrames: new[] { 0, 5, 10, 15, 20 }),
-            (objectName: "Active 2", animationIndex: 0, selectedFrames: new[] { 0 })
+            (objectName: "make box", animationIndices: new[] { 0 }),
+            (objectName: "Active", animationIndices: new[] { 0, 12, 13, 14, 15 }),
+            (objectName: "black box", animationIndices: new[] { 0 }),
+            (objectName: "Active 2", animationIndices: new[] { 0 })
         };
+        var exportedVisuals = new List<object>();
 
         foreach (var target in visualTargets)
         {
             var item = glitchIntroFrame.Items?.FirstOrDefault(candidate =>
                 string.Equals(candidate.Name, target.objectName, StringComparison.OrdinalIgnoreCase));
-            if (item?.Loader is not CTFAK.MFA.MFAObjectLoaders.MFAAnimationObject animationObject ||
-                !animationObject.Items.TryGetValue(target.animationIndex, out var animation))
+            if (item?.Loader is not CTFAK.MFA.MFAObjectLoaders.MFAAnimationObject animationObject)
                 continue;
 
-            var framesToEmit = animation.Directions
-                .SelectMany(direction => direction.Frames)
-                .Distinct()
-                .Select((imageHandle, frameIndex) => new { imageHandle, frameIndex })
-                .Where(x => target.selectedFrames.Contains(x.frameIndex));
-
-            foreach (var selected in framesToEmit)
+            foreach (var animationIndex in target.animationIndices)
             {
-                if (!data.Images.Items.TryGetValue(selected.imageHandle, out var image))
+                if (!animationObject.Items.TryGetValue(animationIndex, out var animation))
                     continue;
 
-                using var stream = new System.IO.MemoryStream();
-                image.bitmap.Save(stream, System.Drawing.Imaging.ImageFormat.Png);
-                var pngBase64 = Convert.ToBase64String(stream.ToArray());
-                Console.WriteLine(
-                    $"FNAF_VISUAL|object={target.objectName}|animation={target.animationIndex}|" +
-                    $"frame={selected.frameIndex}|image={selected.imageHandle}|" +
-                    $"size={image.Width}x{image.Height}|pngBase64={pngBase64}");
+                foreach (var direction in animation.Directions)
+                {
+                    for (var frameIndex = 0; frameIndex < direction.Frames.Count; frameIndex++)
+                    {
+                        var imageHandle = direction.Frames[frameIndex];
+                        if (!data.Images.Items.TryGetValue(imageHandle, out var image))
+                            continue;
+
+                        var safeObjectName = Regex.Replace(target.objectName, @"[^A-Za-z0-9_-]", "_");
+                        var fileName = $"{safeObjectName}_anim{animationIndex}_dir{direction.Index}_frame{frameIndex:D3}_image{imageHandle}.png";
+                        var imagePath = Path.Combine(visualRoot, fileName);
+                        image.bitmap.Save(imagePath, System.Drawing.Imaging.ImageFormat.Png);
+                        exportedVisuals.Add(new
+                        {
+                            objectName = target.objectName,
+                            animationIndex,
+                            direction = direction.Index,
+                            frameIndex,
+                            imageHandle,
+                            image.Width,
+                            image.Height,
+                            fileName
+                        });
+                    }
+                }
             }
         }
+
+        File.WriteAllText(
+            Path.Combine(visualRoot, "visual-manifest.json"),
+            JsonSerializer.Serialize(exportedVisuals, new JsonSerializerOptions { WriteIndented = true }),
+            Encoding.UTF8);
+        Console.WriteLine($"FNAF_VISUAL_EXPORT_COMPLETE|count={exportedVisuals.Count}|folder={visualRoot}");
+        foreach (var item in exportedVisuals)
+            Console.WriteLine("FNAF_VISUAL_FRAME|" + JsonSerializer.Serialize(item));
     }
     foreach (var frameName in new[]
     {
