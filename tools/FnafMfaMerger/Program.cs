@@ -222,6 +222,132 @@ static void RemapShaderImages(MFAChunks? chunks, IReadOnlyDictionary<int, int> i
             Walk(chunk.Loader, 0);
 }
 
+static int ReadIntField(object node, string fieldName)
+{
+    var field = node.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.Public);
+    if (field == null) return 0;
+    var value = field.GetValue(node);
+    return value == null ? 0 : Convert.ToInt32(value);
+}
+
+static bool RemapObjectField(object node, string fieldName, IReadOnlyDictionary<int, int> objectMap)
+{
+    var field = node.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.Public);
+    if (field == null || field.IsInitOnly) return false;
+    var current = field.GetValue(node);
+    if (current == null) return false;
+    var oldHandle = Convert.ToInt32(current);
+    if (!objectMap.TryGetValue(oldHandle, out var newHandle)) return false;
+
+    object replacement;
+    if (field.FieldType == typeof(uint)) replacement = checked((uint)newHandle);
+    else if (field.FieldType == typeof(ushort)) replacement = checked((ushort)newHandle);
+    else if (field.FieldType == typeof(short)) replacement = checked((short)newHandle);
+    else if (field.FieldType == typeof(int)) replacement = newHandle;
+    else return false;
+
+    field.SetValue(node, replacement);
+    return true;
+}
+
+static void RemapEventObjectReferences(object? node, IReadOnlyDictionary<int, int> objectMap, int depth = 0)
+{
+    if (node == null || depth > 16 || node is string) return;
+    if (node is IEnumerable sequence)
+    {
+        foreach (var child in sequence)
+            RemapEventObjectReferences(child, objectMap, depth + 1);
+        return;
+    }
+
+    var type = node.GetType();
+    switch (type.Name)
+    {
+        case "Condition":
+        case "Action":
+            if (ReadIntField(node, "ObjectType") >= 0)
+                RemapObjectField(node, "ObjectInfo", objectMap);
+            RemapEventObjectReferences(type.GetField("Items")?.GetValue(node), objectMap, depth + 1);
+            return;
+        case "ParamObject":
+            if (ReadIntField(node, "ObjectType") >= 0)
+                RemapObjectField(node, "ObjectInfo", objectMap);
+            return;
+        case "Create":
+            RemapObjectField(node, "ObjectInfo", objectMap);
+            RemapEventObjectReferences(type.GetField("Position")?.GetValue(node), objectMap, depth + 1);
+            return;
+        case "Shoot":
+            RemapObjectField(node, "ObjectInfo", objectMap);
+            RemapEventObjectReferences(type.GetField("ShootPos")?.GetValue(node), objectMap, depth + 1);
+            return;
+        case "Position":
+            if (ReadIntField(node, "Flags") != 0 || ReadIntField(node, "TypeParent") != 0)
+                RemapObjectField(node, "ObjectInfoParent", objectMap);
+            return;
+        case "Expression":
+            var expressionObjectType = ReadIntField(node, "ObjectType");
+            if (expressionObjectType >= 2 || expressionObjectType == -7)
+                RemapObjectField(node, "ObjectInfo", objectMap);
+            return;
+        case "Parameter":
+            RemapEventObjectReferences(type.GetField("Loader")?.GetValue(node), objectMap, depth + 1);
+            return;
+        case "ExpressionParameter":
+            RemapEventObjectReferences(type.GetField("Items")?.GetValue(node), objectMap, depth + 1);
+            return;
+        default:
+            foreach (var fieldName in new[] { "Items", "Loader", "Position", "ShootPos" })
+            {
+                var field = type.GetField(fieldName, BindingFlags.Instance | BindingFlags.Public);
+                if (field != null && !field.FieldType.IsPrimitive && field.FieldType != typeof(string))
+                    RemapEventObjectReferences(field.GetValue(node), objectMap, depth + 1);
+            }
+            return;
+    }
+}
+
+static Dictionary<int, int> AllocateObjectHandleMap(MFAData source, ref int nextObjectHandle)
+{
+    var sourceHandles = (source.Frames ?? new List<MFAFrame>())
+        .SelectMany(frame => frame.Items ?? new List<MFAObjectInfo>())
+        .Select(item => item.Handle)
+        .Distinct()
+        .OrderBy(handle => handle)
+        .ToArray();
+
+    var map = new Dictionary<int, int>(sourceHandles.Length);
+    foreach (var oldHandle in sourceHandles)
+    {
+        if (nextObjectHandle > ushort.MaxValue)
+            throw new InvalidDataException("The merged Clickteam object handle range exceeds 16-bit capacity.");
+        map.Add(oldHandle, nextObjectHandle++);
+    }
+    return map;
+}
+
+static void RemapFrameObjectHandles(MFAFrame frame, IReadOnlyDictionary<int, int> objectMap)
+{
+    foreach (var item in frame.Items ?? new List<MFAObjectInfo>())
+    {
+        if (!objectMap.TryGetValue(item.Handle, out var newHandle))
+            throw new InvalidDataException($"Object handle {item.Handle} in frame '{frame.Name}' has no remapping.");
+        item.Handle = newHandle;
+    }
+
+    foreach (var instance in frame.Instances ?? new List<MFAObjectInstance>())
+        if (objectMap.TryGetValue((int)instance.ItemHandle, out var newHandle))
+            instance.ItemHandle = checked((uint)newHandle);
+
+    foreach (var folder in frame.Folders ?? new List<MFAItemFolder>())
+        for (var i = 0; i < folder.Items.Count; i++)
+            if (objectMap.TryGetValue((int)folder.Items[i], out var newHandle))
+                folder.Items[i] = checked((uint)newHandle);
+
+    if (frame.Events?.Items != null)
+        RemapEventObjectReferences(frame.Events.Items, objectMap);
+}
+
 static void RemapFrameResources(
     MFAFrame frame,
     IReadOnlyDictionary<int, int> imageMap,
@@ -362,6 +488,8 @@ var frameNameToHandle = merged.Frames
     .GroupBy(x => NormalizeName(x.Name))
     .ToDictionary(g => g.Key, g => g.First().Handle);
 var nextFrameHandle = baseFrameHandles.DefaultIfEmpty(0).Max() + 1;
+var nextObjectHandle = merged.Frames.SelectMany(frame => frame.Items ?? new List<MFAObjectInfo>()).Select(item => item.Handle).DefaultIfEmpty(-1).Max() + 1;
+var objectRemapCount = 0;
 
 foreach (var mfaPath in mfaFiles.Where(x => !String.Equals(x, baseMfaPath, StringComparison.OrdinalIgnoreCase)))
 {
@@ -372,6 +500,9 @@ foreach (var mfaPath in mfaFiles.Where(x => !String.Equals(x, baseMfaPath, Strin
     var source = project.Data;
     sourceProjectNames.Add(project.FileName);
     projectSummaries.Add(new { project.FileName, summary = Summarize(source) });
+
+    var objectMap = AllocateObjectHandleMap(source, ref nextObjectHandle);
+    objectRemapCount += objectMap.Count;
 
     var imageMap = MergeImages(merged.Images, source.Images);
     var iconMap = MergeImages(merged.Icons, source.Icons);
@@ -415,6 +546,8 @@ foreach (var mfaPath in mfaFiles.Where(x => !String.Equals(x, baseMfaPath, Strin
     // base handle; unresolved handles are reported and fail verification below.
     foreach (var frame in appended)
     {
+        RemapFrameObjectHandles(frame, objectMap);
+
         foreach (var group in frame.Events?.Items ?? new List<CTFAK.CCN.Chunks.Frame.EventGroup>())
         foreach (var action in group.Actions)
         {
@@ -520,6 +653,28 @@ foreach (var action in frame.Events?.Items.SelectMany(g => g.Actions) ?? Enumera
 if (brokenFrameLinks.Count > 0)
     throw new InvalidDataException("Merged project contains broken frame links: " + string.Join(", ", brokenFrameLinks.Take(30)));
 
+var conflictingObjectHandles = verify.Frames
+    .SelectMany(frame => (frame.Items ?? new List<MFAObjectInfo>())
+        .Select(item => new { item.Handle, item.Name, item.ObjectType }))
+    .GroupBy(item => item.Handle)
+    .Where(group => group.Select(item => (item.Name, item.ObjectType)).Distinct().Count() > 1)
+    .Select(group => new { handle = group.Key, definitions = group.Select(item => new { item.Name, item.ObjectType }).Distinct().Take(5).ToArray() })
+    .ToArray();
+if (conflictingObjectHandles.Length > 0)
+    throw new InvalidDataException("Merged project contains object-handle collisions: " +
+        JsonSerializer.Serialize(conflictingObjectHandles.Take(20)));
+
+var brokenInstanceReferences = verify.Frames.SelectMany(frame =>
+{
+    var localHandles = new HashSet<int>((frame.Items ?? new List<MFAObjectInfo>()).Select(item => item.Handle));
+    return (frame.Instances ?? new List<MFAObjectInstance>())
+        .Where(instance => !localHandles.Contains((int)instance.ItemHandle))
+        .Select(instance => $"{frame.Name}: instance {instance.Handle} -> object {instance.ItemHandle}");
+}).ToArray();
+if (brokenInstanceReferences.Length > 0)
+    throw new InvalidDataException("Merged project contains unresolved object-instance references: " +
+        string.Join(", ", brokenInstanceReferences.Take(30)));
+
 var report = new
 {
     status = "merged_mfa_verified",
@@ -528,6 +683,7 @@ var report = new
     before = projectSummaries,
     after = Summarize(verify),
     importedFrameCount = verify.Frames.Count - baseFrameCount,
+    remappedSourceObjectHandleCount = objectRemapCount,
     importedFrames = verify.Frames.Skip(baseFrameCount).Select((f, i) => new { index = baseFrameCount + i, f.Handle, f.Name }).ToArray(),
     warnings
 };
