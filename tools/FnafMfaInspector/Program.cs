@@ -9,20 +9,20 @@ using CTFAK.Utils;
 
 static string TextValue(object? value) => value?.ToString() ?? "";
 
-static Dictionary<string, long[]> FindTags(string path, string[] tags)
+static Dictionary<string, long[]> FindTags(ByteReader reader, string[] tags)
 {
     var found = tags.ToDictionary(tag => tag, _ => new List<long>());
-    using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-    // The sound bank is near the beginning of an MFA file. Scanning the first
-    // 32 MiB is enough to diagnose a font-bank offset error without reading
-    // the much larger image and sound payloads into memory.
-    var scanLength = (int)Math.Min(stream.Length, 32L * 1024 * 1024);
-    var buffer = new byte[scanLength];
-    var read = stream.Read(buffer, 0, buffer.Length);
+    // ByteReader opens files exclusively. Scan through its existing stream
+    // instead of attempting to reopen the same MFA file during error handling.
+    var originalPosition = reader.Tell();
+    reader.Seek(0);
+    var scanLength = (int)Math.Min(reader.Size(), 32L * 1024 * 1024);
+    var buffer = reader.ReadBytes(scanLength);
+    reader.Seek(originalPosition);
     foreach (var tag in tags)
     {
         var bytes = Encoding.ASCII.GetBytes(tag);
-        for (var i = 0; i <= read - bytes.Length; i++)
+        for (var i = 0; i <= buffer.Length - bytes.Length; i++)
         {
             var match = true;
             for (var j = 0; j < bytes.Length; j++)
@@ -72,7 +72,7 @@ static object ReadProject(string path, string originalExePath)
             var remaining = Math.Min(48, (int)(reader.Size() - offset));
             var nextBytes = reader.ReadBytes(remaining);
             var nextHex = Convert.ToHexString(nextBytes);
-            var tags = FindTags(path, new[] { "ATNF", "APMS", "ASUM", "AGMI" });
+            var tags = FindTags(reader, new[] { "ATNF", "APMS", "ASUM", "AGMI" });
             throw new InvalidDataException(
                 $"MFA parse error at offset {offset}; source encoding={(sourceUnicode ? "PAMU/Unicode" : "PAME/ANSI")}; next bytes={nextHex}; tag offsets={JsonSerializer.Serialize(tags)}; inner={ex.GetType().Name}: {ex.Message}", ex);
         }
