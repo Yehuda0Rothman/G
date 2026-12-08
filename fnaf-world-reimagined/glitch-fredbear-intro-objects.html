@@ -82,9 +82,12 @@ function render(t){
  if(elapsed>=20500){pause();return}
  raf=requestAnimationFrame(render);
 }
+function motionState(state){
+ for(const el of [box,dialogue,...document.querySelectorAll('.small')])el.style.animationPlayState=state;
+}
 function play(){
  if(playing)return;
- playing=true;viewport.classList.add('playing');
+ playing=true;viewport.classList.add('playing');motionState('running');
  startTime=performance.now();lastFrameAt=startTime;
  document.getElementById('play').textContent='Ⅱ Pause';
  raf=requestAnimationFrame(render);
@@ -92,18 +95,14 @@ function play(){
 function pause(){
  if(!playing)return;
  elapsedBeforePause+=(performance.now()-startTime)*Number(document.getElementById('speed').value);
- playing=false;cancelAnimationFrame(raf);
+ playing=false;cancelAnimationFrame(raf);motionState('paused');
  document.getElementById('play').textContent='▶ Play';
- viewport.classList.remove('playing');
- // Keep the current image visible while paused.
- viewport.classList.add('playing');
- for(const el of [box,dialogue,...document.querySelectorAll('.small')])el.style.animation='none';
 }
 function restart(){
  pause();elapsedBeforePause=0;frame=0;dialogueIndex=0;
  box.src=boxFrames[0];dialogue.src=dialogueImages[0];
- for(const el of [box,dialogue,...document.querySelectorAll('.small')])el.style.animation='';
- viewport.classList.remove('playing');play();
+ for(const el of [box,dialogue,...document.querySelectorAll('.small')]){el.style.animation='';el.style.animationPlayState='running';}
+ viewport.classList.remove('playing');void viewport.offsetWidth;play();
 }
 document.getElementById('play').addEventListener('click',()=>playing?pause():play());
 document.getElementById('restart').addEventListener('click',restart);
