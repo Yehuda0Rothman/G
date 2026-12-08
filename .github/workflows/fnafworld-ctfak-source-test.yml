@@ -24,7 +24,7 @@ jobs:
           $source = 'tools\CTFAK-0.5-source\CTFAK\MMFParser\EXE\Loaders\Events\Parameters\Extension.cs'
           $code = Get-Content -Raw $source
           $old = 'Data = Reader.ReadBytes(Size-20);'
-          $new = 'Data = Reader.ReadBytes(Math.Max(0, Size-20));'
+          $new = 'Data = Reader.ReadBytes((Size-20>0?Size-20:0));'
           if (!$code.Contains($old)) { throw 'Expected Extension.Read line not found in CTFAK source' }
           $code = $code.Replace($old,$new)
           Set-Content -Path $source -Value $code -Encoding utf8
