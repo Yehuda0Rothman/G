@@ -379,12 +379,15 @@ foreach (var mfaPath in mfaFiles.Where(x => !String.Equals(x, baseMfaPath, Strin
     var soundMap = MergeSounds(merged.Sounds, source.Sounds);
     var musicMap = MergeMusic(merged.Music, source.Music);
 
+    // MergeSounds/MergeMusic already assign each source item its new
+    // destination-bank handle. Build name lookups from those updated handles;
+    // the original-handle maps remain available for event parameters.
     var soundNames = source.Sounds.Items
         .GroupBy(x => (x.Name ?? "").Trim(), StringComparer.OrdinalIgnoreCase)
-        .ToDictionary(g => g.Key, g => soundMap[(int)g.First().Handle], StringComparer.OrdinalIgnoreCase);
+        .ToDictionary(g => g.Key, g => (int)g.First().Handle, StringComparer.OrdinalIgnoreCase);
     var musicNames = source.Music.Items
         .GroupBy(x => (x.Name ?? "").Trim(), StringComparer.OrdinalIgnoreCase)
-        .ToDictionary(g => g.Key, g => musicMap[g.First().Handle], StringComparer.OrdinalIgnoreCase);
+        .ToDictionary(g => g.Key, g => g.First().Handle, StringComparer.OrdinalIgnoreCase);
 
     var frameMap = new Dictionary<int, int>();
     var appended = new List<MFAFrame>();
