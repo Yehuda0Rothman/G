@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/fnafworld-mfa-decompile.yml"
-      - "tools/FnafMfaInspector/**"
   workflow_dispatch:
 
 permissions:
@@ -16,11 +15,11 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 6.0.x
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@v3
       - name: Download all relevant Windows builds
         env:
           GH_TOKEN: ${{ github.token }}
@@ -127,21 +126,3 @@ jobs:
           Push-Location $out
           try { dotnet FnafMfaInspector.dll $mfaDir $report $exeDir } finally { Pop-Location }
           if (!(Test-Path $report)) { throw 'MFA inspection report was not created' }
-      - name: Upload MFA structural inspection report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fnaf-world-mfa-inspection-same-run
-          path: merge-investigation/mfa-inspection.json
-          if-no-files-found: warn
-          retention-days: 30
-      - name: Upload reconstructed project files for the merge step
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fnaf-world-reconstructed-mfa-projects
-          path: |
-            merge-investigation/decompiled/
-            merge-investigation/mfa-inspection.json
-          if-no-files-found: warn
-          retention-days: 14
