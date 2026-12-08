@@ -53,7 +53,7 @@ jobs:
           $sizeMarker = 'PaletteSize = reader.ReadInt32();'
           $sizePos = $frameSource.IndexOf($sizeMarker)
           if ($sizePos -lt 0) { throw 'MFAFrame PaletteSize read not found' }
-          $checkText = 'if (PaletteSize < 0 || PaletteSize > 256) throw new InvalidDataException("Invalid palette size");'
+          $checkText = 'if (PaletteSize < 0 || PaletteSize > 256) throw new System.IO.InvalidDataException("Invalid palette size");'
           $insertPos = $sizePos + $sizeMarker.Length
           $frameSource = $frameSource.Insert($insertPos, "`r`n            " + $checkText)
           Set-Content -Path $framePath -Value $frameSource -Encoding utf8
