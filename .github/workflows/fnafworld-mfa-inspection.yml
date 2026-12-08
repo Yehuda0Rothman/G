@@ -41,6 +41,21 @@ jobs:
         shell: pwsh
         run: |
           git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
+          $framePath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAFrame.cs'
+          $frameSource = Get-Content -Raw $framePath
+          $palettePattern = 'Palette = new List<Color>();\s*for \(int i = 0; i < 256; i\+\+\)\s*\{\s*Palette\.Add\(reader\.ReadColor\(\)\);\s*\}'
+          $paletteReplacement = @'
+          Palette = new List<Color>();
+          if (PaletteSize < 0 || PaletteSize > 256)
+              throw new InvalidDataException($"Invalid palette size {PaletteSize}");
+          for (int i = 0; i < PaletteSize; i++)
+          {
+              Palette.Add(reader.ReadColor());
+          }
+'@
+          $updatedFrameSource = [regex]::Replace($frameSource, $palettePattern, $paletteReplacement.Trim(), 1)
+          if ($updatedFrameSource -eq $frameSource) { throw 'MFAFrame palette reader patch did not match' }
+          Set-Content -Path $framePath -Value $updatedFrameSource -Encoding utf8
           $transitionPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFATransition.cs'
           $transitionSource = @'
           using CTFAK.CCN.Chunks;
