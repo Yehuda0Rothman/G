@@ -26,7 +26,7 @@ jobs:
         with:
           name: fnaf-world-reconstructed-mfa-projects
           repository: ${{ github.repository }}
-          run-id: 47968225920
+          run-id: 47981905983
           github-token: ${{ github.token }}
           path: merge-investigation/decompiled
       - name: Download matching original EXEs to recover PAME/PAMU encoding
@@ -195,8 +195,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: fnaf-world-mfa-inspection
-          path: |
-            merge-investigation/mfa-inspection.json
-            merge-investigation/mfa-roundtrip/*.mfa
+          path: merge-investigation/mfa-inspection.json
           if-no-files-found: warn
           retention-days: 30
