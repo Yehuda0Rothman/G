@@ -296,7 +296,7 @@ static void RemapEventObjectReferences(
             var expressionNum = ReadIntField(node, "Num");
             if (expressionObjectType >= 2 || expressionObjectType == -7)
                 RemapObjectField(node, "ObjectInfo", objectMap);
-            else if (expressionObjectType == 0 && (expressionNum == 24 || expressionNum == 50))
+            else if (expressionObjectType == -1 && (expressionNum == 24 || expressionNum == 50))
             {
                 var expressionLoader = type.GetField("Loader")?.GetValue(node);
                 if (expressionNum == 24 && expressionLoader != null)
