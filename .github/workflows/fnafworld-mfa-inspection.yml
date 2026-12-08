@@ -241,34 +241,64 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check Pillow
 
-      - name: Assemble GIF from every original black-box frame
+      - name: Assemble the complete Glitch Fredbear intro on the game background
         if: success()
         shell: pwsh
         run: |
           @'
           from pathlib import Path
           from PIL import Image
+          import base64
+          import re
 
           folder = Path("merge-investigation/visual-assets")
-          frames = sorted(folder.glob("black_box_anim0_dir0_frame*_image*.png"))
-          if len(frames) != 21:
-              raise SystemExit(f"Expected all 21 original animation frames; found {len(frames)}")
-          images = [Image.open(path).convert("RGBA") for path in frames]
-          output = Path("merge-investigation/glitch-fredbear-intro-black-box.gif")
-          images[0].save(
+          black_paths = sorted(
+              folder.glob("black_box_anim0_dir0_frame*_image*.png"),
+              key=lambda p: int(re.search(r"frame(\\d+)", p.name).group(1))
+          )
+          text_paths = sorted(
+              folder.glob("Active_anim*_dir0_frame*.png"),
+              key=lambda p: int(re.search(r"Active_anim(\\d+)", p.name).group(1))
+          )
+          if len(black_paths) != 21:
+              raise SystemExit(f"Expected all 21 original black-box frames; found {len(black_paths)}")
+          if len(text_paths) != 5:
+              raise SystemExit(f"Expected all 5 original dialogue sprites; found {len(text_paths)}")
+
+          # Inspect the original alpha channel so a transparent sprite is never
+          # mistaken for an all-black opaque image.
+          sample = Image.open(black_paths[0]).convert("RGBA")
+          alpha = sample.getchannel("A")
+          alpha_extrema = alpha.getextrema()
+          opaque_pixels = sum(1 for value in alpha.getdata() if value > 0)
+          print(f"BLACK_BOX_ALPHA|mode=RGBA|range={alpha_extrema}|visible_pixels={opaque_pixels}|size={sample.size}")
+
+          messages = [Image.open(path).convert("RGBA") for path in text_paths]
+          frames = []
+          for message_index, message in enumerate(messages):
+              for frame_index, path in enumerate(black_paths):
+                  canvas = Image.new("RGBA", (800, 480), (0, 0, 0, 255))
+                  effect = Image.open(path).convert("RGBA")
+                  # Original event positions from the MFA: black box at (59,25),
+                  # dialogue sprite at (169,119), on an 800x480 black frame.
+                  canvas.alpha_composite(effect, (59, 25))
+                  canvas.alpha_composite(message, (169, 119))
+                  frames.append(canvas.convert("RGB"))
+
+          output = Path("merge-investigation/glitch-fredbear-intro-complete.gif")
+          frames[0].save(
               output,
               save_all=True,
-              append_images=images[1:],
+              append_images=frames[1:],
               duration=100,
               loop=0,
-              disposal=2,
-              optimize=False
+              optimize=True,
+              disposal=2
           )
-          print(f"Created {output} from {len(images)} of 21 original frames.")
-          import base64
+          check = Image.open(output)
+          print(f"FNAF_COMPLETE_GIF|file={output}|frames={check.n_frames}|size={check.size}|dialogues={len(messages)}|source_frames_per_dialogue={len(black_paths)}")
           encoded = base64.b64encode(output.read_bytes()).decode("ascii")
           for offset in range(0, len(encoded), 3000):
-              chunk = encoded[offset:offset + 3000]
-              print(f"FNAF_GIF_B64_CHUNK|{offset // 3000:04d}|{chunk}")
-          '@ | Set-Content -Path merge-investigation\assemble-glitch-intro-gif.py -Encoding utf8
-          python merge-investigation\assemble-glitch-intro-gif.py
+              print(f"FNAF_COMPLETE_GIF_B64|{offset // 3000:04d}|{encoded[offset:offset + 3000]}")
+          '@ | Set-Content -Path merge-investigation\\assemble-glitch-intro-gif.py -Encoding utf8
+          python merge-investigation\\assemble-glitch-intro-gif.py
