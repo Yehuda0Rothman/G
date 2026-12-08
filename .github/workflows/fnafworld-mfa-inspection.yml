@@ -87,6 +87,13 @@ jobs:
           if (!$objectSource.Contains($objectOld)) { throw 'MFAObjectInfo chunk reader not found' }
           $objectSource = $objectSource.Replace($objectOld, $objectNew.Trim())
           Set-Content -Path $objectPath -Value $objectSource -Encoding utf8
+          $soundPath = 'tools\CTFAK2.0\Core\CTFAK.Core\CCN\Chunks\Banks\SoundBank\SoundBank.cs'
+          $soundSource = Get-Content -Raw $soundPath
+          $oldHandleRead = 'Handle = reader.ReadUInt32() - 1;'
+          $newHandleRead = 'Handle = reader.ReadUInt32() - (Settings.isMFA ? 0u : 1u);'
+          if (!$soundSource.Contains($oldHandleRead)) { throw 'SoundItem handle reader not found' }
+          $soundSource = $soundSource.Replace($oldHandleRead, $newHandleRead)
+          Set-Content -Path $soundPath -Value $soundSource -Encoding utf8
           $transitionPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFATransition.cs'
           $transitionSource = @'
           using CTFAK.CCN.Chunks;
