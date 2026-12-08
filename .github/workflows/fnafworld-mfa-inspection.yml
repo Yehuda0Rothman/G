@@ -10,7 +10,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
   inspect:
@@ -359,11 +359,23 @@ jobs:
           '@ | Set-Content -Path merge-investigation\assemble-glitch-intro-gif.py -Encoding utf8
           python merge-investigation\assemble-glitch-intro-gif.py
 
-      - name: Upload Static screen original images
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: fnaf-world-static-screen-assets
-          path: merge-investigation/visual-assets/static-screen/
-          if-no-files-found: warn
-          retention-days: 30
+      - name: Commit the self-contained Static screen
+        if: success()
+        shell: pwsh
+        run: |
+          $page = 'fnaf-world-reimagined/static-screen.html'
+          if (!(Test-Path $page)) { throw "Generated Static screen page is missing: $page" }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- $page
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host 'Static screen HTML is already up to date.'
+          } elseif ($LASTEXITCODE -eq 1) {
+            git commit -m 'Add original FNaF World Static screen'
+            if ($LASTEXITCODE -ne 0) { throw 'Could not commit the generated Static screen.' }
+            git push origin HEAD:main
+            if ($LASTEXITCODE -ne 0) { throw 'Could not push the generated Static screen to main.' }
+          } else {
+            throw 'Could not inspect staged Static screen changes.'
+          }

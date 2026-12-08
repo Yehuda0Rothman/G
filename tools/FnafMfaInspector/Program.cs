@@ -656,9 +656,9 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             Console.WriteLine("FNAF_VISUAL_FRAME|" + JsonSerializer.Serialize(item));
     }
 
-    // Export the next source scene, "Static", from its actual Backdrop objects.
-    // Each Backdrop stores the handle of its original image; instances supply
-    // the source coordinates and layer order. No substitute artwork is added.
+    // Build a self-contained HTML page for the original Static frame.
+    // Every visible image comes from a source Backdrop and every placement
+    // comes from a source frame instance. Nothing is drawn or guessed.
     var staticFrame = frames.FirstOrDefault(frame =>
         string.Equals(frame.Name, "Static", StringComparison.OrdinalIgnoreCase));
     if (staticFrame != null && data.Images?.Items != null)
@@ -670,6 +670,9 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         Directory.CreateDirectory(staticVisualRoot);
 
         var staticObjects = new List<object>();
+        var staticHtmlObjects = new List<object>();
+        var renderOrder = 0;
+
         foreach (var item in (staticFrame.Items ?? new List<MFAObjectInfo>()).OrderBy(item => item.Handle))
         {
             if (item.Loader is not CTFAK.MFA.MFAObjectLoaders.MFABackdrop backdrop)
@@ -678,18 +681,8 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             var instances = (staticFrame.Instances ?? new List<MFAObjectInstance>())
                 .Where(instance => instance.ItemHandle == (uint)item.Handle)
                 .OrderBy(instance => instance.Layer)
-                .Select(instance => new
-                {
-                    instance.X,
-                    instance.Y,
-                    instance.Layer,
-                    instance.Handle,
-                    instance.Flags,
-                    instance.Instance,
-                    instance.ParentType,
-                    instance.ParentHandle,
-                    instance.ItemHandle
-                }).ToArray();
+                .ThenBy(instance => instance.Handle)
+                .ToArray();
 
             if (!data.Images.Items.TryGetValue(backdrop.Handle, out var image))
             {
@@ -709,6 +702,25 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             var safeName = Regex.Replace(item.Name ?? "Backdrop", @"[^A-Za-z0-9_-]", "_");
             var fileName = $"{safeName}_object{item.Handle}_image{backdrop.Handle}.png";
             image.bitmap.Save(Path.Combine(staticVisualRoot, fileName), System.Drawing.Imaging.ImageFormat.Png);
+
+            using var pngStream = new MemoryStream();
+            image.bitmap.Save(pngStream, System.Drawing.Imaging.ImageFormat.Png);
+            var imageDataUrl = "data:image/png;base64," + Convert.ToBase64String(pngStream.ToArray());
+
+            foreach (var instance in instances)
+            {
+                staticHtmlObjects.Add(new
+                {
+                    name = item.Name,
+                    x = instance.X,
+                    y = instance.Y,
+                    layer = instance.Layer,
+                    order = renderOrder++,
+                    width = image.Width,
+                    height = image.Height,
+                    src = imageDataUrl
+                });
+            }
 
             staticObjects.Add(new
             {
@@ -744,7 +756,59 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             Path.Combine(staticVisualRoot, "static-manifest.json"),
             JsonSerializer.Serialize(staticManifest, new JsonSerializerOptions { WriteIndented = true }),
             Encoding.UTF8);
-        Console.WriteLine($"FNAF_STATIC_SCREEN_EXPORT_COMPLETE|objects={staticObjects.Count}|folder={staticVisualRoot}");
+
+        var staticScene = new
+        {
+            width = staticFrame.SizeX,
+            height = staticFrame.SizeY,
+            background = new
+            {
+                r = staticBackground.R,
+                g = staticBackground.G,
+                b = staticBackground.B,
+                a = staticBackground.A / 255.0
+            },
+            objects = staticHtmlObjects
+        };
+        var sceneJson = JsonSerializer.Serialize(staticScene);
+        var html = new StringBuilder();
+        html.AppendLine("<!doctype html>");
+        html.AppendLine("<html lang=\"en\"><head><meta charset=\"utf-8\">");
+        html.AppendLine("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">");
+        html.AppendLine("<title>FNaF World — Static</title>");
+        html.AppendLine("<style>");
+        html.AppendLine("*{box-sizing:border-box}");
+        html.AppendLine("html,body{margin:0;width:100%;height:100%;background:#080808}");
+        html.AppendLine("body{display:flex;align-items:center;justify-content:center;overflow:hidden}");
+        html.AppendLine("#viewport{position:relative;width:min(100vw,166.6667vh);aspect-ratio:5/3;overflow:hidden;background:#000}");
+        html.AppendLine("#stage{position:absolute;left:0;top:0;width:800px;height:480px;transform-origin:top left;overflow:hidden}");
+        html.AppendLine(".source-object{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}");
+        html.AppendLine("</style></head><body>");
+        html.AppendLine("<main id=\"viewport\" aria-label=\"FNaF World Static screen\"><div id=\"stage\"></div></main>");
+        html.AppendLine("<script>");
+        html.AppendLine("const scene=" + sceneJson + ";");
+        html.AppendLine("const viewport=document.getElementById('viewport');");
+        html.AppendLine("const stage=document.getElementById('stage');");
+        html.AppendLine("stage.style.width=scene.width+'px';stage.style.height=scene.height+'px';");
+        html.AppendLine("viewport.style.background='rgba('+scene.background.r+','+scene.background.g+','+scene.background.b+','+scene.background.a+')';");
+        html.AppendLine("for(const item of scene.objects.slice().sort((a,b)=>a.layer-b.layer||a.order-b.order)){");
+        html.AppendLine("const img=new Image();img.className='source-object';img.alt=item.name||'';img.draggable=false;");
+        html.AppendLine("img.style.left=item.x+'px';img.style.top=item.y+'px';img.style.width=item.width+'px';img.style.height=item.height+'px';");
+        html.AppendLine("img.style.zIndex=String(item.layer+1);img.src=item.src;stage.appendChild(img);}");
+        html.AppendLine("function fit(){const scale=Math.min(viewport.clientWidth/scene.width,viewport.clientHeight/scene.height);stage.style.transform='scale('+scale+')';}");
+        html.AppendLine("window.addEventListener('resize',fit,{passive:true});fit();");
+        html.AppendLine("</script></body></html>");
+
+        var repositoryRoot = Environment.GetEnvironmentVariable("GITHUB_WORKSPACE");
+        if (string.IsNullOrWhiteSpace(repositoryRoot))
+            repositoryRoot = Directory.GetCurrentDirectory();
+        var pageDirectory = Path.Combine(repositoryRoot, "fnaf-world-reimagined");
+        Directory.CreateDirectory(pageDirectory);
+        var pagePath = Path.Combine(pageDirectory, "static-screen.html");
+        File.WriteAllText(pagePath, html.ToString(), new UTF8Encoding(false));
+
+        Console.WriteLine($"FNAF_STATIC_SCREEN_HTML_READY|path={pagePath}|objects={staticHtmlObjects.Count}|bytes={Encoding.UTF8.GetByteCount(html.ToString())}");
+        Console.WriteLine($"FNAF_STATIC_SCREEN_MANIFEST|{JsonSerializer.Serialize(staticManifest)}");
     }
 
     foreach (var frameName in new[]
