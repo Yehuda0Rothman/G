@@ -43,8 +43,7 @@ jobs:
           New-Item -ItemType Directory -Force (Join-Path $out 'x64'),(Join-Path $out 'x86') | Out-Null
           Copy-Item 'tools\CTFAK-0.5-source\Dependencies\Decrypter-x64.dll' (Join-Path $out 'x64\Decrypter-x64.dll') -Force
           Copy-Item 'tools\CTFAK-0.5-source\Dependencies\Decrypter-x86.dll' (Join-Path $out 'x86\Decrypter-x86.dll') -Force
-          Copy-Item 'tools\CTFAK-0.5-source\Dependencies\zlibwapi.dll' (Join-Path $out 'x64\zlibwapi.dll') -Force
-          Copy-Item 'tools\CTFAK-0.5-source\Dependencies\zlibwapi.dll' (Join-Path $out 'x86\zlibwapi.dll') -Force
+          Get-ChildItem (Join-Path $out 'x86'),(Join-Path $out 'x64') -ErrorAction SilentlyContinue | Select-Object FullName,Length
           Get-ChildItem $out | Select-Object Name,Length
           "CTFAK_EXE=$((Resolve-Path (Join-Path $out 'CTFAK.exe')).Path)" | Out-File $env:GITHUB_ENV -Append
           "CTFAK_DIR=$((Resolve-Path $out).Path)" | Out-File $env:GITHUB_ENV -Append
