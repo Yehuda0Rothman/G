@@ -432,7 +432,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             index = entry.index,
             handle = entry.frame.Handle,
             name = entry.frame.Name,
-            eventObjects = (entry.frame.Events?.Objects ?? new List<CTFAK.MFA.MFAEvents.EventObject>())
+            eventObjects = (entry.frame.Events?.Objects ?? new List<CTFAK.MFA.EventObject>())
                 .Select(item => new
                 {
                     item.Handle,
