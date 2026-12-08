@@ -467,6 +467,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
     var detailedEventFrames = frames.Select((frame, index) => new { frame, index })
         .Where(entry =>
             string.Equals(entry.frame.Name, "TCE Splash Screen", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(entry.frame.Name, "Update 3 Team Splash Screen", StringComparison.OrdinalIgnoreCase) ||
             (entry.frame.Items ?? new List<MFAObjectInfo>()).Any(item =>
                 (item.Name ?? "").Contains("troph", StringComparison.OrdinalIgnoreCase) ||
                 (item.Name ?? "").Contains("pearl", StringComparison.OrdinalIgnoreCase) ||
@@ -543,13 +544,15 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                 }).ToArray()
         }).ToArray();
 
-    var tceSplashDump = detailedEventFrames.FirstOrDefault(entry =>
-        string.Equals(entry.name, "TCE Splash Screen", StringComparison.OrdinalIgnoreCase));
-    if (tceSplashDump != null)
+    foreach (var splashFrameName in new[] { "TCE Splash Screen", "Update 3 Team Splash Screen" })
     {
-        Console.WriteLine("FNAF_TCE_SPLASH_EVENTS_BEGIN");
-        Console.WriteLine(JsonSerializer.Serialize(tceSplashDump));
-        Console.WriteLine("FNAF_TCE_SPLASH_EVENTS_END");
+        var splashDump = detailedEventFrames.FirstOrDefault(entry =>
+            string.Equals(entry.name, splashFrameName, StringComparison.OrdinalIgnoreCase));
+        if (splashDump == null) continue;
+        var token = splashFrameName == "TCE Splash Screen" ? "TCE" : "UPDATE3";
+        Console.WriteLine($"FNAF_{token}_SPLASH_EVENTS_BEGIN");
+        Console.WriteLine(JsonSerializer.Serialize(splashDump));
+        Console.WriteLine($"FNAF_{token}_SPLASH_EVENTS_END");
     }
 
     var globals = new
