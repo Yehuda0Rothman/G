@@ -1,6 +1,6 @@
 # קטלוג FNaF World — גרסאות Windows
 
-עודכן: 7 בדצמבר 2026
+עודכן: 8 בדצמבר 2026
 
 [דוח בדיקה: האם קובצי Reimagined כוללים את המשחק?](https://github.com/Yehuda0Rothman/desktop-tutorial/blob/main/GAMES/FNAF-World-Update-3-Inspection.md)
 
@@ -108,13 +108,31 @@
 הקבצים לא הורצו. לא בוצע מיזוג בין ה־EXE-ים; ה־ZIP הוא אוסף הורדות בלבד ולא משחק מאוחד.
 
 
-### היסטוריית תיקונים ישנים שנמצאה בפיד של היוצר
+### היסטוריית תיקונים וחבילות ישנות שנמצאה בפיד של היוצר
 
-בפוסטים היסטוריים של BendysGame15 נמצאו גם הכרזות על:
-- Patch build 1.0.1 — תיקון תקלה בהצגת Update 3 portal.
-- Patch 1.1.1.
-- Patch 1.1.2 — פורסם אחרי דיווח על תקלה בהצגת דמות בקרב.
-- Patch 1.2.4.
-- Last Seasonal patch 1.2.8 — עותק ארכיוני של עמוד היוצר מציג אותו כחבילת Windows בגודל 513MB, עם תאריך פרסום 20 בינואר 2026 ומזהה חבילה 1060306.
+בבדיקה של 186 פרסומים בפיד נמצאו ההודעות הבאות. הקישורים מובילים לפוסטים המקוריים של היוצר:
 
-אלה פרסומי גרסאות קודמות, ולא קבצי הורדה נפרדים שמופיעים כיום בקטלוג הפעיל. אין להוסיף אותם כאילו מדובר בחבילות שהורדו; ייתכן שתיקוניהם כבר נכללים בגרסאות מאוחרות יותר, אך לא ביצעתי אימות תוכן שמוכיח זאת.
+| תאריך | גרסה / פרסום | מה תוקן או נוסף |
+|---|---|---|
+| 16.10.2022 | [Patch 1.0.1](https://gamejolt.com/p/patch-build-1-0-1-is-out-the-bug-was-found-by-atxxsnearxx-it-was-my3vvy3n) | תיקון תקלה שבה Update 3 portal הופיע באופן שגוי |
+| 09.05.2025 | [Patch 1.1.1](https://gamejolt.com/p/fnaf-world-update-3-reimagined-1-1-1-is-live-vwnjwgga) | שינוי שם Funtime Foxy ל־Toy Foxy במסך הטעינה; תיקון מונה הדמויות; תיקון תצוגת Tokens במפה |
+| 10.05.2025 | [Patch 1.1.2](https://gamejolt.com/p/fnaf-world-update-3-reimagined-1-1-2-is-live-iduzbtbt) | תיקון תצוגת Tokens בקרב ותיקוני באגים |
+| 27.05.2025 | [Patch 1.2.1](https://gamejolt.com/p/fnaf-world-update-3-reimagined-patch-build-1-2-1-is-live-yaapbhqx) | תיקון חסימת הכניסה אצל Desk Man |
+| 29.05.2025 | [Patch 1.2.3](https://gamejolt.com/p/fnaf-world-update-3-reimagined-1-2-3-is-live-tp74kb49) | הודעת שחרור; לא נמצאו פרטי תיקון נוספים בפוסט |
+| 30.05.2025 | [Patch 1.2.4](https://gamejolt.com/p/fnaf-world-update-3-reimagined-1-2-4-patch-is-live-wcqchfgd) | תיקון כפתור הקפיצה; שינוי הופעת Supergoon אחרי ניצחון; עדכון סיום Update 2 |
+| 20–21.07.2025 | [Patch 1.2.5](https://gamejolt.com/p/fnaf-world-update-3-reimagined-a-new-1-2-5-patch-has-been-rele-gfk9rx2k) | תיקון Boat Freddy כך שיהיה גלוי |
+| 16.12.2025 | [Seasonal Update](https://gamejolt.com/p/fnaf-world-update-3-reimagined-seasonal-update-is-live-j88gvqdy) | נושאי Halloween, Christmas, Easter ו־Anniversary; דילוג על קטעי מעבר; עדכונים לאזורים ולמיני־משחקים |
+| 21.12.2025 | [Seasonal Patch 1.2.7](https://gamejolt.com/p/fnaf-world-update-3-reimagined-seasonal-patch-1-2-7-is-live-cypv76sh) | תיקון Deskman; כפתור Done במסך האזהרה; הגדלת זמן Mimic Ball |
+| 20.01.2026 | [Last Seasonal Patch 1.2.8](https://gamejolt.com/p/fnaf-world-update-3-reimagined-the-last-seasonal-patch-is-out-7k4gtpph) | תיקוני Challenger ו־Freddy in Space; שיפור אנימציית Souldozer; תיקון גביע Pearl; מונה רמות שניתן להציג/להסתיר; Slot 4; עדכון קרדיטים |
+| 07.10.2026 | [Xbox Controller Support build](https://gamejolt.com/p/fnaf-world-update-3-reimagined-xbox-controller-support-build-is-fuq969fm) | תמיכה בבקר Xbox, תיקוני Slot 4 ו־Chipper, מקשי קיצור, שיפורים למפות ולאנימציות |
+| 20.10.2026 | [Xbox Patch 1.2.88](https://gamejolt.com/p/fnaf-world-update-3-reimagined-xbox-controller-1-2-88-patch-is-rgq28xgs) | תיקוני עונה, Challenger, בקר Xbox, כפתור Trophies ובאגים נוספים |
+| 06.11.2026 | [Xbox Controller Patch 2 v1.2.89](https://gamejolt.com/p/fnaf-world-update-3-reimagined-xbox-controller-patch-2-v1-2-89-6qpvmyga) | תיקון Moonwalking של Space Freddy ושינוי תאריכי אירוע יום השנה |
+
+### תוצאת ניסיון שחזור ההורדות ההיסטוריות
+
+- הקטלוג הפעיל של Game Jolt מחזיר כרגע ארבעה Builds בלבד, שכבר הורדו ל־Release הקיים.
+- עותק ארכיוני מ־29.06.2026 מציג את **Last Seasonal Patch 1.2.8** כחבילת Windows בגודל 513MB עם מזהה חבילה 1060306. מזהה זה אינו מזהה Build; ניסיון להוריד אותו כ־Build החזיר 404.
+- עותקי Wayback מ־2024, 2025 ו־2026 שומרים את כרטיסי החבילות, אך לא את מזהי ה־Build או כתובות הקבצים שמאחורי כפתורי ההורדה.
+- הודעות התיקון הישנות אינן מכילות קובצי EXE או קישורי הורדה ישירים. לכן **לא נמצאו קובצי התקנה היסטוריים נוספים שאפשר להוריד ולאמת**. לא הוספתי קבצים מדומים ולא סימנתי הודעות כאילו הן הורדות.
+
+הקבצים שהורדו בפועל נשארים ארבעת הקבצים שב־[Release הקיים](https://github.com/Yehuda0Rothman/desktop-tutorial/releases/tag/fnaf-world-update3-builds-6). אין להסיק מההודעות בלבד שכל התיקונים הישנים כלולים ב־Xbox v1.2.89; לכך נדרש Build ישן שניתן להשוות או קובץ מקור.
