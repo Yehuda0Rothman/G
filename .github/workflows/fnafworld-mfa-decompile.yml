@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 6.0.x
+      - uses: microsoft/setup-msbuild@v2
       - name: Download all relevant Windows builds
         env:
           GH_TOKEN: ${{ github.token }}
@@ -52,7 +53,7 @@ jobs:
           $ctfak = Join-Path $PWD 'merge-investigation\ctfak'
           $cli = Join-Path $ctfak 'CTFAK.Cli.exe'
           $out = Join-Path $PWD 'merge-investigation\decompiled'
-          $dumpRoot = Join-Path $PWD 'Dumps'
+          $dumpRoot = Join-Path $ctfak 'Dumps'
           New-Item -ItemType Directory -Force $out | Out-Null
           New-Item -ItemType Directory -Force $dumpRoot | Out-Null
           $inputs = Get-ChildItem 'merge-investigation\inputs' -Filter '*.exe' -File
