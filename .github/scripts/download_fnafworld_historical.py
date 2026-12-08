@@ -299,13 +299,13 @@ def main():
     # Check whether archived SSR markup exposes build IDs or direct build links
     # near the Last Seasonal patch card.
     seasonal_contexts = []
-    for match in re.finditer(r"Last Seasonal patch|1\\.2\\.8|1060306", ssr_text, re.I):
+    for match in re.finditer(r"Last Seasonal patch|1[.]2[.]8|1060306", ssr_text, re.I):
         start = max(0, match.start() - 1600)
         end = min(len(ssr_text), match.end() + 2800)
         seasonal_contexts.append(ssr_text[start:end])
     save_json("ssr-seasonal-contexts.json", seasonal_contexts)
     ssr_build_ids = sorted(set(re.findall(
-        r"(?:/get/build\\?game=488610&build=|get-download-url/|game_build_id[\\\"':= ]+)(\\d{6,9})",
+        r'(?:/get/build[?]game=488610&build=|get-download-url/|game_build_id.{0,5})([0-9]{6,9})',
         ssr_text
     )))
     diagnostics.append(f"SSR candidate build IDs: {ssr_build_ids}")
