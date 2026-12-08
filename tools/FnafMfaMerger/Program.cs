@@ -212,7 +212,7 @@ static void RemapShaderImages(MFAChunks? chunks, IReadOnlyDictionary<int, int> i
         {
             if (field.FieldType.IsPrimitive || field.FieldType.IsEnum || field.FieldType == typeof(string))
                 continue;
-            if (field.Name is "Shaders" or "LayerShaders" or "Parameters")
+            if (field.Name is "Shaders" or "LayerShaders" or "Parameters" or "Items" or "Loader")
                 Walk(field.GetValue(node), depth + 1);
         }
     }
