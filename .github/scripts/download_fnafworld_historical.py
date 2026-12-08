@@ -282,6 +282,60 @@ def main():
     if direct_probe_url:
         candidate_ids.add(ARCHIVED_PACKAGE_ID)
 
+    # Older SSR-rendered copies of the Game Jolt page may retain package
+    # references that are no longer returned by the current public API.
+    ssr_url = f"https://ssr.gamejolt.net/games/FnafWorldUpdate3/{GAME_ID}"
+    ssr_status = None
+    ssr_text = ""
+    try:
+        ssr_response = session.get(ssr_url, timeout=(30, 90))
+        ssr_status = ssr_response.status_code
+        ssr_text = ssr_response.text
+        (ROOT / "ssr-game-page.html").write_text(ssr_text, encoding="utf-8")
+        diagnostics.append(f"SSR page HTTP {ssr_status}; bytes: {len(ssr_text)}")
+    except Exception as exc:
+        diagnostics.append(f"SSR page request failed: {type(exc).__name__}: {exc}")
+
+    # Check whether archived SSR markup exposes build IDs or direct build links
+    # near the Last Seasonal patch card.
+    seasonal_contexts = []
+    for match in re.finditer(r"Last Seasonal patch|1\\.2\\.8|1060306", ssr_text, re.I):
+        start = max(0, match.start() - 1600)
+        end = min(len(ssr_text), match.end() + 2800)
+        seasonal_contexts.append(ssr_text[start:end])
+    save_json("ssr-seasonal-contexts.json", seasonal_contexts)
+    ssr_build_ids = sorted(set(re.findall(
+        r"(?:/get/build\\?game=488610&build=|get-download-url/|game_build_id[\\\"':= ]+)(\\d{6,9})",
+        ssr_text
+    )))
+    diagnostics.append(f"SSR candidate build IDs: {ssr_build_ids}")
+    for build_id in ssr_build_ids:
+        if build_id not in KNOWN_CURRENT_BUILD_IDS:
+            candidate_ids.add(build_id)
+
+    # Attempt Wayback CDX metadata lookup in case an older page snapshot has
+    # a build identifier missing from the current SSR cache.
+    try:
+        cdx_response = session.get(
+            "https://web.archive.org/cdx/search/cdx",
+            params={
+                "url": f"gamejolt.com/games/FnafWorldUpdate3/{GAME_ID}",
+                "output": "json",
+                "filter": "statuscode:200",
+                "collapse": "digest",
+                "limit": "100",
+            },
+            timeout=(30, 90),
+        )
+        (ROOT / "wayback-cdx.json").write_text(
+            json.dumps({"status_code": cdx_response.status_code, "text": cdx_response.text[:100000]},
+                       indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+        diagnostics.append(f"Wayback CDX HTTP {cdx_response.status_code}; bytes: {len(cdx_response.text)}")
+    except Exception as exc:
+        diagnostics.append(f"Wayback CDX request failed: {type(exc).__name__}: {exc}")
+
     save_json("build-inventory.json", reports)
 
     results = []
