@@ -138,6 +138,23 @@ static object ReadProject(string path, string originalExePath, string roundtripR
     }
 
     var frames = data.Frames ?? new List<MFAFrame>();
+    string DescribeParameter(CTFAK.CCN.Chunks.Frame.Parameter parameter)
+    {
+        var loader = parameter.Loader;
+        if (loader == null) return $"code={parameter.Code};loader=null";
+        var fields = loader.GetType().GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+        var values = fields.Take(8).Select(field =>
+        {
+            object? value;
+            try { value = field.GetValue(loader); }
+            catch { value = null; }
+            var text = value?.ToString() ?? "";
+            if (text.Length > 90) text = text[..90];
+            return field.Name + "=" + text;
+        });
+        return $"code={parameter.Code};{loader.GetType().Name};{string.Join(",", values)}";
+    }
+
     var frameRows = frames.Select((frame, index) =>
     {
         var groups = frame.Events?.Items ?? new List<CTFAK.CCN.Chunks.Frame.EventGroup>();
@@ -153,6 +170,20 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             eventGroups = groups.Count,
             conditions = groups.Sum(g => (int)g.NumberOfConditions),
             actions = groups.Sum(g => (int)g.NumberOfActions),
+            actionSignatures = groups.SelectMany(g => g.Actions)
+                .GroupBy(a => new { a.ObjectType, a.Num })
+                .Select(group => new
+                {
+                    objectType = group.Key.ObjectType,
+                    actionNum = group.Key.Num,
+                    count = group.Count(),
+                    samples = group.Take(3).Select(a => new
+                    {
+                        a.ObjectInfo,
+                        a.ObjectInfoList,
+                        parameters = a.Items.Select(DescribeParameter).ToArray()
+                    }).ToArray()
+                }).OrderBy(x => x.objectType).ThenBy(x => x.actionNum).ToArray(),
             objects = (frame.Items ?? new List<MFAObjectInfo>())
                 .Select(item => new { item.Handle, item.Name, item.ObjectType })
                 .ToArray()
