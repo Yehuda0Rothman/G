@@ -108,8 +108,8 @@ jobs:
         run: |
           set -euo pipefail
           TAG="desktop-tutorial-artifacts-2026-12-09"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "Archived Actions artifacts from desktop-tutorial" --notes "ZIP archives of available GitHub Actions artifacts from https://github.com/Yehuda0Rothman/desktop-tutorial. Original artifact IDs and names are prefixed in each asset filename. Expired artifacts cannot be downloaded."
+          if ! gh release view "$TAG" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+            gh release create "$TAG" --repo Yehuda0Rothman/G --title "Archived Actions artifacts from desktop-tutorial" --notes "ZIP archives of available GitHub Actions artifacts from https://github.com/Yehuda0Rothman/desktop-tutorial. Original artifact IDs and names are prefixed in each asset filename. Expired artifacts cannot be downloaded."
           fi
 
       - name: Download and upload every available source artifact
@@ -140,7 +140,7 @@ jobs:
               -H "Authorization: Bearer ${{ secrets.SOURCE_REPO_TOKEN }}" \
               "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/$id/zip" \
               --output "$file"
-            gh release upload desktop-tutorial-artifacts-2026-12-09 "$file" --clobber
+            gh release upload desktop-tutorial-artifacts-2026-12-09 "$file" --repo Yehuda0Rothman/G --clobber
             rm -f "$file"
           done < /tmp/artifact-list.tsv
 
