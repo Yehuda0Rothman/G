@@ -18,12 +18,16 @@ jobs:
         with:
           dotnet-version: 6.0.x
       - uses: microsoft/setup-msbuild@v3
-      - name: Install 7-Zip
+      - name: Locate or install 7-Zip
         shell: pwsh
         run: |
-          choco install 7zip -y --no-progress
-          $candidate = 'C:\Program Files\7-Zip\7z.exe'
-          if (!(Test-Path $candidate)) { throw '7-Zip installation not found' }
+          $candidates = @('C:\Program Files\7-Zip\7z.exe', 'C:\Program Files (x86)\7-Zip\7z.exe')
+          $candidate = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$candidate) {
+            choco install 7zip -y --no-progress
+            $candidate = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (!$candidate) { throw '7-Zip installation not found' }
           "FNAF_7Z=$candidate" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Download all FNaF World releases
         env:
