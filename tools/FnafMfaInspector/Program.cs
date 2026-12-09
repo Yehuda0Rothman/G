@@ -52,8 +52,7 @@ static object? SnapshotEventValue(object? value, HashSet<object>? ancestors = nu
         {
             type = "byte[]",
             length = bytes.Length,
-            sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
-            base64 = Convert.ToBase64String(bytes)
+            sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()
         };
 
     // Images are binary resources, not event logic. Record their exact dimensions
@@ -228,7 +227,11 @@ static object[] DescribeBehaviours(MFAObjectInfo item)
                 dataLength = data.Length,
                 dataSha256 = Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant(),
                 parseError,
-                rawBase64 = parseError == null ? null : Convert.ToBase64String(data),
+                rawData = parseError == null ? null : new
+                {
+                    length = data.Length,
+                    sha256 = Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant()
+                },
                 eventGroups = parsedGroups
             });
         }
@@ -1086,7 +1089,11 @@ static object DescribeEventBlock(byte[]? bytes)
             dataLength = bytes.Length,
             sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
             error = ex.ToString(),
-            rawBase64 = Convert.ToBase64String(bytes),
+            rawData = new
+            {
+                length = bytes.Length,
+                sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()
+            },
             eventGroups = Array.Empty<object>()
         };
     }
