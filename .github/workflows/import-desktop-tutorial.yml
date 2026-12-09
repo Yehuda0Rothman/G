@@ -214,8 +214,13 @@ jobs:
               fnaf-world-ultra-personal-backup|fnaf-world-refreshed-personal-backup|fnaf-world-randomizer-personal-backup|fnaf-world-private-backup-index|fnaf-world-original-personal-backup)
                 notes="${notes/Private backup for the repository owner only. Not for redistribution./}"
                 notes="${notes/Private personal backup index./}"
-                notes="${notes%            prerelease="$(jq -r '.prerelease' <<< "$release")"
+                notes="$notes
 
+Redistribution authorized by the relevant rights holders. This release is mirrored with permission."
+                ;;
+            esac
+            draft="$(jq -r '.draft' <<< "$release")"
+            prerelease="$(jq -r '.prerelease' <<< "$release")"
             # Rebuild each destination Release so incorrectly named temporary assets are removed.
             if gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
               gh release delete "$target_tag" --repo Yehuda0Rothman/G --cleanup-tag --yes
