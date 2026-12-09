@@ -1,0 +1,34 @@
+name: Delete migrated FNaF backups from source repository
+
+on:
+  push:
+    paths:
+      - .github/workflows/delete-source-fnaf-backups.yml
+
+permissions:
+  contents: read
+
+jobs:
+  delete-source-backups:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete the five migrated Releases and their tags from the source repository
+        env:
+          GH_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="Yehuda0Rothman/desktop-tutorial"
+          for tag in \
+            fnaf-world-ultra-personal-backup \
+            fnaf-world-refreshed-personal-backup \
+            fnaf-world-randomizer-personal-backup \
+            fnaf-world-private-backup-index \
+            fnaf-world-original-personal-backup; do
+            if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+              echo "Deleting source Release and tag: $tag"
+              gh release delete "$tag" --repo "$repo" --cleanup-tag --yes
+            else
+              echo "Already absent: $tag"
+            fi
+          done
