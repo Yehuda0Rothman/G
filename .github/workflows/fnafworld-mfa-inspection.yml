@@ -7,6 +7,10 @@ on:
       - ".github/workflows/fnafworld-mfa-inspection.yml"
       - "tools/FnafMfaInspector/**"
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/fnafworld-mfa-inspection.yml"
+      - "tools/FnafMfaInspector/**"
 
 permissions:
   actions: read
@@ -193,27 +197,6 @@ jobs:
           }
           '@
           Set-Content -Path $transitionPath -Value $transitionSource -Encoding utf8
-          $inspectorPath = 'tools\FnafMfaInspector\Program.cs'
-          $inspectorSource = Get-Content -Raw $inspectorPath
-          $oldFrameFilter = 'string.Equals(entry.frame.Name, "Update 3 Team Splash Screen", StringComparison.OrdinalIgnoreCase) ||'
-          $newFrameFilter = $oldFrameFilter + [Environment]::NewLine + '            string.Equals(entry.frame.Name, "Warning Screen", StringComparison.OrdinalIgnoreCase) ||'
-          if (!$inspectorSource.Contains($oldFrameFilter)) { throw 'Detailed event-frame filter was not found' }
-          $inspectorSource = $inspectorSource.Replace($oldFrameFilter, $newFrameFilter)
-          $oldGlobalsMarker = '    var globals = new'
-          $warningDump = @'
-              var warningFrameDump = detailedEventFrames.FirstOrDefault(entry =>
-                  string.Equals(entry.name, "Warning Screen", StringComparison.OrdinalIgnoreCase));
-              if (warningFrameDump != null)
-              {
-                  Console.WriteLine("FNAF_WARNING_SCREEN_EVENTS_BEGIN");
-                  Console.WriteLine(JsonSerializer.Serialize(warningFrameDump));
-                  Console.WriteLine("FNAF_WARNING_SCREEN_EVENTS_END");
-              }
-
-          '@
-          if (!$inspectorSource.Contains($oldGlobalsMarker)) { throw 'Detailed event dump insertion point was not found' }
-          $inspectorSource = $inspectorSource.Replace($oldGlobalsMarker, $warningDump + $oldGlobalsMarker)
-          Set-Content -Path $inspectorPath -Value $inspectorSource -Encoding utf8
           dotnet build tools\FnafMfaInspector\FnafMfaInspector.csproj -c Release
       - name: Install CTFAK native decompression dependencies
         shell: pwsh
@@ -241,6 +224,26 @@ jobs:
           Push-Location $out
           try { dotnet FnafMfaInspector.dll $inputDir $report $exeDir $roundtripDir } finally { Pop-Location }
           if (!(Test-Path $report)) { throw 'MFA inspection report was not created' }
+      - name: Render the complete readable text export
+        shell: pwsh
+        run: |
+          $json = 'merge-investigation\mfa-inspection.json'
+          $text = 'merge-investigation\fnaf-world-update3-v1.2.89-full-readable.txt'
+          python tools\FnafMfaInspector\render-readable-report.py $json $text
+          if ($LASTEXITCODE -ne 0) { throw 'Could not render the full readable MFA text export.' }
+          if (!(Test-Path $text)) { throw 'The full readable MFA text file was not created.' }
+          Write-Host ('Readable text bytes: ' + (Get-Item $text).Length)
+
+      - name: Upload the complete readable MFA text and structured source
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-v1.2.89-full-readable-export
+          path: |
+            merge-investigation/fnaf-world-update3-v1.2.89-full-readable.txt
+            merge-investigation/mfa-inspection.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Install Pillow for animated GIF assembly
         if: success()
         shell: pwsh
@@ -360,7 +363,7 @@ jobs:
           python merge-investigation\assemble-glitch-intro-gif.py
 
       - name: Commit the self-contained Static screen
-        if: success()
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: pwsh
         run: |
           $pages = @(
