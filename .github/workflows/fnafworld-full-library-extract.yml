@@ -177,7 +177,7 @@ jobs:
           try { dotnet FnafMfaInspector.dll $mfa $report $exe } finally { Pop-Location }
           if (!(Test-Path $report)) { throw 'Inspection JSON missing' }
       - name: Upload complete extraction and audit files
-        uses: actions/upload-artifact@v8
+        uses: actions/upload-artifact@v4
         with:
           name: fnaf-world-full-library-extraction
           path: |
