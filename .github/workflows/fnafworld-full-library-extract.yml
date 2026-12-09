@@ -27,7 +27,7 @@ jobs:
           "FNAF_7Z=$candidate" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Download all FNaF World releases
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           $root = Join-Path $PWD 'full-library\downloads'
