@@ -1,0 +1,52 @@
+name: Delete migrated game Releases from source
+
+on:
+  push:
+    paths:
+      - .github/workflows/delete-migrated-game-releases.yml
+
+permissions:
+  contents: write
+
+jobs:
+  delete-migrated-releases:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete only the game Releases already copied to G
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="${{ github.repository }}"
+          tags=(
+            "fnaf-world-update3-itch-demos-1"
+            "fnaf-world-update3-builds-6"
+            "ai-standalone-chess-v25-2026-11-06"
+            "ai-standalone-chess-v7"
+            "ai-standalone-chess-v6"
+            "ai-standalone-chess-v5"
+            "ai-standalone-chess-v24-cleanup-2026-11-05"
+            "ai-standalone-chess-v24"
+            "ai-standalone-chess-v19"
+            "ai-standalone-chess-v18"
+            "ai-standalone-chess-v16"
+            "ai-standalone-chess-v15"
+            "ai-standalone-chess-v14"
+            "ai-standalone-chess-v12"
+            "exit-fate-v1.02-combat-fix"
+            "purffle-city-racing-portable"
+            "project-racer-portable"
+            "copper-rally-portable"
+            "copper-rally-low-end-portable"
+            "offline-games-ashes2063-driving-speed2"
+            "games-pack-2026-09-28"
+          )
+          for tag in "${tags[@]}"; do
+            if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+              echo "Deleting migrated source Release and tag: $tag"
+              gh release delete "$tag" --repo "$repo" --cleanup-tag --yes
+            else
+              echo "Already absent: $tag"
+            fi
+          done
