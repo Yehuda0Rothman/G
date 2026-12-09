@@ -1,4 +1,5 @@
 name: Delete five migrated FNaF backup Releases
+# This one-time cleanup is triggered by a subsequent update to this workflow.
 
 on:
   push:
