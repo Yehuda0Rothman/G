@@ -101,6 +101,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
+      - name: Install Git history filtering utility
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git-filter-repo
+
       - name: Clone source history
         env:
           SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
