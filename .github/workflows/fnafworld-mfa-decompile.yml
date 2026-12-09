@@ -2,7 +2,7 @@ name: Decompile FNaF World builds for a real project merge
 
 on:
   push:
-    branches: [main]
+    branches: [main, fnaf-world-full-event-export]
     paths:
       - ".github/workflows/fnafworld-mfa-decompile.yml"
   workflow_dispatch:
