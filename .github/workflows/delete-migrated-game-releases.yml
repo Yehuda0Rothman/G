@@ -1,4 +1,5 @@
 name: Delete migrated game Releases from source
+# One-time cleanup after verified migration to G.
 
 on:
   push:
