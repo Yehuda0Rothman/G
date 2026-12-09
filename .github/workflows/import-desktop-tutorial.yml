@@ -97,6 +97,7 @@ jobs:
           fi
 
   mirror-game-history:
+    needs: copy-games
     name: Mirror only game-related Git history
     runs-on: ubuntu-latest
     timeout-minutes: 360
@@ -134,6 +135,7 @@ jobs:
           git push destination '+refs/tags/*:refs/tags/desktop-tutorial-games/*'
 
   mirror-game-releases:
+    needs: copy-games
     name: Copy only game Releases and their binary assets
     runs-on: ubuntu-latest
     timeout-minutes: 360
@@ -155,11 +157,6 @@ jobs:
             jq -c '.[] | select(
               .tag_name == "fnaf-world-update3-itch-demos-1" or
               .tag_name == "fnaf-world-update3-builds-6" or
-              .tag_name == "fnaf-world-ultra-personal-backup" or
-              .tag_name == "fnaf-world-refreshed-personal-backup" or
-              .tag_name == "fnaf-world-randomizer-personal-backup" or
-              .tag_name == "fnaf-world-private-backup-index" or
-              .tag_name == "fnaf-world-original-personal-backup" or
               .tag_name == "ai-standalone-chess-v25-2026-11-06" or
               (.tag_name | test("^ai-standalone-chess-v(5|6|7|12|14|15|16|18|19|24)(-|$)")) or
               .tag_name == "exit-fate-v1.02-combat-fix" or
@@ -204,14 +201,15 @@ jobs:
               if gh release view "$target_tag" --repo Yehuda0Rothman/G --json assets --jq '.assets[].name' | grep -Fxq -- "$asset_name"; then
                 continue
               fi
-              tmp="$(mktemp)"
+              tmpdir="$(mktemp -d)"
+              tmp="$tmpdir/$asset_name"
               curl --fail --location --retry 4 --retry-delay 3 \
                 -H "Accept: application/octet-stream" \
                 -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
                 "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases/assets/${asset_id}" \
                 --output "$tmp"
-              gh release upload "$target_tag" "$tmp#${asset_name}" --repo Yehuda0Rothman/G
-              rm -f "$tmp"
+              gh release upload "$target_tag" "$tmp" --repo Yehuda0Rothman/G
+              rm -rf "$tmpdir"
             done < <(jq -c '.assets[]' <<< "$release")
           done < /tmp/game-releases.jsonl
 
