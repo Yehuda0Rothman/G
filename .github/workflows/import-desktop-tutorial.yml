@@ -522,3 +522,311 @@ jobs:
           if gh release view desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G >/dev/null 2>&1; then
             gh release delete desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G --cleanup-tag --yes
           fi
+\n\nRedistribution authorized by the relevant rights holders. This release is mirrored with permission.'
+                ;;
+            esac
+            draft="$(jq -r '.draft' <<< "$release")"
+            prerelease="$(jq -r '.prerelease' <<< "$release")"
+            # Rebuild each destination Release so incorrectly named temporary assets are removed.
+            if gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+              gh release delete "$target_tag" --repo Yehuda0Rothman/G --cleanup-tag --yes
+            fi
+            args=(--repo Yehuda0Rothman/G --title "$title" --notes "$notes" --target main)
+            [[ "$draft" == "true" ]] && args+=(--draft)
+            [[ "$prerelease" == "true" ]] && args+=(--prerelease)
+            gh release create "$target_tag" "${args[@]}"
+
+            while IFS= read -r asset; do
+              asset_name="$(jq -r '.name' <<< "$asset")"
+              asset_id="$(jq -r '.id' <<< "$asset")"
+
+              # Keep only actual playable builds/packages; omit reports, artwork, and unverified archives.
+              case "$asset_name" in
+                download-report.*|build-report.*|*thumbnail-renders*|GameJolt-builds-unverified-not-confirmed-as-full-game.zip)
+                  echo "Skipping non-game/support-only asset: $asset_name"
+                  continue
+                  ;;
+                manifest.json)
+                  if [[ "$source_tag" != "fnaf-world-private-backup-index" ]]; then
+                    echo "Skipping unrelated manifest: $asset_name"
+                    continue
+                  fi
+                  ;;
+              esac
+
+              tmpdir="$(mktemp -d)"
+              tmp="$tmpdir/$asset_name"
+              curl --fail --location --retry 4 --retry-delay 3 \
+                -H "Accept: application/octet-stream" \
+                -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
+                "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases/assets/${asset_id}" \
+                --output "$tmp"
+              expected_digest="$(jq -r '.digest // empty' <<< "$asset")"
+              if [[ -n "$expected_digest" ]]; then
+                actual_digest="sha256:$(sha256sum "$tmp" | awk '{print $1}')"
+                if [[ "$actual_digest" != "$expected_digest" ]]; then
+                  echo "SHA-256 mismatch for $asset_name: expected $expected_digest, got $actual_digest"
+                  exit 1
+                fi
+              fi
+              gh release upload "$target_tag" "$tmp" --repo Yehuda0Rothman/G
+              rm -rf "$tmpdir"
+            done < <(jq -c '.assets[]' <<< "$release")
+          done < /tmp/game-releases.jsonl
+
+      - name: Remove the old mixed, repository-wide artifact archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+            gh release delete desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G --cleanup-tag --yes
+          fi
+\n'}"
+                notes+=            prerelease="$(jq -r '.prerelease' <<< "$release")"
+
+            # Rebuild each destination Release so incorrectly named temporary assets are removed.
+            if gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+              gh release delete "$target_tag" --repo Yehuda0Rothman/G --cleanup-tag --yes
+            fi
+            args=(--repo Yehuda0Rothman/G --title "$title" --notes "$notes" --target main)
+            [[ "$draft" == "true" ]] && args+=(--draft)
+            [[ "$prerelease" == "true" ]] && args+=(--prerelease)
+            gh release create "$target_tag" "${args[@]}"
+
+            while IFS= read -r asset; do
+              asset_name="$(jq -r '.name' <<< "$asset")"
+              asset_id="$(jq -r '.id' <<< "$asset")"
+
+              # Keep only actual playable builds/packages; omit reports, artwork, and unverified archives.
+              case "$asset_name" in
+                download-report.*|build-report.*|manifest.json|*thumbnail-renders*|GameJolt-builds-unverified-not-confirmed-as-full-game.zip)
+                  echo "Skipping non-game/support-only asset: $asset_name"
+                  continue
+                  ;;
+              esac
+
+              tmpdir="$(mktemp -d)"
+              tmp="$tmpdir/$asset_name"
+              curl --fail --location --retry 4 --retry-delay 3 \
+                -H "Accept: application/octet-stream" \
+                -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
+                "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases/assets/${asset_id}" \
+                --output "$tmp"
+              gh release upload "$target_tag" "$tmp" --repo Yehuda0Rothman/G
+              rm -rf "$tmpdir"
+            done < <(jq -c '.assets[]' <<< "$release")
+          done < /tmp/game-releases.jsonl
+
+      - name: Remove the old mixed, repository-wide artifact archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+            gh release delete desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G --cleanup-tag --yes
+          fi
+\n\nRedistribution authorized by the relevant rights holders. This release is mirrored with permission.'
+                ;;
+            esac
+            draft="$(jq -r '.draft' <<< "$release")"
+            prerelease="$(jq -r '.prerelease' <<< "$release")"
+
+            # Rebuild each destination Release so incorrectly named temporary assets are removed.
+            if gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+              gh release delete "$target_tag" --repo Yehuda0Rothman/G --cleanup-tag --yes
+            fi
+            args=(--repo Yehuda0Rothman/G --title "$title" --notes "$notes" --target main)
+            [[ "$draft" == "true" ]] && args+=(--draft)
+            [[ "$prerelease" == "true" ]] && args+=(--prerelease)
+            gh release create "$target_tag" "${args[@]}"
+
+            while IFS= read -r asset; do
+              asset_name="$(jq -r '.name' <<< "$asset")"
+              asset_id="$(jq -r '.id' <<< "$asset")"
+
+              # Keep only actual playable builds/packages; omit reports, artwork, and unverified archives.
+              case "$asset_name" in
+                download-report.*|build-report.*|manifest.json|*thumbnail-renders*|GameJolt-builds-unverified-not-confirmed-as-full-game.zip)
+                  echo "Skipping non-game/support-only asset: $asset_name"
+                  continue
+                  ;;
+              esac
+
+              tmpdir="$(mktemp -d)"
+              tmp="$tmpdir/$asset_name"
+              curl --fail --location --retry 4 --retry-delay 3 \
+                -H "Accept: application/octet-stream" \
+                -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
+                "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases/assets/${asset_id}" \
+                --output "$tmp"
+              gh release upload "$target_tag" "$tmp" --repo Yehuda0Rothman/G
+              rm -rf "$tmpdir"
+            done < <(jq -c '.assets[]' <<< "$release")
+          done < /tmp/game-releases.jsonl
+
+      - name: Remove the old mixed, repository-wide artifact archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+            gh release delete desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G --cleanup-tag --yes
+          fi
+\\n\\nRedistribution authorized by the relevant rights holders. This release is mirrored with permission.'
+                ;;
+            esac
+            draft="$(jq -r '.draft' <<< "$release")"
+            prerelease="$(jq -r '.prerelease' <<< "$release")"
+            # Rebuild each destination Release so incorrectly named temporary assets are removed.
+            if gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+              gh release delete "$target_tag" --repo Yehuda0Rothman/G --cleanup-tag --yes
+            fi
+            args=(--repo Yehuda0Rothman/G --title "$title" --notes "$notes" --target main)
+            [[ "$draft" == "true" ]] && args+=(--draft)
+            [[ "$prerelease" == "true" ]] && args+=(--prerelease)
+            gh release create "$target_tag" "${args[@]}"
+
+            while IFS= read -r asset; do
+              asset_name="$(jq -r '.name' <<< "$asset")"
+              asset_id="$(jq -r '.id' <<< "$asset")"
+
+              # Keep only actual playable builds/packages; omit reports, artwork, and unverified archives.
+              case "$asset_name" in
+                download-report.*|build-report.*|*thumbnail-renders*|GameJolt-builds-unverified-not-confirmed-as-full-game.zip)
+                  echo "Skipping non-game/support-only asset: $asset_name"
+                  continue
+                  ;;
+                manifest.json)
+                  if [[ "$source_tag" != "fnaf-world-private-backup-index" ]]; then
+                    echo "Skipping unrelated manifest: $asset_name"
+                    continue
+                  fi
+                  ;;
+              esac
+
+              tmpdir="$(mktemp -d)"
+              tmp="$tmpdir/$asset_name"
+              curl --fail --location --retry 4 --retry-delay 3 \
+                -H "Accept: application/octet-stream" \
+                -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
+                "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases/assets/${asset_id}" \
+                --output "$tmp"
+              expected_digest="$(jq -r '.digest // empty' <<< "$asset")"
+              if [[ -n "$expected_digest" ]]; then
+                actual_digest="sha256:$(sha256sum "$tmp" | awk '{print $1}')"
+                if [[ "$actual_digest" != "$expected_digest" ]]; then
+                  echo "SHA-256 mismatch for $asset_name: expected $expected_digest, got $actual_digest"
+                  exit 1
+                fi
+              fi
+              gh release upload "$target_tag" "$tmp" --repo Yehuda0Rothman/G
+              rm -rf "$tmpdir"
+            done < <(jq -c '.assets[]' <<< "$release")
+          done < /tmp/game-releases.jsonl
+
+      - name: Remove the old mixed, repository-wide artifact archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+            gh release delete desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G --cleanup-tag --yes
+          fi
+\n'}"
+                notes+=            prerelease="$(jq -r '.prerelease' <<< "$release")"
+
+            # Rebuild each destination Release so incorrectly named temporary assets are removed.
+            if gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+              gh release delete "$target_tag" --repo Yehuda0Rothman/G --cleanup-tag --yes
+            fi
+            args=(--repo Yehuda0Rothman/G --title "$title" --notes "$notes" --target main)
+            [[ "$draft" == "true" ]] && args+=(--draft)
+            [[ "$prerelease" == "true" ]] && args+=(--prerelease)
+            gh release create "$target_tag" "${args[@]}"
+
+            while IFS= read -r asset; do
+              asset_name="$(jq -r '.name' <<< "$asset")"
+              asset_id="$(jq -r '.id' <<< "$asset")"
+
+              # Keep only actual playable builds/packages; omit reports, artwork, and unverified archives.
+              case "$asset_name" in
+                download-report.*|build-report.*|manifest.json|*thumbnail-renders*|GameJolt-builds-unverified-not-confirmed-as-full-game.zip)
+                  echo "Skipping non-game/support-only asset: $asset_name"
+                  continue
+                  ;;
+              esac
+
+              tmpdir="$(mktemp -d)"
+              tmp="$tmpdir/$asset_name"
+              curl --fail --location --retry 4 --retry-delay 3 \
+                -H "Accept: application/octet-stream" \
+                -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
+                "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases/assets/${asset_id}" \
+                --output "$tmp"
+              gh release upload "$target_tag" "$tmp" --repo Yehuda0Rothman/G
+              rm -rf "$tmpdir"
+            done < <(jq -c '.assets[]' <<< "$release")
+          done < /tmp/game-releases.jsonl
+
+      - name: Remove the old mixed, repository-wide artifact archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+            gh release delete desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G --cleanup-tag --yes
+          fi
+\n\nRedistribution authorized by the relevant rights holders. This release is mirrored with permission.'
+                ;;
+            esac
+            draft="$(jq -r '.draft' <<< "$release")"
+            prerelease="$(jq -r '.prerelease' <<< "$release")"
+
+            # Rebuild each destination Release so incorrectly named temporary assets are removed.
+            if gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+              gh release delete "$target_tag" --repo Yehuda0Rothman/G --cleanup-tag --yes
+            fi
+            args=(--repo Yehuda0Rothman/G --title "$title" --notes "$notes" --target main)
+            [[ "$draft" == "true" ]] && args+=(--draft)
+            [[ "$prerelease" == "true" ]] && args+=(--prerelease)
+            gh release create "$target_tag" "${args[@]}"
+
+            while IFS= read -r asset; do
+              asset_name="$(jq -r '.name' <<< "$asset")"
+              asset_id="$(jq -r '.id' <<< "$asset")"
+
+              # Keep only actual playable builds/packages; omit reports, artwork, and unverified archives.
+              case "$asset_name" in
+                download-report.*|build-report.*|manifest.json|*thumbnail-renders*|GameJolt-builds-unverified-not-confirmed-as-full-game.zip)
+                  echo "Skipping non-game/support-only asset: $asset_name"
+                  continue
+                  ;;
+              esac
+
+              tmpdir="$(mktemp -d)"
+              tmp="$tmpdir/$asset_name"
+              curl --fail --location --retry 4 --retry-delay 3 \
+                -H "Accept: application/octet-stream" \
+                -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
+                "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases/assets/${asset_id}" \
+                --output "$tmp"
+              gh release upload "$target_tag" "$tmp" --repo Yehuda0Rothman/G
+              rm -rf "$tmpdir"
+            done < <(jq -c '.assets[]' <<< "$release")
+          done < /tmp/game-releases.jsonl
+
+      - name: Remove the old mixed, repository-wide artifact archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+            gh release delete desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G --cleanup-tag --yes
+          fi
