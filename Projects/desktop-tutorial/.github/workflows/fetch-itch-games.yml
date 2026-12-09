@@ -1,0 +1,129 @@
+name: Fetch itch freeware games
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fetch-itch-games.yml"
+  workflow_dispatch:
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download free itch games
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          download_itch() {
+            base="$1"
+            slug="$2"
+            wanted="$3"
+            out="$4"
+            tag=$(echo "$slug-$wanted" | tr ' /' '__' | tr -cd 'A-Za-z0-9_.-')
+
+            curl -fsSL -A "Mozilla/5.0" -c "$tag.cookies" "$base/$slug/purchase" -o "$tag.purchase.html"
+
+            csrf=$(python3 - "$tag.purchase.html" <<'PY'
+          import re,html,sys
+          s=open(sys.argv[1],encoding="utf-8",errors="ignore").read()
+          m=re.search(r'<meta name="csrf_token" value="([^"]+)"',s)
+          if not m: raise SystemExit("CSRF token not found")
+          print(html.unescape(m.group(1)))
+          PY
+            )
+
+            curl -fsSL -A "Mozilla/5.0" -b "$tag.cookies" -c "$tag.cookies"               -H "Referer: $base/$slug/purchase"               -H "X-Requested-With: XMLHttpRequest"               -X POST "$base/$slug/download_url"               --data-urlencode "csrf_token=$csrf"               -o "$tag.session.json"
+
+            signed=$(python3 - "$tag.session.json" <<'PY'
+          import json,sys
+          j=json.load(open(sys.argv[1]))
+          if "url" not in j: raise SystemExit("No signed download page: "+repr(j))
+          print(j["url"])
+          PY
+            )
+
+            curl -fsSL -A "Mozilla/5.0" -b "$tag.cookies" -c "$tag.cookies" "$signed" -o "$tag.download.html"
+
+            upload=$(python3 - "$tag.download.html" "$wanted" <<'PY'
+          import re,html,sys
+          s=open(sys.argv[1],encoding="utf-8",errors="ignore").read()
+          wanted=sys.argv[2]
+          # Each upload block contains data-upload_id followed by its displayed filename.
+          blocks=re.findall(r'<div class="upload">(.*?)</div>\s*</div>',s,re.S)
+          found=[]
+          for b in blocks:
+              m_id=re.search(r'data-upload_id="(\d+)"',b)
+              m_name=re.search(r'<strong[^>]*class="name"[^>]*>(.*?)</strong>',b,re.S)
+              if not m_name:
+                  m_name=re.search(r'<strong[^>]*title="([^"]+)"[^>]*class="name"',b,re.S)
+              if m_id and m_name:
+                  name=html.unescape(re.sub(r'<[^>]+>','',m_name.group(1))).strip()
+                  found.append((name,m_id.group(1)))
+          if not found:
+              # Fallback: pair nearby button/name fragments.
+              for m in re.finditer(r'data-upload_id="(\d+)"',s):
+                  frag=s[m.start():m.start()+2000]
+                  n=re.search(r'<strong[^>]*title="([^"]+)"[^>]*class="name"',frag,re.S)
+                  if n: found.append((html.unescape(n.group(1)),m.group(1)))
+          for name,uid in found:
+              if name == wanted or wanted.lower() in name.lower():
+                  print(uid); break
+          else:
+              raise SystemExit("Wanted file not found. Found: "+repr(found))
+          PY
+            )
+
+            curl -fsSL -A "Mozilla/5.0" -b "$tag.cookies" -c "$tag.cookies"               -H "Referer: $signed"               -H "X-Requested-With: XMLHttpRequest"               -X POST "$base/$slug/file/$upload?source=game_download"               --data-urlencode "csrf_token=$csrf"               -o "$tag.file.json"
+
+            fileurl=$(python3 - "$tag.file.json" <<'PY'
+          import json,sys
+          j=json.load(open(sys.argv[1]))
+          if "url" not in j: raise SystemExit("No file URL: "+repr(j))
+          print(j["url"])
+          PY
+            )
+
+            echo "Downloading $wanted (upload $upload)"
+            curl -fL --retry 5 --retry-delay 2 -A "Mozilla/5.0" "$fileurl" -o "$out"
+            ls -lh "$out"
+            sha256sum "$out"
+          }
+
+          download_itch "https://secnero-games.itch.io" "project-racer" "Project Racer.zip" "Project Racer.zip"
+          download_itch "https://purfflestudios.itch.io" "purffle-city-racing" "Purffle City Racing.zip" "Purffle City Racing.zip"
+          download_itch "https://andgameplay.itch.io" "copper-rally" "Copper rally.zip" "Copper rally.zip"
+          download_itch "https://andgameplay.itch.io" "copper-rally" "Copper rally - low end.zip" "Copper rally - low end.zip"
+
+      - name: Upload Project Racer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Project-Racer
+          path: "Project Racer.zip"
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload Purffle City Racing
+        uses: actions/upload-artifact@v4
+        with:
+          name: Purffle-City-Racing
+          path: "Purffle City Racing.zip"
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload Copper Rally
+        uses: actions/upload-artifact@v4
+        with:
+          name: Copper-Rally
+          path: "Copper rally.zip"
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Upload Copper Rally Low End
+        uses: actions/upload-artifact@v4
+        with:
+          name: Copper-Rally-Low-End
+          path: "Copper rally - low end.zip"
+          compression-level: 0
+          if-no-files-found: error

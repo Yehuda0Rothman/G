@@ -1,0 +1,386 @@
+name: Inspect reconstructed FNaF World MFA projects
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-mfa-inspection.yml"
+      - "tools/FnafMfaInspector/**"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  inspect:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 6.0.x
+      - name: Download reconstructed MFA files from the decompiler run
+        uses: actions/download-artifact@v8
+        with:
+          name: fnaf-world-reconstructed-mfa-projects
+          repository: ${{ github.repository }}
+          run-id: 48117139631
+          github-token: ${{ github.token }}
+          path: merge-investigation/decompiled
+      - name: Verify reconstructed MFA input set
+        shell: pwsh
+        run: |
+          $projects = @(Get-ChildItem 'merge-investigation\decompiled' -Recurse -File -Filter '*.mfa')
+          if ($projects.Count -ne 5) {
+            $listing = ($projects | ForEach-Object FullName) -join [Environment]::NewLine
+            throw ('Expected 5 reconstructed MFA projects; found ' + $projects.Count + '. Files: ' + $listing)
+          }
+          $projects | ForEach-Object { Write-Host ('MFA input: ' + $_.FullName) }
+      - name: Download matching original EXEs to recover PAME/PAMU encoding
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force merge-investigation\inputs | Out-Null
+          gh release download fnaf-world-update3-builds-6 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
+          gh release download fnaf-world-update3-itch-demos-1 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
+      - name: Build Clickteam MFA reader
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
+          $framePath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAFrame.cs'
+          $frameSource = Get-Content -Raw $framePath
+          $paletteMarker = 'Palette = new List<Color>();'
+          $paletteStart = $frameSource.IndexOf($paletteMarker)
+          if ($paletteStart -lt 0) { throw 'MFAFrame palette initialiser not found' }
+          $loopText = 'for (int i = 0; i < 256; i++)'
+          $loopStart = $frameSource.IndexOf($loopText, $paletteStart)
+          if ($loopStart -lt 0) { throw 'MFAFrame fixed palette loop not found' }
+          $frameSource = $frameSource.Remove($loopStart, $loopText.Length).Insert($loopStart, 'for (int i = 0; i < PaletteSize; i++)')
+          $sizeMarker = 'PaletteSize = reader.ReadInt32();'
+          $sizePos = $frameSource.IndexOf($sizeMarker)
+          if ($sizePos -lt 0) { throw 'MFAFrame PaletteSize read not found' }
+          $checkText = 'if (PaletteSize < 0 || PaletteSize > 4096) { long save = reader.Tell(); long begin = Math.Max(0, save - 64); reader.Seek(begin); string ctx = Convert.ToHexString(reader.ReadBytes((int)(save - begin))); reader.Seek(save); throw new System.IO.InvalidDataException($"Invalid palette size {PaletteSize}; frame={Name}; handle={Handle}; pos={save}; lastViewed={LastViewedX},{LastViewedY}; before={ctx}"); }'
+          $insertPos = $sizePos + $sizeMarker.Length
+          $frameSource = $frameSource.Insert($insertPos, "`r`n            " + $checkText)
+          Set-Content -Path $framePath -Value $frameSource -Encoding utf8
+          $chunkPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAChunks.cs'
+          $chunkSource = Get-Content -Raw $chunkPath
+          if (!$chunkSource.Contains('var size = Reader.ReadInt32();')) { throw 'MFAChunk size reader not found' }
+          $chunkSource = $chunkSource.Replace('var size = Reader.ReadInt32();', 'var size = Reader.ReadInt32();' + [Environment]::NewLine + 'if (Id == 57) { long sizeStart = Reader.Tell(); int flagCount = Reader.ReadInt32(); Reader.Seek(sizeStart); if (flagCount >= 0 && flagCount <= 100000 && size == 14 + flagCount * 12) size = 4 + flagCount * 12; }' + [Environment]::NewLine + 'if (size < 0 || size > Reader.Size() - Reader.Tell()) throw new InvalidDataException($"Bad MFA chunk size {size} for id={Id} at {Reader.Tell()}");')
+          Set-Content -Path $chunkPath -Value $chunkSource -Encoding utf8
+          $objectPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAObjectInfo.cs'
+          $objectSource = Get-Content -Raw $objectPath
+          $objectOld = '            Chunks.Read(reader);'
+          $objectNew = @'
+                      try
+                      {
+                          Chunks.Read(reader);
+                      }
+                      catch (Exception ex)
+                      {
+                          throw new InvalidDataException($"Object chunk parse failed: object={Name}, type={ObjectType}, handle={Handle}, offset={reader.Tell()}", ex);
+                      }
+          '@
+          if (!$objectSource.Contains($objectOld)) { throw 'MFAObjectInfo chunk reader not found' }
+          $objectSource = $objectSource.Replace($objectOld, $objectNew.Trim())
+          Set-Content -Path $objectPath -Value $objectSource -Encoding utf8
+          $fontPath = 'tools\CTFAK2.0\Core\CTFAK.Core\CCN\Chunks\Banks\FontBank.cs'
+          $fontSource = Get-Content -Raw $fontPath
+          $oldFontOffset = 'if (Settings.Build > 284 && !Debug) offset = -1;'
+          $newFontOffset = 'if (Settings.Build > 284 && !Debug && !Settings.isMFA) offset = -1;'
+          if (!$fontSource.Contains($oldFontOffset)) { throw 'FontBank handle offset code not found' }
+          $fontSource = $fontSource.Replace($oldFontOffset, $newFontOffset)
+          Set-Content -Path $fontPath -Value $fontSource -Encoding utf8
+          $soundPath = 'tools\CTFAK2.0\Core\CTFAK.Core\CCN\Chunks\Banks\SoundBank\SoundBank.cs'
+          $soundSource = Get-Content -Raw $soundPath
+          $oldHandleRead = 'Handle = reader.ReadUInt32() - 1;'
+          $newHandleRead = 'Handle = reader.ReadUInt32() - (Settings.isMFA ? 0u : 1u);'
+          if (!$soundSource.Contains($oldHandleRead)) { throw 'SoundItem handle reader not found' }
+          $soundSource = $soundSource.Replace($oldHandleRead, $newHandleRead)
+          Set-Content -Path $soundPath -Value $soundSource -Encoding utf8
+          $transitionPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFATransition.cs'
+          $transitionSource = @'
+          using CTFAK.CCN.Chunks;
+          using CTFAK.Memory;
+          using System;
+          using System.Drawing;
+          using System.IO;
+          
+          namespace CTFAK.MFA
+          {
+              public class MFATransition : ChunkLoader
+              {
+                  public string Module;
+                  public string Name;
+                  public string Id;
+                  public string TransitionId;
+                  public int Duration;
+                  public int Flags;
+                  public Color Color;
+                  public byte[] ParameterData;
+                  public byte[] PrefixData = Array.Empty<byte>();
+          
+                  public override void Read(ByteReader reader)
+                  {
+                      long start = reader.Tell();
+                      int prefixLength = -1;
+                      for (int candidate = 0; candidate <= 8; candidate++)
+                      {
+                          reader.Seek(start + candidate);
+                          if (reader.Size() - reader.Tell() < 4) break;
+                          short length = reader.ReadInt16();
+                          short marker = reader.ReadInt16();
+                          if (marker == short.MinValue && length >= 0 &&
+                              length <= 2048 && (long)length * 2 <= reader.Size() - reader.Tell())
+                          {
+                              prefixLength = candidate;
+                              break;
+                          }
+                      }
+          
+                      if (prefixLength < 0)
+                          throw new InvalidDataException($"No valid transition module string at offset {start}");
+          
+                      reader.Seek(start);
+                      PrefixData = reader.ReadBytes(prefixLength);
+                      long moduleStart = reader.Tell();
+                      Module = reader.AutoReadUnicode();
+                      long moduleEnd = reader.Tell();
+                      long nameStart = reader.Tell();
+                      Name = reader.AutoReadUnicode();
+                      long nameEnd = reader.Tell();
+                      Id = reader.ReadAscii(4);
+                      TransitionId = reader.ReadAscii(4);
+                      Duration = reader.ReadInt32();
+                      Flags = reader.ReadInt32();
+                      Color = reader.ReadColor();
+                      long lengthOffset = reader.Tell();
+                      int parameterLength = reader.ReadInt32();
+                      if (parameterLength < 0 || parameterLength > reader.Size() - reader.Tell())
+                      {
+                          long afterLength = reader.Tell();
+                          long save = reader.Tell();
+                          reader.Seek(start);
+                          int rawLength = (int)Math.Min(96, reader.Size() - reader.Tell());
+                          string raw = Convert.ToHexString(reader.ReadBytes(rawLength));
+                          reader.Seek(save);
+                          throw new InvalidDataException(
+                              $"Invalid transition parameter length {parameterLength}; start={start}, prefix={Convert.ToHexString(PrefixData)}, " +
+                              $"module='{Module}'[{moduleStart}..{moduleEnd}], name='{Name}'[{nameStart}..{nameEnd}], " +
+                              $"id='{Id}', transitionId='{TransitionId}', duration={Duration}, flags=0x{Flags:X8}, " +
+                              $"color=0x{Color.ToArgb():X8}, lengthOffset={lengthOffset}, afterLength={afterLength}, raw={raw}");
+                      }
+                      ParameterData = reader.ReadBytes(parameterLength);
+                  }
+          
+                  public override void Write(ByteWriter writer)
+                  {
+                      writer.WriteBytes(PrefixData ?? Array.Empty<byte>());
+                      writer.AutoWriteUnicode(Module);
+                      writer.AutoWriteUnicode(Name);
+                      writer.WriteAscii(Id);
+                      writer.WriteAscii(TransitionId);
+                      writer.WriteInt32(Duration);
+                      writer.WriteInt32(Flags);
+                      writer.WriteColor(Color);
+                      writer.WriteInt32(ParameterData?.Length ?? 0);
+                      if (ParameterData != null) writer.WriteBytes(ParameterData);
+                  }
+              }
+          }
+          '@
+          Set-Content -Path $transitionPath -Value $transitionSource -Encoding utf8
+          $inspectorPath = 'tools\FnafMfaInspector\Program.cs'
+          $inspectorSource = Get-Content -Raw $inspectorPath
+          $oldFrameFilter = 'string.Equals(entry.frame.Name, "Update 3 Team Splash Screen", StringComparison.OrdinalIgnoreCase) ||'
+          $newFrameFilter = $oldFrameFilter + [Environment]::NewLine + '            string.Equals(entry.frame.Name, "Warning Screen", StringComparison.OrdinalIgnoreCase) ||'
+          if (!$inspectorSource.Contains($oldFrameFilter)) { throw 'Detailed event-frame filter was not found' }
+          $inspectorSource = $inspectorSource.Replace($oldFrameFilter, $newFrameFilter)
+          $oldGlobalsMarker = '    var globals = new'
+          $warningDump = @'
+              var warningFrameDump = detailedEventFrames.FirstOrDefault(entry =>
+                  string.Equals(entry.name, "Warning Screen", StringComparison.OrdinalIgnoreCase));
+              if (warningFrameDump != null)
+              {
+                  Console.WriteLine("FNAF_WARNING_SCREEN_EVENTS_BEGIN");
+                  Console.WriteLine(JsonSerializer.Serialize(warningFrameDump));
+                  Console.WriteLine("FNAF_WARNING_SCREEN_EVENTS_END");
+              }
+
+          '@
+          if (!$inspectorSource.Contains($oldGlobalsMarker)) { throw 'Detailed event dump insertion point was not found' }
+          $inspectorSource = $inspectorSource.Replace($oldGlobalsMarker, $warningDump + $oldGlobalsMarker)
+          Set-Content -Path $inspectorPath -Value $inspectorSource -Encoding utf8
+          dotnet build tools\FnafMfaInspector\FnafMfaInspector.csproj -c Release
+      - name: Install CTFAK native decompression dependencies
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/CTFAK/.github/raw/main/ctfakrequirements.zip' -OutFile 'merge-investigation\ctfakrequirements.zip'
+          Expand-Archive 'merge-investigation\ctfakrequirements.zip' -DestinationPath 'merge-investigation\ctfak-runtime' -Force
+          $out = 'tools\FnafMfaInspector\bin\Release\net6.0-windows'
+          Copy-Item 'merge-investigation\ctfak-runtime\x64' $out -Recurse -Force
+      - name: Inspect all reconstructed projects and compare frame inventories
+        env:
+          FNAF_VISUAL_OUTPUT: ${{ github.workspace }}/merge-investigation/visual-assets
+        shell: pwsh
+        run: |
+          $out = (Resolve-Path 'tools\FnafMfaInspector\bin\Release\net6.0-windows').Path
+          $inputDir = Join-Path $PWD 'merge-investigation\target-mfa'
+          New-Item -ItemType Directory -Force $inputDir | Out-Null
+          $target = @(Get-ChildItem 'merge-investigation\decompiled' -Recurse -File -Filter '*xbox-controller-patch-2-v1.2.89.mfa')
+          if ($target.Count -ne 1) { throw "Expected exactly one target Update 3 MFA; found $($target.Count)" }
+          Copy-Item $target[0].FullName (Join-Path $inputDir $target[0].Name)
+          Write-Host ("Inspecting only the target scene project: " + $target[0].Name)
+          $report = Join-Path $PWD 'merge-investigation\mfa-inspection.json'
+          $exeDir = (Resolve-Path 'merge-investigation\inputs').Path
+          $roundtripDir = Join-Path $PWD 'merge-investigation\mfa-roundtrip'
+          New-Item -ItemType Directory -Force $roundtripDir | Out-Null
+          Push-Location $out
+          try { dotnet FnafMfaInspector.dll $inputDir $report $exeDir $roundtripDir } finally { Pop-Location }
+          if (!(Test-Path $report)) { throw 'MFA inspection report was not created' }
+      - name: Install Pillow for animated GIF assembly
+        if: success()
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check Pillow
+
+      - name: Assemble the complete Glitch Fredbear intro on its original frame background
+        if: success()
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          from PIL import Image, ImageChops, GifImagePlugin
+          import base64
+          import json
+          import re
+
+          folder = Path("merge-investigation/visual-assets")
+          report_path = Path("merge-investigation/mfa-inspection.json")
+          reports = json.loads(report_path.read_text(encoding="utf-8-sig"))
+          project = next(p for p in reports if p.get("file", "").startswith("04-fwu3r-xbox-controller-patch-2-v1.2.89"))
+          scene = next(f for f in project["frames"] if f.get("name") == "Glitch Fredbear Intro")
+          bg = scene["background"]
+          background = (bg["r"], bg["g"], bg["b"], 255)
+          print(f"FNAF_FRAME_BACKGROUND|R={bg['r']}|G={bg['g']}|B={bg['b']}|A={bg['a']}")
+
+          black_paths = sorted(
+              folder.glob("black_box_anim0_dir0_frame*_image*.png"),
+              key=lambda p: int(re.search(r"frame(\d+)", p.name).group(1))
+          )
+          text_paths = sorted(
+              folder.glob("Active_anim*_dir0_frame*.png"),
+              key=lambda p: int(re.search(r"Active_anim(\d+)", p.name).group(1))
+          )
+          active2_paths = list(folder.glob("Active_2_anim0_dir0_frame*.png"))
+          if len(black_paths) != 21:
+              raise SystemExit(f"Expected all 21 original black-box frames; found {len(black_paths)}")
+          if len(text_paths) != 5:
+              raise SystemExit(f"Expected all 5 original dialogue sprites; found {len(text_paths)}")
+          if len(active2_paths) != 1:
+              raise SystemExit(f"Expected one Active 2 sprite; found {len(active2_paths)}")
+
+          sample = Image.open(black_paths[0]).convert("RGBA")
+          alpha = sample.getchannel("A")
+          opaque_pixels = sum(1 for value in alpha.getdata() if value > 0)
+          print(f"BLACK_BOX_ALPHA|range={alpha.getextrema()}|visible_pixels={opaque_pixels}|size={sample.size}")
+
+          messages = [Image.open(path).convert("RGBA") for path in text_paths]
+          active2 = Image.open(active2_paths[0]).convert("RGBA")
+          frames = []
+          for message in messages:
+              for path in black_paths:
+                  canvas = Image.new("RGBA", (800, 480), background)
+                  effect = Image.open(path).convert("RGBA")
+                  canvas.alpha_composite(effect, (59, 25))
+                  canvas.alpha_composite(message, (169, 119))
+                  canvas.alpha_composite(active2, (374, 307))
+                  canvas.alpha_composite(active2, (408, 307))
+                  frames.append(canvas.convert("RGB"))
+
+          if len(frames) != 105:
+              raise SystemExit(f"Expected 105 composed frames; found {len(frames)}")
+
+          palette_reference = frames[0].quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+          pal_frames = [
+              frame.quantize(palette=palette_reference, dither=Image.Dither.NONE)
+              for frame in frames
+          ]
+          output = Path("merge-investigation/glitch-fredbear-intro-complete.gif")
+          with output.open("wb") as gif:
+              header, _ = GifImagePlugin.getheader(pal_frames[0], info={"loop": 0})
+              for block in header:
+                  gif.write(block)
+
+              previous = None
+              for index, frame in enumerate(pal_frames):
+                  if previous is None:
+                      crop = frame
+                      offset = (0, 0)
+                  else:
+                      bounds = ImageChops.difference(
+                          previous.convert("RGB"), frame.convert("RGB")
+                      ).getbbox()
+                      if bounds is None:
+                          # Keep a real GIF frame and its 100 ms delay even
+                          # when the source animation repeats an identical image.
+                          crop = frame.crop((0, 0, 1, 1))
+                          offset = (0, 0)
+                      else:
+                          left, top, right, bottom = bounds
+                          crop = frame.crop(bounds)
+                          offset = (left, top)
+
+                  for block in GifImagePlugin.getdata(
+                      crop, offset=offset, duration=100, disposal=1
+                  ):
+                      gif.write(block)
+                  previous = frame
+
+              gif.write(b";")
+
+          check = Image.open(output)
+          if check.n_frames != 105:
+              raise SystemExit(f"Expected all 105 GIF frames; encoded {check.n_frames}")
+
+          # Verify every decoded composited GIF frame against its source.
+          for index, expected in enumerate(frames):
+              check.seek(index)
+              actual = check.convert("RGB")
+              if ImageChops.difference(actual, expected).getbbox() is not None:
+                  raise SystemExit(f"GIF visual verification failed at frame {index}")
+
+          print(f"FNAF_COMPLETE_GIF|file={output}|frames={check.n_frames}|size={check.size}|bytes={output.stat().st_size}|dialogues={len(messages)}|source_frames_per_dialogue={len(black_paths)}|background={background[:3]}")
+          encoded = base64.b64encode(output.read_bytes()).decode("ascii")
+          for offset in range(0, len(encoded), 3000):
+              print(f"FNAF_COMPLETE_GIF_B64|{offset // 3000:04d}|{encoded[offset:offset + 3000]}")
+          '@ | Set-Content -Path merge-investigation\assemble-glitch-intro-gif.py -Encoding utf8
+          python merge-investigation\assemble-glitch-intro-gif.py
+
+      - name: Commit the self-contained Static screen
+        if: success()
+        shell: pwsh
+        run: |
+          $pages = @(
+            'fnaf-world-reimagined/static-screen.html',
+            'fnaf-world-reimagined/new-title-screen.html'
+          )
+          foreach ($page in $pages) {
+            if (!(Test-Path $page)) { throw "Generated screen page is missing: $page" }
+          }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- $pages
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host 'Static screen HTML is already up to date.'
+          } elseif ($LASTEXITCODE -eq 1) {
+            git commit -m 'Add original FNaF World Static screen'
+            if ($LASTEXITCODE -ne 0) { throw 'Could not commit the generated Static screen.' }
+            git push origin HEAD:main
+            if ($LASTEXITCODE -ne 0) { throw 'Could not push the generated Static screen to main.' }
+          } else {
+            throw 'Could not inspect staged Static screen changes.'
+          }

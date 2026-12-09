@@ -1,0 +1,591 @@
+"use strict"; // מפעיל מצב קפדני כדי לזהות שגיאות גם בקובץ הבדיקות.
+
+/* בדיקה רחבה לגרסה 18: חוקים, משחקים שלמים, שעון, מחשב, היסטוריה וממשק דפדפן. */
+
+const assert = require("node:assert/strict"); // מאפשר לעצור בדיקה כאשר התוצאה אינה תואמת לציפייה.
+const fs = require("node:fs"); // קורא את קובץ המשחק המקורי מהמאגר.
+const http = require("node:http"); // מפעיל שרת מקומי קטן עבור דפדפן הבדיקה.
+const path = require("node:path"); // בונה נתיבי קבצים באופן שאינו תלוי במערכת ההפעלה.
+const vm = require("node:vm"); // טוען את מחלקות המשחק בסביבה מבודדת לבדיקת החוקים.
+const { chromium } = require("playwright"); // מפעיל Chromium אמיתי כדי לבדוק את הממשק כפי שמשתמש רואה אותו.
+
+const GAME_FILE = path.join(__dirname, "..", "dist", "AI-STANDALONE-CHESS-LEARNING-v20.html"); // מצביע לקובץ HTML העצמאי של v18.
+const html = fs.readFileSync(GAME_FILE, "utf8"); // קורא את כל המשחק כמסמך UTF-8.
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/i); // מאתר את קוד JavaScript היחיד שמוטמע במשחק.
+assert.ok(scriptMatch, "לא נמצא קוד JavaScript בתוך קובץ המשחק"); // מוודא שהקובץ מכיל את מנוע המשחק.
+
+const gameModule = { exports: {} }; // יוצר אובייקט ייצוא כדי לקבל גישה למחלקות לצורך בדיקות.
+const sandbox = { // מגדיר לסביבת הקוד את ממשקי JavaScript הדרושים.
+    module: gameModule, // מאפשר לקובץ המשחק לייצא את המחלקות שלו.
+    exports: gameModule.exports, // שומר תאימות למנגנון הייצוא של Node.js.
+    console, // מאפשר לקוד להציג הודעות בדיקה.
+    performance: require("node:perf_hooks").performance, // מספק מדידת זמן מדויקת לחיפוש.
+    setTimeout, // מספק תזמון רגיל לקוד המשחק.
+    clearTimeout, // מאפשר לבטל תזמון שנוצר.
+    setInterval, // מספק שעון מחזורי למחלקת השעון.
+    clearInterval, // מאפשר לעצור שעון מחזורי.
+    Date, Math, Map, Set, Uint8Array, Uint32Array, Array, Object, String, Number, Boolean, RegExp, Error, TypeError, JSON, Promise, // מספק טיפוסים מובנים שבהם משתמש המשחק.
+}; // מסיים את הגדרת סביבת ההרצה המבודדת.
+new vm.Script(scriptMatch[1], { filename: "AI-STANDALONE-CHESS-LEARNING-v20.js" }); // בודק את תחביר קוד המשחק לפני הרצה.
+vm.runInNewContext(scriptMatch[1], sandbox, { filename: "AI-STANDALONE-CHESS-LEARNING-v20.js", timeout: 20000 }); // מריץ את קוד המשחק מחוץ לדפדפן ומוודא שהטעינה מסתיימת.
+const api = gameModule.exports; // שומר גישה למחלקות המשחק ולמנוע החיפוש.
+assert.ok(api.ChessGame && api.ChessPosition && api.ChessSearchEngine, "מחלקות המשחק לא יוצאו לבדיקות"); // מוודא שקיבלנו את הרכיבים המרכזיים.
+
+let passed = 0; // סופר בדיקות שעברו.
+let failed = 0; // סופר בדיקות שנכשלו.
+
+function test(name, body) { // מריץ בדיקה אחת ומאפשר להמשיך גם אם בדיקה אחרת נכשלת.
+    try { // פותח אזור מוגן עבור הבדיקה.
+        body(); // מריץ את תנאי הבדיקה.
+        passed += 1; // מגדיל את מספר הבדיקות שעברו.
+        console.log("עבר: " + name); // מדפיס שם בדיקה מוצלחת.
+    } catch (error) { // תופס שגיאה כדי שלא להסתיר את שאר תוצאות הבדיקה.
+        failed += 1; // מגדיל את מספר הבדיקות שנכשלו.
+        console.error("נכשל: " + name + " — " + (error.stack || error.message)); // מדפיס את שם הבדיקה ואת פירוט התקלה.
+    } // מסיים טיפול בתוצאה.
+} // מסיים את פונקציית בדיקה.
+
+function parseFen(fen, target = new api.ChessPosition()) { // בונה עמדה מלאה ממחרוזת FEN.
+    const parts = fen.split(" "); // מפריד לוח, תור, הצרחות, יעד הכאה ומונים.
+    assert.equal(parts.length, 6, "מחרוזת FEN חייבת להכיל שישה חלקים"); // מוודא שמבנה המחרוזת מלא.
+    target.board = parts[0].split("/").map((rank) => { // מפענח כל אחת משמונה שורות הלוח.
+        const row = []; // מכין שורה חדשה.
+        for (const symbol of rank) { // עובר על כל תו בשורת FEN.
+            if (/^[1-8]$/.test(symbol)) { // מזהה מספר שמייצג משבצות ריקות.
+                for (let index = 0; index < Number(symbol); index += 1) row.push(null); // מוסיף את מספר המשבצות הריקות.
+            } else { // מטפל באות שמייצגת כלי שחמט.
+                row.push(symbol); // מוסיף את הכלי לשורה.
+            } // מסיים פענוח של תו אחד.
+        } // מסיים פענוח של שורה אחת.
+        assert.equal(row.length, 8, "שורה ב-FEN לא מכילה שמונה משבצות"); // בודק שכל שורה מלאה.
+        return row; // מחזיר את שורת הלוח שפוענחה.
+    }); // מסיים פענוח שמונה שורות.
+    assert.equal(target.board.length, 8, "לוח FEN לא מכיל שמונה שורות"); // בודק את מספר שורות הלוח.
+    target.turn = parts[1]; // קובע מי בתור לפי FEN.
+    target.castling = { wK: parts[2].includes("K"), wQ: parts[2].includes("Q"), bK: parts[2].includes("k"), bQ: parts[2].includes("q") }; // מעדכן את זכויות ההצרחה.
+    target.enPassant = parts[3] === "-" ? null : { row: 8 - Number(parts[3][1]), col: "abcdefgh".indexOf(parts[3][0]) }; // ממיר יעד הכאה דרך הילוכו לאינדקסים.
+    target.halfmoveClock = Number(parts[4]); // שומר את מספר חצאי המהלכים ללא חייל או הכאה.
+    target.fullmoveNumber = Number(parts[5]); // שומר את מספר המהלך המלא.
+    target.kingCache = { w: null, b: null }; // מאפס מטמון מלכים כדי שלא יישאר מיקום מהלוח הקודם.
+    target._zobristValid = false; // מבקש לחשב מחדש את טביעת האצבע של העמדה.
+    return target; // מחזיר עמדה שמוכנה לייצור מהלכים.
+} // מסיים פענוח FEN.
+
+function square(squareName) { // ממיר סימון שחמט כמו e4 למיקום במערך.
+    return { row: 8 - Number(squareName[1]), col: "abcdefgh".indexOf(squareName[0]) }; // מחשב שורה ועמודה לפי סימון השחמט.
+} // מסיים המרת משבצת.
+
+function findMove(position, uci) { // מוצא מהלך חוקי לפי סימון UCI כגון e2e4 או a7a8q.
+    const from = square(uci.slice(0, 2)); // ממיר את משבצת המוצא.
+    const to = square(uci.slice(2, 4)); // ממיר את משבצת היעד.
+    const promotion = uci.length === 5 ? uci[4] : null; // קורא סוג כלי הכתרה אם הוא נדרש.
+    return position.generateAllLegalMoves().find((move) => move.from.row === from.row && move.from.col === from.col && move.to.row === to.row && move.to.col === to.col && (move.promotion || null) === promotion); // מחזיר רק מהלך שעומד בכל פרטי הסימון.
+} // מסיים איתור מהלך חוקי.
+
+function perft(position, depth) { // סופר את מספר רצפי המהלכים החוקיים עד לעומק המבוקש.
+    if (depth === 0) return 1; // עמדה שהגיעה לעומק אפס נספרת פעם אחת.
+    let nodes = 0; // מאתחל את מונה רצפי המהלכים.
+    for (const move of position.generateAllLegalMoves()) { // עובר על כל המהלכים החוקיים בעמדה.
+        const child = position.clone(); // מעתיק את העמדה כדי לא לשנות את המקור.
+        child.applyMove(move); // מבצע את המהלך על העותק.
+        nodes += perft(child, depth - 1); // מוסיף את מספר ההמשכים של המהלך.
+    } // מסיים את כל המהלכים בעמדה.
+    return nodes; // מחזיר את מספר המצבים שנמצאו.
+} // מסיים ספירת Perft.
+
+function moveKey(move) { // הופך מהלך למחרוזת יציבה לצורך בדיקות והשוואות.
+    return api.ChessPosition.squareName(move.from.row, move.from.col) + api.ChessPosition.squareName(move.to.row, move.to.col) + (move.promotion || ""); // מחבר מוצא, יעד וסוג הכתרה.
+} // מסיים יצירת מזהה מהלך.
+
+function setGameFen(game, fen) { // מעביר משחק קיים לעמדת FEN בלי להחליף את מחלקת המצב.
+    parseFen(fen, game.state); // טוען את הלוח ואת נתוני העמדה לתוך מצב המשחק.
+    game.state.positionCounts.clear(); // מנקה היסטוריית חזרות מהמשחק הקודם.
+    const legal = game.state.generateAllLegalMoves(); // מחשב מהלכים חוקיים בעמדה החדשה.
+    game.state.positionCounts.set(game.state.positionKey(legal), 1); // רושם את העמדה הנוכחית כהופעה ראשונה.
+    game.state.drawClaims = game.state.getDrawClaims(legal); // מחשב מחדש אפשרויות בקשת תיקו.
+    game.history.reset(game.state); // מאתחל היסטוריה לעמדה החדשה.
+} // מסיים טעינת FEN למשחק.
+
+function newCoreGame(fen = null) { // מכין משחק מלא ללא ממשק כדי לבחון רצפי מהלכים וקביעת תוצאות.
+    const game = new api.ChessGame(null); // יוצר משחק עם אותן מחלקות שמשמשות בדפדפן.
+    game.setTimeControl(0, 0); // בוחר משחק ללא מגבלת זמן כדי שהבדיקות יהיו דטרמיניסטיות.
+    if (fen) setGameFen(game, fen); // טוען עמדה מיוחדת אם הבדיקה דורשת אחת.
+    game.startTimedGame(); // מפעיל את מצב המשחק בלי ליצור שעון מחזורי.
+    return game; // מחזיר משחק פעיל שמוכן לקבל מהלכים.
+} // מסיים יצירת משחק בדיקה.
+
+function playUci(game, uci) { // מבצע מהלך במשחק דרך אותו מסלול commitMove של המשחק.
+    const move = findMove(game.state, uci); // מחפש מהלך חוקי בעמדה הנוכחית.
+    assert.ok(move, "המהלך " + uci + " אינו חוקי בעמדה הנוכחית"); // עוצר אם רצף הבדיקה ביקש מהלך לא חוקי.
+    game.commitMove(move); // מבצע את המהלך ומפעיל עדכון היסטוריה, תיקו ותוצאת משחק.
+} // מסיים ביצוע מהלך בדיקה.
+
+function expectedPerft(fen, depths, expected, label) { // משווה ספירת מהלכים לתוצאות ייחוס ידועות.
+    const position = parseFen(fen); // בונה את העמדה הנבדקת.
+    const actual = depths.map((depth) => perft(position.clone(), depth)); // מחשב ספירה נפרדת לכל עומק.
+    assert.deepEqual(actual, expected, label + ": תוצאות Perft אינן תואמות"); // מחייב התאמה מדויקת לתוצאות הייחוס.
+} // מסיים בדיקת Perft.
+
+test("Perft — עמדת פתיחה עד עומק 4", () => { // בודק תנועות בסיסיות, הכאות, הצרחות וחוקיות המלך בעמדת הפתיחה.
+    expectedPerft("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", [1, 2, 3, 4], [20, 400, 8902, 197281], "פתיחה"); // משווה לארבע תוצאות הייחוס התקניות.
+}); // מסיים בדיקת פתיחה.
+
+test("Perft — Kiwipete עם הצרחות וריתוקים עד עומק 3", () => { // בודק עמדה מורכבת עם זכויות הצרחה, ריתוקים ואיומים.
+    expectedPerft("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", [1, 2, 3], [48, 2039, 97862], "Kiwipete"); // משווה לתוצאות הייחוס של העמדה.
+}); // מסיים בדיקת Kiwipete.
+
+test("Perft — עמדה טקטית שלישית עד עומק 4", () => { // בודק סיום עם מלכים, צריחים וחיילים חסומים.
+    expectedPerft("8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", [1, 2, 3, 4], [14, 191, 2812, 43238], "עמדה שלישית"); // משווה לרצפי המהלכים הידועים.
+}); // מסיים בדיקה טקטית שלישית.
+
+test("Perft — עמדה רביעית עם הכתרות ומט עד עומק 3", () => { // בודק מצב צפוף עם הכתרות, שח ומהלכי מלך מוגבלים.
+    expectedPerft("r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1", [1, 2, 3], [6, 264, 9467], "עמדה רביעית"); // משווה לתוצאות הייחוס.
+}); // מסיים בדיקה רביעית.
+
+test("Perft — עמדה חמישית עם הכתרה וקידום חייל עד עומק 3", () => { // בודק הכתרה תוך כדי איומים טקטיים.
+    expectedPerft("rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ - 1 8", [1, 2, 3], [44, 1486, 62379], "עמדה חמישית"); // משווה לתוצאות הייחוס.
+}); // מסיים בדיקה חמישית.
+
+test("Perft — עמדה שישית עם כלים רבים עד עומק 3", () => { // בודק מיקום אמצע משחק צפוף עם כל סוגי הכלים.
+    expectedPerft("r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1 w - - 0 10", [1, 2, 3], [46, 2079, 89890], "עמדה שישית"); // משווה לתוצאות הייחוס.
+}); // מסיים בדיקה שישית.
+
+test("תנועת חייל כפולה, תנועה קדימה והכאה אלכסונית", () => { // בודק את שלושת סוגי הפעולה הבסיסיים של חייל.
+    const position = new api.ChessPosition(); // יוצר עמדת פתיחה.
+    assert.ok(findMove(position, "e2e4"), "חייל לא יכול להתקדם שתי משבצות מהפתיחה"); // בודק קידום כפול.
+    assert.ok(findMove(position, "e2e3"), "חייל לא יכול להתקדם משבצת אחת"); // בודק קידום רגיל.
+    assert.equal(findMove(position, "e2d3"), undefined, "חייל אינו אמור להכות באלכסון למשבצת ריקה"); // מוודא שאין הכאה בלי כלי.
+}); // מסיים בדיקת תנועת חייל.
+
+test("פרש קופץ מעל כלים ומוגבל לשמונה כיוונים חוקיים", () => { // בודק שהפרש אינו נתקע מאחורי כלים ומפיק את יעדיו התקניים.
+    const position = new api.ChessPosition(); // יוצר עמדת פתיחה.
+    const moves = Array.from(position.generateLegalMoves(7, 6), moveKey).sort(); // אוסף מהלכים מהפרש שב-g1.
+    assert.deepEqual(moves, ["g1f3", "g1h3"], "מהלכי הפרש בפתיחה השתנו"); // דורש רק את שתי הקפיצות הפנויות.
+}); // מסיים בדיקת פרש.
+
+test("הכאה דרך הילוכו מסירה את החייל הנכון", () => { // בודק שהחייל שנתפס אינו נמצא במשבצת היעד.
+    const position = parseFen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1"); // יוצר עמדה שבה הלבן יכול להכות דרך הילוכו.
+    const move = findMove(position, "e5d6"); // מאתר את מהלך ההכאה דרך הילוכו.
+    assert.ok(move && move.enPassant, "המהלך דרך הילוכו לא נוצר"); // מוודא שהמהלך מסומן בסוג הנכון.
+    position.applyMove(move); // מבצע את המהלך.
+    assert.equal(position.board[3][3], null, "החייל השחור ב-d5 לא הוסר"); // בודק שמשבצת d5 התרוקנה.
+    assert.equal(position.board[2][3], "P", "החייל הלבן לא הגיע ל-d6"); // בודק שמשבצת d6 מכילה את החייל הלבן.
+}); // מסיים בדיקת הכאה דרך הילוכו.
+
+test("הכאה דרך הילוכו אסורה אם היא חושפת את המלך לשח", () => { // בודק מקרה קצה שבו ההכאה פותחת קו צריח אל המלך.
+    const position = parseFen("k7/8/8/4KPpr/8/8/8/8 w - g6 0 1"); // מציב מלך לבן, חיילים וצריח שחוסם את קו האיום.
+    assert.equal(findMove(position, "f5g6"), undefined, "התקבלה הכאה דרך הילוכו שחושפת את המלך לשח"); // דורש שהמהלך הבלתי חוקי יוסר.
+}); // מסיים בדיקת חוקיות דרך הילוכו.
+
+test("הכתרה מציעה את כל ארבעת הכלים גם במהלך רגיל וגם בהכאה", () => { // בודק הכתרה למלכה, צריח, רץ ופרש.
+    const position = parseFen("1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1"); // מציב חייל לבן בשורה השביעית וצריח שחור ב-b8.
+    const promotions = position.generateAllLegalMoves().filter((move) => move.promotion); // אוסף את כל מהלכי ההכתרה.
+    assert.equal(promotions.length, 8, "לא נמצאו שמונה אפשרויות הכתרה"); // מצפה לארבע הכתרות קדימה וארבע בהכאה.
+    assert.deepEqual([...new Set(promotions.map((move) => move.promotion))].sort(), ["b", "n", "q", "r"], "סוגי ההכתרה אינם מלאים"); // מוודא שקיימים ארבעת סוגי הכלים.
+}); // מסיים בדיקת הכתרה.
+
+test("כל ארבע ההכתרות מבוצעות בפועל במהלך רגיל ובהכאה", () => { // בודק שלא רק נוצרים מהלכי הכתרה, אלא גם שהכלי החדש נשמר בלוח.
+    const fen = "1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1"; // מציב חייל לבן ב-a7 וצריח שחור ב-b8 כדי לאפשר הכתרה קדימה ובהכאה.
+    for (const promotion of ["q", "r", "b", "n"]) { // עובר על מלכה, צריח, רץ ופרש.
+        const game = newCoreGame(fen); // מתחיל משחק חדש מהעמדה המיוחדת.
+        playUci(game, "a7a8" + promotion); // מבצע הכתרה רגילה דרך מנגנון המהלכים של המשחק.
+        assert.equal(game.state.board[0][0], promotion.toUpperCase(), "הכתרה רגילה נכשלה עבור " + promotion); // מוודא שהכלי הנכון הוצב ב-a8.
+        const captureGame = newCoreGame(fen); // מתחיל משחק נפרד כדי לבדוק גם הכתרה בהכאה.
+        playUci(captureGame, "a7b8" + promotion); // מכה את הצריח השחור ומכתיר באותו מהלך.
+        assert.equal(captureGame.state.board[0][1], promotion.toUpperCase(), "הכתרה בהכאה נכשלה עבור " + promotion); // מוודא שהכלי החדש נמצא ב-b8.
+        assert.deepEqual(Array.from(captureGame.state.capturedBy.w), ["r"], "הצריח שנלקח לא נרשם כשבוי בהכתרה"); // בודק שהכאת הצריח נשמרה בניקוד השבויים.
+    } // מסיים בדיקה של שמונה מסלולי הכתרה.
+}); // מסיים בדיקת ביצוע ההכתרות.
+
+test("הצרחה קצרה וארוכה מזיזות גם את הצריח ומסירות זכויות", () => { // בודק שתי אפשרויות ההצרחה של הלבן.
+    const position = parseFen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"); // יוצר לוח ריק עם מלכים וצריחים בארבע הפינות.
+    const moves = position.generateAllLegalMoves(); // מחשב מהלכים חוקיים.
+    for (const [uci, kingSquare, rookSquare] of [["e1g1", "g1", "f1"], ["e1c1", "c1", "d1"]]) { // בודק כל צד של הצרחה בנפרד.
+        const child = position.clone(); // משאיר את העמדה המקורית לבדיקה השנייה.
+        const move = findMove(child, uci); // מוצא את מהלך ההצרחה החוקי.
+        assert.ok(move && move.castle, "הצרחה " + uci + " לא נמצאה"); // מוודא שהמהלך סומן כהצרחה.
+        child.applyMove(move); // מבצע את ההצרחה.
+        assert.equal(child.board[square(kingSquare).row][square(kingSquare).col], "K", "המלך לא הגיע למשבצת ההצרחה"); // בודק את מיקום המלך.
+        assert.equal(child.board[square(rookSquare).row][square(rookSquare).col], "R", "הצריח לא הועבר לצד המלך"); // בודק את מיקום הצריח.
+        assert.equal(child.castling.wK, false, "זכות ההצרחה הקצרה לא הוסרה לאחר תנועת המלך"); // מוודא שאי אפשר להצריח שוב.
+        assert.equal(child.castling.wQ, false, "זכות ההצרחה הארוכה לא הוסרה לאחר תנועת המלך"); // מוודא ששתי הזכויות הוסרו.
+    } // מסיים בדיקת שתי ההצרחות.
+    assert.equal(moves.filter((move) => move.castle).length, 2, "לא נוצרו שתי אפשרויות ההצרחה"); // מוודא ששתי ההצרחות היו זמינות.
+}); // מסיים בדיקת הצרחה.
+
+test("הצרחה אסורה כאשר המלך עובר במשבצת מותקפת", () => { // בודק שהמלך לא יכול לעבור דרך f1 תחת התקפת צריח.
+    const position = parseFen("k4r2/8/8/8/8/8/8/4K2R w K - 0 1"); // ממקם צריח שחור על אותו טור של משבצת המעבר.
+    assert.equal(findMove(position, "e1g1"), undefined, "הצרחה עברה דרך משבצת מותקפת"); // דורש שהצרחה לא תופיע ברשימת המהלכים.
+}); // מסיים בדיקת הצרחה תחת איום.
+
+test("מלך וצריח מרותקים אינם יכולים להשאיר את המלך בשח", () => { // בודק שהסינון החוקי מסיר תנועת כלי שחושפת את המלך.
+    const position = parseFen("4r1k1/8/8/8/8/8/4R3/4K3 w - - 0 1"); // מציב צריח לבן בין מלך לבן לצריח שחור.
+    assert.equal(findMove(position, "e2f2"), undefined, "התקבלה תנועת צריח שמשאירה את המלך תחת שח"); // בודק ריתוק אנכי.
+}); // מסיים בדיקת ריתוק.
+
+test("המלך לא יכול לנחות במשבצת שמותקפת בידי היריב", () => { // בודק חסימת תנועת מלך אל אזור מסוכן.
+    const position = parseFen("k7/8/8/8/8/8/7r/4K3 w - - 0 1"); // מציב צריח שחור ב-h2 שתוקף את e2 לאורך השורה השנייה.
+    assert.equal(findMove(position, "e1e2"), undefined, "המלך נכנס למשבצת מותקפת"); // מוודא שתנועת המלך נדחית.
+}); // מסיים בדיקת הגנת המלך.
+
+test("הפרשי מפתח עמדה משתנים כאשר התור או הצרחה משתנים", () => { // בודק שמפתח Zobrist מבחין בין מצבי לוח שנראים דומים.
+    const white = parseFen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"); // טוען עמדה כשהלבן בתור וכל זכויות ההצרחה קיימות.
+    const black = parseFen("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1"); // טוען אותו לוח כשהשחור בתור.
+    const noCastle = parseFen("r3k2r/8/8/8/8/8/8/R3K2R w - - 0 1"); // טוען אותו לוח ללא זכויות הצרחה.
+    assert.notEqual(white.positionKey(white.generateAllLegalMoves()), black.positionKey(black.generateAllLegalMoves()), "מפתח העמדה לא הבדיל בין תורות"); // דורש הבחנה בין לבן לשחור.
+    assert.notEqual(white.positionKey(white.generateAllLegalMoves()), noCastle.positionKey(noCastle.generateAllLegalMoves()), "מפתח העמדה לא הבדיל בין זכויות הצרחה"); // דורש הבחנה בזכויות הצרחה.
+}); // מסיים בדיקת מפתחות עמדה.
+
+test("משחק מלא מסתיים במט של שחור — Fool's Mate", () => { // משחק רצף מלא דרך ממשק ניהול המשחק ומוודא תוצאת מט.
+    const game = newCoreGame(); // פותח משחק אמיתי ללא DOM.
+    ["f2f3", "e7e5", "g2g4", "d8h4"].forEach((uci) => playUci(game, uci)); // מבצע את ארבעת המהלכים של מט החובבים.
+    assert.equal(game.state.gameOver, true, "המשחק לא הסתיים לאחר מט"); // דורש דגל סיום משחק.
+    assert.match(game.state.result, /מט/); // דורש תוצאת מט מפורשת.
+    assert.match(game.state.result, /השחור ניצח/); // מוודא שהמנצח זוהה נכון.
+    assert.equal(game.state.moveLog.length, 4, "היסטוריית המשחק לא שמרה את כל ארבעת המהלכים"); // מוודא שכל המהלכים נרשמו.
+}); // מסיים משחק בדיקת מט.
+
+test("משחק מלא מסתיים בפט ולא במט", () => { // בודק שמהלך חוקי אמיתי יוצר פט.
+    const game = newCoreGame("7k/5K2/6Q1/8/8/8/8/R7 w - - 0 1"); // טוען עמדה שבה הלבן יכול להזיז צריח בלי לתת שח למלך השחור.
+    playUci(game, "a1a2"); // מבצע את המהלך דרך commitMove ולא מסמן תוצאה ידנית.
+    assert.equal(game.state.gameOver, true, "המשחק לא הסתיים לאחר יצירת פט"); // דורש שמנהל המשחק יזהה את הסיום.
+    assert.equal(game.state.isInCheck("b"), false, "המלך השחור נמצא בשח במקום בפט"); // מוודא שהמלך אינו מאוים.
+    assert.match(game.state.result, /פט — תיקו/); // מוודא שתוצאת הסיום נכונה.
+    assert.equal(game.state.moveLog.length, 1, "מהלך הפט לא נשמר בהיסטוריה"); // מוודא שהמהלך נרשם.
+}); // מסיים בדיקת פט.
+
+test("חזרה משולשת מאפשרת בקשת תיקו ולא מסיימת אוטומטית", () => { // בודק את ההבדל בין זכות לבקש תיקו לבין סיום כפוי.
+    const game = newCoreGame(); // פותח משחק חדש.
+    const cycle = ["g1f3", "g8f6", "f3g1", "f6g8"]; // מגדיר מחזור פרשים שמחזיר בדיוק לעמדה ההתחלתית.
+    cycle.concat(cycle).forEach((uci) => playUci(game, uci)); // מבצע שני מחזורים מלאים לקבלת שלוש הופעות של העמדה.
+    assert.equal(game.state.gameOver, false, "המשחק הסתיים אוטומטית במקום לאפשר בקשת תיקו"); // חזרה משולשת מאפשרת בקשה בלבד.
+    assert.equal(game.state.drawClaims.current, "repetition", "לא זוהתה זכות לבקשת תיקו בגלל חזרה משולשת"); // בודק את סיבת בקשת התיקו.
+    game.finishDrawClaim("repetition"); // מגיש בקשת תיקו לפי הכלל.
+    assert.equal(game.state.gameOver, true, "בקשת התיקו לא סיימה את המשחק"); // מוודא שהבקשה התקבלה.
+    assert.match(game.state.result, /חזרה משולשת/); // מוודא שהסיבה מוצגת נכון.
+}); // מסיים בדיקת חזרה משולשת.
+
+test("כלל 50 המהלכים מאפשר בקשת תיקו", () => { // בודק בקשת תיקו אחרי 100 חצאי-מהלכים ללא תנועת חייל או הכאה.
+    const game = newCoreGame("7k/8/8/8/8/8/8/R3K3 w - - 99 1"); // יוצר עמדה שמונה 99 חצאי-מהלכים.
+    playUci(game, "a1a2"); // מבצע תנועת צריח שאינה חייל ואינה הכאה.
+    assert.equal(game.state.halfmoveClock, 100, "מונה חצאי-המהלכים לא הגיע ל-100"); // בודק את מונה כלל 50 המהלכים.
+    assert.equal(game.state.drawClaims.current, "fifty", "לא נוצרה זכות לבקשת תיקו לפי כלל 50 המהלכים"); // מוודא שהבקשה זמינה.
+    game.finishDrawClaim("fifty"); // מגיש את בקשת התיקו.
+    assert.match(game.state.result, /50 המהלכים/); // מוודא שהסיבה נשמרה בתוצאה.
+}); // מסיים בדיקת כלל 50 המהלכים.
+
+test("כלל 75 המהלכים מסיים משחק באופן אוטומטי", () => { // בודק את סף 150 חצאי-המהלכים ללא חייל או הכאה.
+    const game = newCoreGame("7k/8/8/8/8/8/8/R3K3 w - - 149 1"); // יוצר עמדה שחסרה לה תנועה אחת עד לסף.
+    playUci(game, "a1a2"); // מבצע מהלך צריח רגיל.
+    assert.equal(game.state.gameOver, true, "המשחק לא הסתיים בכלל 75 המהלכים"); // דורש סיום אוטומטי.
+    assert.match(game.state.result, /75 המהלכים/); // מוודא שסיבת הסיום נכונה.
+}); // מסיים בדיקת כלל 75 המהלכים.
+
+test("חומר לא מספיק למט מזוהה במצבי מלכים בלבד ומלך מול רץ", () => { // בודק מצבי תיקו בסיסיים של חומר לא מספיק.
+    const kingsOnly = parseFen("7k/8/8/8/8/8/8/4K3 w - - 0 1"); // יוצר לוח עם שני מלכים בלבד.
+    const kingAndBishop = parseFen("7k/8/8/8/8/8/8/2B1K3 w - - 0 1"); // מוסיף רץ אחד בלבד לצד הלבן.
+    assert.equal(kingsOnly.isInsufficientMaterial(), true, "מלכים בלבד לא זוהו כחומר לא מספיק"); // דורש זיהוי של מלכים בלבד.
+    assert.equal(kingAndBishop.isInsufficientMaterial(), true, "מלך ורץ מול מלך לא זוהו כחומר לא מספיק"); // דורש זיהוי של רץ בודד.
+}); // מסיים בדיקת חומר לא מספיק.
+
+test("שעון מנכה זמן מהצד הנכון ומעניק תוספת לאחר מהלך", () => { // בודק את החישוב בלי להמתין בזמן אמת.
+    const clock = new api.ChessClock(60, 2); // יוצר שעון של דקה עם שתי שניות תוספת.
+    clock.start(() => {}); // מפעיל את השעון.
+    const start = clock.lastTick; // שומר נקודת התחלה מדויקת.
+    assert.equal(clock.settle("w", start + 1500), true, "שעון הלבן פקע מוקדם מדי"); // מנכה שנייה וחצי מהלבן.
+    assert.equal(clock.remaining.w, 58500, "השעון לא ניכה 1500 מילישניות מהלבן"); // מוודא יתרה מדויקת.
+    assert.equal(clock.remaining.b, 60000, "שעון השחור השתנה בתור הלבן"); // מוודא ששעון היריב לא השתנה.
+    clock.completeMove("w", false); // מסיים מהלך לבן ומעניק תוספת.
+    assert.equal(clock.remaining.w, 60500, "תוספת הזמן לא ניתנה לשחקן שביצע מהלך"); // בודק את יתרת הזמן לאחר תוספת.
+    assert.equal(clock.format(clock.remaining.w), "01:01", "הצגת שעון לא עיגלה נכון"); // בודק עיצוב זמן.
+    clock.stop(); // עוצר את השעון כדי שלא יישאר טיימר פתוח בתהליך.
+}); // מסיים בדיקת שעון.
+
+test("פקיעת זמן מסיימת משחק וחוסמת מהלך נוסף", () => { // בודק שהשעון יכול להכריע משחק גם ללא ביצוע מהלך.
+    const game = new api.ChessGame(null); // יוצר משחק ללא ממשק.
+    game.setTimeControl(0, 0); // מגדיר קודם שעון ללא הגבלה כדי לא להפעיל interval.
+    game.clock = new api.ChessClock(1, 0); // מחליף לשעון בדיקה קצר של שנייה אחת.
+    game.startTimedGame(); // מתחיל את המשחק.
+    game.clock.lastTick = Date.now() - 1100; // מדמה שעברה יותר משנייה אחת.
+    assert.equal(game.settleClock(), false, "המשחק המשיך לאחר פקיעת הזמן"); // דורש שהשעון יחסום את הפעולה.
+    assert.equal(game.state.gameOver, true, "המשחק לא סומן כמסתיים"); // בודק דגל סיום.
+    assert.match(game.state.result, /זמן/); // מוודא שתוצאת הזמן מוצגת.
+    game.clock.stop(); // מבטל כל משאב שעון שנותר.
+}); // מסיים בדיקת פקיעת זמן.
+
+test("הערכת חיילים חופשיים זהה בחזרות ואינה משנה את הלוח", () => { // בודק מבני חיילים שונים ואת יציבות ההערכה לאחר החלפת הלולאה הפנימית.
+    const fens = [ // מגדיר עמדות עם חיילים חופשיים וחיילים חסומים.
+        "8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - - 0 1", // סיום עם מבני חיילים מגוונים.
+        "8/8/8/2pP4/8/8/8/4K2k w - - 0 1", // חייל יריב באותו טור.
+        "8/8/8/1pP5/8/8/8/4K2k w - - 0 1", // חייל יריב בטור סמוך משמאל.
+        "8/8/8/3Pp3/8/8/8/4K2k w - - 0 1", // חייל יריב בטור סמוך מימין.
+    ]; // מסיים רשימת עמדות ההערכה.
+    const engine = new api.ChessSearchEngine(3); // יוצר מנוע להערכות חוזרות.
+    for (const fen of fens) { // בודק כל מבנה חיילים.
+        const position = parseFen(fen); // טוען את העמדה.
+        const originalBoard = position.board.map((row) => row.slice()); // שומר עותק של הלוח המקורי.
+        const score = engine.evaluate(position); // מחשב ציון ייחוס.
+        for (let i = 0; i < 100; i += 1) assert.equal(engine.evaluate(position), score, "הערכת חיילים השתנתה בחזרה " + i); // דורש ציון זהה במאה חזרות.
+        assert.deepEqual(position.board, originalBoard, "הערכת החיילים שינתה את הלוח"); // מוודא שהערכת המנוע אינה מזיזה כלים.
+    } // מסיים בדיקת מבני החיילים.
+}); // מסיים בדיקת יציבות הערכת החיילים.
+
+test("מנוע המחשב מחזיר מהלך חוקי בעומק חיפוש רגיל", () => { // בודק שהמחשב מסוגל להפיק מהלך אמיתי מהפתיחה.
+    const position = new api.ChessPosition(); // יוצר עמדה ראשונית.
+    const engine = new api.ChessSearchEngine(3); // יוצר מנוע שמחפש עד עומק שלוש.
+    const result = engine.search(position); // מריץ חיפוש ומקבל מהלך, ציון, עומק ומספר צמתים.
+    assert.ok(result[0], "מנוע החיפוש לא החזיר מהלך"); // דורש בחירת מהלך.
+    assert.ok(position.generateAllLegalMoves().some((move) => moveKey(move) === moveKey(result[0])), "המנוע החזיר מהלך לא חוקי"); // מוודא שהמהלך נמצא ברשימת החוקיים.
+    assert.ok(result[3] > 0, "המנוע לא בדק אף עמדה"); // מוודא שהתבצע חיפוש בפועל.
+}); // מסיים בדיקת מנוע.
+
+test("כל רמות הקושי מוגדרות עם עומק ותקציב זמן מתאימים", () => { // בודק את חמש רמות המחשב בלי להפעיל חיפוש ארוך.
+    const game = new api.ChessGame(null); // יוצר מנהל משחק ללא DOM.
+    const expected = { beginner: [1, 250], easy: [2, 500], normal: [3, 1000], strong: [5, 2500], expert: [15, 6000] }; // מגדיר את העומק ואת תקציב הזמן הצפויים.
+    for (const [level, values] of Object.entries(expected)) { // עובר על כל רמת קושי.
+        game.aiDifficulty = level; // בוחר את רמת הקושי.
+        assert.deepEqual([game.searchDepthLimit(), game.searchTimeLimit()], values, "הגדרת רמה שגויה: " + level); // משווה לעומק ולזמן שנקבעו בקוד.
+    } // מסיים את בדיקת רמות הקושי.
+}); // מסיים בדיקת רמות קושי.
+
+test("היסטוריית מהלכים משחזרת עמדה קודמת וחוזרת למצב הנוכחי", () => { // בודק עיון בהיסטוריה בלי למחוק מהלכים.
+    const game = newCoreGame(); // פותח משחק חדש.
+    ["e2e4", "e7e5", "g1f3"].forEach((uci) => playUci(game, uci)); // מבצע שלושה חצאי-מהלכים.
+    assert.equal(game.history.currentPly(), 3, "ההיסטוריה לא שמרה שלושה מהלכים"); // בודק מיקום נוכחי.
+    game.showHistoryPosition(1); // מציג את העמדה אחרי מהלך אחד.
+    assert.equal(game.history.isReviewing(), true, "המשחק לא עבר למצב צפייה בהיסטוריה"); // בודק מצב צפייה.
+    assert.equal(game.history.getDisplayedPosition(game.state).turn, "b", "העמדה ההיסטורית הציגה תור שגוי"); // בודק שהעמדה ההיסטורית שוחזרה.
+    game.showHistoryPosition(3); // חוזר לעמדה הנוכחית.
+    assert.equal(game.history.isReviewing(), false, "חזרה למצב הנוכחי לא הצליחה"); // מוודא שהמשחק שוב פעיל.
+    assert.equal(game.state.moveLog.length, 3, "מעבר בהיסטוריה מחק מהלכים"); // מוודא שהרשימה המקורית נשמרה.
+}); // מסיים בדיקת היסטוריה.
+
+function assertBrowser(condition, message) { // מספק בדיקת תנאי פשוטה לתרחישי הדפדפן.
+    assert.ok(condition, message); // מפעיל בדיקת assert רגילה.
+} // מסיים בדיקת דפדפן.
+
+async function startNoClock(page) { // מתחיל משחק דרך הכפתורים כפי שמשתמש היה עושה.
+    await page.locator("label.time-option").filter({ hasText: "ללא שעון" }).click(); // לוחץ על התווית הגלויה של אפשרות ללא שעון, גם כשה-radio עצמו מוסתר בעיצוב.
+    await page.locator("#start-game").click(); // לוחץ על תחילת משחק.
+    await page.locator("#new-game").waitFor({ state: "visible" }); // מוודא שהמשחק התחיל ושכפתור משחק חדש מופיע.
+} // מסיים התחלת משחק ללא שעון.
+
+async function clickMove(page, from, to) { // מבצע מהלך דרך לחיצה על שתי משבצות אמיתיות.
+    const fromSelector = "#square-" + square(from).row + "-" + square(from).col; // בונה מזהה DOM למשבצת המוצא.
+    const toSelector = "#square-" + square(to).row + "-" + square(to).col; // בונה מזהה DOM למשבצת היעד.
+    await page.locator(fromSelector).click(); // בוחר את הכלי בלוח.
+    const legal = await page.locator(toSelector).evaluate((element) => element.classList.contains("legal-target") || element.classList.contains("capture-target")); // בודק שהממשק סימן את היעד כחוקי.
+    assertBrowser(legal, "היעד " + to + " לא סומן כחוקי אחרי בחירת " + from); // נכשל אם הממשק הציג יעד שגוי.
+    await page.locator(toSelector).click(); // משלים את המהלך בלחיצה על היעד.
+} // מסיים ביצוע מהלך בממשק.
+
+async function browserTest(name, body) { // מריץ תרחיש דפדפן וממשיך גם כאשר תרחיש אחר נכשל.
+    try { // פותח אזור מוגן לתרחיש.
+        await body(); // מריץ את פעולות הדפדפן.
+        passed += 1; // מגדיל את מספר התרחישים שעברו.
+        console.log("עבר בדפדפן: " + name); // מדפיס תרחיש מוצלח.
+    } catch (error) { // תופס כשל בדפדפן.
+        failed += 1; // מגדיל את מספר הכשלים.
+        console.error("נכשל בדפדפן: " + name + " — " + (error.stack || error.message)); // מדפיס את פרטי הכשל.
+    } // מסיים טיפול בתרחיש.
+} // מסיים מריץ תרחישי דפדפן.
+
+async function runBrowserSuite() { // פותח דפדפן אמיתי ומריץ בו תרחישים דרך ה-DOM.
+    const server = http.createServer((request, response) => { // יוצר שרת HTTP מקומי כדי לאפשר ל-Worker לפעול מאותו מקור.
+        response.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }); // מחזיר את קובץ המשחק כ-HTML ללא מטמון.
+        response.end(html); // שולח את כל מסמך המשחק לדפדפן.
+    }); // מסיים יצירת שרת מקומי.
+    await new Promise((resolve) => server.listen(4173, "127.0.0.1", resolve)); // ממתין עד שהשרת המקומי מאזין.
+    let browser; // שומר הפניה לדפדפן רק לאחר שההפעלה הצליחה.
+    try { // מגן גם על שלב פתיחת הדפדפן מפני השארת שרת פתוח.
+        browser = await chromium.launch({ headless: true }); // מפעיל Chromium במצב ללא חלון.
+    } catch (error) { // תופס בעיית התקנה או הפעלה של Chromium.
+        await new Promise((resolve) => server.close(resolve)); // סוגר את השרת המקומי אם הדפדפן לא הצליח להיפתח.
+        throw error; // מעביר את התקלה לשכבת ההרצה כדי לסמן את הבדיקה כנכשלת.
+    } // מסיים טיפול בכשל פתיחת הדפדפן.
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }); // פותח חלון בדיקה רחב.
+    const pageErrors = []; // שומר שגיאות JavaScript בלתי מטופלות בדפדפן.
+    page.on("pageerror", (error) => pageErrors.push(error.message)); // אוסף כל שגיאת דף שמתרחשת בזמן הבדיקה.
+    try { // פותח אזור שמבטיח סגירת הדפדפן והשרת גם בכשל.
+        await page.goto("http://127.0.0.1:4173", { waitUntil: "load" }); // טוען את המשחק מהשרת המקומי.
+        await browserTest("טעינה ראשונית, 64 משבצות וסידור כלי פתיחה", async () => { // בודק שהלוח והכלים הראשוניים נבנו בדפדפן.
+            assertBrowser(await page.locator("#chessboard .square").count() === 64, "הלוח לא מכיל 64 משבצות"); // דורש לוח מלא.
+            const initialKingDebug = await page.locator("#square-7-4 .chess-piece").evaluate((element) => ({ symbol: element.textContent.trim(), classes: element.className, color: getComputedStyle(element).color })); // קורא את סמל הכלי, מחלקת הצבע וצבע התצוגה בפועל.
+            assertBrowser(initialKingDebug.symbol === "♚" && initialKingDebug.classes.includes("white-piece"), "המלך הלבן אינו מוצג בגוף בהיר ב-e1: " + JSON.stringify(initialKingDebug)); // בודק שהסמל בעל הצורה המלאה נצבע לפי צד הלבן.
+            assertBrowser(initialKingDebug.color === "rgb(255, 249, 237)", "צבע המלך הלבן אינו צבע השנהב שנקבע בעיצוב: " + JSON.stringify(initialKingDebug)); // מוודא ש-CSS אכן צובע את הכלי בלבן.
+            assertBrowser(await page.locator("#square-0-4 .chess-piece").textContent() === "♚", "המלך השחור אינו ב-e8"); // בודק את מיקום המלך השחור.
+            const initialPawn = await page.locator("#square-6-4 .chess-piece").evaluate((element) => ({ symbol: element.textContent.trim(), classes: element.className, color: getComputedStyle(element).color })); // קורא את צורת סמל החייל ואת צבעו בפועל.
+            assertBrowser(initialPawn.symbol === "♟" && initialPawn.classes.includes("white-piece") && initialPawn.color === "rgb(255, 249, 237)", "החייל הלבן אינו מוצג בצבע הנכון ב-e2: " + JSON.stringify(initialPawn)); // מוודא שסמל אחיד מקבל צבע שנהב בצד הלבן.
+            assertBrowser(await page.locator("#start-game").isVisible(), "כפתור התחלת משחק לא מופיע"); // מוודא שאפשר להתחיל.
+        }); // מסיים בדיקת טעינה.
+
+        await browserTest("בחירת כלי, סימון יעדים, דחיית מהלך לא חוקי וביצוע מהלכים", async () => { // בודק את מנגנון הלחיצות מול המשחק.
+            await startNoClock(page); // מתחיל משחק לשני שחקנים.
+            await page.locator("#square-6-4").click(); // בוחר את החייל הלבן ב-e2.
+            assertBrowser(await page.locator("#square-4-4").evaluate((element) => element.classList.contains("legal-target")), "e4 לא סומן כיעד חוקי"); // בודק מהלך כפול.
+            await page.locator("#square-3-4").click(); // מנסה ללחוץ על e5 שאינו יעד חוקי.
+            assertBrowser((await page.locator("#move-count").textContent()).trim() === "0", "מהלך לא חוקי שינה את מספר המהלכים"); // מוודא שהמהלך לא בוצע.
+            assertBrowser(await page.locator("#square-6-4 .chess-piece").count() === 1, "החייל נעלם אחרי לחיצה לא חוקית"); // מוודא שהחייל נשאר במקומו.
+            await page.locator("#square-4-4").click(); // משלים את המהלך e2-e4.
+            assertBrowser((await page.locator("#move-count").textContent()).trim() === "1", "המהלך החוקי הראשון לא נשמר"); // בודק עדכון מונה המהלכים.
+            await clickMove(page, "e7", "e5"); // מבצע את המהלך השחור e7-e5.
+            assertBrowser((await page.locator("#move-count").textContent()).trim() === "2", "מהלך שחור לא נשמר"); // מוודא שהמשחק המשיך בתור הנכון.
+            await page.locator("#history-first").click(); // חוזר לעמדת הפתיחה דרך כפתור ההיסטוריה.
+            assertBrowser(await page.locator("#square-6-4 .chess-piece").count() === 1, "היסטוריה לא החזירה את החייל ל-e2"); // בודק את העמדה ההיסטורית.
+            assertBrowser(await page.locator("#history-live").isEnabled(), "כפתור חזרה למצב הנוכחי לא הופעל"); // מוודא שאפשר לצאת מצפייה בהיסטוריה.
+            await page.locator("#history-live").click(); // חוזר למצב האחרון של המשחק.
+            assertBrowser(await page.locator("#square-4-4 .chess-piece").count() === 1, "חזרה למצב הנוכחי לא החזירה את החייל ל-e4"); // בודק שהעמדה הפעילה שוחזרה.
+        }); // מסיים בדיקת בחירה ומהלכים.
+
+        await browserTest("ניווט מקלדת, Enter וביטול בחירה עם Escape", async () => { // בודק את הפעולות הנגישות בלוח.
+            await page.reload({ waitUntil: "load" }); // טוען משחק חדש כדי שמיקוד המקלדת יתחיל ב-e2.
+            await startNoClock(page); // מתחיל משחק חדש ללא שעון.
+            await page.locator("#chessboard").focus(); // נותן מיקוד ללוח.
+            await page.keyboard.press("ArrowLeft"); // מזיז את המשבצת הפעילה מ-e2 ל-d2.
+            assertBrowser(await page.locator("#chessboard").getAttribute("aria-activedescendant") === "square-6-3", "חץ שמאלה לא הזיז את מיקוד הלוח ל-d2"); // בודק את מיקום המיקוד.
+            await page.keyboard.press("Enter"); // בוחר את הכלי שבמשבצת הממוקדת.
+            assertBrowser(await page.locator("#square-6-3").evaluate((element) => element.classList.contains("selected")), "Enter לא בחר את הכלי"); // מוודא שהבחירה הופעלה.
+            await page.keyboard.press("Escape"); // מבטל את בחירת הכלי.
+            assertBrowser(!(await page.locator("#square-6-3").evaluate((element) => element.classList.contains("selected"))), "Escape לא ביטל את הבחירה"); // מוודא שהבחירה נוקתה.
+        }); // מסיים בדיקת מקלדת.
+
+        await browserTest("משחק פתיחה מלא הכולל הכאה, ניקוד שבויים והצרחה", async () => { // בודק רצף פתיחה ממשי דרך לחיצות משתמש.
+            await page.once("dialog", (dialog) => dialog.accept()); // מאשר את בקשת האישור לפני איפוס המשחק הקודם.
+            await page.locator("#new-game").click(); // פותח משחק חדש.
+            await startNoClock(page); // מתחיל את המשחק מחדש.
+            const moves = [["e2", "e4"], ["e7", "e5"], ["g1", "f3"], ["b8", "c6"], ["f1", "b5"], ["a7", "a6"], ["b5", "c6"], ["d7", "c6"], ["e1", "g1"]]; // מגדיר רצף פתיחה שבו הלבן מכה פרש ומבצע הצרחה.
+            for (const [from, to] of moves) await clickMove(page, from, to); // מבצע את כל המהלכים ברצף דרך ממשק המשתמש.
+            assertBrowser((await page.locator("#move-count").textContent()).trim() === "9", "לא נשמרו כל תשעת חצאי-המהלכים"); // בודק את ההיסטוריה.
+            const castledKing = await page.locator("#square-7-6 .chess-piece").evaluate((element) => ({ symbol: element.textContent.trim(), classes: element.className, color: getComputedStyle(element).color })); // קורא את הסמל והצבע של המלך אחרי הצרחה.
+            const castledRook = await page.locator("#square-7-5 .chess-piece").evaluate((element) => ({ symbol: element.textContent.trim(), classes: element.className, color: getComputedStyle(element).color })); // קורא את הסמל והצבע של הצריח אחרי הצרחה.
+            assertBrowser(castledKing.symbol === "♚" && castledKing.classes.includes("white-piece"), "המלך לא הגיע ל-g1 או איבד צבע לבן בהצרחה: " + JSON.stringify(castledKing)); // בודק מיקום ואת צבע המלך.
+            assertBrowser(castledRook.symbol === "♜" && castledRook.classes.includes("white-piece"), "הצריח לא עבר ל-f1 או איבד צבע לבן: " + JSON.stringify(castledRook)); // בודק מיקום ואת צבע הצריח.
+            assertBrowser((await page.locator("#white-capture-score").textContent()).trim() === "0", "הפרש הניקוד לא שיקף לכידות שוות של פרש ורץ"); // שני הצדדים לכדו כלי בשווי שלוש נקודות ולכן ההפרש צריך להיות אפס.
+        }); // מסיים בדיקת פתיחה והצרחה.
+
+        await browserTest("מט מלא דרך הממשק וחסימת מהלכים לאחר סיום", async () => { // בודק שסיום משחק מוצג וחוסם תנועה נוספת.
+            await page.once("dialog", (dialog) => dialog.accept()); // מאשר פתיחת משחק חדש.
+            await page.locator("#new-game").click(); // מאפס את המשחק.
+            await startNoClock(page); // מתחיל משחק חדש.
+            const moves = [["f2", "f3"], ["e7", "e5"], ["g2", "g4"], ["d8", "h4"]]; // מגדיר את רצף מט החובבים.
+            for (const [from, to] of moves) await clickMove(page, from, to); // משחק את רצף המט דרך הלוח.
+            assertBrowser((await page.locator("#game-status").textContent()).includes("מט"), "המשחק לא הציג תוצאת מט"); // בודק שהממשק זיהה מט.
+            assertBrowser((await page.locator("#move-count").textContent()).trim() === "4", "היסטוריית המט חסרה מהלכים"); // מוודא שכל מהלכי המט נשמרו.
+            assertBrowser(await page.locator("#square-7-4").count() === 1 && await page.locator("#chessboard").getAttribute("aria-readonly") === "true", "הלוח לא עבר למצב קריאה בלבד לאחר מט"); // בודק שהלוח עדיין קיים לאחר הסיום.
+        }); // מסיים בדיקת מט בממשק.
+
+        await browserTest("הפעלת מחשב כשהאדם לבן וקבלת מהלך מהמנוע", async () => { // בודק שמנוע המחשב מגיב אחרי מהלך של האדם.
+            await page.reload({ waitUntil: "load" }); // טוען משחק נקי.
+            await page.locator("#game-mode").selectOption("computer"); // בוחר משחק נגד המחשב.
+            await page.locator("#human-color").selectOption("w"); // מגדיר שהמשתמש משחק בלבן.
+            await page.locator("#ai-level").selectOption("beginner"); // בוחר רמה מהירה לצורך בדיקת התגובה.
+            await startNoClock(page); // מתחיל את המשחק.
+            await clickMove(page, "e2", "e4"); // מבצע מהלך ראשון של האדם.
+            await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 2, null, { timeout: 10000 }); // ממתין לתשובת המחשב עד עשר שניות.
+            assertBrowser((await page.locator("#move-count").textContent()).trim() === "2", "המחשב לא ביצע מהלך אחד אחרי מהלך המשתמש"); // מוודא שהמחשב השיב בדיוק מהלך אחד.
+            assertBrowser(await page.locator("#square-4-4 .chess-piece").count() === 1, "המהלך של האדם נעלם אחרי תשובת המחשב"); // בודק שהמהלך האנושי נשאר על הלוח.
+        }); // מסיים בדיקת מחשב.
+
+        await browserTest("עובד חיפוש אחד נשמר ומשמש בשני תורי מחשב רצופים", async () => { // בודק שחישוב מקדים נשמר בין התורות ולא נוצר Worker חדש לכל מהלך.
+            await page.addInitScript(() => { // מתקין מעקב לפני טעינת המשחק.
+                const NativeWorker = window.Worker; // שומר את הבנאי המקורי של עובד הרקע.
+                window.__chessWorkers = []; // מתעד כמה עובדים נוצרו.
+                window.__chessWorkerCommands = []; // מתעד אם נשלחו פקודות חיפוש והכנה.
+                window.Worker = new Proxy(NativeWorker, { // עוטף את הבנאי בלי לשנות את פעולת העובד.
+                    construct(target, args) { // מופעל בכל יצירת עובד חדש.
+                        const worker = Reflect.construct(target, args); // יוצר עובד מקורי.
+                        const postMessage = worker.postMessage.bind(worker); // שומר את פעולת השליחה האמיתית.
+                        worker.postMessage = (message, ...rest) => { // מתעד את סוג הפקודה לפני שליחתה.
+                            window.__chessWorkerCommands.push(Array.isArray(message) ? message[0] : "unknown"); // שומר את פקודת החיפוש או ההכנה.
+                            return postMessage(message, ...rest); // שולח את ההודעה המקורית ללא שינוי.
+                        }; // מסיים עטיפת שליחת הודעה.
+                        window.__chessWorkers.push(worker); // שומר את העובד שנוצר.
+                        return worker; // מחזיר את העובד המקורי למשחק.
+                    } // מסיים מעקב יצירת עובד.
+                }); // מסיים Proxy.
+            }); // מסיים התקנת מעקב.
+            await page.reload({ waitUntil: "load" }); // טוען משחק נקי עם המעקב.
+            await page.locator("#game-mode").selectOption("computer"); // בוחר משחק נגד מחשב.
+            await page.locator("#human-color").selectOption("w"); // מגדיר שהמשתמש משחק בלבן.
+            await page.locator("#ai-level").selectOption("beginner"); // בוחר רמה מהירה כדי להשלים שני תורים בזמן בדיקה.
+            await startNoClock(page); // מתחיל ללא שעון כדי שהבדיקה תהיה יציבה.
+            await clickMove(page, "e2", "e4"); // מבצע את המהלך הראשון של האדם.
+            await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 2, null, { timeout: 10000 }); // ממתין לתשובת המחשב הראשונה.
+            await page.waitForFunction(() => window.__chessWorkerCommands.includes("ponder"), null, { timeout: 5000 }); // מוודא שהמחשב התחיל להכין תגובות מראש.
+            await clickMove(page, "g1", "f3"); // מבצע מהלך אנושי שני בעמדה פתוחה.
+            await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 4, null, { timeout: 10000 }); // ממתין לתשובת המחשב השנייה.
+            const workerStats = await page.evaluate(() => ({ workerCount: window.__chessWorkers.length, searchCount: window.__chessWorkerCommands.filter((command) => command === "search").length, ponderCount: window.__chessWorkerCommands.filter((command) => command === "ponder").length })); // קורא את נתוני העובד מתוך הדפדפן.
+            assertBrowser(workerStats.workerCount === 1, "נוצר יותר מעובד רקע אחד בין התורות: " + JSON.stringify(workerStats)); // דורש שימוש חוזר באותו Worker.
+            assertBrowser(workerStats.searchCount === 2, "לא נשלחו שתי בקשות חיפוש לעובד השמור: " + JSON.stringify(workerStats)); // בודק שני חיפושים נפרדים.
+            assertBrowser(workerStats.ponderCount >= 1, "לא נשלחה בקשת הכנה מקדימה בין התורות: " + JSON.stringify(workerStats)); // בודק הפעלת Ponder.
+        }); // מסיים בדיקת שימוש חוזר בעובד ובהכנה מקדימה.
+
+        await browserTest("המחשב פותח כאשר האדם בוחר לשחק בשחור והלוח מתהפך", async () => { // בודק צד מחשב לבן ואת כיוון הלוח לשחקן השחור.
+            await page.reload({ waitUntil: "load" }); // טוען מצב משחק חדש.
+            await page.locator("#game-mode").selectOption("computer"); // בוחר משחק נגד מחשב.
+            await page.locator("#human-color").selectOption("b"); // מגדיר שהמשתמש משחק בשחור.
+            await page.locator("#ai-level").selectOption("beginner"); // שומר על רמת חיפוש מהירה.
+            await startNoClock(page); // מתחיל משחק.
+            await page.waitForFunction(() => Number(document.getElementById("move-count").textContent) >= 1, null, { timeout: 10000 }); // ממתין למהלך הפתיחה של המחשב הלבן.
+            assertBrowser((await page.locator("#move-count").textContent()).trim() === "1", "המחשב לא פתח במהלך אחד"); // בודק שהמחשב פתח.
+            assertBrowser((await page.locator("#chessboard").getAttribute("aria-label")).includes("השחור נמצא בתחתית"), "הלוח לא התהפך עבור האדם המשחק בשחור"); // בודק כיוון לוח.
+        }); // מסיים בדיקת פתיחה של מחשב.
+
+        await browserTest("שעון המשחק מתחיל לספור לאחור", async () => { // בודק שעון ממשי בממשק הדפדפן.
+            await page.reload({ waitUntil: "load" }); // טוען משחק חדש עם ברירת מחדל של עשר דקות.
+            const before = (await page.locator("#white-clock").textContent()).trim(); // שומר את זמן הלבן לפני תחילת המשחק.
+            await page.locator("#start-game").click(); // מתחיל משחק עם שעון.
+            await page.waitForTimeout(1250); // ממתין מעט יותר משנייה.
+            const after = (await page.locator("#white-clock").textContent()).trim(); // קורא את זמן הלבן לאחר ההמתנה.
+            assertBrowser(before !== after, "שעון הלבן לא התחיל לספור לאחור"); // דורש שינוי בתצוגת השעון.
+            assertBrowser(await page.locator("#black-clock").textContent().then((value) => value.trim()) === "10:00", "שעון השחור ירד בזמן תור הלבן"); // מוודא שרק השעון הפעיל סופר.
+        }); // מסיים בדיקת שעון בממשק.
+
+        await browserTest("התאמת ממשק לחלון צר ללא גלילה אופקית", async () => { // בודק שהדף יכול להיפתח ברוחב של טלפון.
+            await page.setViewportSize({ width: 390, height: 844 }); // משנה את חלון הדפדפן לרוחב צר.
+            await page.reload({ waitUntil: "load" }); // טוען מחדש כדי לחשב את העיצוב ברוחב החדש.
+            const dimensions = await page.evaluate(() => ({ viewport: window.innerWidth, document: document.documentElement.scrollWidth })); // מודד את רוחב החלון ואת רוחב הדף בפועל.
+            assertBrowser(dimensions.document <= dimensions.viewport + 2, "נוצרה גלילה אופקית ברוחב צר: " + JSON.stringify(dimensions)); // דורש שלא תהיה גלילה אופקית משמעותית.
+            assertBrowser(await page.locator("#chessboard .square").count() === 64, "הלוח נעלם במצב תצוגה צר"); // מוודא שכל 64 המשבצות נשארו.
+        }); // מסיים בדיקת תצוגה צרה.
+
+        if (pageErrors.length) throw new Error("נמצאו שגיאות JavaScript בדפדפן: " + pageErrors.join(" | ")); // נכשל אם הדפדפן דיווח על שגיאה לא מטופלת.
+        console.log("בדיקת הדפדפן הסתיימה ללא שגיאות JavaScript לא מטופלות."); // מדווח על היעדר חריגות בדפדפן.
+    } finally { // מבטיח ניקוי משאבים בכל מצב.
+        await browser.close(); // סוגר את Chromium.
+        await new Promise((resolve) => server.close(resolve)); // סוגר את שרת הבדיקה המקומי.
+    } // מסיים ניקוי.
+} // מסיים את חבילת בדיקות הדפדפן.
+
+const globalWatchdog = setTimeout(() => { // מונע מתהליך בדיקה שנתקע להמשיך בלי גבול.
+    console.error("הבדיקות חרגו משתי דקות; התהליך נעצר כדי למנוע ריצה תקועה."); // מסביר מדוע התהליך מסומן כנכשל.
+    process.exit(2); // עוצר את תהליך Node.js עם קוד כשל ברור.
+}, 120000); // קובע מגבלת זמן של שתי דקות לכל חבילת הבדיקות.
+
+async function main() { // מפעיל את כל הבדיקות ברצף ומחזיר קוד הצלחה או כישלון.
+    console.log("מתחיל בדיקה מקיפה של AI Standalone Chess v18."); // מציג התחלת הרצה.
+    test("מבנה FEN בסיסי ומפתח עמדה", () => { // בודק טעינה מחדש של עמדת שחמט מתוך מחרוזת.
+        const position = parseFen("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"); // טוען את עמדת הפתיחה.
+        assert.equal(position.findKing("w").row, 7, "מיקום המלך הלבן שגוי"); // בודק איתור מלך לבן.
+        assert.equal(position.findKing("b").row, 0, "מיקום המלך השחור שגוי"); // בודק איתור מלך שחור.
+        assert.ok(position.positionKey(position.generateAllLegalMoves()), "מפתח עמדה לא נוצר"); // בודק יצירת מפתח חזרה.
+    }); // מסיים בדיקת FEN.
+
+    test("עמדה מועתקת אינה משנה את הלוח המקורי", () => { // בודק שהעתקת עמדה מבודדת שינויים.
+        const original = new api.ChessPosition(); // יוצר עמדת פתיחה מקורית.
+        const copy = original.clone(); // יוצר עותק עצמאי.
+        const move = findMove(copy, "e2e4"); // מאתר מהלך בעותק.
+        copy.applyMove(move); // מבצע אותו בעותק.
+        assert.equal(original.board[6][4], "P", "המהלך בעותק שינה את הלוח המקורי"); // דורש שהמקור לא ישתנה.
+        assert.equal(copy.board[4][4], "P", "המהלך לא נשמר בעותק"); // בודק שהעותק כן השתנה.
+    }); // מסיים בדיקת העתק.
+
+    await runBrowserSuite(); // מריץ את בדיקות הממשק בדפדפן אמיתי.
+    console.log("סיכום בדיקות: " + passed + " עברו, " + failed + " נכשלו, מתוך " + (passed + failed) + "."); // מציג סיכום מלא.
+    if (failed > 0) process.exitCode = 1; // מסמן את ריצת GitHub Actions ככושלת אם נמצאה בדיקה אחת שנכשלה.
+} // מסיים את פונקציית ההרצה הראשית.
+
+main().catch((error) => { // תופס כשל כללי בהפעלת סביבת הבדיקה.
+    console.error("שגיאה בהרצת חבילת הבדיקות: " + (error.stack || error.message)); // מדפיס את השגיאה הכללית.
+    process.exitCode = 1; // מחזיר קוד כשל למערכת ההרצה.
+}).finally(() => clearTimeout(globalWatchdog)); // מבטל את מגבלת הזמן אם כל הבדיקות הסתיימו.

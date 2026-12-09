@@ -1,0 +1,27 @@
+name: Publish AI Standalone Chess v12 release
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v12.html"
+permissions:
+  contents: write
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Create or update the standalone game Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view ai-standalone-chess-v12 >/dev/null 2>&1; then
+            gh release upload ai-standalone-chess-v12 dist/AI-STANDALONE-CHESS-LEARNING-v12.html --clobber
+          else
+            gh release create ai-standalone-chess-v12 \
+              dist/AI-STANDALONE-CHESS-LEARNING-v12.html \
+              --title "AI Standalone Chess v12 - Hebrew learning edition" \
+              --notes "Standalone chess game with detailed Hebrew code explanations. Includes bounded quiescence futility pruning, a side-to-move Null Move material guard, and a king-and-pawn blockade evaluation adjustment. The board orientation from v7 is preserved. Validated by 68 regression tests."
+          fi

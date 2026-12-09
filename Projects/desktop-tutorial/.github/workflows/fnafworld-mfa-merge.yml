@@ -1,0 +1,197 @@
+name: Merge FNaF World Update 3 into one Clickteam project
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-mfa-merge.yml"
+      - "tools/FnafMfaMerger/**"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  merge:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+      - name: Download all five reconstructed source projects
+        uses: actions/download-artifact@v4
+        with:
+          name: fnaf-world-reconstructed-mfa-projects
+          repository: ${{ github.repository }}
+          run-id: 47993243071
+          github-token: ${{ github.token }}
+          path: merge-investigation/decompiled
+      - name: Download matching original Windows executables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force merge-investigation\inputs | Out-Null
+          gh release download fnaf-world-update3-builds-6 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
+          gh release download fnaf-world-update3-itch-demos-1 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
+          $projects = @(Get-ChildItem 'merge-investigation\decompiled' -Recurse -File -Filter '*.mfa')
+          if ($projects.Count -ne 5) { throw "Expected 5 MFA files, found $($projects.Count)." }
+      - name: Patch and build Clickteam MFA tooling
+        shell: pwsh
+        run: |
+                    git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
+                    $framePath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAFrame.cs'
+                    $frameSource = Get-Content -Raw $framePath
+                    $paletteMarker = 'Palette = new List<Color>();'
+                    $paletteStart = $frameSource.IndexOf($paletteMarker)
+                    if ($paletteStart -lt 0) { throw 'MFAFrame palette initialiser not found' }
+                    $loopText = 'for (int i = 0; i < 256; i++)'
+                    $loopStart = $frameSource.IndexOf($loopText, $paletteStart)
+                    if ($loopStart -lt 0) { throw 'MFAFrame fixed palette loop not found' }
+                    $frameSource = $frameSource.Remove($loopStart, $loopText.Length).Insert($loopStart, 'for (int i = 0; i < PaletteSize; i++)')
+                    $sizeMarker = 'PaletteSize = reader.ReadInt32();'
+                    $sizePos = $frameSource.IndexOf($sizeMarker)
+                    if ($sizePos -lt 0) { throw 'MFAFrame PaletteSize read not found' }
+                    $checkText = 'if (PaletteSize < 0 || PaletteSize > 4096) { throw new System.IO.InvalidDataException($"Invalid palette size {PaletteSize}; frame={Name}; handle={Handle}"); }'
+                    $insertPos = $sizePos + $sizeMarker.Length
+                    $frameSource = $frameSource.Insert($insertPos, "`r`n            " + $checkText)
+                    Set-Content -Path $framePath -Value $frameSource -Encoding utf8
+          
+                    $flagsPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAObjectFlags.cs'
+                    $flagsSource = Get-Content -Raw $flagsPath
+                    $oldLength = 'Writer.WriteInt32(14 + (Items.Count * 12));'
+                    if (!$flagsSource.Contains($oldLength)) { throw 'MFAObjectFlags writer length not found' }
+                    $flagsSource = $flagsSource.Replace($oldLength, 'Writer.WriteInt32(4 + (Items.Count * 12));')
+                    Set-Content -Path $flagsPath -Value $flagsSource -Encoding utf8
+          
+                    $chunkPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAChunks.cs'
+                    $chunkSource = Get-Content -Raw $chunkPath
+                    if (!$chunkSource.Contains('var size = Reader.ReadInt32();')) { throw 'MFAChunk size reader not found' }
+                    $chunkSource = $chunkSource.Replace('var size = Reader.ReadInt32();', 'var size = Reader.ReadInt32();' + [Environment]::NewLine + 'if (Id == 57) { long sizeStart = Reader.Tell(); int flagCount = Reader.ReadInt32(); Reader.Seek(sizeStart); if (flagCount >= 0 && flagCount <= 100000 && size == 14 + flagCount * 12) size = 4 + flagCount * 12; }' + [Environment]::NewLine + 'if (size < 0 || size > Reader.Size() - Reader.Tell()) throw new InvalidDataException($"Bad MFA chunk size {size} for id={Id} at {Reader.Tell()}");')
+                    Set-Content -Path $chunkPath -Value $chunkSource -Encoding utf8
+          
+                    $fontPath = 'tools\CTFAK2.0\Core\CTFAK.Core\CCN\Chunks\Banks\FontBank.cs'
+                    $fontSource = Get-Content -Raw $fontPath
+                    $oldFontOffset = 'if (Settings.Build > 284 && !Debug) offset = -1;'
+                    $newFontOffset = 'if (Settings.Build > 284 && !Debug && !Settings.isMFA) offset = -1;'
+                    if (!$fontSource.Contains($oldFontOffset)) { throw 'FontBank handle offset code not found' }
+                    $fontSource = $fontSource.Replace($oldFontOffset, $newFontOffset)
+                    Set-Content -Path $fontPath -Value $fontSource -Encoding utf8
+          
+                    $soundPath = 'tools\CTFAK2.0\Core\CTFAK.Core\CCN\Chunks\Banks\SoundBank\SoundBank.cs'
+                    $soundSource = Get-Content -Raw $soundPath
+                    $oldHandleRead = 'Handle = reader.ReadUInt32() - 1;'
+                    $newHandleRead = 'Handle = reader.ReadUInt32() - (Settings.isMFA ? 0u : 1u);'
+                    if (!$soundSource.Contains($oldHandleRead)) { throw 'SoundItem handle reader not found' }
+                    $soundSource = $soundSource.Replace($oldHandleRead, $newHandleRead)
+                    Set-Content -Path $soundPath -Value $soundSource -Encoding utf8
+          
+                    $transitionPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFATransition.cs'
+                    $transitionSource = @'
+                    using CTFAK.CCN.Chunks;
+                    using CTFAK.Memory;
+                    using System;
+                    using System.Drawing;
+                    using System.IO;
+                    namespace CTFAK.MFA
+                    {
+                        public class MFATransition : ChunkLoader
+                        {
+                            public string Module;
+                            public string Name;
+                            public string Id;
+                            public string TransitionId;
+                            public int Duration;
+                            public int Flags;
+                            public Color Color;
+                            public byte[] ParameterData;
+                            public byte[] PrefixData = Array.Empty<byte>();
+                            public override void Read(ByteReader reader)
+                            {
+                                long start = reader.Tell();
+                                int prefixLength = -1;
+                                for (int candidate = 0; candidate <= 8; candidate++)
+                                {
+                                    reader.Seek(start + candidate);
+                                    if (reader.Size() - reader.Tell() < 4) break;
+                                    short length = reader.ReadInt16();
+                                    short marker = reader.ReadInt16();
+                                    if (marker == short.MinValue && length >= 0 && length <= 2048 && (long)length * 2 <= reader.Size() - reader.Tell())
+                                    {
+                                        prefixLength = candidate;
+                                        break;
+                                    }
+                                }
+                                if (prefixLength < 0) throw new InvalidDataException($"No valid transition module string at offset {start}");
+                                reader.Seek(start);
+                                PrefixData = reader.ReadBytes(prefixLength);
+                                Module = reader.AutoReadUnicode();
+                                Name = reader.AutoReadUnicode();
+                                Id = reader.ReadAscii(4);
+                                TransitionId = reader.ReadAscii(4);
+                                Duration = reader.ReadInt32();
+                                Flags = reader.ReadInt32();
+                                Color = reader.ReadColor();
+                                int parameterLength = reader.ReadInt32();
+                                if (parameterLength < 0 || parameterLength > reader.Size() - reader.Tell())
+                                    throw new InvalidDataException($"Invalid transition parameter length {parameterLength} at offset {reader.Tell()}");
+                                ParameterData = reader.ReadBytes(parameterLength);
+                            }
+                            public override void Write(ByteWriter writer)
+                            {
+                                writer.WriteBytes(PrefixData ?? Array.Empty<byte>());
+                                writer.AutoWriteUnicode(Module);
+                                writer.AutoWriteUnicode(Name);
+                                writer.WriteAscii(Id);
+                                writer.WriteAscii(TransitionId);
+                                writer.WriteInt32(Duration);
+                                writer.WriteInt32(Flags);
+                                writer.WriteColor(Color);
+                                writer.WriteInt32(ParameterData?.Length ?? 0);
+                                if (ParameterData != null) writer.WriteBytes(ParameterData);
+                            }
+                        }
+                    }
+                    '@
+                    Set-Content -Path $transitionPath -Value $transitionSource -Encoding utf8
+                    dotnet build tools\FnafMfaMerger\FnafMfaMerger.csproj -c Release
+      - name: Install CTFAK native decompression dependencies
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/CTFAK/.github/raw/main/ctfakrequirements.zip' -OutFile 'merge-investigation\ctfakrequirements.zip'
+          Expand-Archive 'merge-investigation\ctfakrequirements.zip' -DestinationPath 'merge-investigation\ctfak-runtime' -Force
+          $out = 'tools\FnafMfaMerger\bin\Release\net6.0-windows'
+          Copy-Item 'merge-investigation\ctfak-runtime\x64' $out -Recurse -Force
+      - name: Merge unique frames and remap resource references
+        shell: pwsh
+        run: |
+          $out = (Resolve-Path 'tools\FnafMfaMerger\bin\Release\net6.0-windows').Path
+          $inputDir = (Resolve-Path 'merge-investigation\decompiled').Path
+          $exeDir = (Resolve-Path 'merge-investigation\inputs').Path
+          $mergedFile = Join-Path $PWD 'merge-investigation\Fnaf-World-Update3-MERGED.mfa'
+          $report = Join-Path $PWD 'merge-investigation\merge-report.json'
+          Push-Location $out
+          try { dotnet FnafMfaMerger.dll $inputDir $exeDir $mergedFile $report } finally { Pop-Location }
+          if (!(Test-Path $mergedFile)) { throw 'Merged MFA project was not created.' }
+          if (!(Test-Path $report)) { throw 'Merge report was not created.' }
+          $result = Get-Content -Raw $report | ConvertFrom-Json
+          if ($result.status -ne 'merged_mfa_verified') { throw 'Merged project did not pass structural verification.' }
+          Write-Host ("Verified merged project with " + $result.after.frameCount + " frames.")
+      - name: Upload integrated editable project
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-merged-mfa
+          path: merge-investigation/Fnaf-World-Update3-MERGED.mfa
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Upload merge and validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-merge-report
+          path: merge-investigation/merge-report.json
+          if-no-files-found: error
+          retention-days: 30

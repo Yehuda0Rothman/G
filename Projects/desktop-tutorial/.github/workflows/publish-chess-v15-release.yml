@@ -1,0 +1,46 @@
+name: Verify and publish AI Standalone Chess v15
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v14.html"
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v15.html"
+      - "tests/chess-verify-v15.cjs"
+      - ".github/workflows/publish-chess-v15-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare v15 with v14 and run regression checks
+        run: node tests/chess-verify-v15.cjs
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Publish verified HTML as a Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view ai-standalone-chess-v15 >/dev/null 2>&1; then
+            gh release upload ai-standalone-chess-v15 dist/AI-STANDALONE-CHESS-LEARNING-v15.html --clobber
+          else
+            gh release create ai-standalone-chess-v15 \
+              dist/AI-STANDALONE-CHESS-LEARNING-v15.html \
+              --title "AI Standalone Chess v15 - Faster move generation" \
+              --notes "Standalone HTML chess game. Replaces uppercase-string color checks with ASCII character-code checks and skips empty board squares before color lookup during legal-move generation. The workflow compares legal moves, Perft counts, move ordering, search scores and node counts against v14 before publishing."
+          fi

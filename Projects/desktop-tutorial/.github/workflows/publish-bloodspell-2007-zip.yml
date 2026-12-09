@@ -1,0 +1,179 @@
+name: Publish BloodSpell (2007) as a standard ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-bloodspell-2007-zip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-bloodspell-2007-zip
+  cancel-in-progress: true
+
+jobs:
+  package-film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Download the original feature-film file
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 30 --max-time 1800 --progress-bar \
+            --user-agent "Mozilla/5.0 (compatible; personal archive packaging)" \
+            'https://archive.org/download/BloodSpell_Feature_Film/BloodSpell_Feature_XVid_Stereo.avi' \
+            --output 'package/BloodSpell (2007).avi'
+          test -s 'package/BloodSpell (2007).avi'
+          size="$(stat -c%s 'package/BloodSpell (2007).avi')"
+          echo "Downloaded film bytes: $size"
+          test "$size" -gt 200000000
+          test "$size" -lt 1800000000
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("package/BloodSpell (2007).avi")
+          with p.open("rb") as f:
+              header = f.read(12)
+          assert header[:4] == b"RIFF" and header[8:12] == b"AVI ", (
+              f"Downloaded source is not a valid AVI container: {header!r}"
+          )
+          print(f"AVI container header verified; {p.stat().st_size} bytes")
+          PY
+
+      - name: Verify video duration and English audio stream
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          movie = Path("package/BloodSpell (2007).avi")
+          result = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_streams", "-show_format",
+               "-of", "json", str(movie)],
+              check=True, capture_output=True, text=True
+          )
+          data = json.loads(result.stdout)
+          streams = data.get("streams", [])
+          video = [s for s in streams if s.get("codec_type") == "video"]
+          audio = [s for s in streams if s.get("codec_type") == "audio"]
+          assert video, "No video stream found"
+          assert audio, "No audio stream found"
+          duration = float(data["format"]["duration"])
+          assert 4_900 <= duration <= 5_200, f"Unexpected duration: {duration:.1f}s"
+          print(f"Video codec: {video[0].get('codec_name')}")
+          print(f"Resolution: {video[0].get('width')}x{video[0].get('height')}")
+          print(f"Audio codec: {audio[0].get('codec_name')}")
+          print(f"Duration: {duration:.1f}s")
+          print("Archive.org metadata identifies the movie language as UK English.")
+          PY
+
+      - name: Create and verify a standard ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > 'package/README-HE.txt' <<'README'
+          BLOODSPELL (2007) — הסרט המלא באנגלית
+
+          בתוך החבילה:
+          - BloodSpell (2007).avi — הסרט המלא, באנגלית המקורית.
+          - README-HE.txt — המידע והוראות השימוש בעברית.
+          - SHA256-FILES.txt — בדיקת תקינות לקובץ הסרט.
+
+          הסרט הוא פנטזיית פעולה באורך כ-84 דקות, שנוצרה בטכניקת Machinima
+          באמצעות מנוע המשחק Neverwinter Nights. לכן המראה שלו דומה לאנימציית
+          תלת-ממד מתוך משחק מחשב, ולא לסרט אנימציה קולנועי מודרני.
+
+          להפעלה ב-Windows 10:
+          1. לחלץ את קובץ ה-ZIP באמצעות לחיצה ימנית > Extract All.
+          2. לפתוח את קובץ ה-AVI בנגן שתומך בפורמט, כגון VLC.
+
+          מקור הסרט:
+          https://archive.org/details/BloodSpell_Feature_Film
+          אתר היוצרים:
+          https://www.bloodspell.com/
+
+          קרדיט: BloodSpell: Feature Length, בבימוי ובהפקת Hugh Hancock /
+          Strange Company, 2007.
+
+          רישיון: אתר היוצרים מציין Creative Commons Attribution-NonCommercial-
+          ShareAlike 2.5. כלומר יש לתת קרדיט, אין להשתמש למטרות מסחריות, וכל
+          עיבוד או יצירה נגזרת חייבים להישאר תחת אותו סוג רישיון. דף Internet
+          Archive מציג במטא-נתונים CC Attribution-Noncommercial 3.0 US.
+          החבילה משמרת את הסרט ללא שינוי; במקרה של שימוש חוזר יש לעיין בפרטי
+          הרישיון באתר היוצרים ובדף המקור.
+          README
+
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, zipfile
+          root = Path("package")
+          movie = root / "BloodSpell (2007).avi"
+          def sha(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for block in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(block)
+              return h.hexdigest()
+          digest = sha(movie)
+          (root / "SHA256-FILES.txt").write_text(
+              f"{digest}  {movie.name}\n", encoding="utf-8"
+          )
+          names = ["BloodSpell (2007).avi", "README-HE.txt", "SHA256-FILES.txt"]
+          target = root / "BloodSpell-2007-English.zip"
+          with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
+              for name in names:
+                  z.write(root / name, arcname=name)
+          with zipfile.ZipFile(target) as z:
+              assert z.testzip() is None, "ZIP CRC verification failed"
+              assert z.namelist() == names, f"Unexpected ZIP contents: {z.namelist()}"
+              extracted = hashlib.sha256(z.read(names[0])).hexdigest()
+              assert extracted == digest, "Movie changed while packaging"
+          size = target.stat().st_size
+          assert 200_000_000 < size < 1_900_000_000, f"Unexpected ZIP size: {size}"
+          print(f"ZIP verified: {size} bytes")
+          print(f"Film SHA-256: {digest}")
+          print(f"ZIP SHA-256: {sha(target)}")
+          PY
+
+      - name: Publish the ZIP as a Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="bloodspell-2007-english"
+          asset="package/BloodSpell-2007-English.zip"
+          notes=$(cat <<'NOTES'
+          BloodSpell (2007) — complete 84-minute feature film, original UK English audio.
+
+          Standard ZIP archive; on Windows 10, right-click and choose "Extract All".
+          No installer, separate archive utility, or administrator privileges are needed.
+
+          Contains the unmodified AVI film, Hebrew instructions, and SHA-256 checksum.
+
+          Original source:
+          https://archive.org/details/BloodSpell_Feature_Film
+          Creator's site and license:
+          https://www.bloodspell.com/
+          https://www.bloodspell.com/commons
+
+          The creator's site states CC BY-NC-SA 2.5; Internet Archive metadata lists
+          CC BY-NC 3.0 US. Credit Hugh Hancock / Strange Company. Non-commercial use.
+          NOTES
+          )
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+              --title "BloodSpell (2007) - English" \
+              --notes "$notes"
+          fi

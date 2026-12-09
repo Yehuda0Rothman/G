@@ -1,0 +1,93 @@
+name: Create private FNaF World backup releases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnaf-world-library.yml"
+      - ".github/scripts/download_fnaf_world_collection.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install downloader dependency
+        run: python -m pip install --disable-pip-version-check requests
+
+      - name: Download latest game builds from creator pages
+        run: python .github/scripts/download_fnaf_world_collection.py
+
+      - name: Verify downloaded game files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path("dist/manifest.json").read_text(encoding="utf-8"))
+          for item in m["games"]:
+              p=Path("dist/assets")/item["file"]
+              assert p.is_file() and p.stat().st_size == item["bytes"], item["file"]
+              assert p.stat().st_size < 2_000_000_000, f"GitHub Release asset is too large: {p.name}"
+              print(f"VERIFIED {p.name}: {p.stat().st_size} bytes; SHA-256 {item['sha256']}")
+          assert m["games"], "No game downloads found"
+          PY
+
+      - name: Publish each game to its own private Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          publish_game() {
+            slug="$1"
+            tag="fnaf-world-${slug}-personal-backup"
+            prefix="$slug-"
+            mapfile -t files < <(jq -r --arg prefix "$prefix" '.games[] | select(.file | startswith($prefix)) | "dist/assets/" + .file' dist/manifest.json)
+            if [ "${#files[@]}" -eq 0 ]; then
+              echo "No files for $slug; skipping."
+              return 0
+            fi
+            title=$(jq -r --arg prefix "$prefix" '.games[] | select(.file | startswith($prefix)) | .game' dist/manifest.json | head -n 1)
+            source=$(jq -r --arg prefix "$prefix" '.games[] | select(.file | startswith($prefix)) | .source' dist/manifest.json | head -n 1)
+            notes=$(printf '%s\n\n%s\n%s\n%s\n'               "$title — personal backup"               "Private backup for the repository owner only. Not for redistribution."               "Original download/source page: $source"               "Original creator and project credits remain with their respective owners.")
+            if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              gh release upload "$tag" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+            else
+              gh release create "$tag" "${files[@]}" --repo "$GITHUB_REPOSITORY"                 --title "$title — personal backup" --notes "$notes"
+            fi
+            echo "Published private Release: $tag"
+          }
+
+          publish_game refreshed
+          publish_game ultra
+          publish_game original
+          publish_game randomizer
+          publish_game plushie-saga
+          publish_game new-horizons
+
+      - name: Publish the download manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="fnaf-world-private-backup-index"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/manifest.json dist/README-PRIVATE-BACKUP.txt --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" dist/manifest.json dist/README-PRIVATE-BACKUP.txt               --repo "$GITHUB_REPOSITORY"               --title "FNaF World — private backup index"               --notes "Private personal backup index. Original creators and download pages are credited in the attached manifest."
+          fi
