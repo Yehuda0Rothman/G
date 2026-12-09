@@ -34,6 +34,7 @@ jobs:
           path: source
           fetch-depth: 1
           lfs: true
+          token: ${{ secrets.SOURCE_REPO_TOKEN }}
 
       - name: Copy all tracked files without source Git metadata
         shell: bash
@@ -58,6 +59,7 @@ jobs:
           mkdir -p Reports
           curl --fail --silent --show-error \
             -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.SOURCE_REPO_TOKEN }}" \
             "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases?per_page=100" \
             -o /tmp/source-releases.json
           jq '[.[] | {
@@ -116,6 +118,7 @@ jobs:
           mkdir -p /tmp/source-artifacts
           curl --fail --silent --show-error \
             -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.SOURCE_REPO_TOKEN }}" \
             "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts?per_page=100" \
             -o /tmp/artifacts.json
 
@@ -131,6 +134,7 @@ jobs:
             echo "Downloading artifact $id ($name)"
             curl --fail --location --retry 3 --retry-delay 2 \
               -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${{ secrets.SOURCE_REPO_TOKEN }}" \
               "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/$id/zip" \
               --output "$file"
             gh release upload desktop-tutorial-artifacts-2026-12-09 "$file" --clobber
