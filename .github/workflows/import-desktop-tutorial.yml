@@ -173,13 +173,27 @@ jobs:
           done
           echo "Selected $(wc -l < /tmp/game-releases.jsonl) game Releases."
 
-      - name: Recreate selected Releases and upload assets
+      - name: Recreate selected Releases and upload game assets with original filenames
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
+
+          # Remove Releases explicitly marked as private/personal backups from the public destination.
+          for tag in \
+            fnaf-world-ultra-personal-backup \
+            fnaf-world-refreshed-personal-backup \
+            fnaf-world-randomizer-personal-backup \
+            fnaf-world-private-backup-index \
+            fnaf-world-original-personal-backup; do
+            target_tag="desktop-tutorial-games-${tag}"
+            if gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+              gh release delete "$target_tag" --repo Yehuda0Rothman/G --cleanup-tag --yes
+            fi
+          done
+
           while IFS= read -r release; do
             source_tag="$(jq -r '.tag_name' <<< "$release")"
             target_tag="desktop-tutorial-games-${source_tag}"
@@ -188,19 +202,27 @@ jobs:
             draft="$(jq -r '.draft' <<< "$release")"
             prerelease="$(jq -r '.prerelease' <<< "$release")"
 
-            if ! gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
-              args=(--repo Yehuda0Rothman/G --title "$title" --notes "$notes" --target main)
-              [[ "$draft" == "true" ]] && args+=(--draft)
-              [[ "$prerelease" == "true" ]] && args+=(--prerelease)
-              gh release create "$target_tag" "${args[@]}"
+            # Rebuild each destination Release so incorrectly named temporary assets are removed.
+            if gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+              gh release delete "$target_tag" --repo Yehuda0Rothman/G --cleanup-tag --yes
             fi
+            args=(--repo Yehuda0Rothman/G --title "$title" --notes "$notes" --target main)
+            [[ "$draft" == "true" ]] && args+=(--draft)
+            [[ "$prerelease" == "true" ]] && args+=(--prerelease)
+            gh release create "$target_tag" "${args[@]}"
 
             while IFS= read -r asset; do
               asset_name="$(jq -r '.name' <<< "$asset")"
               asset_id="$(jq -r '.id' <<< "$asset")"
-              if gh release view "$target_tag" --repo Yehuda0Rothman/G --json assets --jq '.assets[].name' | grep -Fxq -- "$asset_name"; then
-                continue
-              fi
+
+              # Keep only actual playable builds/packages; omit reports, artwork, and unverified archives.
+              case "$asset_name" in
+                download-report.*|build-report.*|manifest.json|*thumbnail-renders*|GameJolt-builds-unverified-not-confirmed-as-full-game.zip)
+                  echo "Skipping non-game/support-only asset: $asset_name"
+                  continue
+                  ;;
+              esac
+
               tmpdir="$(mktemp -d)"
               tmp="$tmpdir/$asset_name"
               curl --fail --location --retry 4 --retry-delay 3 \
