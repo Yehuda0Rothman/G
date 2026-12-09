@@ -145,3 +145,90 @@ jobs:
           done < /tmp/artifact-list.tsv
 
           echo "All available Actions artifact ZIPs were uploaded."
+
+  mirror-git-and-release-assets:
+    name: Mirror Git history and copy original Release files
+    needs: copy-repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Clone the complete source Git repository
+        env:
+          SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --no-single-branch "https://x-access-token:${SOURCE_REPO_TOKEN}@github.com/Yehuda0Rothman/desktop-tutorial.git" source-full
+          git -C source-full fetch --all --tags --prune
+
+      - name: Copy all source branches and tags into a separate namespace
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C source-full remote add destination "https://x-access-token:${GH_TOKEN}@github.com/Yehuda0Rothman/G.git"
+          git -C source-full push destination '+refs/heads/*:refs/heads/desktop-tutorial/*'
+          git -C source-full push destination '+refs/tags/*:refs/tags/desktop-tutorial/*'
+
+      - name: Fetch all source Releases
+        env:
+          SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          page=1
+          : > /tmp/releases.jsonl
+          while :; do
+            response="$(curl --fail --silent --show-error \
+              -H "Accept: application/vnd.github+json" \
+              -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
+              "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases?per_page=100&page=${page}")"
+            count="$(jq 'length' <<< "$response")"
+            jq -c '.[]' <<< "$response" >> /tmp/releases.jsonl
+            [[ "$count" -lt 100 ]] && break
+            page=$((page + 1))
+          done
+          echo "Found $(wc -l < /tmp/releases.jsonl) source Releases."
+
+      - name: Recreate Releases and upload every original binary asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r release; do
+            source_tag="$(jq -r '.tag_name' <<< "$release")"
+            target_tag="desktop-tutorial-${source_tag}"
+            title="$(jq -r '.name // .tag_name' <<< "$release")"
+            notes="$(jq -r '.body // ""' <<< "$release")"
+            draft="$(jq -r '.draft' <<< "$release")"
+            prerelease="$(jq -r '.prerelease' <<< "$release")"
+
+            if ! gh release view "$target_tag" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+              args=(--repo Yehuda0Rothman/G --title "$title" --notes "$notes" --target main)
+              [[ "$draft" == "true" ]] && args+=(--draft)
+              [[ "$prerelease" == "true" ]] && args+=(--prerelease)
+              gh release create "$target_tag" "${args[@]}"
+            fi
+
+            while IFS= read -r asset; do
+              asset_name="$(jq -r '.name' <<< "$asset")"
+              asset_id="$(jq -r '.id' <<< "$asset")"
+              if gh release view "$target_tag" --repo Yehuda0Rothman/G --json assets --jq ".assets[].name" | grep -Fxq -- "$asset_name"; then
+                echo "Already present: $target_tag / $asset_name"
+                continue
+              fi
+              tmp="$(mktemp)"
+              echo "Copying Release asset $asset_id: $asset_name"
+              curl --fail --location --retry 4 --retry-delay 3 \
+                -H "Accept: application/octet-stream" \
+                -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
+                "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases/assets/${asset_id}" \
+                --output "$tmp"
+              gh release upload "$target_tag" "$tmp#${asset_name}" --repo Yehuda0Rothman/G
+              rm -f "$tmp"
+            done < <(jq -c '.assets[]' <<< "$release")
+          done < /tmp/releases.jsonl
+          echo "Finished copying all source Release assets."
