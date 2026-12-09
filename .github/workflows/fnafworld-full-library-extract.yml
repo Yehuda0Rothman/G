@@ -53,7 +53,7 @@ jobs:
           # The historical-patches collection is intentionally stored as a draft release.
           # Download its assets through the authenticated Releases API because gh release download
           # does not resolve draft releases by tag.
-          $draftRelease = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/fnaf-world-update3-historical-7" | ConvertFrom-Json
+          $draftRelease = gh api "repos/$env:GITHUB_REPOSITORY/releases/473107296" | ConvertFrom-Json
           $draftAssets = gh api "repos/$env:GITHUB_REPOSITORY/releases/$($draftRelease.id)/assets" | ConvertFrom-Json
           foreach ($asset in $draftAssets) {
             $extension = [IO.Path]::GetExtension($asset.name).ToLowerInvariant()
