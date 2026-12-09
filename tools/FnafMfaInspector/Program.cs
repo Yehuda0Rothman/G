@@ -228,6 +228,7 @@ static object[] DescribeBehaviours(MFAObjectInfo item)
                 dataLength = data.Length,
                 dataSha256 = Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant(),
                 parseError,
+                rawBase64 = parseError == null ? null : Convert.ToBase64String(data),
                 eventGroups = parsedGroups
             });
         }
@@ -1085,6 +1086,7 @@ static object DescribeEventBlock(byte[]? bytes)
             dataLength = bytes.Length,
             sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
             error = ex.ToString(),
+            rawBase64 = Convert.ToBase64String(bytes),
             eventGroups = Array.Empty<object>()
         };
     }
