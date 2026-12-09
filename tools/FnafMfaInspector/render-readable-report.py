@@ -96,6 +96,35 @@ def main() -> int:
             f"expected {expected_frame_count} frames, got {len(detailed)}."
         )
 
+    # Verify that all per-frame event groups reconcile with the project totals.
+    # This catches accidental omissions even if all 67 frame headers are present.
+    detailed_group_count = sum(len(frame.get("eventGroups") or []) for frame in detailed)
+    detailed_condition_count = sum(
+        int(group.get("conditionCount", len(group.get("conditions") or [])))
+        for frame in detailed for group in (frame.get("eventGroups") or [])
+    )
+    detailed_action_count = sum(
+        int(group.get("actionCount", len(group.get("actions") or [])))
+        for frame in detailed for group in (frame.get("eventGroups") or [])
+    )
+    reported_counts = {
+        "event groups": int(target.get("totalEventGroups", -1)),
+        "conditions": int(target.get("totalConditions", -1)),
+        "actions": int(target.get("totalActions", -1)),
+    }
+    actual_counts = {
+        "event groups": detailed_group_count,
+        "conditions": detailed_condition_count,
+        "actions": detailed_action_count,
+    }
+    for label, actual in actual_counts.items():
+        expected = reported_counts[label]
+        if actual != expected:
+            raise SystemExit(
+                f"Full event export mismatch for {label}: "
+                f"project summary reports {expected}, detailed frames contain {actual}."
+            )
+
     destination.parent.mkdir(parents=True, exist_ok=True)
     with destination.open("w", encoding="utf-8", newline="\n") as out:
         out.write("FNAF WORLD UPDATE 3 REIMAGINED — COMPLETE MFA TEXT EXPORT\n")
@@ -115,6 +144,13 @@ def main() -> int:
         for key in summary_keys:
             if key in target:
                 write_value(out, key, target[key], 0)
+
+        out.write("\nEVENT-COVERAGE VALIDATION\n")
+        out.write("-" * 76 + "\n")
+        out.write(f"Detailed frames: {len(detailed)} / {expected_frame_count}\n")
+        out.write(f"Event groups: {detailed_group_count} / {reported_counts['event groups']}\n")
+        out.write(f"Conditions: {detailed_condition_count} / {reported_counts['conditions']}\n")
+        out.write(f"Actions: {detailed_action_count} / {reported_counts['actions']}\n")
 
         out.write("\nGLOBAL DATA AND GLOBAL EVENT LOGIC\n")
         out.write("-" * 76 + "\n")
