@@ -150,6 +150,7 @@ jobs:
           Expand-Archive 'full-library\requirements.zip' -DestinationPath $ctfak -Force
           if (!(Test-Path (Join-Path $ctfak 'template.mfa'))) { throw 'CTFAK template missing' }
       - name: Export every unique EXE to MFA
+        continue-on-error: true
         shell: pwsh
         run: |
           $ctfak = Join-Path $PWD 'full-library\ctfak'
