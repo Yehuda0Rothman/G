@@ -102,9 +102,12 @@ jobs:
     timeout-minutes: 360
     steps:
       - name: Install Git history filtering utility
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y git-filter-repo
+          set -euo pipefail
+          python3 -m pip install --user --upgrade git-filter-repo
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/git-filter-repo" --version
 
       - name: Clone source history
         env:
