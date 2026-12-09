@@ -1,7 +1,7 @@
-# Imported repository snapshot
+# Games-only import
 
 Source: https://github.com/Yehuda0Rothman/desktop-tutorial
-Source branch: main
-This directory is a file-for-file snapshot of the source repository's tracked working tree.
-The source repository's Git history is not rewritten into this destination repository.
-GitHub Actions artifacts and Release assets are handled separately.
+Imported content is limited to game projects, game downloads, and the supporting
+browser/online chess implementation and its tests. Unrelated projects, film/media
+archives, generic tools, and repository-wide automation are intentionally excluded.
+Git history is mirrored separately after path filtering.
