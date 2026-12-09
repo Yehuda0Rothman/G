@@ -241,18 +241,27 @@ jobs:
           Push-Location $out
           try { dotnet FnafMfaInspector.dll $mfa $report $exe } finally { Pop-Location }
           if (!(Test-Path $report)) { throw 'Inspection JSON missing' }
-      - name: Upload complete extraction and audit files
-        uses: actions/upload-artifact@v4
-        with:
-          name: fnaf-world-full-library-extraction
-          path: |
-            full-library/decompiled/
-            full-library/mfa-inspection.json
-            full-library/inputs-manifest.json
-            full-library/input-summary.txt
-            full-library/export-results.json
-            full-library/export-summary.txt
-            full-library/unpack-log.txt
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 30
+      - name: Package and publish extraction as a GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $files = @(
+            'full-library\decompiled',
+            'full-library\mfa-inspection.json',
+            'full-library\inputs-manifest.json',
+            'full-library\input-summary.txt',
+            'full-library\export-results.json',
+            'full-library\export-summary.txt',
+            'full-library\unpack-log.txt'
+          )
+          foreach ($file in $files) {
+            if (!(Test-Path $file)) { throw "Required extraction output missing: $file" }
+          }
+          $archive = 'fnaf-world-full-library-extraction.zip'
+          Compress-Archive -Path $files -DestinationPath $archive -CompressionLevel Optimal -Force
+          if (!(Test-Path $archive) -or (Get-Item $archive).Length -eq 0) { throw 'Extraction archive was not created' }
+          $tag = "fnaf-world-readable-extraction-$env:GITHUB_RUN_ID"
+          gh release create $tag $archive --repo $env:GITHUB_REPOSITORY --title "FNaF World readable extraction ($env:GITHUB_RUN_ID)" --notes "Automated extraction of all unique EXE inputs, reconstructed MFA projects, and inspection reports. See export-summary.txt and export-results.json for exact per-file results."
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to publish extraction release' }
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json url,assets
