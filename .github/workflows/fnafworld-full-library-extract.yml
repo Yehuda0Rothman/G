@@ -128,7 +128,7 @@ jobs:
           Set-Content $frame $source -Encoding utf8
           $art = 'tools\CTFAK2.0\Interface\CTFAK.Cli\ASCIIArt.cs'
           $source = Get-Content $art -Raw
-          $source = $source.Replace('var coeff = Console.WindowWidth / Console.WindowHeight;', 'var coeff = 1')
+          $source = $source.Replace('var coeff = Console.WindowWidth / Console.WindowHeight;', 'var coeff = 1;')
           $source = $source -replace 'Console.Title = .*;', 'try { Console.Title = version + ". Status: " + msg; } catch { }'
           Set-Content $art $source -Encoding utf8
           $program = 'tools\CTFAK2.0\Interface\CTFAK.Cli\Program.cs'
