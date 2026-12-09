@@ -47,14 +47,15 @@ static object? SnapshotEventValue(object? value, int depth = 0)
         return new { type = "byte[]", length = bytes.Length,
             sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() };
 
-    if (depth >= 20)
-        return new { type = type.FullName ?? type.Name, truncated = "maximum nesting depth reached", preview = TextValue(value) };
+    if (depth >= 7)
+        return TextValue(value);
 
     if (value is System.Collections.IDictionary dictionary)
     {
         var entries = new List<object?>();
         foreach (System.Collections.DictionaryEntry entry in dictionary)
         {
+            if (entries.Count >= 80) break;
             entries.Add(new {
                 key = SnapshotEventValue(entry.Key, depth + 1),
                 value = SnapshotEventValue(entry.Value, depth + 1)
@@ -68,14 +69,15 @@ static object? SnapshotEventValue(object? value, int depth = 0)
         var items = new List<object?>();
         foreach (var item in enumerable)
         {
+            if (items.Count >= 80) break;
             items.Add(SnapshotEventValue(item, depth + 1));
         }
-        return new { type = type.Name, items, truncated = false };
+        return new { type = type.Name, items, truncated = items.Count == 80 };
     }
 
     var fields = type.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
         .Where(field => !field.IsStatic)
-        .Take(64)
+        .Take(32)
         .ToArray();
     if (fields.Length == 0) return TextValue(value);
 
@@ -400,17 +402,6 @@ static object ReadProject(string path, string originalExePath, string roundtripR
             eventGroups = groups.Count,
             conditions = groups.Sum(g => (int)g.NumberOfConditions),
             actions = groups.Sum(g => (int)g.NumberOfActions),
-            // Export every event group in source order, including all parsed conditions and actions.
-            eventLogic = groups.Select((group, groupIndex) => new
-            {
-                groupIndex,
-                conditionCount = group.Conditions?.Count ?? 0,
-                actionCount = group.Actions?.Count ?? 0,
-                conditions = (group.Conditions ?? new List<CTFAK.CCN.Chunks.Frame.Condition>())
-                    .Select(condition => SnapshotEventValue(condition)).ToArray(),
-                actions = (group.Actions ?? new List<CTFAK.CCN.Chunks.Frame.Action>())
-                    .Select(action => SnapshotEventValue(action)).ToArray()
-            }).ToArray(),
             actionSignatures = groups.SelectMany(g => g.Actions)
                 .GroupBy(a => new { a.ObjectType, a.Num })
                 .Select(group => new
