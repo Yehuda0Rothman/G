@@ -113,43 +113,34 @@ jobs:
           # Make icon extraction optional: some valid EXEs have no usable group-icon resource.
           $exeReader = 'tools\CTFAK2.0\Core\CTFAK.Core\EXE\ExeFileReader.cs'
           $source = Get-Content $exeReader -Raw
-          $oldIcons = @'
-                      var icoExt = new IconExtractor(gamePath);
-                      var icos = IconUtil.Split(icoExt.GetIcon(0));
-                      
-                      foreach (var icon in icos)
-                      {
-                          if (IconUtil.GetBitCount(icon) == 8)
-                              Icons.TryAdd(icon.Width + 1, icon.ToBitmap());
-                          else
-                              Icons.TryAdd(icon.Width, icon.ToBitmap());
-                      }
-'@
+          $iconStart = $source.IndexOf('            var icoExt = new IconExtractor(gamePath);')
+          $iconEnd = $source.IndexOf('            // 256c 16x16', $iconStart)
+          if ($iconStart -lt 0 -or $iconEnd -lt 0) { throw 'CTFAK icon extraction block markers missing; refusing unsafe patch' }
           $newIcons = @'
-                      try
-                      {
-                          var icoExt = new IconExtractor(gamePath);
-                          if (icoExt.Count > 0)
-                          {
-                              var icos = IconUtil.Split(icoExt.GetIcon(0));
-                              foreach (var icon in icos)
-                              {
-                                  if (IconUtil.GetBitCount(icon) == 8)
-                                      Icons.TryAdd(icon.Width + 1, icon.ToBitmap());
-                                  else
-                                      Icons.TryAdd(icon.Width, icon.ToBitmap());
-                              }
-                          }
-                      }
-                      catch (Exception ex)
-                      {
-                          Logger.Log("Icon extraction skipped: " + ex.Message);
-                      }
-                      if (Icons.Count == 0)
-                          Icons.Add(16, new Bitmap(16, 16));
+            try
+            {
+                var icoExt = new IconExtractor(gamePath);
+                if (icoExt.Count > 0)
+                {
+                    var icos = IconUtil.Split(icoExt.GetIcon(0));
+                    foreach (var icon in icos)
+                    {
+                        if (IconUtil.GetBitCount(icon) == 8)
+                            Icons.TryAdd(icon.Width + 1, icon.ToBitmap());
+                        else
+                            Icons.TryAdd(icon.Width, icon.ToBitmap());
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Icon extraction skipped: " + ex.Message);
+            }
+            if (Icons.Count == 0)
+                Icons.Add(16, new Bitmap(16, 16));
+
 '@
-          if (!$source.Contains($oldIcons)) { throw 'CTFAK icon extraction block not found; refusing unsafe patch' }
-          $source = $source.Replace($oldIcons, $newIcons)
+          $source = $source.Substring(0, $iconStart) + $newIcons + $source.Substring($iconEnd)
           # The PE DOS header stores e_lfanew as a 32-bit integer.
           if (!$source.Contains('var hdrOffset = exeReader.ReadUInt16();')) { throw 'CTFAK PE header offset marker missing' }
           $source = $source.Replace('var hdrOffset = exeReader.ReadUInt16();', 'var hdrOffset = exeReader.ReadInt32();')
