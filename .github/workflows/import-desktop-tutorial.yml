@@ -1,27 +1,22 @@
-name: Import projects from desktop-tutorial
+name: Import games only from desktop-tutorial
 
 on:
   push:
     paths:
       - .github/workflows/import-desktop-tutorial.yml
   workflow_dispatch:
-    inputs:
-      include_actions_artifacts:
-        description: "Also archive the source repository's available Actions artifacts as Release assets"
-        required: true
-        type: boolean
-        default: true
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
-  group: import-desktop-tutorial
+  group: import-desktop-tutorial-games
   cancel-in-progress: false
 
 jobs:
-  copy-repository:
-    name: Copy tracked project files
+  copy-games:
+    name: Copy only game projects and supporting chess files
     runs-on: ubuntu-latest
     steps:
       - name: Check out destination repository
@@ -35,163 +30,145 @@ jobs:
           repository: Yehuda0Rothman/desktop-tutorial
           ref: main
           path: source
-          fetch-depth: 1
+          fetch-depth: 0
           lfs: true
           token: ${{ secrets.SOURCE_REPO_TOKEN }}
 
-      - name: Copy all tracked files without source Git metadata
+      - name: Stage only game content
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p Projects/desktop-tutorial
-          rsync -a --delete --exclude='.git' source/ Projects/desktop-tutorial/
-          cat > Projects/desktop-tutorial/MIGRATION-INFO.md <<'EOF'
-          # Imported repository snapshot
+          stage="$RUNNER_TEMP/games-only"
+          mkdir -p "$stage"
+
+          # Chess game: standalone builds, browser client, online server and tests.
+          for path in README.md package.json render.yaml server.js GAMES fnaf-world-reimagined repo-games dist docs site tests; do
+            if [[ -e "source/$path" ]]; then
+              case "$path" in
+                dist)
+                  mkdir -p "$stage/dist"
+                  find source/dist -maxdepth 1 -type f -name 'AI-STANDALONE-CHESS-*.html' -exec cp -a {} "$stage/dist/" \;
+                  ;;
+                docs)
+                  mkdir -p "$stage/docs"
+                  [[ ! -f source/docs/CHESS-V21-CODE-GUIDE.md ]] || cp -a source/docs/CHESS-V21-CODE-GUIDE.md "$stage/docs/"
+                  ;;
+                tests)
+                  mkdir -p "$stage/tests"
+                  find source/tests -maxdepth 1 -type f \( -name 'chess*.cjs' -o -name 'online-server.test.js' \) -exec cp -a {} "$stage/tests/" \;
+                  ;;
+                *)
+                  cp -a "source/$path" "$stage/"
+                  ;;
+              esac
+            fi
+          done
+
+          # Do not import unrelated tools, film downloads, or repository automation.
+          cat > "$stage/MIGRATION-INFO.md" <<'EOF'
+          # Games-only import
 
           Source: https://github.com/Yehuda0Rothman/desktop-tutorial
-          Source branch: main
-          This directory is a file-for-file snapshot of the source repository's tracked working tree.
-          The source repository's Git history is not rewritten into this destination repository.
-          GitHub Actions artifacts and Release assets are handled separately.
+          Imported content is limited to game projects, game downloads, and the supporting
+          browser/online chess implementation and its tests. Unrelated projects, film/media
+          archives, generic tools, and repository-wide automation are intentionally excluded.
+          Git history is mirrored separately after path filtering.
           EOF
 
-      - name: Record original Release assets without duplicating 33 GB of downloads
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p Reports
-          curl --fail --silent --show-error \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${{ secrets.SOURCE_REPO_TOKEN }}" \
-            "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases?per_page=100" \
-            -o /tmp/source-releases.json
-          jq '[.[] | {
-            tag_name,
-            name,
-            html_url,
-            draft,
-            prerelease,
-            published_at,
-            body,
-            assets: [.assets[] | {
-              name,
-              size,
-              digest,
-              browser_download_url
-            }]
-          }]' /tmp/source-releases.json > Reports/desktop-tutorial-release-assets.json
-          echo "Saved a complete index of source releases and their original download URLs."
+          rm -rf Projects/desktop-tutorial
+          mkdir -p Projects/desktop-tutorial
+          rsync -a --delete "$stage/" Projects/desktop-tutorial/
 
-      - name: Commit imported files
+          # Remove the previous repository-wide release index: it included non-game releases.
+          rm -f Reports/desktop-tutorial-release-assets.json
+
+      - name: Commit games-only files
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Projects/desktop-tutorial Reports/desktop-tutorial-release-assets.json
+          git add -A Projects/desktop-tutorial Reports
           if git diff --cached --quiet; then
-            echo "No file changes to commit."
+            echo "No game file changes."
           else
-            git commit -m "Import project files from desktop-tutorial"
+            git commit -m "Keep only game projects from desktop-tutorial"
             git push
           fi
 
-  archive-actions-artifacts:
-    name: Preserve source Actions artifacts in a Release
-    needs: copy-repository
-    if: github.event_name == 'push' || inputs.include_actions_artifacts
-    runs-on: ubuntu-latest
-    steps:
-      - name: Create migration Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          TAG="desktop-tutorial-artifacts-2026-12-09"
-          if ! gh release view "$TAG" --repo Yehuda0Rothman/G >/dev/null 2>&1; then
-            gh release create "$TAG" --repo Yehuda0Rothman/G --title "Archived Actions artifacts from desktop-tutorial" --notes "ZIP archives of available GitHub Actions artifacts from https://github.com/Yehuda0Rothman/desktop-tutorial. Original artifact IDs and names are prefixed in each asset filename. Expired artifacts cannot be downloaded."
-          fi
-
-      - name: Download and upload every available source artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/source-artifacts
-          curl --fail --silent --show-error \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${{ secrets.SOURCE_REPO_TOKEN }}" \
-            "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts?per_page=100" \
-            -o /tmp/artifacts.json
-
-          jq -r '.artifacts[] | select(.expired == false) | [.id, .name] | @tsv' /tmp/artifacts.json > /tmp/artifact-list.tsv
-          if [[ ! -s /tmp/artifact-list.tsv ]]; then
-            echo "No unexpired artifacts were returned by GitHub."
-            exit 0
-          fi
-
-          while IFS=$'\t' read -r id name; do
-            safe_name="$(printf '%s' "$name" | tr -cs 'A-Za-z0-9._-' '-')"
-            file="/tmp/source-artifacts/${id}-${safe_name}.zip"
-            echo "Downloading artifact $id ($name)"
-            curl --fail --location --retry 3 --retry-delay 2 \
-              -H "Accept: application/vnd.github+json" \
-              -H "Authorization: Bearer ${{ secrets.SOURCE_REPO_TOKEN }}" \
-              "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/$id/zip" \
-              --output "$file"
-            gh release upload desktop-tutorial-artifacts-2026-12-09 "$file" --repo Yehuda0Rothman/G --clobber
-            rm -f "$file"
-          done < /tmp/artifact-list.tsv
-
-          echo "All available Actions artifact ZIPs were uploaded."
-
-  mirror-git-and-release-assets:
-    name: Mirror Git history and copy original Release files
-    needs: copy-repository
+  mirror-game-history:
+    name: Mirror only game-related Git history
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - name: Clone the complete source Git repository
+      - name: Clone source history
         env:
           SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          git clone --no-single-branch "https://x-access-token:${SOURCE_REPO_TOKEN}@github.com/Yehuda0Rothman/desktop-tutorial.git" source-full
-          git -C source-full fetch --all --tags --prune
+          git clone "https://x-access-token:${SOURCE_REPO_TOKEN}@github.com/Yehuda0Rothman/desktop-tutorial.git" source-full
+          cd source-full
+          git filter-repo --force \
+            --path README.md \
+            --path package.json \
+            --path render.yaml \
+            --path server.js \
+            --path GAMES/ \
+            --path fnaf-world-reimagined/ \
+            --path repo-games/ \
+            --path dist/ \
+            --path docs/CHESS-V21-CODE-GUIDE.md \
+            --path site/ \
+            --path tests/
+          git remote add destination "https://x-access-token:${{ github.token }}@github.com/Yehuda0Rothman/G.git"
+          git push destination '+refs/heads/*:refs/heads/desktop-tutorial-games/*'
+          git push destination '+refs/tags/*:refs/tags/desktop-tutorial-games/*'
 
-      - name: Copy all source branches and tags into a separate namespace
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          git -C source-full remote add destination "https://x-access-token:${GH_TOKEN}@github.com/Yehuda0Rothman/G.git"
-          git -C source-full push destination '+refs/heads/*:refs/heads/desktop-tutorial/*'
-          git -C source-full push destination '+refs/tags/*:refs/tags/desktop-tutorial/*'
-
-      - name: Fetch all source Releases
+  mirror-game-releases:
+    name: Copy only game Releases and their binary assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Fetch and filter source Releases
         env:
           SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p /tmp/releases
           page=1
-          : > /tmp/releases.jsonl
+          : > /tmp/game-releases.jsonl
           while :; do
             response="$(curl --fail --silent --show-error \
               -H "Accept: application/vnd.github+json" \
               -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
               "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/releases?per_page=100&page=${page}")"
+            jq -c '.[] | select(
+              .tag_name == "fnaf-world-update3-itch-demos-1" or
+              .tag_name == "fnaf-world-update3-builds-6" or
+              .tag_name == "fnaf-world-ultra-personal-backup" or
+              .tag_name == "fnaf-world-refreshed-personal-backup" or
+              .tag_name == "fnaf-world-randomizer-personal-backup" or
+              .tag_name == "fnaf-world-private-backup-index" or
+              .tag_name == "fnaf-world-original-personal-backup" or
+              .tag_name == "ai-standalone-chess-v25-2026-11-06" or
+              (.tag_name | test("^ai-standalone-chess-v(5|6|7|12|14|15|16|18|19|24)(-|$)")) or
+              .tag_name == "exit-fate-v1.02-combat-fix" or
+              .tag_name == "purffle-city-racing-portable" or
+              .tag_name == "project-racer-portable" or
+              .tag_name == "copper-rally-portable" or
+              .tag_name == "copper-rally-low-end-portable" or
+              .tag_name == "offline-games-ashes2063-driving-speed2" or
+              .tag_name == "games-pack-2026-09-28"
+            )' <<< "$response" >> /tmp/game-releases.jsonl
             count="$(jq 'length' <<< "$response")"
-            jq -c '.[]' <<< "$response" >> /tmp/releases.jsonl
             [[ "$count" -lt 100 ]] && break
             page=$((page + 1))
           done
-          echo "Found $(wc -l < /tmp/releases.jsonl) source Releases."
+          echo "Selected $(wc -l < /tmp/game-releases.jsonl) game Releases."
 
-      - name: Recreate Releases and upload every original binary asset
+      - name: Recreate selected Releases and upload assets
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
@@ -200,7 +177,7 @@ jobs:
           set -euo pipefail
           while IFS= read -r release; do
             source_tag="$(jq -r '.tag_name' <<< "$release")"
-            target_tag="desktop-tutorial-${source_tag}"
+            target_tag="desktop-tutorial-games-${source_tag}"
             title="$(jq -r '.name // .tag_name' <<< "$release")"
             notes="$(jq -r '.body // ""' <<< "$release")"
             draft="$(jq -r '.draft' <<< "$release")"
@@ -216,12 +193,10 @@ jobs:
             while IFS= read -r asset; do
               asset_name="$(jq -r '.name' <<< "$asset")"
               asset_id="$(jq -r '.id' <<< "$asset")"
-              if gh release view "$target_tag" --repo Yehuda0Rothman/G --json assets --jq ".assets[].name" | grep -Fxq -- "$asset_name"; then
-                echo "Already present: $target_tag / $asset_name"
+              if gh release view "$target_tag" --repo Yehuda0Rothman/G --json assets --jq '.assets[].name' | grep -Fxq -- "$asset_name"; then
                 continue
               fi
               tmp="$(mktemp)"
-              echo "Copying Release asset $asset_id: $asset_name"
               curl --fail --location --retry 4 --retry-delay 3 \
                 -H "Accept: application/octet-stream" \
                 -H "Authorization: Bearer ${SOURCE_REPO_TOKEN}" \
@@ -230,5 +205,14 @@ jobs:
               gh release upload "$target_tag" "$tmp#${asset_name}" --repo Yehuda0Rothman/G
               rm -f "$tmp"
             done < <(jq -c '.assets[]' <<< "$release")
-          done < /tmp/releases.jsonl
-          echo "Finished copying all source Release assets."
+          done < /tmp/game-releases.jsonl
+
+      - name: Remove the old mixed, repository-wide artifact archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G >/dev/null 2>&1; then
+            gh release delete desktop-tutorial-artifacts-2026-12-09 --repo Yehuda0Rothman/G --cleanup-tag --yes
+          fi
