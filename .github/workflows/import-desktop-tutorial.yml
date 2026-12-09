@@ -1,6 +1,9 @@
 name: Import projects from desktop-tutorial
 
 on:
+  push:
+    paths:
+      - .github/workflows/import-desktop-tutorial.yml
   workflow_dispatch:
     inputs:
       include_actions_artifacts:
@@ -85,7 +88,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Projects/desktop-tutorial
+          git add Projects/desktop-tutorial Reports/desktop-tutorial-release-assets.json
           if git diff --cached --quiet; then
             echo "No file changes to commit."
           else
@@ -96,7 +99,7 @@ jobs:
   archive-actions-artifacts:
     name: Preserve source Actions artifacts in a Release
     needs: copy-repository
-    if: inputs.include_actions_artifacts
+    if: github.event_name == 'push' || inputs.include_actions_artifacts
     runs-on: ubuntu-latest
     steps:
       - name: Create migration Release
