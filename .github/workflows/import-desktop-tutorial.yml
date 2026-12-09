@@ -117,7 +117,7 @@ jobs:
           set -euo pipefail
           git clone "https://x-access-token:${SOURCE_REPO_TOKEN}@github.com/Yehuda0Rothman/desktop-tutorial.git" source-full
           cd source-full
-          git filter-repo --force \
+          git-filter-repo --force \
             --path README.md \
             --path package.json \
             --path render.yaml \
