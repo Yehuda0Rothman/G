@@ -55,10 +55,12 @@ jobs:
           # does not resolve draft releases by tag.
           $draftRelease = gh api "repos/$env:GITHUB_REPOSITORY/releases/473107296" | ConvertFrom-Json
           $draftAssets = gh api "repos/$env:GITHUB_REPOSITORY/releases/$($draftRelease.id)/assets" | ConvertFrom-Json
+          $historicalDir = Join-Path $root 'fnaf-world-update3-historical-7'
+          New-Item -ItemType Directory -Force $historicalDir | Out-Null
           foreach ($asset in $draftAssets) {
             $extension = [IO.Path]::GetExtension($asset.name).ToLowerInvariant()
             if ($extension -notin @('.exe', '.zip', '.7z', '.rar')) { continue }
-            $target = Join-Path (Join-Path $root 'fnaf-world-update3-historical-7') $asset.name
+            $target = Join-Path $historicalDir $asset.name
             $assetUrl = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/assets/$($asset.id)"
             Invoke-WebRequest -Uri $assetUrl -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream' } -OutFile $target
             if (!(Test-Path $target) -or (Get-Item $target).Length -ne $asset.size) {
