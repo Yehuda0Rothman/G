@@ -42,14 +42,16 @@ jobs:
             throw ('Expected 5 reconstructed MFA projects; found ' + $projects.Count + '. Files: ' + $listing)
           }
           $projects | ForEach-Object { Write-Host ('MFA input: ' + $_.FullName) }
-      - name: Download matching original EXEs to recover PAME/PAMU encoding
+      - name: Download the exact original v1.2.89 EXE from the games mirror
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force merge-investigation\inputs | Out-Null
-          gh release download fnaf-world-update3-builds-6 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
-          gh release download fnaf-world-update3-itch-demos-1 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
+          gh release download desktop-tutorial-games-fnaf-world-update3-builds-6 --repo Yehuda0Rothman/G --pattern '04-fwu3r-xbox-controller-patch-2-v1.2.89.exe' --dir merge-investigation\inputs
+          $expected = 'merge-investigation\inputs\04-fwu3r-xbox-controller-patch-2-v1.2.89.exe'
+          if (!(Test-Path $expected)) { throw 'The matching original v1.2.89 EXE was not downloaded.' }
+
       - name: Build Clickteam MFA reader
         shell: pwsh
         run: |
