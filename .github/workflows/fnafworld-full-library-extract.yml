@@ -7,7 +7,7 @@ on:
       - "tools/FnafMfaInspector/**"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   extract:
     runs-on: windows-latest
