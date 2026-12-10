@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Build an offline FNaF event explorer from the complete text export archived in G."""
+import csv, json, re, sys
+from pathlib import Path
+
+FRAME_RE=re.compile(r"^FRAME\s+(\d+)/(\d+)\s+—\s+(.*?)\s+\(index=(\d+),\s+handle=(\d+)\)\s*$")
+LIST_RE=re.compile(r"^(.*?) \((\d+) items\):$")
+INDEX_RE=re.compile(r"^\[\d+\]$")
+OBJECT_TYPES={-7:"Player",-6:"Keyboard",-5:"Create",-4:"Timer",-3:"Game",-2:"Speaker",-1:"System",0:"Quick Backdrop",1:"Backdrop",2:"Active",3:"Text",4:"Question",5:"Score",6:"Lives",7:"Counter",8:"Rich Text",9:"Sub-application",32:"Extension"}
+COMPARE={0:"==",1:"!=",2:"<=",3:"<",4:">=",5:">"}
+
+def ind(s): return len(s)-len(s.lstrip(" "))
+def scalar(s):
+    s=s.strip()
+    if s=="[]":return []
+    if s=="{}":return {}
+    try:return json.loads(s)
+    except Exception:return s
+
+def parse_entry(lines,i,base):
+    content=lines[i][base:].rstrip("\r\n")
+    m=LIST_RE.match(content)
+    if m:
+        key,n=m.group(1),int(m.group(2))
+        if n==0:return key,[],i+1
+        value,j=parse_node(lines,i+1,base+2)
+        if not isinstance(value,list) or len(value)!=n:raise ValueError(f"List mismatch at line {i+1}: {key}")
+        return key,value,j
+    if ":" not in content:raise ValueError(f"Invalid field at line {i+1}")
+    key,raw=content.split(":",1);raw=raw.strip()
+    if raw:return key,scalar(raw),i+1
+    j=i+1
+    while j<len(lines) and not lines[j].strip():j+=1
+    if j<len(lines) and ind(lines[j])>base:
+        value,j=parse_node(lines,j,ind(lines[j]));return key,value,j
+    return key,{},i+1
+
+def parse_node(lines,i,base):
+    if i>=len(lines):return {},i
+    if INDEX_RE.match(lines[i][base:].strip()):
+        arr=[];j=i
+        while j<len(lines) and ind(lines[j])==base and INDEX_RE.match(lines[j][base:].strip()):
+            j+=1
+            while j<len(lines) and not lines[j].strip():j+=1
+            if j<len(lines) and ind(lines[j])>base:
+                ci=ind(lines[j])
+                if lines[j][ci:].startswith("item:"):_ ,item,j=parse_entry(lines,j,ci)
+                else:item,j=parse_node(lines,j,ci)
+            else:item=None
+            arr.append(item)
+        return arr,j
+    obj={};j=i
+    while j<len(lines):
+        if not lines[j].strip():j+=1;continue
+        d=ind(lines[j])
+        if d<base:break
+        if d>base:raise ValueError(f"Unexpected indentation at line {j+1}")
+        if lines[j][base:].startswith(("FRAME ","END OF ")):break
+        key,val,j2=parse_entry(lines,j,base);obj[key]=val;j=j2
+    return obj,j
+
+def find_entry(lines,label,start,base=2):
+    prefix=" "*base+label
+    for i in range(start,len(lines)):
+        if lines[i].startswith(prefix):return parse_entry(lines,i,base)[1]
+    return None
+
+def flds(o):return (o or {}).get("fields") or {}
+def tail(t):return str(t or "Unknown").split(".")[-1].split(chr(96))[0]
+def objtype(v):
+    try:v=int(v)
+    except Exception:return "Unknown object type"
+    return OBJECT_TYPES.get(v,f"ObjectType {v} (unmapped code)")
+
+def expression(e):
+    f=flds(e);ot=int(f.get("ObjectType",-999));num=f.get("Num")
+    l=f.get("Loader") or {};lf=flds(l);kind=tail(l.get("type"));v=lf.get("Value",lf.get("Name",lf.get("Handle")))
+    value=json.dumps(v,ensure_ascii=False) if v is not None else ""
+    if ot==-1 and num==0:return "number "+value
+    if ot==-1 and num==3:return "string "+value
+    if ot==-1 and num==23:return "decimal "+value
+    return f"{objtype(ot)}, Num={num}, {kind} {value}".strip()
+
+def param(p):
+    f=flds(p);code=f.get("Code","?");l=f.get("Loader") or {};kind=tail(l.get("type"));lf=flds(l)
+    if kind=="ExpressionParameter":
+        exprs=(lf.get("Items") or {}).get("items") or []
+        op=COMPARE.get(lf.get("Comparsion"),f"comparison {lf.get('Comparsion')}")
+        return {"code":code,"kind":kind,"text":(" ".join(expression(x) for x in exprs)+" "+op).strip()}
+    parts=[]
+    for k,v in lf.items():
+        if (isinstance(v,(str,int,float,bool)) or v is None) and k!="Val1":parts.append(f"{k}={json.dumps(v,ensure_ascii=False)}")
+    return {"code":code,"kind":kind,"text":", ".join(parts) if parts else kind}
+
+def event(e,kind):
+    f=flds(e);ot=int(f.get("ObjectType",-999));params=[param(p) for p in ((f.get("Items") or {}).get("items") or [])]
+    search=" ".join([objtype(ot),str(f.get("Num")),str(f.get("ObjectInfo")),*[p["text"] for p in params]])
+    return {"kind":kind,"objectType":ot,"objectTypeName":objtype(ot),"num":f.get("Num"),"objectInfo":f.get("ObjectInfo"),"parameters":params,"search":search}
+
+def parse_frame(h,lines):
+    num,total,name,index,handle=h
+    mi=next((i for i,x in enumerate(lines) if x.rstrip()=="frameMetadataAndObjectLoaderDetails:"),None)
+    di=next((i for i,x in enumerate(lines) if x.rstrip()=="frameObjectMapInstancesAndEvents:"),None)
+    if mi is None or di is None:raise ValueError(f"Frame {num}: missing sections")
+    meta,_=parse_entry(lines,mi,0)
+    event_map=find_entry(lines,"eventObjectMap",di+1) or []
+    event_objects=find_entry(lines,"eventObjects",di+1) or []
+    raw_groups=find_entry(lines,"eventGroups",di+1) or []
+    groups=[]
+    for g in raw_groups:
+        cs=[event(x,"condition") for x in (g.get("conditions") or [])]
+        acts=[event(x,"action") for x in (g.get("actions") or [])]
+        groups.append({"index":g.get("groupIndex"),"conditionCount":g.get("conditionCount",len(cs)),"actionCount":g.get("actionCount",len(acts)),"conditions":cs,"actions":acts,"search":" ".join([str(g.get("groupIndex")),*[x["search"] for x in cs],*[x["search"] for x in acts]])})
+    objects=[]
+    for o in (meta.get("objects") or []):
+        objects.append({"handle":o.get("Handle"),"name":o.get("Name"),"objectType":o.get("ObjectType"),"objectTypeName":objtype(o.get("ObjectType",-999)),"loaderType":tail(o.get("loaderType"))})
+    return {"number":int(num),"total":int(total),"index":int(index),"handle":int(handle),"name":name,"width":meta.get("width"),"height":meta.get("height"),"itemCount":meta.get("itemCount"),"instanceCount":meta.get("instanceCount"),"eventGroupCount":meta.get("eventGroups"),"conditionCount":meta.get("conditions"),"actionCount":meta.get("actions"),"objects":objects,"eventObjectMap":event_map,"eventObjects":event_objects,"eventGroups":groups}
+
+def frame_stream(path):
+    head=None;buf=[]
+    with path.open("r",encoding="utf-8",errors="strict") as f:
+        for line in f:
+            m=FRAME_RE.match(line.rstrip("\r\n"))
+            if m:
+                if head is not None:yield parse_frame(head,buf)
+                head=(m.group(1),m.group(2),m.group(3),m.group(4),m.group(5));buf=[]
+            elif head is not None:buf.append(line.rstrip("\r\n"))
+    if head is not None:yield parse_frame(head,buf)
+
+def html_page(out):
+    page=r'''<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FNaF World — מפענח אירועים</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10141c;color:#edf2fa;font-family:Arial,sans-serif}header{padding:20px;background:#1a2230;border-bottom:1px solid #39465b}h1{margin:0 0 8px;font-size:24px}p{color:#b9c5d8}.metrics,.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.metric{background:#263348;border:1px solid #455b79;border-radius:9px;padding:8px 12px}.metric b{display:block;font-size:20px}input,button{font:inherit;background:#253145;border:1px solid #526783;color:#f4f7fb;border-radius:8px;padding:10px}input{flex:1;min-width:240px}button{cursor:pointer}.layout{display:grid;grid-template-columns:310px 1fr;min-height:70vh}.sidebar{padding:12px;border-left:1px solid #344157;max-height:calc(100vh - 225px);overflow:auto}.main{padding:16px;min-width:0}.framebtn{display:block;width:100%;text-align:right;margin:5px 0}.framebtn small{display:block;color:#afbed3}.framebtn.active{background:#3c5c88}.card{background:#1a2433;border:1px solid #394b64;border-radius:10px;margin:12px 0;overflow:hidden}.cardhead{padding:12px;border-bottom:1px solid #394b64}.cardbody{padding:12px}.logic{display:grid;grid-template-columns:1fr 1fr;gap:12px}.logic section{background:#111a26;border-radius:8px;padding:10px}.logic h4{margin:0 0 8px}.when{color:#f2d58f}.then{color:#a6e5bf}.line{padding:8px;border-bottom:1px solid #2d3b50;direction:ltr;text-align:left;font:13px Consolas,monospace;overflow-wrap:anywhere}.tag{display:inline-block;border:1px solid #536781;border-radius:20px;padding:2px 7px;color:#c2d2e8;font-size:12px}.objects{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.obj{background:#111a26;border:1px solid #34445a;border-radius:8px;padding:8px;direction:ltr;text-align:left}.muted{color:#aab7ca}.hidden{display:none}.empty{padding:30px;text-align:center;color:#b8c5d7}@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{max-height:240px;border:0;border-bottom:1px solid #344157}.logic{grid-template-columns:1fr}}
+</style></head><body><header><h1>FNaF World Reimagined — מפענח אירועים</h1><p>כל פריימי v1.2.89. בכל קבוצת אירועים מוצגים התנאים (WHEN) והפעולות (THEN) בסדר המקורי, עם קודי המקור והפרמטרים. קודים שלא זוהו נשארים מספריים.</p><div id="metrics" class="metrics"></div><div class="toolbar"><input id="search" placeholder="חפש שם פריים, אובייקט, טקסט, Num או פרמטר"><button id="clear">נקה</button></div></header><div class="layout"><aside id="frames" class="sidebar"></aside><main id="main" class="main"><div class="empty">בחר פריים או חפש מונח.</div></main></div><script src="fnaf-data.js"></script><script>
+var D=window.FNAF_DATA||{frames:[]},selected=0,q='';function $(s){return document.querySelector(s)}function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function renderMetrics(){var t=D.totals;$('#metrics').innerHTML=[['פריימים',t.frames],['אובייקטים',t.objects],['קבוצות אירועים',t.eventGroups],['תנאים',t.conditions],['פעולות',t.actions]].map(function(x){return '<div class="metric"><b>'+Number(x[1]).toLocaleString('en-US')+'</b>'+x[0]+'</div>'}).join('')}
+function frameMatches(f){if(!q)return true;return f.name.toLowerCase().includes(q)||f.objects.some(function(o){return (o.name||'').toLowerCase().includes(q)})||f.eventGroups.some(function(g){return g.search.toLowerCase().includes(q)})}
+function renderFrames(){$('#frames').innerHTML=D.frames.map(function(f,i){return '<button class="framebtn '+(selected===i?'active':'')+'" data-i="'+i+'" style="'+(frameMatches(f)?'':'opacity:.35')+'"><b>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</b><small>'+f.objects.length+' אובייקטים · '+f.eventGroupCount+' קבוצות · '+f.conditionCount+'/'+f.actionCount+' תנאים/פעולות</small></button>'}).join('');document.querySelectorAll('.framebtn').forEach(function(b){b.onclick=function(){selected=Number(b.dataset.i);renderFrames();renderMain()}})}
+function showEvent(e){var p=e.parameters.map(function(x){return 'P'+x.code+' '+x.kind+': '+x.text}).join(' | ');return '<div class="line"><b>'+esc(e.objectTypeName)+'</b> · ObjectType='+e.objectType+' · Num='+e.num+' · ObjectInfo='+e.objectInfo+(p?'<br>'+esc(p):'')+'</div>'}
+function renderMain(){var f=D.frames[selected];if(!f)return;var groups=f.eventGroups.filter(function(g){return !q||g.search.toLowerCase().includes(q)}),objects=f.objects.filter(function(o){return !q||(String(o.name)+' '+o.handle+' '+o.objectTypeName+' '+o.loaderType).toLowerCase().includes(q)});var h='<h2>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</h2><p>פריים '+f.index+' · handle '+f.handle+' · '+f.width+'×'+f.height+' · '+f.itemCount+' הגדרות אובייקט · '+f.instanceCount+' מופעים.</p><p><span class="tag">'+f.eventGroupCount+' קבוצות</span> <span class="tag">'+f.conditionCount+' תנאים</span> <span class="tag">'+f.actionCount+' פעולות</span></p><div class="toolbar"><button id="eventsTab">אירועים ותנאים</button><button id="objectsTab">אובייקטים</button></div><section id="eventsView">';if(groups.length){groups.forEach(function(g){h+='<article class="card"><div class="cardhead"><b>קבוצת אירועים '+(g.index+1)+'</b> <span class="tag">'+g.conditionCount+' תנאים</span> <span class="tag">'+g.actionCount+' פעולות</span></div><div class="cardbody"><div class="logic"><section><h4 class="when">WHEN — תנאים</h4>'+(g.conditions.length?g.conditions.map(showEvent).join(''):'<span class="muted">אין תנאים</span>')+'</section><section><h4 class="then">THEN — פעולות</h4>'+(g.actions.length?g.actions.map(showEvent).join(''):'<span class="muted">אין פעולות</span>')+'</section></div></div></article>'})}else h+='<div class="empty">לא נמצאו קבוצות תואמות בפריים הזה.</div>';h+='</section><section id="objectsView" class="hidden"><div class="objects">'+objects.map(function(o){return '<div class="obj"><b>'+esc(o.name||'(ללא שם)')+'</b><div class="muted">Handle '+o.handle+' · '+esc(o.objectTypeName)+' ('+o.objectType+')<br>'+esc(o.loaderType)+'</div></div>'}).join('')+'</div></section>';$('#main').innerHTML=h;$('#eventsTab').onclick=function(){$('#eventsView').classList.remove('hidden');$('#objectsView').classList.add('hidden')};$('#objectsTab').onclick=function(){$('#objectsView').classList.remove('hidden');$('#eventsView').classList.add('hidden')}}
+$('#search').addEventListener('input',function(){q=this.value.trim().toLowerCase();renderFrames();renderMain()});$('#clear').onclick=function(){$('#search').value='';q='';renderFrames();renderMain()};renderMetrics();renderFrames();renderMain();
+</script></body></html>'''
+    (out/"index.html").write_text(page,encoding="utf-8")
+
+def main():
+    if len(sys.argv)!=3:raise SystemExit("Usage: build_explorer.py full-readable.txt output-dir")
+    src=Path(sys.argv[1]);out=Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True);frames=[]
+    for f in frame_stream(src):
+        frames.append(f)
+        if len(frames)%10==0:print(f"PARSED_FRAMES|{len(frames)}",flush=True)
+    if len(frames)!=67:raise SystemExit(f"Expected 67 frames, got {len(frames)}")
+    summary=(sum(f["eventGroupCount"] or 0 for f in frames),sum(f["conditionCount"] or 0 for f in frames),sum(f["actionCount"] or 0 for f in frames))
+    detailed=(sum(len(f["eventGroups"]) for f in frames),sum(sum(g["conditionCount"] for g in f["eventGroups"]) for f in frames),sum(sum(g["actionCount"] for g in f["eventGroups"]) for f in frames))
+    expected=(19411,42660,45320)
+    if summary!=expected or detailed!=expected:raise SystemExit(f"Coverage mismatch: summary={summary}, details={detailed}, expected={expected}")
+    data={"version":"v1.2.89","frames":frames,"totals":{"frames":67,"objects":sum(len(f["objects"]) for f in frames),"eventGroups":summary[0],"conditions":summary[1],"actions":summary[2]}}
+    (out/"fnaf-data.js").write_text("window.FNAF_DATA="+json.dumps(data,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
+    (out/"fnaf-data.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
+    html_page(out)
+    with (out/"objects.csv").open("w",encoding="utf-8-sig",newline="") as fp:
+        w=csv.writer(fp);w.writerow(["frame","frame_name","handle","object_name","object_type","object_type_name","loader_type"])
+        for f in frames:
+            for o in f["objects"]:w.writerow([f["number"],f["name"],o["handle"],o["name"],o["objectType"],o["objectTypeName"],o["loaderType"]])
+    with (out/"event-groups.csv").open("w",encoding="utf-8-sig",newline="") as fp:
+        w=csv.writer(fp);w.writerow(["frame","frame_name","group","conditions","actions","search"])
+        for f in frames:
+            for g in f["eventGroups"]:w.writerow([f["number"],f["name"],g["index"],g["conditionCount"],g["actionCount"],g["search"]])
+    readme=f"""FNaF World Reimagined — מפענח MFA לא מקוון
+
+פתחו את index.html בדפדפן. אין צורך באינטרנט או בהתקנה.
+
+החבילה כוללת 67 פריימים, {data['totals']['objects']:,} הגדרות אובייקטים,
+{summary[0]:,} קבוצות אירועים, {summary[1]:,} תנאים ו-{summary[2]:,} פעולות.
+המציג מאפשר חיפוש לפי פריים, אובייקט, קוד Num ותוכן הפרמטרים, ומציג
+את תנאי WHEN ואת פעולות THEN לפי הסדר המקורי.
+
+fnaf-data.json מכיל את הנתונים המובנים המלאים. objects.csv ו-event-groups.csv הם אינדקסים.
+קודים שלא זוהו נשארים מספריים; אין להמציא את משמעותם.
+"""
+    (out/"README.txt").write_text(readme,encoding="utf-8")
+    print(f"FULL_COVERAGE_OK|frames=67|objects={data['totals']['objects']}|groups={summary[0]}|conditions={summary[1]}|actions={summary[2]}",flush=True)
+
+if __name__=="__main__":main()
