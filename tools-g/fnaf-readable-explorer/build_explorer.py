@@ -579,6 +579,23 @@ def main():
         frames.append(f)
         if len(frames)%10==0:print(f"PARSED_FRAMES|{len(frames)}",flush=True)
     if len(frames)!=67:raise SystemExit(f"Expected 67 frames, got {len(frames)}")
+    # Diagnostic for the only unresolved signature: preserve its complete parameters
+    # and surrounding event group so its meaning can be checked without guessing.
+    unresolved_active_minus49=[]
+    for frame in frames:
+        for group in frame.get("eventGroups",[]):
+            for event_item in group.get("conditions",[]):
+                if event_item.get("objectType")==2 and str(event_item.get("num"))=="-49":
+                    unresolved_active_minus49.append({
+                        "frameNumber":frame["number"],
+                        "frameName":frame["name"],
+                        "groupIndex":group.get("index"),
+                        "condition":event_item,
+                        "allConditions":group.get("conditions",[]),
+                        "allActions":group.get("actions",[])
+                    })
+    if unresolved_active_minus49:
+        print("UNRESOLVED_ACTIVE_MINUS49_SAMPLES|"+json.dumps(unresolved_active_minus49,ensure_ascii=False,separators=(",",":")),flush=True)
     # Regression check for the known world-map mismatch: in frame 17,
     # ObjectInfo=292 must resolve to the frame definition "Fredbear icon".
     map_frame=next((f for f in frames if f["number"]==17),None)
