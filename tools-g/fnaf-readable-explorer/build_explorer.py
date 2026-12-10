@@ -26,7 +26,7 @@ def parse_entry(lines,i,base):
         value,j=parse_node(lines,i+1,base+2)
         if not isinstance(value,list) or len(value)!=n:raise ValueError(f"List mismatch at line {i+1}: {key}; expected={n}; got={len(value) if isinstance(value,list) else type(value).__name__}; sample=" + " | ".join(x.strip() for x in lines[i:min(i+24,len(lines))]))
         return key,value,j
-    if ":" not in content:raise ValueError(f"Invalid field at line {i+1}")
+    if ":" not in content:raise ValueError(f"Invalid field at line {i+1}: {content!r}; nearby=" + " | ".join(x.strip() for x in lines[max(0,i-3):min(len(lines),i+5)]))
     key,raw=content.split(":",1);raw=raw.strip()
     if raw:return key,scalar(raw),i+1
     j=i+1
