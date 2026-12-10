@@ -187,7 +187,17 @@ def export_run(run: dict) -> dict:
     }
 
 
-repo = get_json(BASE)
+# The source repository checkout already succeeded in this workflow. Avoid an
+# extra repository-root API call here: GitHub may temporarily secondary-rate-limit
+# that endpoint while allowing the specific collection endpoints below.
+repo = {
+    "full_name": f"{SOURCE_OWNER}/{SOURCE_REPO}",
+    "html_url": f"https://github.com/{SOURCE_OWNER}/{SOURCE_REPO}",
+    "private": True,
+    "default_branch": "main",
+    "exported_from": "successful GitHub Actions source checkout",
+    "metadata_note": "Repository root API response omitted to avoid redundant rate-limit-sensitive request.",
+}
 write_json(ROOT / "repository.json", repo)
 
 collections = [
