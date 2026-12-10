@@ -6,7 +6,9 @@ from pathlib import Path
 FRAME_RE=re.compile(r"^FRAME\s+(\d+)/(\d+)\s+—\s+(.*?)\s+\(index=(\d+),\s+handle=(\d+)\)\s*$")
 LIST_RE=re.compile(r"^(.*?) \((\d+) items\):$")
 INDEX_RE=re.compile(r"^\[(\d+)\](?::\s*(.*))?$")
-OBJECT_TYPES={-7:"Player",-6:"Keyboard",-5:"Create",-4:"Timer",-3:"Game",-2:"Speaker",-1:"System",0:"Quick Backdrop",1:"Backdrop",2:"Active",3:"Text",4:"Question",5:"Score",6:"Lives",7:"Counter",8:"Rich Text",9:"Sub-application",32:"Extension"}
+OBJECT_TYPES={-7:"Player",-6:"Keyboard",-5:"Create",-4:"Timer",-3:"Game",-2:"Speaker",-1:"System",0:"Quick Backdrop",1:"Backdrop",2:"Active",3:"Text",4:"Question",5:"Score",6:"Lives",7:"Counter",8:"Rich Text",9:"Sub-application",
+  # Extension class names verified against the resolved object definitions in this MFA.
+  32:"Ini",33:"Easing Object",34:"Cursor",35:"Date & Time",36:"Perspective",37:"XBOX Gamepad",39:"Layer object"}
 COMPARE={0:"==",1:"!=",2:"<=",3:"<",4:">=",5:">"}
 PARAM_CODES={
   1:"אובייקט",2:"זמן",42:"זמן",3:"מספר קצר",4:"מספר קצר",10:"מספר קצר",11:"מספר קצר",12:"מספר קצר",17:"מספר קצר",26:"מספר קצר",31:"מספר קצר",43:"מספר קצר",57:"מספר קצר",58:"מספר קצר",60:"מספר קצר",61:"מספר קצר",
@@ -99,6 +101,60 @@ def objtype(v):
     except Exception:return "Unknown object type"
     return OBJECT_TYPES.get(v,f"ObjectType {v} (unmapped code)")
 
+# Human-readable meanings are intentionally conservative. The MFA stores numeric
+# ACE identifiers, not the editor labels. These entries are supported by the event
+# object's resolved type and its parameter schema; they are marked as inferences
+# unless the parameter itself explicitly encodes the operation.
+EVENT_MEANINGS={
+    ("action",-5,0): {
+        "label":"Create object",
+        "confidence":"explicit",
+        "evidence":"The action uses parameter P9 (Create), which explicitly stores the object-creation descriptor."
+    },
+    ("action",2,31): {
+        "label":"Write an alterable value",
+        "confidence":"high inference",
+        "evidence":"Active object action with P50 (AlterableValue) plus P22 (ExpressionParameter). The object value slot and assigned expression are both present."
+    },
+    ("condition",2,-27): {
+        "label":"Compare an alterable value",
+        "confidence":"high inference",
+        "evidence":"Active object condition with P50 (AlterableValue) plus P23 (ExpressionParameter), including the comparison expression/operator."
+    },
+    ("condition",7,-81): {
+        "label":"Compare the counter with an expression",
+        "confidence":"high inference",
+        "evidence":"Counter condition with an ExpressionParameter comparison."
+    },
+    ("action",7,80): {
+        "label":"Set/change the counter value",
+        "confidence":"medium inference",
+        "evidence":"Counter action with an ExpressionParameter. The exact operation (set/add/subtract) is not proven by the parameter schema alone."
+    },
+    ("action",3,88): {
+        "label":"Set text from an expression",
+        "confidence":"medium inference",
+        "evidence":"Text object action with an ExpressionParameter. The exact formatting side effects are not encoded in this signature."
+    },
+    ("condition",-6,-4): {
+        "label":"Test whether the mouse pointer is over an object",
+        "confidence":"high inference",
+        "evidence":"Keyboard/mouse object condition with P1 (ParamObject), which references the target object."
+    },
+    ("condition",-6,-7): {
+        "label":"Test a mouse click on an object",
+        "confidence":"high inference",
+        "evidence":"Keyboard/mouse object condition with P32 (Click) and P1 (ParamObject)."
+    },
+}
+
+def event_meaning(kind,object_type,num):
+    try:
+        key=(kind,int(object_type),int(num))
+    except (TypeError,ValueError):
+        return None
+    return EVENT_MEANINGS.get(key)
+
 def expression(e):
     f=flds(e);ot=int(f.get("ObjectType",-999));num=f.get("Num")
     l=f.get("Loader") or {};lf=flds(l);kind=tail(l.get("type"));v=lf.get("Value",lf.get("Name",lf.get("Handle")))
@@ -176,8 +232,9 @@ def event(e,kind,event_object_map=None,definitions_by_handle=None):
         mapped,object_handle,resolution=resolve_object_reference(
             object_info,event_object_map or [],definitions_by_handle or {})
     object_name=mapped.get("Name") or mapped.get("name") or mapped.get("TypeName")
-    search=" ".join([objtype(ot),str(object_info),str(object_name or ""),str(f.get("Num")),*[p["text"] for p in params]])
-    return {"kind":kind,"objectType":ot,"objectTypeName":objtype(ot),"num":f.get("Num"),"objectInfo":object_info,"objectName":object_name,"objectHandle":object_handle,"objectResolution":resolution,"parameters":params,"search":search}
+    meaning=event_meaning(kind,ot,f.get("Num"))
+    search=" ".join([objtype(ot),str(object_info),str(object_name or ""),str(f.get("Num")),meaning.get("label","") if meaning else "",*[p["text"] for p in params]])
+    return {"kind":kind,"objectType":ot,"objectTypeName":objtype(ot),"num":f.get("Num"),"meaning":meaning,"objectInfo":object_info,"objectName":object_name,"objectHandle":object_handle,"objectResolution":resolution,"parameters":params,"search":search}
 def parse_frame(h,lines):
     num,total,name,index,handle=h
     mi=next((i for i,x in enumerate(lines) if x.rstrip()=="frameMetadataAndObjectLoaderDetails:"),None)
@@ -220,8 +277,8 @@ var D=window.FNAF_DATA||{frames:[]},selected=0,q='';function $(s){return documen
 function renderMetrics(){var t=D.totals;$('#metrics').innerHTML=[['פריימים',t.frames],['אובייקטים',t.objects],['קבוצות אירועים',t.eventGroups],['תנאים',t.conditions],['פעולות',t.actions]].map(function(x){return '<div class="metric"><b>'+Number(x[1]).toLocaleString('en-US')+'</b>'+x[0]+'</div>'}).join('')}
 function frameMatches(f){if(!q)return true;return f.name.toLowerCase().includes(q)||f.objects.some(function(o){return (o.name||'').toLowerCase().includes(q)})||f.eventGroups.some(function(g){return g.search.toLowerCase().includes(q)})}
 function renderFrames(){$('#frames').innerHTML=D.frames.map(function(f,i){return '<button class="framebtn '+(selected===i?'active':'')+'" data-i="'+i+'" style="'+(frameMatches(f)?'':'opacity:.35')+'"><b>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</b><small>'+f.objects.length+' אובייקטים · '+f.eventGroupCount+' קבוצות · '+f.conditionCount+'/'+f.actionCount+' תנאים/פעולות</small></button>'}).join('');document.querySelectorAll('.framebtn').forEach(function(b){b.onclick=function(){selected=Number(b.dataset.i);renderFrames();renderMain()}})}
-function showEvent(e){var p=e.parameters.map(function(x){return 'P'+x.code+' ('+x.codeName+') '+x.kind+': '+x.text}).join(' | ');var subject=e.objectName?esc(e.objectName)+' <span class="muted">('+esc(e.objectTypeName)+')</span>':esc(e.objectTypeName);return '<div class="line"><b>'+subject+'</b> · '+(e.kind==='condition'?'תנאי':'פעולה')+' · Num='+e.num+' · ObjectInfo='+e.objectInfo+(p?'<br>'+esc(p):'')+'</div>'}
-function renderMain(){var f=D.frames[selected];if(!f)return;var groups=f.eventGroups.filter(function(g){return !q||g.search.toLowerCase().includes(q)}),objects=f.objects.filter(function(o){return !q||(String(o.name)+' '+o.handle+' '+o.objectTypeName+' '+o.loaderType).toLowerCase().includes(q)});var h='<h2>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</h2><p>פריים '+f.index+' · handle '+f.handle+' · '+f.width+'×'+f.height+' · '+f.itemCount+' הגדרות אובייקט · '+f.instanceCount+' מופעים.</p><p><span class="tag">'+f.eventGroupCount+' קבוצות</span> <span class="tag">'+f.conditionCount+' תנאים</span> <span class="tag">'+f.actionCount+' פעולות</span></p><div class="toolbar"><button id="eventsTab">אירועים ותנאים</button><button id="objectsTab">אובייקטים</button><button id="codesTab">מילון קודי אירועים</button></div><section id="eventsView">';if(groups.length){groups.forEach(function(g){h+='<article class="card"><div class="cardhead"><b>קבוצת אירועים '+(g.index+1)+'</b> <span class="tag">'+g.conditionCount+' תנאים</span> <span class="tag">'+g.actionCount+' פעולות</span></div><div class="cardbody"><div class="logic"><section><h4 class="when">WHEN — תנאים</h4>'+(g.conditions.length?g.conditions.map(showEvent).join(''):'<span class="muted">אין תנאים</span>')+'</section><section><h4 class="then">THEN — פעולות</h4>'+(g.actions.length?g.actions.map(showEvent).join(''):'<span class="muted">אין פעולות</span>')+'</section></div></div></article>'})}else h+='<div class="empty">לא נמצאו קבוצות תואמות בפריים הזה.</div>';h+='</section><section id="objectsView" class="hidden"><div class="objects">'+objects.map(function(o){return '<div class="obj"><b>'+esc(o.name||'(ללא שם)')+'</b><div class="muted">Handle '+o.handle+' · '+esc(o.objectTypeName)+' ('+o.objectType+')<br>'+esc(o.loaderType)+'</div></div>'}).join('')+'</div></section><section id="codesView" class="hidden"><p class="muted">רשימת הקודים הייחודיים בפריים זה. הספירה היא מספר ההופעות; שם הפעולה/התנאי עצמו לא מוצג אם אין לו מיפוי מאומת.</p><div id="codesTable"></div></section>';$('#main').innerHTML=h;$('#eventsTab').onclick=function(){$('#eventsView').classList.remove('hidden');$('#objectsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#objectsTab').onclick=function(){$('#objectsView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#codesTab').onclick=function(){$('#codesView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#objectsView').classList.add('hidden')};var cat={};f.eventGroups.forEach(function(g){['conditions','actions'].forEach(function(k){(g[k]||[]).forEach(function(e){var key=k+'|'+e.objectType+'|'+e.num;var z=cat[key]||(cat[key]={kind:k==='conditions'?'תנאי':'פעולה',object:e.objectName||e.objectTypeName,num:e.num,count:0,params:{}});z.count++;(e.parameters||[]).forEach(function(p){var pk=p.code+': '+p.codeName;z.params[pk]=(z.params[pk]||0)+1})})})});var rows=Object.keys(cat).map(function(k){return cat[k]}).sort(function(a,b){return a.kind.localeCompare(b.kind)||String(a.object).localeCompare(String(b.object))||Number(a.num)-Number(b.num)});$('#codesTable').innerHTML='<table style="width:100%;border-collapse:collapse;direction:rtl"><thead><tr><th>סוג</th><th>אובייקט</th><th>Num</th><th>הופעות</th><th>סוגי פרמטרים</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.kind)+'</td><td>'+esc(x.object)+'</td><td>'+esc(x.num)+'</td><td>'+x.count+'</td><td>'+esc(Object.keys(x.params).join(', ')||'ללא פרמטרים')+'</td></tr>'}).join('')+'</tbody></table>'}
+function showEvent(e){var p=e.parameters.map(function(x){return 'P'+x.code+' ('+x.codeName+') '+x.kind+': '+x.text}).join(' | ');var subject=e.objectName?esc(e.objectName)+' <span class="muted">('+esc(e.objectTypeName)+')</span>':esc(e.objectTypeName);var m=e.meaning?'<br><span class="muted">פענוח '+esc(e.meaning.confidence)+': '+esc(e.meaning.label)+'</span>':'';return '<div class="line"><b>'+subject+'</b> · '+(e.kind==='condition'?'תנאי':'פעולה')+' · Num='+e.num+' · ObjectInfo='+e.objectInfo+m+(p?'<br>'+esc(p):'')+'</div>'}
+function renderMain(){var f=D.frames[selected];if(!f)return;var groups=f.eventGroups.filter(function(g){return !q||g.search.toLowerCase().includes(q)}),objects=f.objects.filter(function(o){return !q||(String(o.name)+' '+o.handle+' '+o.objectTypeName+' '+o.loaderType).toLowerCase().includes(q)});var h='<h2>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</h2><p>פריים '+f.index+' · handle '+f.handle+' · '+f.width+'×'+f.height+' · '+f.itemCount+' הגדרות אובייקט · '+f.instanceCount+' מופעים.</p><p><span class="tag">'+f.eventGroupCount+' קבוצות</span> <span class="tag">'+f.conditionCount+' תנאים</span> <span class="tag">'+f.actionCount+' פעולות</span></p><div class="toolbar"><button id="eventsTab">אירועים ותנאים</button><button id="objectsTab">אובייקטים</button><button id="codesTab">מילון קודי אירועים</button></div><section id="eventsView">';if(groups.length){groups.forEach(function(g){h+='<article class="card"><div class="cardhead"><b>קבוצת אירועים '+(g.index+1)+'</b> <span class="tag">'+g.conditionCount+' תנאים</span> <span class="tag">'+g.actionCount+' פעולות</span></div><div class="cardbody"><div class="logic"><section><h4 class="when">WHEN — תנאים</h4>'+(g.conditions.length?g.conditions.map(showEvent).join(''):'<span class="muted">אין תנאים</span>')+'</section><section><h4 class="then">THEN — פעולות</h4>'+(g.actions.length?g.actions.map(showEvent).join(''):'<span class="muted">אין פעולות</span>')+'</section></div></div></article>'})}else h+='<div class="empty">לא נמצאו קבוצות תואמות בפריים הזה.</div>';h+='</section><section id="objectsView" class="hidden"><div class="objects">'+objects.map(function(o){return '<div class="obj"><b>'+esc(o.name||'(ללא שם)')+'</b><div class="muted">Handle '+o.handle+' · '+esc(o.objectTypeName)+' ('+o.objectType+')<br>'+esc(o.loaderType)+'</div></div>'}).join('')+'</div></section><section id="codesView" class="hidden"><p class="muted">רשימת הקודים הייחודיים בפריים זה. הספירה היא מספר ההופעות; שם הפעולה/התנאי עצמו לא מוצג אם אין לו מיפוי מאומת.</p><div id="codesTable"></div></section>';$('#main').innerHTML=h;$('#eventsTab').onclick=function(){$('#eventsView').classList.remove('hidden');$('#objectsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#objectsTab').onclick=function(){$('#objectsView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#codesTab').onclick=function(){$('#codesView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#objectsView').classList.add('hidden')};var cat={};f.eventGroups.forEach(function(g){['conditions','actions'].forEach(function(k){(g[k]||[]).forEach(function(e){var key=k+'|'+e.objectType+'|'+e.num;var z=cat[key]||(cat[key]={kind:k==='conditions'?'תנאי':'פעולה',object:e.objectName||e.objectTypeName,num:e.num,count:0,params:{}});z.count++;(e.parameters||[]).forEach(function(p){var pk=p.code+': '+p.codeName;z.params[pk]=(z.params[pk]||0)+1})})})});var rows=Object.keys(cat).map(function(k){return cat[k]}).sort(function(a,b){return a.kind.localeCompare(b.kind)||String(a.object).localeCompare(String(b.object))||Number(a.num)-Number(b.num)});$('#codesTable').innerHTML='<table style="width:100%;border-collapse:collapse;direction:rtl"><thead><tr><th>סוג</th><th>אובייקט</th><th>Num</th><th>משמעות</th><th>רמת ביטחון</th><th>הופעות</th><th>סוגי פרמטרים</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.kind)+'</td><td>'+esc(x.object)+'</td><td>'+esc(x.num)+'</td><td>'+esc(x.meaning?x.meaning.label:'טרם פוענח')+'</td><td>'+esc(x.meaning?x.meaning.confidence:'—')+'</td><td>'+x.count+'</td><td>'+esc(Object.keys(x.params).join(', ')||'ללא פרמטרים')+'</td></tr>'}).join('')+'</tbody></table>'}
 $('#search').addEventListener('input',function(){q=this.value.trim().toLowerCase();renderFrames();renderMain()});$('#clear').onclick=function(){$('#search').value='';q='';renderFrames();renderMain()};renderMetrics();renderFrames();renderMain();
 </script></body></html>'''
     (out/"index.html").write_text(page,encoding="utf-8")
@@ -244,6 +301,18 @@ def main():
         raise SystemExit(f"Object mapping regression: frame 17 ObjectInfo=292 resolved as {wrong}, expected Fredbear icon")
     if map_refs:
         print(f"OBJECT_MAPPING_REGRESSION_OK|frame=17|ObjectInfo=292|name=Fredbear icon|events={len(map_refs)}",flush=True)
+    # Semantic-label tests: verify the small set of signatures currently interpreted.
+    checks=[
+        ("action", -5, 0, "Create object"),
+        ("action", 2, 31, "Write an alterable value"),
+        ("condition", 2, -27, "Compare an alterable value"),
+        ("condition", 7, -81, "Compare the counter with an expression"),
+        ("condition", -6, -7, "Test a mouse click on an object"),
+    ]
+    for kind,object_type,num,label in checks:
+        if EVENT_MEANINGS.get((kind,object_type,num),{}).get("label")!=label:
+            raise SystemExit(f"Semantic mapping regression: {kind} ObjectType={object_type} Num={num}")
+    print(f"SEMANTIC_MAPPING_CHECKS_OK|entries={len(checks)}|documented_hints={len(EVENT_MEANINGS)}",flush=True)
     summary=(sum(f["eventGroupCount"] or 0 for f in frames),sum(f["conditionCount"] or 0 for f in frames),sum(f["actionCount"] or 0 for f in frames))
     detailed=(sum(len(f["eventGroups"]) for f in frames),sum(sum(g["conditionCount"] for g in f["eventGroups"]) for f in frames),sum(sum(g["actionCount"] for g in f["eventGroups"]) for f in frames))
     expected=(19411,42660,45320)
@@ -257,11 +326,13 @@ def main():
                     row=catalogue.setdefault(key,{"kind":kind,"objectType":e["objectType"],"objectTypeName":e["objectTypeName"],"num":e["num"],"count":0,"frames":set(),"objects":set(),"parameterTypes":{}})
                     row["count"]+=1
                     row["frames"].add(str(frame["number"]).zfill(2)+" "+frame["name"])
+                    if e.get("meaning"):
+                        row["meaning"]=e["meaning"]
                     if e.get("objectName"):row["objects"].add(e["objectName"])
                     for p in e["parameters"]:
                         label=str(p["code"])+": "+p["codeName"]+" ("+p["kind"]+")"
                         row["parameterTypes"][label]=row["parameterTypes"].get(label,0)+1
-    code_catalogue=sorted([{"kind":v["kind"],"objectType":v["objectType"],"objectTypeName":v["objectTypeName"],"num":v["num"],"count":v["count"],"frames":sorted(v["frames"]),"objects":sorted(v["objects"]),"parameterTypes":v["parameterTypes"]} for v in catalogue.values()],key=lambda x:(x["kind"],str(x["objectType"]),str(x["num"])))
+    code_catalogue=sorted([{"kind":v["kind"],"objectType":v["objectType"],"objectTypeName":v["objectTypeName"],"num":v["num"],"meaning":v.get("meaning"),"count":v["count"],"frames":sorted(v["frames"]),"objects":sorted(v["objects"]),"parameterTypes":v["parameterTypes"]} for v in catalogue.values()],key=lambda x:(x["kind"],str(x["objectType"]),str(x["num"])))
     data={"version":"v1.2.89","frames":frames,"codeCatalogue":code_catalogue,"totals":{"frames":67,"objects":sum(len(f["objects"]) for f in frames),"eventGroups":summary[0],"conditions":summary[1],"actions":summary[2],"uniqueEventCodes":len(code_catalogue)}}
     (out/"fnaf-data.js").write_text("window.FNAF_DATA="+json.dumps(data,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
     (out/"fnaf-data.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
@@ -275,9 +346,9 @@ def main():
         for f in frames:
             for g in f["eventGroups"]:w.writerow([f["number"],f["name"],g["index"],g["conditionCount"],g["actionCount"],g["search"]])
     with (out/"event-codes.csv").open("w",encoding="utf-8-sig",newline="") as fp:
-        w=csv.writer(fp);w.writerow(["kind","object_type","object_type_name","num","occurrences","objects","frames","parameter_types"])
+        w=csv.writer(fp);w.writerow(["kind","object_type","object_type_name","num","meaning","confidence","evidence","occurrences","objects","frames","parameter_types"])
         for row in code_catalogue:
-            w.writerow([row["kind"],row["objectType"],row["objectTypeName"],row["num"],row["count"],"; ".join(row["objects"]),"; ".join(row["frames"]),"; ".join(k+" × "+str(v) for k,v in row["parameterTypes"].items())])
+            w.writerow([row["kind"],row["objectType"],row["objectTypeName"],row["num"],(row.get("meaning") or {}).get("label",""),(row.get("meaning") or {}).get("confidence",""),(row.get("meaning") or {}).get("evidence",""),row["count"],"; ".join(row["objects"]),"; ".join(row["frames"]),"; ".join(k+" × "+str(v) for k,v in row["parameterTypes"].items())])
     (out/"event-codes.json").write_text(json.dumps(code_catalogue,ensure_ascii=False,indent=2),encoding="utf-8")
     readme=f"""FNaF World Reimagined — מפענח MFA לא מקוון
 
@@ -290,8 +361,10 @@ def main():
 
 fnaf-data.json מכיל את הנתונים המובנים המלאים. objects.csv ו-event-groups.csv הם אינדקסים.
 event-codes.csv ו-event-codes.json מרכזים את כל צירופי סוג האירוע, ObjectType ו-Num,
-עם ספירות, שמות אובייקטים, פריימים וסוגי פרמטרים. זהו קטלוג שימושי לפענוח נוסף.
-קודי פעולות/תנאים שלא נמצאה להם הגדרה מפורשת נשארים מספריים; אין להמציא את משמעותם.
+עם ספירות, שמות אובייקטים, פריימים, סוגי פרמטרים ומשמעויות שזוהו או הוסקו.
+כל משמעות מסומנת ברמת ביטחון ובנימוק. "explicit" פירושו שהפרמטר עצמו מציין את הפעולה;
+רמות inference הן פירוש מבוסס חתימת פרמטרים ולא תווית רשמית מעורך Clickteam.
+קודים שלא נמצאה להם משמעות מבוססת נשארים "טרם פוענח"; אין להמציא להם שם.
 """
     (out/"README.txt").write_text(readme,encoding="utf-8")
     print(f"FULL_COVERAGE_OK|frames=67|objects={data['totals']['objects']}|groups={summary[0]}|conditions={summary[1]}|actions={summary[2]}",flush=True)
