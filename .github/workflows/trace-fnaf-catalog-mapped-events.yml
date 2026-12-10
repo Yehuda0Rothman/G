@@ -47,7 +47,7 @@ jobs:
                   chunks=[]
                   cur=[]
                   for line in lines:
-                      if re.match(r"^  \[\d+\]$",line.rstrip("\n")):
+                      if re.match(r"^    \[\d+\]$",line.rstrip("\n")):
                           if cur: chunks.append(cur)
                           cur=[line]
                       elif cur:
@@ -72,13 +72,13 @@ jobs:
                   if current_frame not in wanted_frames:
                       continue
                   # Start one of the top-level event catalogue sections.
-                  sm=re.match(r"^(eventObjectMap|eventObjects|eventGroups)(?: \(.*\))?:$",line.rstrip("\n"))
+                  sm=re.match(r"^  (eventObjectMap|eventObjects|eventGroups)(?: \(.*\))?:$",line.rstrip("\n"))
                   if sm:
                       flush_section()
                       section=sm.group(1); lines=[line]
                       continue
                   # Any next top-level key ends the current catalogue section.
-                  if section and re.match(r"^[A-Za-z][A-Za-z0-9_]*(:| \()",line):
+                  if section and re.match(r"^  [A-Za-z][A-Za-z0-9_]*(:| \()",line):
                       flush_section()
                       continue
                   if section:
