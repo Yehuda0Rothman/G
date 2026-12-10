@@ -1,0 +1,108 @@
+name: Catalog-mapped FNaF Fredbear event viewer
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/trace-fnaf-catalog-mapped-events.yml
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download full decoded export
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/full.txt"
+          stat -c 'Full decoded file: %s bytes' "$RUNNER_TEMP/full.txt"
+      - name: Extract event catalog and exact logic for Fredbear route
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          src=Path("${{ runner.temp }}/full.txt")
+          wanted_frames={17,18,19,20,21,46,47,64,67}
+          wanted_groups={2540,2541,2550,2552,2553,2555,2557,2600,2601,2602,2603,2605,2607,0,1,44}
+          frame_re=re.compile(r"^FRAME (\d+)/67\s+—\s+(.+?) \(index=(\d+), handle=(\d+)\)$")
+          current_frame=None
+          current_title=None
+          section=None
+          lines=[]
+          array_item_re=re.compile(r"^  \[(\d+)\]$")
+          output=[]
+          def flush_section():
+              global section,lines
+              if current_frame not in wanted_frames or not section:
+                  section=None; lines=[]; return
+              if section in {"eventObjectMap","eventObjects"}:
+                  output.append((current_title,section,None,''.join(lines)))
+              elif section=="eventGroups":
+                  # group list is top-level; split the full event list into items by its
+                  # two-space list markers and keep only selected groupIndex values.
+                  chunks=[]
+                  cur=[]
+                  for line in lines:
+                      if re.match(r"^  \[\d+\]$",line.rstrip("\n")):
+                          if cur: chunks.append(cur)
+                          cur=[line]
+                      elif cur:
+                          cur.append(line)
+                  if cur: chunks.append(cur)
+                  for chunk in chunks:
+                      body=''.join(chunk)
+                      gm=re.search(r"^\s+groupIndex: (\d+)\s*$",body,re.M)
+                      idx=int(gm.group(1)) if gm else None
+                      if idx in wanted_groups:
+                          output.append((current_title,section,idx,body))
+              section=None; lines=[]
+          with src.open('r',encoding='utf-8',errors='strict') as f:
+              for line in f:
+                  fm=frame_re.match(line.rstrip("\n"))
+                  if fm:
+                      flush_section()
+                      current_frame=int(fm.group(1))
+                      current_title=f"FRAME {fm.group(1)}/67 — {fm.group(2)} (index={fm.group(3)}, handle={fm.group(4)})"
+                      section=None; lines=[]
+                      continue
+                  if current_frame not in wanted_frames:
+                      continue
+                  # Start one of the top-level event catalogue sections.
+                  sm=re.match(r"^(eventObjectMap|eventObjects|eventGroups)(?: \(.*\))?:$",line.rstrip("\n"))
+                  if sm:
+                      flush_section()
+                      section=sm.group(1); lines=[line]
+                      continue
+                  # Any next top-level key ends the current catalogue section.
+                  if section and re.match(r"^[A-Za-z][A-Za-z0-9_]*(:| \()",line):
+                      flush_section()
+                      continue
+                  if section:
+                      lines.append(line)
+              flush_section()
+          out=Path("fnaf-world-catalog-mapped-fredbear-events.txt")
+          with out.open('w',encoding='utf-8') as w:
+              w.write("CATALOG-MAPPED EVENT VIEW\n")
+              w.write("Each event ObjectInfo reference is resolved against that frame's eventObjectMap and eventObjects.\n")
+              current=None
+              for title,kind,idx,body in output:
+                  if title!=current:
+                      current=title; w.write(f"\n===== {title} =====\n")
+                  if idx is None: w.write(f"\n--- {kind} ---\n")
+                  else: w.write(f"\n--- EVENT GROUP {idx} ---\n")
+                  w.write(body)
+          print("Sections written:",len(output),"file bytes:",out.stat().st_size)
+          for title,kind,idx,body in output:
+              print(title,"|",kind,"|",idx if idx is not None else "catalog")
+          PY
+      - name: Upload mapped event viewer extract
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-catalog-mapped-fredbear-events
+          path: fnaf-world-catalog-mapped-fredbear-events.txt
+          if-no-files-found: error
+          retention-days: 5
