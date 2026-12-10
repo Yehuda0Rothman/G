@@ -198,6 +198,8 @@ for name, endpoint in [
     ("environments", "environments?per_page=100"),
     ("webhooks", "hooks?per_page=100"),
     ("topics", "topics"),
+    ("classic-project-boards", "projects?state=all&per_page=100"),
+    ("deployments", "deployments?per_page=100"),
     ("main-branch-protection", "branches/main/protection"),
     ("rulesets", "rulesets?per_page=100"),
     ("pages", "pages"),
@@ -224,6 +226,10 @@ def export_issue(item: dict) -> None:
         write_json(base_dir / "comments.json", paginate(f"issues/{number}/comments?per_page=100"))
     except Exception as exc:
         write_json(base_dir / "comments.json", {"export_error": str(exc)})
+    try:
+        write_json(base_dir / "timeline.json", paginate(f"issues/{number}/timeline?per_page=100"))
+    except Exception as exc:
+        write_json(base_dir / "timeline.json", {"export_error": str(exc)})
     if item.get("pull_request"):
         pr_dir = ROOT / "pull-requests" / f"{number:05d}"
         endpoints = [
