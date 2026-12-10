@@ -39,6 +39,13 @@ def parse_node(lines,i,base):
     """Parse either complex '[n]' items or scalar '[n]: value' entries."""
     if i>=len(lines):return {},i
     first=lines[i][base:].strip()
+    if first.startswith("|"):
+        parts=[];j=i
+        while j<len(lines) and ind(lines[j])==base and lines[j][base:].lstrip().startswith("|"):
+            value=lines[j][base:].lstrip()[1:]
+            parts.append(value[1:] if value.startswith(" ") else value)
+            j+=1
+        return "\\n".join(parts),j
     if INDEX_RE.match(first):
         arr=[];j=i
         while j<len(lines) and ind(lines[j])==base:
