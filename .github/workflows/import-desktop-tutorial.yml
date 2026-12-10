@@ -201,7 +201,7 @@ jobs:
           fi
 
           destination_branches="$(git ls-remote --heads "$destination_url" 'refs/heads/desktop-tutorial-all/*' | wc -l)"
-          destination_tags="$(git ls-remote --tags "$destination_url" 'refs/tags/desktop-tutorial-all/*' | grep -v '\^{}' | wc -l)"
+          destination_tags="$(git ls-remote --tags "$destination_url" 'refs/tags/desktop-tutorial-all/*' | grep -vc '\^{}')"
           echo "Source branches: $source_branches; destination mirrored branches: $destination_branches"
           echo "Source tags: $source_tags; destination mirrored tags: $destination_tags"
           echo "Source pull refs advertised: $source_pull_refs"
