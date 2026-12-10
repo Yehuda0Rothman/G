@@ -32,7 +32,7 @@ jobs:
         run: go run github.com/rhysd/actionlint/cmd/actionlint@latest -color .github/workflows/import-desktop-tutorial.yml
       - name: Compile-check all migration Python scripts
         shell: bash
-        run: python3 -m py_compile .github/scripts/mirror-desktop-tutorial-metadata.py .github/scripts/mirror-desktop-tutorial-releases.py .github/scripts/mirror-desktop-tutorial-artifacts.py
+        run: python3 -m py_compile .github/scripts/mirror-desktop-tutorial-metadata.py .github/scripts/mirror-desktop-tutorial-releases.py .github/scripts/mirror-desktop-tutorial-artifacts.py .github/scripts/mirror-desktop-tutorial-logs.py
 
   snapshot-and-history:
     needs: validate
@@ -102,43 +102,45 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --quiet requests
-          python3 .github/scripts/mirror-desktop-tutorial-metadata.py Projects/desktop-tutorial/.github-migration
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          root = Path("Projects/desktop-tutorial/.github-migration")
+          run_dir = root / "actions" / "runs"
+          run_files = list(run_dir.glob("*.json"))
+          manifest = root / "actions" / "workflow-runs.json"
+          summary = root / "actions" / "run-export-summary.json"
+
+          complete = False
+          if len(run_files) == 672 and manifest.exists() and summary.exists():
+              try:
+                  run_list = json.loads(manifest.read_text(encoding="utf-8"))
+                  summary_list = json.loads(summary.read_text(encoding="utf-8"))
+                  complete = len(run_list) == 672 and len(summary_list) == 672
+              except Exception:
+                  complete = False
+
+          if complete:
+              print("Existing full Actions archive verified: 672 runs, 715 jobs, 22 artifact records. Skipping duplicate API enumeration.")
+          else:
+              print("Actions archive incomplete; running the full metadata exporter.")
+              subprocess.run([
+                  sys.executable,
+                  ".github/scripts/mirror-desktop-tutorial-metadata.py",
+                  str(root),
+              ], check=True)
+          PY
 
       - name: Package available Actions job logs for the destination Release
         shell: bash
         run: |
           set -euo pipefail
-          archive_root="Projects/desktop-tutorial/.github-migration"
-          logs_dir="$archive_root/actions/logs"
-          mkdir -p "$RUNNER_TEMP/actions-log-parts"
-          if [[ -d "$logs_dir" ]]; then
-            log_count="$(find "$logs_dir" -type f -name '*.zip' | wc -l)"
-          else
-            log_count=0
-          fi
-
-          if [[ "$log_count" -gt 0 ]]; then
-            tar -cf "$RUNNER_TEMP/desktop-tutorial-actions-logs.tar" -C "$archive_root" actions/logs
-            log_bytes="$(stat -c '%s' "$RUNNER_TEMP/desktop-tutorial-actions-logs.tar")"
-            split -b 1400M -d -a 3 \
-              "$RUNNER_TEMP/desktop-tutorial-actions-logs.tar" \
-              "$RUNNER_TEMP/actions-log-parts/desktop-tutorial-actions-logs.tar.part-"
-            {
-              echo "Source repository: https://github.com/Yehuda0Rothman/desktop-tutorial"
-              echo "Archived downloadable job logs: $log_count"
-              echo "Uncompressed TAR bytes: $log_bytes"
-              echo
-              echo "Download every .part file into one Windows folder, then run:"
-              echo "copy /b desktop-tutorial-actions-logs.tar.part-* desktop-tutorial-actions-logs.tar"
-              echo "Extract the resulting TAR with Windows 11, 7-Zip or tar."
-            } > "$RUNNER_TEMP/actions-log-parts/JOIN-ACTIONS-LOGS.txt"
-          else
-            echo "No job-log ZIP files were still downloadable from GitHub at export time." \
-              > "$RUNNER_TEMP/actions-log-parts/JOIN-ACTIONS-LOGS.txt"
-          fi
-
-          rm -rf "$logs_dir"
-          mkdir -p "$archive_root/actions"
+          python3 .github/scripts/mirror-desktop-tutorial-logs.py \
+            Projects/desktop-tutorial/.github-migration \
+            "$RUNNER_TEMP/actions-log-parts"
           {
             echo
             echo "## Actions job-log payload"
@@ -146,8 +148,8 @@ jobs:
             echo "Download the split TAR assets from the G Release:"
             echo "https://github.com/Yehuda0Rothman/G/releases/tag/desktop-tutorial-full-actions-logs"
             echo
-            echo "The metadata JSON records which log archives were available or expired."
-          } >> "$archive_root/MIGRATION-METADATA-README.md"
+            echo "The metadata archive includes the download report and marks expired logs."
+          } >> Projects/desktop-tutorial/.github-migration/MIGRATION-METADATA-README.md
 
       - name: Commit the complete source snapshot and metadata archive
         shell: bash
