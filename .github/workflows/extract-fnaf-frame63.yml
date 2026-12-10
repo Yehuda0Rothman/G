@@ -1,4 +1,4 @@
-name: Trace how the Fredbear portal cutscene is entered
+name: Locate Fredbear icon in FNaF World maps
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  find-fredbear-entry:
+  locate:
     runs-on: ubuntu-latest
     steps:
       - name: Download decoded FNaF export from G
@@ -22,7 +22,7 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/fnaf-world-readable.txt"
           stat -c 'Decoded export bytes: %s' "$RUNNER_TEMP/fnaf-world-readable.txt"
 
-      - name: Find every jump into Fredbear Halloween Cutscene
+      - name: Find Fredbear icon positions in all world maps
         shell: bash
         run: |
           set -euo pipefail
@@ -31,84 +31,125 @@ jobs:
           import re
 
           src = Path("${{ runner.temp }}/fnaf-world-readable.txt")
+          wanted = {17, 18, 19, 20, 21}
           frame_re = re.compile(r"^FRAME (\d+)/67\s+—\s+(.+?) \(index=(\d+), handle=(\d+)\)$")
-          grp_re = re.compile(r"^    \[(\d+)\]$")
-          in_events = False
-          active_frame = "<unknown>"
-          group_id = None
-          group_lines = []
-          matches = []
+          current_frame = None
+          current_title = None
+          section = None
+          entry = None
+          icon_handles = set()
+          found_objects = []
+          instances = []
+          results = []
 
-          def flush():
-              global group_id, group_lines
-              if group_id is None:
+          def finish_entry():
+              global entry
+              if not entry:
                   return
-              block = "".join(group_lines)
-              if re.search(r"ObjectType: -3\n\s+Num: 2", block):
-                  # Short parameter for storyboard jump
-                  vals = re.findall(
-                      r"Parameters\.Short\"\n\s+fields:\n\s+Value: (-?\d+)",
-                      block,
-                  )
-                  if "47" in vals:
-                      matches.append((active_frame, group_id, vals, block))
-              group_id = None
-              group_lines = []
+              if section == "objects":
+                  if entry.get("name") == "Fredbear icon":
+                      icon_handles.add(entry.get("handle"))
+                      found_objects.append(dict(entry, frame=current_title))
+              elif section == "instances":
+                  if entry.get("item_handle") in icon_handles:
+                      instances.append(dict(entry, frame=current_title))
+              entry = None
+
+          def finish_frame():
+              global found_objects, instances, icon_handles
+              if current_frame in wanted:
+                  results.append({
+                      "frame": current_frame,
+                      "title": current_title,
+                      "objects": found_objects[:],
+                      "instances": instances[:],
+                  })
+              found_objects = []
+              instances = []
+              icon_handles = set()
 
           with src.open("r", encoding="utf-8", errors="strict") as f:
               for line in f:
                   fm = frame_re.match(line)
                   if fm:
-                      flush()
-                      in_events = False
-                      active_frame = f"FRAME {fm.group(1)}/67 — {fm.group(2)} (index={fm.group(3)}, handle={fm.group(4)})"
+                      finish_entry()
+                      finish_frame()
+                      current_frame = int(fm.group(1))
+                      current_title = f"FRAME {fm.group(1)}/67 — {fm.group(2)} (index={fm.group(3)}, handle={fm.group(4)})"
+                      section = None
+                      entry = None
                       continue
-                  if not in_events:
-                      if re.match(r"^  eventGroups \(", line):
-                          in_events = True
+
+                  if current_frame not in wanted:
                       continue
-                  gm = grp_re.match(line)
-                  if gm:
-                      flush()
-                      group_id = int(gm.group(1))
-                      group_lines = [line]
-                  elif group_id is not None:
-                      group_lines.append(line)
-          flush()
 
-          out = []
-          out.append(f"Storyboard jump actions to frame handle 47: {len(matches)}")
-          for frame, group, vals, block in matches:
-              out.append(f"\n===== {frame} | EVENT GROUP {group} | short params {vals} =====\n{block}")
-          Path("jumps-to-fredbear-halloween-cutscene.txt").write_text("\n".join(out), encoding="utf-8")
-          print(out[0])
-          for frame, group, vals, _ in matches:
-              print(f"{frame} | GROUP {group} | target {vals}")
+                  sm = re.match(r"^  (objects|instances) \(", line)
+                  if sm:
+                      finish_entry()
+                      section = sm.group(1)
+                      entry = None
+                      continue
 
-          # Extract object loader info for the Fredbear cutscene's special counter,
-          # text object, and timer object so their event meanings are not guessed.
-          full = src.read_text(encoding="utf-8", errors="strict")
-          h = re.search(r"(?m)^FRAME 47/67\s+—\s+Fredbear Halloween Cutscene[^\n]*$", full)
-          if not h:
-              raise SystemExit("Fredbear Halloween Cutscene frame header not found.")
-          next_h = re.search(r"(?m)^FRAME 48/67\s+—\s+", full[h.end():])
-          frame_text = full[h.start():h.end()+next_h.start()] if next_h else full[h.start():]
-          lines = frame_text.splitlines()
-          target_handles = {"1666","1655","1668"}
-          chunks = []
-          for i,line in enumerate(lines):
-              if re.match(r"^\s*Handle: (1666|1655|1668)$", line):
-                  chunks.append("\n".join(lines[max(0,i-3):min(len(lines),i+35)]))
-          Path("fredbear-cutscene-object-definitions.txt").write_text("\n\n".join(chunks), encoding="utf-8")
-          print(f"Cutscene special-object definitions extracted: {len(chunks)}")
+                  if re.match(r"^  (eventObjects|eventGroups|frameObjectMapInstancesAndEvents|globalValues) \(", line):
+                      finish_entry()
+                      section = None
+                      continue
+
+                  if section in {"objects", "instances"}:
+                      em = re.match(r"^    \[(\d+)\]$", line)
+                      if em:
+                          finish_entry()
+                          entry = {"array_index": int(em.group(1))}
+                          continue
+                      if entry is not None:
+                          hm = re.match(r"^        Handle: (\d+)$", line)
+                          if hm:
+                              entry["handle"] = int(hm.group(1))
+                          nm = re.match(r'^        Name: "(.*)"$', line)
+                          if nm:
+                              entry["name"] = nm.group(1)
+                          im = re.match(r"^        ItemHandle: (\d+)$", line)
+                          if im:
+                              entry["item_handle"] = int(im.group(1))
+                          for key in ("X", "Y", "Layer", "Flags", "Instance"):
+                              vm = re.match(rf"^        {key}: (-?\d+)$", line)
+                              if vm:
+                                  entry[key.lower()] = int(vm.group(1))
+
+          finish_entry()
+          finish_frame()
+
+          lines = []
+          for result in results:
+              lines.append(result["title"])
+              lines.append("Object definitions:")
+              for obj in result["objects"]:
+                  lines.append(f"  Fredbear icon object handle={obj.get('handle')} arrayIndex={obj.get('array_index')}")
+              lines.append("Placed instances:")
+              for inst in result["instances"]:
+                  lines.append(
+                      "  " + ", ".join(
+                          f"{k}={inst.get(k)}" for k in ("array_index","handle","item_handle","x","y","layer","flags","instance")
+                      )
+                  )
+              if not result["objects"]:
+                  lines.append("  NO Fredbear icon object found")
+              if not result["instances"]:
+                  lines.append("  NO placed Fredbear icon instance found")
+              lines.append("")
+
+          Path("fredbear-icon-map-coordinates.txt").write_text("\n".join(lines), encoding="utf-8")
+          print("\n".join(lines))
+
+          normal = next((r for r in results if r["frame"] == 17), None)
+          if not normal or not normal["instances"]:
+              raise SystemExit("No Fredbear icon position found in the normal world map.")
           PY
 
-      - name: Upload entry routes and Fredbear scene objects
+      - name: Upload Fredbear icon coordinates
         uses: actions/upload-artifact@v4
         with:
-          name: fnaf-world-fredbear-cutscene-entry-trace
-          path: |
-            jumps-to-fredbear-halloween-cutscene.txt
-            fredbear-cutscene-object-definitions.txt
+          name: fnaf-world-fredbear-icon-coordinates
+          path: fredbear-icon-map-coordinates.txt
           if-no-files-found: error
           retention-days: 5
