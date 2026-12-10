@@ -393,6 +393,13 @@ EVENT_MEANINGS={
         "source":"https://github.com/fnmwolf/Anaconda/blob/main/Chowdren/chowdren/writers/extensions/Layer.py",
         "lookupSource":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/events.pyx"
     },
+
+    ("condition",2,-49): {
+        "label":"Which animation of the object is playing?",
+        "confidence":"strong inference",
+        "evidence":"Byte Select uses this condition on Byte Icon 2 with values 0, 22 and 23, followed by actions that force animations 32 and 33. The original MFA defines 34 animation sequences; sequences 0, 22, 23, 32 and 33 each contain exactly one frame. This rules out a current-frame comparison and supports a comparison of the active animation sequence. ClickWiki documents the corresponding Active condition separately from 'Compare current frame of animation to a value'. The exact numeric ACE mapping for Num=-49 is not present in the Anaconda table, so the ID-to-label link remains a strong inference.",
+        "source":"https://clickwiki.github.io/mediawiki-archive/wiki/Active"
+    },
 }
 
 def load_native_ace_name_map():
@@ -530,45 +537,6 @@ def parse_frame(h,lines):
     di=next((i for i,x in enumerate(lines) if x.rstrip()=="frameObjectMapInstancesAndEvents:"),None)
     if mi is None or di is None:raise ValueError(f"Frame {num}: missing sections")
     _,meta,_=parse_entry(lines,mi,0)
-    if int(num)==24:
-        target=next((o for o in (meta.get("objects") or [])
-                     if str(o.get("Name") or "").lower()=="byte icon 2"),None)
-        if target:
-            def compact_debug(value,depth=0):
-                if isinstance(value,dict):
-                    if depth>=6:
-                        return {"type":value.get("type"),"keys":list(value.keys())[:80]}
-                    return {k:compact_debug(v,depth+1) for k,v in value.items()
-                            if k not in {"pngBase64","rawData"}}
-                if isinstance(value,list):
-                    return {
-                        "length":len(value),
-                        "items":[compact_debug(v,depth+1) for v in value[:80]]
-                    }
-                return value
-            state=target.get("loaderState")
-            animation_entries=(
-                (((state or {}).get("fields") or {}).get("Items") or {})
-                .get("entries",[])
-            )
-            if isinstance(animation_entries,dict):
-                animation_entries=animation_entries.get("items",[])
-            if not isinstance(animation_entries,list):
-                animation_entries=[]
-            selected_animations=[
-                entry for entry in animation_entries
-                if isinstance(entry,dict) and entry.get("key") in {0,22,23,32,33}
-            ]
-            print(
-                "BYTE_ICON_2_ANIMATION_DETAILS|"+
-                json.dumps({
-                    "name":target.get("Name"),
-                    "handle":target.get("Handle"),
-                    "animationCount":len(animation_entries),
-                    "selectedAnimations":selected_animations
-                },ensure_ascii=False,separators=(",",":")),
-                flush=True
-            )
     event_map=find_entry(lines,"eventObjectMap",di+1) or []
     event_objects=find_entry(lines,"eventObjects",di+1) or []
     raw_groups=find_entry(lines,"eventGroups",di+1) or []
@@ -618,23 +586,6 @@ def main():
         frames.append(f)
         if len(frames)%10==0:print(f"PARSED_FRAMES|{len(frames)}",flush=True)
     if len(frames)!=67:raise SystemExit(f"Expected 67 frames, got {len(frames)}")
-    # Diagnostic for the only unresolved signature: preserve its complete parameters
-    # and surrounding event group so its meaning can be checked without guessing.
-    unresolved_active_minus49=[]
-    for frame in frames:
-        for group in frame.get("eventGroups",[]):
-            for event_item in group.get("conditions",[]):
-                if event_item.get("objectType")==2 and str(event_item.get("num"))=="-49":
-                    unresolved_active_minus49.append({
-                        "frameNumber":frame["number"],
-                        "frameName":frame["name"],
-                        "groupIndex":group.get("index"),
-                        "condition":event_item,
-                        "allConditions":group.get("conditions",[]),
-                        "allActions":group.get("actions",[])
-                    })
-    if unresolved_active_minus49:
-        print("UNRESOLVED_ACTIVE_MINUS49_SAMPLES|"+json.dumps(unresolved_active_minus49,ensure_ascii=False,separators=(",",":")),flush=True)
     # Regression check for the known world-map mismatch: in frame 17,
     # ObjectInfo=292 must resolve to the frame definition "Fredbear icon".
     map_frame=next((f for f in frames if f["number"]==17),None)
@@ -699,6 +650,7 @@ def main():
         ("action", 36, 27, "Show"),
         ("action", 36, 57, "Bring To Front"),
         ("action", 39, 127, "Set RGB colour of layer"),
+        ("condition", 2, -49, "Which animation of the object is playing?"),
     ]
     for kind,object_type,num,label in checks:
         if (event_meaning(kind,object_type,num) or {}).get("label")!=label:
@@ -732,7 +684,7 @@ def main():
     unmapped_occurrences=sum(row["count"] for row in unmapped_rows)
     if len(native_ace_rows)!=148:
         raise SystemExit(f"Native ACE mapping regression: expected 148, got {len(native_ace_rows)}")
-    if len(mapped_rows)!=182 or mapped_occurrences!=87966 or len(unmapped_rows)!=1 or unmapped_occurrences!=14:
+    if len(mapped_rows)!=183 or mapped_occurrences!=87980 or len(unmapped_rows)!=0 or unmapped_occurrences!=0:
         raise SystemExit(
             "Semantic coverage regression: "
             f"mapped={len(mapped_rows)}/{len(code_catalogue)} signatures, "
