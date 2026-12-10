@@ -119,20 +119,21 @@ def param(p):
         if (isinstance(v,(str,int,float,bool)) or v is None) and k!="Val1":parts.append(f"{k}={json.dumps(v,ensure_ascii=False)}")
     return {"code":code,"codeName":PARAM_CODES.get(code,"קוד פרמטר לא ממופה"),"kind":kind,"text":", ".join(parts) if parts else kind}
 
-def event(e,kind,event_map=None):
+def event(e,kind,event_objects=None):
     f=flds(e);ot=int(f.get("ObjectType",-999));params=[param(p) for p in ((f.get("Items") or {}).get("items") or [])]
-    object_info=f.get("ObjectInfo")
-    mapped={}
+    object_info=f.get("ObjectInfo");mapped={};object_index=None
     try:
         object_index=int(object_info)
-        if event_map and 0<=object_index<len(event_map) and isinstance(event_map[object_index],dict):
-            mapped=event_map[object_index]
+        if ot>=0 and event_objects and 0<=object_index<len(event_objects) and isinstance(event_objects[object_index],dict):
+            mapped=event_objects[object_index]
+        elif ot>=0 and event_objects:
+            mapped=next((x for x in event_objects if isinstance(x,dict) and str(x.get("Handle"))==str(object_info)),{})
     except (TypeError,ValueError):
         pass
-    object_name=mapped.get("name")
+    object_name=mapped.get("Name") or mapped.get("name") or mapped.get("TypeName")
+    object_handle=mapped.get("Handle")
     search=" ".join([objtype(ot),str(object_info),str(object_name or ""),str(f.get("Num")),*[p["text"] for p in params]])
-    return {"kind":kind,"objectType":ot,"objectTypeName":objtype(ot),"num":f.get("Num"),"objectInfo":object_info,"objectName":object_name,"parameters":params,"search":search}
-
+    return {"kind":kind,"objectType":ot,"objectTypeName":objtype(ot),"num":f.get("Num"),"objectInfo":object_info,"objectName":object_name,"objectHandle":object_handle,"parameters":params,"search":search}
 def parse_frame(h,lines):
     num,total,name,index,handle=h
     mi=next((i for i,x in enumerate(lines) if x.rstrip()=="frameMetadataAndObjectLoaderDetails:"),None)
@@ -142,13 +143,10 @@ def parse_frame(h,lines):
     event_map=find_entry(lines,"eventObjectMap",di+1) or []
     event_objects=find_entry(lines,"eventObjects",di+1) or []
     raw_groups=find_entry(lines,"eventGroups",di+1) or []
-    if int(num) in (5,8,17):
-        sample={"frame":num,"eventMapType":type(event_map).__name__,"eventMap":event_map[:4] if isinstance(event_map,list) else event_map,"eventObjectsType":type(event_objects).__name__,"eventObjects":event_objects[:4] if isinstance(event_objects,list) else event_objects,"firstGroup":raw_groups[0] if raw_groups else None}
-        print("EVENT_OBJECT_MAPPING_SAMPLE|"+json.dumps(sample,ensure_ascii=False,default=str)[:12000],flush=True)
     groups=[]
     for g in raw_groups:
-        cs=[event(x,"condition",event_map) for x in (g.get("conditions") or [])]
-        acts=[event(x,"action",event_map) for x in (g.get("actions") or [])]
+        cs=[event(x,"condition",event_objects) for x in (g.get("conditions") or [])]
+        acts=[event(x,"action",event_objects) for x in (g.get("actions") or [])]
         groups.append({"index":g.get("groupIndex"),"conditionCount":g.get("conditionCount",len(cs)),"actionCount":g.get("actionCount",len(acts)),"conditions":cs,"actions":acts,"search":" ".join([str(g.get("groupIndex")),*[x["search"] for x in cs],*[x["search"] for x in acts]])})
     objects=[]
     for o in (meta.get("objects") or []):
