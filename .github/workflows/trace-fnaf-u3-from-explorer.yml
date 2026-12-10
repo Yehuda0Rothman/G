@@ -31,6 +31,25 @@ jobs:
             --pattern 'fnaf-world-update3-v1.2.89-full-readable.txt' \
             --dir build/input
           wc -c build/input/fnaf-world-update3-v1.2.89-full-readable.txt
+      - name: Extend the viewer parser with object loader and instance details
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("tools-g/fnaf-readable-explorer/build_explorer.py")
+          s=p.read_text(encoding="utf-8")
+          old='''        objects.append({"handle":o.get("Handle"),"name":o.get("Name"),"objectType":o.get("ObjectType"),"objectTypeName":objtype(o.get("ObjectType",-999)),"loaderType":tail(o.get("loaderType"))})'''
+          new='''        objects.append({"handle":o.get("Handle"),"name":o.get("Name"),"objectType":o.get("ObjectType"),"objectTypeName":objtype(o.get("ObjectType",-999)),"loaderType":tail(o.get("loaderType")),"loaderState":o.get("loaderState")})'''
+          if old not in s: raise SystemExit("Object summary marker was not found")
+          s=s.replace(old,new)
+          oldret='''"objects":objects,"eventObjectMap":event_map,"eventObjects":event_objects,"eventGroups":groups}'''
+          newret='''"objects":objects,"instances":find_entry(lines,"instances",di+1) or [],"eventObjectMap":event_map,"eventObjects":event_objects,"eventGroups":groups}'''
+          if oldret not in s: raise SystemExit("Frame return marker was not found")
+          s=s.replace(oldret,newret)
+          p.write_text(s,encoding="utf-8")
+          print("Added object loader state and frame instances to the temporary analysis parser.")
+          PY
+
       - name: Parse all frames with the official viewer
         run: |
           set -euo pipefail
