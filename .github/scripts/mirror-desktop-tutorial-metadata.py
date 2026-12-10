@@ -223,7 +223,7 @@ for name, endpoint in [
 
 issues: list[dict] = []
 try:
-    issues = paginate("issues?state=all&per_page=100")
+    issues = paginate("issues?state=all&per_page=100", public_fallback=True)
 except Exception as exc:
     write_json(ROOT / "issues" / "export-error.json", {"error": str(exc)})
 
