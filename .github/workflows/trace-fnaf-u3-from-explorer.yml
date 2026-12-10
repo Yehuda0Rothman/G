@@ -110,9 +110,21 @@ jobs:
               for index in (7,292,349,486,840,928,1014,1077):
                   if 0<=index<len(event_map):
                       map_checks[str(index)]=event_map[index]
+              event_object_checks={}
+              for index in (7,292,349,486,840,928,1014,1077):
+                  if 0<=index<len(raw_event_objects):
+                      event_object_checks[str(index)]=raw_event_objects[index]
+              object_definition_checks={}
+              for handle in (292,349,486,840,928,1014,1077):
+                  matches=[x for x in definitions if str(x.get("handle"))==str(handle)]
+                  if matches:
+                      object_definition_checks[str(handle)]=matches
               report_frames.append({
                   "number":frame["number"],"index":frame["index"],"handle":frame["handle"],
-                  "name":frame["name"],"objects":objects,"eventMapChecks":map_checks,
+                  "name":frame["name"],"objects":objects,"eventMapLength":len(event_map),
+                  "eventObjectsLength":len(raw_event_objects),"eventMapChecks":map_checks,
+                  "eventObjectChecks":event_object_checks,
+                  "objectDefinitionChecks":object_definition_checks,
                   "eventGroups":groups
               })
 
