@@ -102,11 +102,12 @@ def objtype(v):
     return OBJECT_TYPES.get(v,f"ObjectType {v} (unmapped code)")
 
 # Human-readable meanings are intentionally conservative. The MFA stores numeric
-# ACE identifiers, not the editor labels. These entries are supported by source code
-# or by the event object's resolved type and parameter schema; evidence is recorded.
+# ACE identifiers, not the editor labels. These entries are supported by ACE name
+# tables from Anaconda's parser or by matching extension source code.
+# For native ACEs, the name table checks systemDict[ObjectType][Num] first, then
+# extensionDict[Num], matching _AceCommon.getName in Anaconda's common.pyx.
 # For extension ACEs, source exporters use local zero-based codes, whereas the MFA
-# stores action Num = 80 + local code and condition Num = -(80 + local code). This
-# offset is cross-checked against the Easing and Perspective source mappings below.
+# stores action Num = 80 + local code and condition Num = -(80 + local code).
 EVENT_MEANINGS={
     ("action",-5,0): {
         "label":"Create object",
@@ -360,11 +361,53 @@ EVENT_MEANINGS={
     },
 }
 
+def load_native_ace_name_map():
+    """Load a frozen, source-derived map of native Clickteam ACE names."""
+    path=Path(__file__).with_name("native-ace-name-map.json")
+    if not path.exists():
+        return {}
+    payload=json.loads(path.read_text(encoding="utf-8"))
+    entries=payload.get("entries") or []
+    result={}
+    for entry in entries:
+        key=(entry["kind"],int(entry["objectType"]),int(entry["num"]))
+        if key in result:
+            raise ValueError(f"Duplicate native ACE mapping: {key}")
+        result[key]=entry
+    return result
+
+NATIVE_ACE_NAME_MAP=load_native_ace_name_map()
+
+def format_ace_name(name):
+    """Separate CamelCase while preserving all-uppercase identifiers."""
+    value=str(name or "").replace("_"," ")
+    if value.isupper():
+        return value
+    value=re.sub(r"(?<=[a-z0-9])(?=[A-Z])"," ",value)
+    value=re.sub(r"(?<=[A-Z])(?=[A-Z][a-z])"," ",value)
+    return value
+
 def event_meaning(kind,object_type,num):
     try:
         key=(kind,int(object_type),int(num))
     except (TypeError,ValueError):
         return None
+    native=NATIVE_ACE_NAME_MAP.get(key)
+    if native:
+        ace_name=native["aceName"]
+        return {
+            "label":format_ace_name(ace_name),
+            "aceName":ace_name,
+            "confidence":"source mapped",
+            "lookup":native["lookup"],
+            "evidence":(
+                f"Anaconda ACE name table maps ObjectType={object_type}, Num={num} "
+                f"to {ace_name} through {native['lookup']}; lookup order is "
+                "systemDict[ObjectType][Num], then extensionDict[Num]."
+            ),
+            "source":native["source"],
+            "lookupSource":native["lookupSource"]
+        }
     return EVENT_MEANINGS.get(key)
 
 def expression(e):
@@ -445,7 +488,7 @@ def event(e,kind,event_object_map=None,definitions_by_handle=None):
             object_info,event_object_map or [],definitions_by_handle or {})
     object_name=mapped.get("Name") or mapped.get("name") or mapped.get("TypeName")
     meaning=event_meaning(kind,ot,f.get("Num"))
-    search=" ".join([objtype(ot),str(object_info),str(object_name or ""),str(f.get("Num")),meaning.get("label","") if meaning else "",*[p["text"] for p in params]])
+    search=" ".join([objtype(ot),str(object_info),str(object_name or ""),str(f.get("Num")),meaning.get("label","") if meaning else "",meaning.get("aceName","") if meaning else "",*[p["text"] for p in params]])
     return {"kind":kind,"objectType":ot,"objectTypeName":objtype(ot),"num":f.get("Num"),"meaning":meaning,"objectInfo":object_info,"objectName":object_name,"objectHandle":object_handle,"objectResolution":resolution,"parameters":params,"search":search}
 def parse_frame(h,lines):
     num,total,name,index,handle=h
@@ -486,11 +529,11 @@ def html_page(out):
 *{box-sizing:border-box}body{margin:0;background:#10141c;color:#edf2fa;font-family:Arial,sans-serif}header{padding:20px;background:#1a2230;border-bottom:1px solid #39465b}h1{margin:0 0 8px;font-size:24px}p{color:#b9c5d8}.metrics,.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.metric{background:#263348;border:1px solid #455b79;border-radius:9px;padding:8px 12px}.metric b{display:block;font-size:20px}input,button{font:inherit;background:#253145;border:1px solid #526783;color:#f4f7fb;border-radius:8px;padding:10px}input{flex:1;min-width:240px}button{cursor:pointer}.layout{display:grid;grid-template-columns:310px 1fr;min-height:70vh}.sidebar{padding:12px;border-left:1px solid #344157;max-height:calc(100vh - 225px);overflow:auto}.main{padding:16px;min-width:0}.framebtn{display:block;width:100%;text-align:right;margin:5px 0}.framebtn small{display:block;color:#afbed3}.framebtn.active{background:#3c5c88}.card{background:#1a2433;border:1px solid #394b64;border-radius:10px;margin:12px 0;overflow:hidden}.cardhead{padding:12px;border-bottom:1px solid #394b64}.cardbody{padding:12px}.logic{display:grid;grid-template-columns:1fr 1fr;gap:12px}.logic section{background:#111a26;border-radius:8px;padding:10px}.logic h4{margin:0 0 8px}.when{color:#f2d58f}.then{color:#a6e5bf}.line{padding:8px;border-bottom:1px solid #2d3b50;direction:ltr;text-align:left;font:13px Consolas,monospace;overflow-wrap:anywhere}.tag{display:inline-block;border:1px solid #536781;border-radius:20px;padding:2px 7px;color:#c2d2e8;font-size:12px}.objects{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.obj{background:#111a26;border:1px solid #34445a;border-radius:8px;padding:8px;direction:ltr;text-align:left}.muted{color:#aab7ca}.hidden{display:none}.empty{padding:30px;text-align:center;color:#b8c5d7}@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{max-height:240px;border:0;border-bottom:1px solid #344157}.logic{grid-template-columns:1fr}}
 </style></head><body><header><h1>FNaF World Reimagined — מפענח אירועים</h1><p>כל פריימי v1.2.89. בכל קבוצת אירועים מוצגים התנאים (WHEN) והפעולות (THEN) בסדר המקורי. ObjectInfo נפתר תחילה דרך eventObjectMap ומקושר להגדרת האובייקט בפריים; כאשר המפה חסרה משתמשים רק בהתאמה מדויקת ל־Handle של הגדרת אובייקט. לא משתמשים ב־ObjectInfo כאינדקס של eventObjects. קודי פעולה ותנאי שטרם זוהו נשארים גלויים כמספרים.</p><div id="metrics" class="metrics"></div><p><a href="event-codes.csv" download style="color:#b9d8ff">הורדת קטלוג כל קודי האירועים (CSV)</a></p><div class="toolbar"><input id="search" placeholder="חפש שם פריים, אובייקט, טקסט, Num או פרמטר"><button id="clear">נקה</button></div></header><div class="layout"><aside id="frames" class="sidebar"></aside><main id="main" class="main"><div class="empty">בחר פריים או חפש מונח.</div></main></div><script src="fnaf-data.js"></script><script>
 var D=window.FNAF_DATA||{frames:[]},selected=0,q='';function $(s){return document.querySelector(s)}function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function renderMetrics(){var t=D.totals;$('#metrics').innerHTML=[['פריימים',t.frames],['אובייקטים',t.objects],['קבוצות אירועים',t.eventGroups],['תנאים',t.conditions],['פעולות',t.actions]].map(function(x){return '<div class="metric"><b>'+Number(x[1]).toLocaleString('en-US')+'</b>'+x[0]+'</div>'}).join('')}
+function renderMetrics(){var t=D.totals;$('#metrics').innerHTML=[['פריימים',t.frames],['קודים מפוענחים',t.mappedSignatures+'/'+t.uniqueEventCodes],['הופעות מפוענחות',t.mappedOccurrences.toLocaleString('en-US')],['קבוצות אירועים',t.eventGroups],['תנאים',t.conditions],['פעולות',t.actions]].map(function(x){return '<div class="metric"><b>'+String(x[1])+'</b>'+x[0]+'</div>'}).join('')}
 function frameMatches(f){if(!q)return true;return f.name.toLowerCase().includes(q)||f.objects.some(function(o){return (o.name||'').toLowerCase().includes(q)})||f.eventGroups.some(function(g){return g.search.toLowerCase().includes(q)})}
 function renderFrames(){$('#frames').innerHTML=D.frames.map(function(f,i){return '<button class="framebtn '+(selected===i?'active':'')+'" data-i="'+i+'" style="'+(frameMatches(f)?'':'opacity:.35')+'"><b>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</b><small>'+f.objects.length+' אובייקטים · '+f.eventGroupCount+' קבוצות · '+f.conditionCount+'/'+f.actionCount+' תנאים/פעולות</small></button>'}).join('');document.querySelectorAll('.framebtn').forEach(function(b){b.onclick=function(){selected=Number(b.dataset.i);renderFrames();renderMain()}})}
-function showEvent(e){var p=e.parameters.map(function(x){return 'P'+x.code+' ('+x.codeName+') '+x.kind+': '+x.text}).join(' | ');var subject=e.objectName?esc(e.objectName)+' <span class="muted">('+esc(e.objectTypeName)+')</span>':esc(e.objectTypeName);var m=e.meaning?'<br><span class="muted">פענוח '+esc(e.meaning.confidence)+': '+esc(e.meaning.label)+(e.meaning.source?' · <a href="'+esc(e.meaning.source)+'" target="_blank" rel="noopener">מקור</a>':'')+'</span>':'';return '<div class="line"><b>'+subject+'</b> · '+(e.kind==='condition'?'תנאי':'פעולה')+' · Num='+e.num+' · ObjectInfo='+e.objectInfo+m+(p?'<br>'+esc(p):'')+'</div>'}
-function renderMain(){var f=D.frames[selected];if(!f)return;var groups=f.eventGroups.filter(function(g){return !q||g.search.toLowerCase().includes(q)}),objects=f.objects.filter(function(o){return !q||(String(o.name)+' '+o.handle+' '+o.objectTypeName+' '+o.loaderType).toLowerCase().includes(q)});var h='<h2>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</h2><p>פריים '+f.index+' · handle '+f.handle+' · '+f.width+'×'+f.height+' · '+f.itemCount+' הגדרות אובייקט · '+f.instanceCount+' מופעים.</p><p><span class="tag">'+f.eventGroupCount+' קבוצות</span> <span class="tag">'+f.conditionCount+' תנאים</span> <span class="tag">'+f.actionCount+' פעולות</span></p><div class="toolbar"><button id="eventsTab">אירועים ותנאים</button><button id="objectsTab">אובייקטים</button><button id="codesTab">מילון קודי אירועים</button></div><section id="eventsView">';if(groups.length){groups.forEach(function(g){h+='<article class="card"><div class="cardhead"><b>קבוצת אירועים '+(g.index+1)+'</b> <span class="tag">'+g.conditionCount+' תנאים</span> <span class="tag">'+g.actionCount+' פעולות</span></div><div class="cardbody"><div class="logic"><section><h4 class="when">WHEN — תנאים</h4>'+(g.conditions.length?g.conditions.map(showEvent).join(''):'<span class="muted">אין תנאים</span>')+'</section><section><h4 class="then">THEN — פעולות</h4>'+(g.actions.length?g.actions.map(showEvent).join(''):'<span class="muted">אין פעולות</span>')+'</section></div></div></article>'})}else h+='<div class="empty">לא נמצאו קבוצות תואמות בפריים הזה.</div>';h+='</section><section id="objectsView" class="hidden"><div class="objects">'+objects.map(function(o){return '<div class="obj"><b>'+esc(o.name||'(ללא שם)')+'</b><div class="muted">Handle '+o.handle+' · '+esc(o.objectTypeName)+' ('+o.objectType+')<br>'+esc(o.loaderType)+'</div></div>'}).join('')+'</div></section><section id="codesView" class="hidden"><p class="muted">רשימת הקודים הייחודיים בפריים זה. הספירה היא מספר ההופעות; שם הפעולה/התנאי עצמו לא מוצג אם אין לו מיפוי מאומת.</p><div id="codesTable"></div></section>';$('#main').innerHTML=h;$('#eventsTab').onclick=function(){$('#eventsView').classList.remove('hidden');$('#objectsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#objectsTab').onclick=function(){$('#objectsView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#codesTab').onclick=function(){$('#codesView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#objectsView').classList.add('hidden')};var cat={};f.eventGroups.forEach(function(g){['conditions','actions'].forEach(function(k){(g[k]||[]).forEach(function(e){var key=k+'|'+e.objectType+'|'+e.num;var z=cat[key]||(cat[key]={kind:k==='conditions'?'תנאי':'פעולה',object:e.objectName||e.objectTypeName,num:e.num,count:0,params:{}});z.count++;(e.parameters||[]).forEach(function(p){var pk=p.code+': '+p.codeName;z.params[pk]=(z.params[pk]||0)+1})})})});var rows=Object.keys(cat).map(function(k){return cat[k]}).sort(function(a,b){return a.kind.localeCompare(b.kind)||String(a.object).localeCompare(String(b.object))||Number(a.num)-Number(b.num)});$('#codesTable').innerHTML='<table style="width:100%;border-collapse:collapse;direction:rtl"><thead><tr><th>סוג</th><th>אובייקט</th><th>Num</th><th>משמעות</th><th>רמת ביטחון</th><th>מקור</th><th>הופעות</th><th>סוגי פרמטרים</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.kind)+'</td><td>'+esc(x.object)+'</td><td>'+esc(x.num)+'</td><td>'+esc(x.meaning?x.meaning.label:'טרם פוענח')+'</td><td>'+esc(x.meaning?x.meaning.confidence:'—')+'</td><td>'+(x.meaning&&x.meaning.source?'<a href="'+esc(x.meaning.source)+'" target="_blank" rel="noopener">מקור</a>':'—')+'</td><td>'+x.count+'</td><td>'+esc(Object.keys(x.params).join(', ')||'ללא פרמטרים')+'</td></tr>'}).join('')+'</tbody></table>'}
+function showEvent(e){var p=e.parameters.map(function(x){return 'P'+x.code+' ('+x.codeName+') '+x.kind+': '+x.text}).join(' | ');var subject=e.objectName?esc(e.objectName)+' <span class="muted">('+esc(e.objectTypeName)+')</span>':esc(e.objectTypeName);var m=e.meaning?'<br><span class="muted">פענוח '+esc(e.meaning.confidence)+': '+esc(e.meaning.label)+(e.meaning.aceName?' · ACE: '+esc(e.meaning.aceName):'')+(e.meaning.source?' · <a href="'+esc(e.meaning.source)+'" target="_blank" rel="noopener">טבלת שמות</a>':'')+'</span>':'';return '<div class="line"><b>'+subject+'</b> · '+(e.kind==='condition'?'תנאי':'פעולה')+' · Num='+e.num+' · ObjectInfo='+e.objectInfo+m+(p?'<br>'+esc(p):'')+'</div>'}
+function renderMain(){var f=D.frames[selected];if(!f)return;var groups=f.eventGroups.filter(function(g){return !q||g.search.toLowerCase().includes(q)}),objects=f.objects.filter(function(o){return !q||(String(o.name)+' '+o.handle+' '+o.objectTypeName+' '+o.loaderType).toLowerCase().includes(q)});var h='<h2>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</h2><p>פריים '+f.index+' · handle '+f.handle+' · '+f.width+'×'+f.height+' · '+f.itemCount+' הגדרות אובייקט · '+f.instanceCount+' מופעים.</p><p><span class="tag">'+f.eventGroupCount+' קבוצות</span> <span class="tag">'+f.conditionCount+' תנאים</span> <span class="tag">'+f.actionCount+' פעולות</span></p><div class="toolbar"><button id="eventsTab">אירועים ותנאים</button><button id="objectsTab">אובייקטים</button><button id="codesTab">מילון קודי אירועים</button></div><section id="eventsView">';if(groups.length){groups.forEach(function(g){h+='<article class="card"><div class="cardhead"><b>קבוצת אירועים '+(g.index+1)+'</b> <span class="tag">'+g.conditionCount+' תנאים</span> <span class="tag">'+g.actionCount+' פעולות</span></div><div class="cardbody"><div class="logic"><section><h4 class="when">WHEN — תנאים</h4>'+(g.conditions.length?g.conditions.map(showEvent).join(''):'<span class="muted">אין תנאים</span>')+'</section><section><h4 class="then">THEN — פעולות</h4>'+(g.actions.length?g.actions.map(showEvent).join(''):'<span class="muted">אין פעולות</span>')+'</section></div></div></article>'})}else h+='<div class="empty">לא נמצאו קבוצות תואמות בפריים הזה.</div>';h+='</section><section id="objectsView" class="hidden"><div class="objects">'+objects.map(function(o){return '<div class="obj"><b>'+esc(o.name||'(ללא שם)')+'</b><div class="muted">Handle '+o.handle+' · '+esc(o.objectTypeName)+' ('+o.objectType+')<br>'+esc(o.loaderType)+'</div></div>'}).join('')+'</div></section><section id="codesView" class="hidden"><p class="muted">רשימת הקודים הייחודיים בפריים זה. הספירה היא מספר ההופעות; שם הפעולה/התנאי עצמו לא מוצג אם אין לו מיפוי מאומת.</p><div id="codesTable"></div></section>';$('#main').innerHTML=h;$('#eventsTab').onclick=function(){$('#eventsView').classList.remove('hidden');$('#objectsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#objectsTab').onclick=function(){$('#objectsView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#codesTab').onclick=function(){$('#codesView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#objectsView').classList.add('hidden')};var cat={};f.eventGroups.forEach(function(g){['conditions','actions'].forEach(function(k){(g[k]||[]).forEach(function(e){var key=k+'|'+e.objectType+'|'+e.num;var z=cat[key]||(cat[key]={kind:k==='conditions'?'תנאי':'פעולה',object:e.objectName||e.objectTypeName,num:e.num,count:0,params:{},meaning:e.meaning||null});z.count++;if(e.meaning)z.meaning=e.meaning;(e.parameters||[]).forEach(function(p){var pk=p.code+': '+p.codeName;z.params[pk]=(z.params[pk]||0)+1})})})});var rows=Object.keys(cat).map(function(k){return cat[k]}).sort(function(a,b){return a.kind.localeCompare(b.kind)||String(a.object).localeCompare(String(b.object))||Number(a.num)-Number(b.num)});$('#codesTable').innerHTML='<table style="width:100%;border-collapse:collapse;direction:rtl"><thead><tr><th>סוג</th><th>אובייקט</th><th>Num</th><th>משמעות</th><th>ACE</th><th>רמת ביטחון</th><th>מקור</th><th>הופעות</th><th>סוגי פרמטרים</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.kind)+'</td><td>'+esc(x.object)+'</td><td>'+esc(x.num)+'</td><td>'+esc(x.meaning?x.meaning.label:'טרם פוענח')+'</td><td>'+esc(x.meaning&&x.meaning.aceName?x.meaning.aceName:'—')+'</td><td>'+esc(x.meaning?x.meaning.confidence:'—')+'</td><td>'+(x.meaning&&x.meaning.source?'<a href="'+esc(x.meaning.source)+'" target="_blank" rel="noopener">מקור</a>':'—')+'</td><td>'+x.count+'</td><td>'+esc(Object.keys(x.params).join(', ')||'ללא פרמטרים')+'</td></tr>'}).join('')+'</tbody></table>'}
 $('#search').addEventListener('input',function(){q=this.value.trim().toLowerCase();renderFrames();renderMain()});$('#clear').onclick=function(){$('#search').value='';q='';renderFrames();renderMain()};renderMetrics();renderFrames();renderMain();
 </script></body></html>'''
     (out/"index.html").write_text(page,encoding="utf-8")
@@ -515,7 +558,20 @@ def main():
         print(f"OBJECT_MAPPING_REGRESSION_OK|frame=17|ObjectInfo=292|name=Fredbear icon|events={len(map_refs)}",flush=True)
     # Semantic-label tests: verify the small set of signatures currently interpreted.
     checks=[
-        ("action", -5, 0, "Create object"),
+        ("action", -1, 0, "Skip"),
+        ("action", -2, 11, "Play Channel Sample"),
+        ("action", -3, 2, "Jump To Frame"),
+        ("action", 2, 31, "Set Alterable Value"),
+        ("action", 3, 88, "Set String"),
+        ("action", 7, 80, "Set Counter Value"),
+        ("action", 7, 81, "Add Counter Value"),
+        ("condition", -1, -3, "Compare"),
+        ("condition", -3, -1, "Start Of Frame"),
+        ("condition", -6, -4, "Mouse On Object"),
+        ("condition", -6, -7, "Object Clicked"),
+        ("condition", 2, -27, "Compare Alterable Value"),
+        ("condition", 7, -81, "Compare Counter"),
+        ("action", -5, 0, "Create Object"),
         ("action", 2, 31, "Write an alterable value"),
         ("condition", 2, -27, "Compare an alterable value"),
         ("condition", 7, -81, "Compare the counter with an expression"),
@@ -555,9 +611,9 @@ def main():
         ("action", 35, 90, "Pause stopwatch"),
     ]
     for kind,object_type,num,label in checks:
-        if EVENT_MEANINGS.get((kind,object_type,num),{}).get("label")!=label:
+        if (event_meaning(kind,object_type,num) or {}).get("label")!=label:
             raise SystemExit(f"Semantic mapping regression: {kind} ObjectType={object_type} Num={num}")
-    print(f"SEMANTIC_MAPPING_CHECKS_OK|entries={len(checks)}|documented_hints={len(EVENT_MEANINGS)}",flush=True)
+    print(f"SEMANTIC_MAPPING_CHECKS_OK|entries={len(checks)}|documented_hints={len(EVENT_MEANINGS)}|native_ace_entries={len(NATIVE_ACE_NAME_MAP)}",flush=True)
     print(f"SOURCE_MAPPED_EXTENSION_CODES_OK|easing={sum(1 for k in EVENT_MEANINGS if k[1]==33)}|perspective={sum(1 for k in EVENT_MEANINGS if k[1]==36)}|xbox={sum(1 for k in EVENT_MEANINGS if k[1]==37)}|ini={sum(1 for k in EVENT_MEANINGS if k[1]==32)}|cursor={sum(1 for k in EVENT_MEANINGS if k[1]==34)}|date_time={sum(1 for k in EVENT_MEANINGS if k[1]==35)}",flush=True)
     summary=(sum(f["eventGroupCount"] or 0 for f in frames),sum(f["conditionCount"] or 0 for f in frames),sum(f["actionCount"] or 0 for f in frames))
     detailed=(sum(len(f["eventGroups"]) for f in frames),sum(sum(g["conditionCount"] for g in f["eventGroups"]) for f in frames),sum(sum(g["actionCount"] for g in f["eventGroups"]) for f in frames))
@@ -579,7 +635,27 @@ def main():
                         label=str(p["code"])+": "+p["codeName"]+" ("+p["kind"]+")"
                         row["parameterTypes"][label]=row["parameterTypes"].get(label,0)+1
     code_catalogue=sorted([{"kind":v["kind"],"objectType":v["objectType"],"objectTypeName":v["objectTypeName"],"num":v["num"],"meaning":v.get("meaning"),"count":v["count"],"frames":sorted(v["frames"]),"objects":sorted(v["objects"]),"parameterTypes":v["parameterTypes"]} for v in catalogue.values()],key=lambda x:(x["kind"],str(x["objectType"]),str(x["num"])))
-    data={"version":"v1.2.89","frames":frames,"codeCatalogue":code_catalogue,"totals":{"frames":67,"objects":sum(len(f["objects"]) for f in frames),"eventGroups":summary[0],"conditions":summary[1],"actions":summary[2],"uniqueEventCodes":len(code_catalogue)}}
+    mapped_rows=[row for row in code_catalogue if row.get("meaning")]
+    mapped_occurrences=sum(row["count"] for row in mapped_rows)
+    native_ace_rows=[row for row in code_catalogue if (row.get("meaning") or {}).get("aceName")]
+    unmapped_rows=[row for row in code_catalogue if not row.get("meaning")]
+    unmapped_occurrences=sum(row["count"] for row in unmapped_rows)
+    if len(native_ace_rows)!=145:
+        raise SystemExit(f"Native ACE mapping regression: expected 145, got {len(native_ace_rows)}")
+    if len(mapped_rows)!=178 or mapped_occurrences!=87919 or len(unmapped_rows)!=5 or unmapped_occurrences!=61:
+        raise SystemExit(
+            "Semantic coverage regression: "
+            f"mapped={len(mapped_rows)}/{len(code_catalogue)} signatures, "
+            f"occurrences={mapped_occurrences}, unresolved={len(unmapped_rows)}/{unmapped_occurrences}"
+        )
+    print(
+        f"ACE_NAME_COVERAGE_OK|native_table={len(native_ace_rows)}|"
+        f"total_mapped={len(mapped_rows)}|total_signatures={len(code_catalogue)}|"
+        f"mapped_occurrences={mapped_occurrences}|unmapped_signatures={len(unmapped_rows)}|"
+        f"unmapped_occurrences={unmapped_occurrences}",
+        flush=True
+    )
+    data={"version":"v1.2.89","frames":frames,"codeCatalogue":code_catalogue,"totals":{"frames":67,"objects":sum(len(f["objects"]) for f in frames),"eventGroups":summary[0],"conditions":summary[1],"actions":summary[2],"uniqueEventCodes":len(code_catalogue),"mappedSignatures":len(mapped_rows),"mappedOccurrences":mapped_occurrences,"unmappedSignatures":len(unmapped_rows),"unmappedOccurrences":unmapped_occurrences,"nativeAceNameSignatures":len(native_ace_rows)}}
     (out/"fnaf-data.js").write_text("window.FNAF_DATA="+json.dumps(data,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
     (out/"fnaf-data.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
     html_page(out)
@@ -592,9 +668,9 @@ def main():
         for f in frames:
             for g in f["eventGroups"]:w.writerow([f["number"],f["name"],g["index"],g["conditionCount"],g["actionCount"],g["search"]])
     with (out/"event-codes.csv").open("w",encoding="utf-8-sig",newline="") as fp:
-        w=csv.writer(fp);w.writerow(["kind","object_type","object_type_name","num","meaning","confidence","evidence","source","occurrences","objects","frames","parameter_types"])
+        w=csv.writer(fp);w.writerow(["kind","object_type","object_type_name","num","meaning","ace_name","confidence","lookup","evidence","source","lookup_source","occurrences","objects","frames","parameter_types"])
         for row in code_catalogue:
-            w.writerow([row["kind"],row["objectType"],row["objectTypeName"],row["num"],(row.get("meaning") or {}).get("label",""),(row.get("meaning") or {}).get("confidence",""),(row.get("meaning") or {}).get("evidence",""),(row.get("meaning") or {}).get("source",""),row["count"],"; ".join(row["objects"]),"; ".join(row["frames"]),"; ".join(k+" × "+str(v) for k,v in row["parameterTypes"].items())])
+            w.writerow([row["kind"],row["objectType"],row["objectTypeName"],row["num"],(row.get("meaning") or {}).get("label",""),(row.get("meaning") or {}).get("aceName",""),(row.get("meaning") or {}).get("confidence",""),(row.get("meaning") or {}).get("lookup",""),(row.get("meaning") or {}).get("evidence",""),(row.get("meaning") or {}).get("source",""),(row.get("meaning") or {}).get("lookupSource",""),row["count"],"; ".join(row["objects"]),"; ".join(row["frames"]),"; ".join(k+" × "+str(v) for k,v in row["parameterTypes"].items())])
     (out/"event-codes.json").write_text(json.dumps(code_catalogue,ensure_ascii=False,indent=2),encoding="utf-8")
     readme=f"""FNaF World Reimagined — מפענח MFA לא מקוון
 
@@ -610,7 +686,9 @@ event-codes.csv ו-event-codes.json מרכזים את כל צירופי סוג �
 עם ספירות, שמות אובייקטים, פריימים, סוגי פרמטרים ומשמעויות שזוהו או הוסקו.
 כל משמעות מסומנת ברמת ביטחון ובנימוק. "explicit" פירושו שהפרמטר עצמו מציין את הפעולה;
 רמות inference הן פירוש מבוסס חתימת פרמטרים ולא תווית רשמית מעורך Clickteam.
-קודים שלא נמצאה להם משמעות מבוססת נשארים "טרם פוענח"; אין להמציא להם שם.
+שמות ה־ACE המובנים נלקחים מטבלאות Anaconda (systemDict לפי ObjectType ו־Num, ובהיעדר התאמה extensionDict לפי Num); זו טבלת מיפוי של מפענח צד שלישי ולא תווית רשמית שאומתת ישירות בעורך Clickteam.
+לפעולות ותנאים של הרחבות נעשה שימוש במקורות הקוד של ההרחבות כאשר נמצאה התאמה מדויקת.
+קודים שלא נמצאה להם התאמה באף מקור נשארים "טרם פוענח"; אין להמציא להם שם.
 """
     (out/"README.txt").write_text(readme,encoding="utf-8")
     print(f"FULL_COVERAGE_OK|frames=67|objects={data['totals']['objects']}|groups={summary[0]}|conditions={summary[1]}|actions={summary[2]}",flush=True)
