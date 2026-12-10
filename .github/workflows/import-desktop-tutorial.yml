@@ -17,7 +17,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    name: Validate workflow and migration scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out migration source
+        uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Lint the GitHub Actions workflow
+        shell: bash
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@latest -color .github/workflows/import-desktop-tutorial.yml
+      - name: Compile-check all migration Python scripts
+        shell: bash
+        run: python3 -m py_compile .github/scripts/mirror-desktop-tutorial-metadata.py .github/scripts/mirror-desktop-tutorial-releases.py .github/scripts/mirror-desktop-tutorial-artifacts.py
+
   snapshot-and-history:
+    needs: validate
     name: Copy the entire repository, all Git refs and GitHub metadata
     runs-on: ubuntu-latest
     timeout-minutes: 360
