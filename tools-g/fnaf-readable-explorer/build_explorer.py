@@ -547,15 +547,21 @@ def parse_frame(h,lines):
                     }
                 return value
             state=target.get("loaderState")
+            animation_entries=(
+                (((state or {}).get("fields") or {}).get("Items") or {})
+                .get("entries",{}).get("items",[])
+            )
+            selected_animations=[
+                entry for entry in animation_entries
+                if isinstance(entry,dict) and entry.get("key") in {0,22,23,32,33}
+            ]
             print(
-                "BYTE_ICON_2_ANIMATION_METADATA|"+
+                "BYTE_ICON_2_ANIMATION_DETAILS|"+
                 json.dumps({
-                    "keys":list(target.keys()),
                     "name":target.get("Name"),
                     "handle":target.get("Handle"),
-                    "objectType":target.get("ObjectType"),
-                    "loaderType":target.get("loaderType"),
-                    "loaderState":compact_debug(state)
+                    "animationCount":len(animation_entries),
+                    "selectedAnimations":selected_animations
                 },ensure_ascii=False,separators=(",",":")),
                 flush=True
             )
