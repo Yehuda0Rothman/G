@@ -1,0 +1,83 @@
+name: Identify FNaF World Desk Man counter writer objects
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/trace-fnaf-deskman-objects.yml
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download full decoded export
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/game.txt"
+      - name: Extract Frame 46 object definitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          src=Path("${{ runner.temp }}/game.txt")
+          wanted={292,349,840,928,1656,1657,1658,1077}
+          frame=None
+          section=None
+          cur=None
+          found=[]
+          def flush():
+              global cur
+              if cur is not None and cur.get('handle') in wanted:
+                  found.append((frame,cur['section'],''.join(cur['lines'])))
+              cur=None
+          with src.open('r',encoding='utf-8',errors='strict') as f:
+              for line in f:
+                  fm=re.match(r"^FRAME (\d+)/67\s+—",line)
+                  if fm:
+                      flush()
+                      frame=int(fm.group(1))
+                      section=None
+                      continue
+                  if frame not in {17,46,64}:
+                      continue
+                  sm=re.match(r"^  (objects|eventObjects|instances) \(",line)
+                  if sm:
+                      flush()
+                      section=sm.group(1)
+                      continue
+                  if re.match(r"^  (eventGroups|frameObjectMapInstancesAndEvents|globalValues) \(",line):
+                      flush()
+                      section=None
+                      continue
+                  if section=="objects":
+                      if re.match(r"^    \[\d+\]$",line):
+                          flush()
+                          cur={'section':section,'handle':None,'lines':[line]}
+                          continue
+                      if cur is not None:
+                          cur['lines'].append(line)
+                          hm=re.match(r"^        Handle: (\d+)$",line)
+                          if hm: cur['handle']=int(hm.group(1))
+              flush()
+          out=Path("fnaf-world-deskman-object-definitions.txt")
+          with out.open('w',encoding='utf-8') as w:
+              for frame,section,body in found:
+                  w.write(f"===== FRAME {frame} | {section} =====\n{body}\n")
+          print("Definitions found:",len(found))
+          for frame,section,body in found:
+              name=re.search(r'^        Name: "(.*)"$',body,re.M)
+              handle=re.search(r'^        Handle: (\d+)$',body,re.M)
+              print(f"frame={frame} handle={handle.group(1) if handle else '?'} name={name.group(1) if name else '?'}")
+          PY
+      - name: Upload definitions
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-deskman-object-definitions
+          path: fnaf-world-deskman-object-definitions.txt
+          if-no-files-found: error
+          retention-days: 5
