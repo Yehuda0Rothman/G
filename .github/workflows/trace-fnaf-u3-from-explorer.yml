@@ -1,4 +1,4 @@
-name: Trace FNaF Update 3 using the readable event explorer
+name: Trace FNaF Update 3 with corrected event-object mapping
 on:
   push:
     branches:
@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check out the current explorer from main
+      - name: Check out current explorer
         uses: actions/checkout@v4
         with:
           ref: main
@@ -20,7 +20,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Download the full decoded file
+      - name: Download full decoded source
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -31,98 +31,127 @@ jobs:
             --pattern 'fnaf-world-update3-v1.2.89-full-readable.txt' \
             --dir build/input
           wc -c build/input/fnaf-world-update3-v1.2.89-full-readable.txt
-      - name: Run the repository's event viewer parser
+      - name: Parse all frames with the official viewer
         run: |
           set -euo pipefail
           python tools-g/fnaf-readable-explorer/build_explorer.py \
             build/input/fnaf-world-update3-v1.2.89-full-readable.txt \
             build/output
-      - name: Extract catalog-resolved U3 route events
+      - name: Resolve every ObjectInfo through eventObjectMap and object definitions
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json
+          import copy, json
           from pathlib import Path
 
           data=json.loads(Path("build/output/fnaf-data.json").read_text(encoding="utf-8"))
           wanted_frames={17,18,19,20,21,46,47,64,67}
-          wanted_group_ids={2540,2541,2550,2552,2553,2555,2557,2600,2601,2602,2603,2605,2607}
-          object_terms=("fredbear icon","in room","star 4","portal","8bit hitbox","shopkeeper")
-          frames=[]
+          wanted_groups={2540,2541,2550,2552,2553,2555,2557}
+          terms=("fredbear icon","in room","star 4","portal","8bit hitbox","shopkeeper","butterfly","feel bottom","time x")
+          report_frames=[]
           all_names=set()
-          for f in data["frames"]:
-              if f["number"] not in wanted_frames:
+
+          def handle_of(entry):
+              if isinstance(entry,dict):
+                  return entry.get("handle",entry.get("Handle"))
+              return entry
+
+          for frame in data["frames"]:
+              if frame["number"] not in wanted_frames:
                   continue
+              event_map=frame.get("eventObjectMap") or []
+              definitions=frame.get("objects") or []
+              defs_by_handle={str(x.get("handle")):x for x in definitions if isinstance(x,dict)}
+              raw_event_objects=frame.get("eventObjects") or []
+
+              def resolve(event):
+                  e=copy.deepcopy(event)
+                  raw=e.get("objectInfo")
+                  try:
+                      index=int(raw)
+                  except (TypeError,ValueError):
+                      index=-1
+                  mapped=event_map[index] if 0<=index<len(event_map) else None
+                  handle=handle_of(mapped)
+                  definition=defs_by_handle.get(str(handle),{})
+                  # EventObject has additional detail; keep it as fallback, not as
+                  # a direct index. Match by the resolved handle if available.
+                  event_obj=next((x for x in raw_event_objects
+                                  if isinstance(x,dict) and
+                                  str(x.get("Handle"))==str(handle)),{})
+                  resolved_name=definition.get("name") or event_obj.get("Name") or (mapped.get("name") if isinstance(mapped,dict) else None)
+                  e["resolvedObjectInfoIndex"]=index
+                  e["resolvedObjectMapEntry"]=mapped
+                  e["resolvedObjectHandle"]=handle
+                  e["resolvedObjectName"]=resolved_name
+                  e["resolvedObjectDefinition"]=definition
+                  if resolved_name:
+                      all_names.add(resolved_name)
+                  return e
+
               groups=[]
-              for g in f["eventGroups"]:
-                  refs=[]
-                  for key in ("conditions","actions"):
-                      for e in g[key]:
-                          name=e.get("objectName") or ""
-                          if name:
-                              all_names.add(name)
-                          if any(term in name.lower() for term in object_terms):
-                              refs.append({
-                                  "kind":key[:-1],
-                                  "objectType":e.get("objectType"),
-                                  "objectTypeName":e.get("objectTypeName"),
-                                  "objectInfo":e.get("objectInfo"),
-                                  "objectName":name,
-                                  "objectHandle":e.get("objectHandle"),
-                                  "num":e.get("num"),
-                                  "parameters":e.get("parameters")
-                              })
-                  if g["index"] in wanted_group_ids or refs:
+              for group in frame["eventGroups"]:
+                  conditions=[resolve(e) for e in group["conditions"]]
+                  actions=[resolve(e) for e in group["actions"]]
+                  refs=[e for e in conditions+actions if any(
+                        term in str(e.get("resolvedObjectName") or "").lower() for term in terms)]
+                  if group["index"] in wanted_groups or refs:
                       groups.append({
-                          "index":g["index"],
-                          "conditionCount":g["conditionCount"],
-                          "actionCount":g["actionCount"],
-                          "conditions":g["conditions"],
-                          "actions":g["actions"],
-                          "matchedObjectReferences":refs
+                          "index":group["index"],
+                          "conditionCount":group["conditionCount"],
+                          "actionCount":group["actionCount"],
+                          "conditions":conditions,
+                          "actions":actions,
+                          "matchedReferences":refs
                       })
-              objects=[o for o in f["objects"] if any(term in (o.get("name") or "").lower() for term in object_terms)]
-              frames.append({
-                  "number":f["number"],"index":f["index"],"handle":f["handle"],
-                  "name":f["name"],"objectDefinitions":objects,"eventGroups":groups
+              objects=[x for x in definitions if any(
+                  term in str(x.get("name") or "").lower() for term in terms)]
+              map_checks={}
+              for index in (7,292,349,486,840,928,1014,1077):
+                  if 0<=index<len(event_map):
+                      map_checks[str(index)]=event_map[index]
+              report_frames.append({
+                  "number":frame["number"],"index":frame["index"],"handle":frame["handle"],
+                  "name":frame["name"],"objects":objects,"eventMapChecks":map_checks,
+                  "eventGroups":groups
               })
-          report={
-              "source":"tools-g/fnaf-readable-explorer/build_explorer.py",
-              "totals":data["totals"],
-              "catalogNamesResolved":sorted(all_names),
-              "frames":frames
-          }
-          Path("build/output/u3-catalog-resolved-trace.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-          with Path("build/output/u3-catalog-resolved-trace.txt").open("w",encoding="utf-8") as out:
-              out.write("FNAF U3 CATALOG-RESOLVED EVENT TRACE\n")
+
+          report={"source":"complete decoded export parsed by G readable explorer; ObjectInfo resolved through eventObjectMap",
+                  "totals":data["totals"],"frames":report_frames,"allResolvedNames":sorted(all_names)}
+          Path("build/output/u3-correctly-mapped.json").write_text(
+              json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          with Path("build/output/u3-correctly-mapped.txt").open("w",encoding="utf-8") as out:
+              out.write("FNAF U3 ROUTE — CORRECT EVENT OBJECT MAPPING\n")
               out.write(json.dumps(data["totals"],ensure_ascii=False)+"\n")
-              for frame in frames:
-                  out.write(f"\n===== FRAME {frame['number']} {frame['name']} (handle={frame['handle']}) =====\n")
+              for f in report_frames:
+                  out.write(f"\n===== FRAME {f['number']} {f['name']} (handle={f['handle']}) =====\n")
                   out.write("OBJECT DEFINITIONS:\n")
-                  for obj in frame["objectDefinitions"]:
-                      out.write(f"  handle={obj.get('handle')} name={obj.get('name')} type={obj.get('objectTypeName')}\n")
-                  for group in frame["eventGroups"]:
-                      out.write(f"\n--- EVENT GROUP {group['index']} ({group['conditionCount']} conditions / {group['actionCount']} actions) ---\n")
-                      for kind in ("conditions","actions"):
-                          out.write(kind.upper()+"\n")
-                          for ev in group[kind]:
-                              out.write(f"  {ev.get('objectTypeName')} | object={ev.get('objectName')} | handle={ev.get('objectHandle')} | Num={ev.get('num')} | ObjectInfo={ev.get('objectInfo')}\n")
-                              for p in ev.get("parameters",[]):
+                  for o in f["objects"]:
+                      out.write(f"  HANDLE {o.get('handle')} | {o.get('name')} | type {o.get('objectTypeName')}\n")
+                  out.write("EVENT OBJECT MAP CHECKS:\n")
+                  for i,m in f["eventMapChecks"].items():
+                      out.write(f"  ObjectInfo index {i}: {m}\n")
+                  for g in f["eventGroups"]:
+                      out.write(f"\n--- GROUP {g['index']} ({g['conditionCount']} conditions / {g['actionCount']} actions) ---\n")
+                      for label in ("conditions","actions"):
+                          out.write(label.upper()+"\n")
+                          for e in g[label]:
+                              out.write(f"  {e.get('objectTypeName')} | object={e.get('resolvedObjectName')} | handle={e.get('resolvedObjectHandle')} | ObjectInfoIndex={e.get('resolvedObjectInfoIndex')} | Num={e.get('num')}\n")
+                              for p in e.get("parameters",[]):
                                   out.write(f"    P{p.get('code')} {p.get('codeName')} {p.get('kind')}: {p.get('text')}\n")
-              out.write("\nALL RESOLVED EVENT OBJECT NAMES:\n")
-              out.write("\n".join(sorted(all_names)))
-          print("Frames extracted:",len(frames))
-          print("Report bytes:",Path("build/output/u3-catalog-resolved-trace.txt").stat().st_size)
-          print("Viewer totals:",data["totals"])
-          for f in frames:
-              print(f"FRAME {f['number']} {f['name']}: groups={len(f['eventGroups'])} resolvedObjects={len(f['objectDefinitions'])}")
+              out.write("\nALL RESOLVED NAMES:\n"+"\n".join(sorted(all_names)))
+          print("Viewer full coverage:",data["totals"])
+          print("Correctly mapped frames:",len(report_frames))
+          for f in report_frames:
+              print(f"FRAME {f['number']} {f['name']} | groups={len(f['eventGroups'])} | map292={f['eventMapChecks'].get('292')}")
+          print("Report bytes:",Path("build/output/u3-correctly-mapped.txt").stat().st_size)
           PY
-      - name: Upload trace generated by the event explorer
+      - name: Upload corrected full trace
         uses: actions/upload-artifact@v4
         with:
-          name: fnaf-world-u3-catalog-resolved-trace
+          name: fnaf-world-u3-correctly-mapped-trace
           path: |
-            build/output/u3-catalog-resolved-trace.json
-            build/output/u3-catalog-resolved-trace.txt
+            build/output/u3-correctly-mapped.json
+            build/output/u3-correctly-mapped.txt
           if-no-files-found: error
           retention-days: 5
