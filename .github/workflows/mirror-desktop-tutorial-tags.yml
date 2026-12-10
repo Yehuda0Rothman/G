@@ -1,0 +1,80 @@
+name: Mirror desktop-tutorial Git tags into G
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mirror-desktop-tutorial-tags.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-tutorial-tag-mirror
+  cancel-in-progress: true
+
+jobs:
+  mirror-tags:
+    name: Mirror all source tag objects and verify tag SHAs
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out destination repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Mirror source tag refs into the namespaced destination
+        env:
+          SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${SOURCE_REPO_TOKEN:-}" ]]; then
+            echo "SOURCE_REPO_TOKEN is missing."
+            exit 1
+          fi
+
+          source_url="https://x-access-token:$SOURCE_REPO_TOKEN@github.com/Yehuda0Rothman/desktop-tutorial.git"
+          destination_url="https://x-access-token:$SOURCE_REPO_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+
+          rm -rf "$RUNNER_TEMP/desktop-tutorial-tag-mirror.git"
+          git clone --mirror "$source_url" "$RUNNER_TEMP/desktop-tutorial-tag-mirror.git"
+          git -C "$RUNNER_TEMP/desktop-tutorial-tag-mirror.git" remote add destination "$destination_url"
+
+          source_count="$(git -C "$RUNNER_TEMP/desktop-tutorial-tag-mirror.git" for-each-ref --format='%(refname)' refs/tags/ | wc -l)"
+          echo "Source tag refs: $source_count"
+
+          git -C "$RUNNER_TEMP/desktop-tutorial-tag-mirror.git" push destination \
+            '+refs/tags/*:refs/tags/desktop-tutorial-all/*'
+
+          source_refs="$RUNNER_TEMP/source-tags.txt"
+          dest_refs="$RUNNER_TEMP/destination-tags.txt"
+
+          git -C "$RUNNER_TEMP/desktop-tutorial-tag-mirror.git" for-each-ref \
+            --format='%(objectname) %(refname:strip=2)' refs/tags/ | sort > "$source_refs"
+
+          git ls-remote "$destination_url" 'refs/tags/desktop-tutorial-all/*' \
+            | sed 's#refs/tags/desktop-tutorial-all/##' \
+            | sort > "$dest_refs"
+
+          source_names="$(wc -l < "$source_refs")"
+          dest_names="$(wc -l < "$dest_refs")"
+          echo "Source tags: $source_names; destination tags: $dest_names"
+
+          if [[ "$source_names" -ne "$dest_names" ]]; then
+            echo "ERROR: tag count mismatch."
+            diff -u "$source_refs" "$dest_refs" || true
+            exit 1
+          fi
+
+          while read -r source_sha name; do
+            destination_sha="$(awk -v n="$name" '$2 == n {print $1}' "$dest_refs")"
+            if [[ "$source_sha" != "$destination_sha" ]]; then
+              echo "ERROR: tag SHA mismatch for $name: $source_sha != $destination_sha"
+              exit 1
+            fi
+          done < "$source_refs"
+
+          echo "SUCCESS: all $source_names source tags are mirrored with identical object SHAs."
