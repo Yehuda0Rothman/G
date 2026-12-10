@@ -71,15 +71,13 @@ jobs:
                       index=int(raw)
                   except (TypeError,ValueError):
                       index=-1
-                  mapped=event_map[index] if 0<=index<len(event_map) else None
-                  handle=handle_of(mapped)
+                  # In this Clickteam export, ObjectInfo is the frame object
+                  # handle. eventObjectMap is empty; eventObjects is a separate
+                  # collection and must not be indexed by ObjectInfo.
+                  handle=index
+                  mapped=None
                   definition=defs_by_handle.get(str(handle),{})
-                  # EventObject has additional detail; keep it as fallback, not as
-                  # a direct index. Match by the resolved handle if available.
-                  event_obj=next((x for x in raw_event_objects
-                                  if isinstance(x,dict) and
-                                  str(x.get("Handle"))==str(handle)),{})
-                  resolved_name=definition.get("name") or event_obj.get("Name") or (mapped.get("name") if isinstance(mapped,dict) else None)
+                  resolved_name=definition.get("name")
                   e["resolvedObjectInfoIndex"]=index
                   e["resolvedObjectMapEntry"]=mapped
                   e["resolvedObjectHandle"]=handle
