@@ -42,6 +42,22 @@ jobs:
             build/input/fnaf-world-update3-v1.2.89-full-readable.txt \
             build/output
 
+      - name: Save generated event code catalogue in G
+        run: |
+          mkdir -p tools-g/fnaf-readable-explorer/generated
+          cp build/output/event-codes.csv tools-g/fnaf-readable-explorer/generated/event-codes.csv
+          cp build/output/event-codes.json tools-g/fnaf-readable-explorer/generated/event-codes.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools-g/fnaf-readable-explorer/generated/event-codes.csv tools-g/fnaf-readable-explorer/generated/event-codes.json
+          if git diff --cached --quiet; then
+            echo "EVENT_CATALOGUE_UNCHANGED"
+          else
+            git commit -m "Update generated FNaF event code catalogue [skip ci]"
+            git push
+            echo "EVENT_CATALOGUE_COMMITTED"
+          fi
+
       - name: Package offline explorer
         run: |
           cd build/output
