@@ -49,10 +49,8 @@ jobs:
           # Preserve raw identity fields for Counter/80 expressions used by cine saves.
           old_expr='''    return f"{objtype(ot)}, Num={num}, {kind} {value}".strip()'''
           new_expr='''    if ot == 7 and num == 80:
-              return (f"{objtype(ot)}, Num={num}, {kind} "
-                      f"ObjectInfo={f.get('ObjectInfo')}, ObjectInfoList={f.get('ObjectInfoList')}, "
-                      f"raw={json.dumps(f,ensure_ascii=False,separators=(',',':'))}")
-          return f"{objtype(ot)}, Num={num}, {kind} {value}".strip()'''
+        return f"{objtype(ot)}, Num={num}, {kind}; ObjectInfo={f.get('ObjectInfo')}; ObjectInfoList={f.get('ObjectInfoList')}; raw={json.dumps(f,ensure_ascii=False,separators=(',',':'))}"
+    return f"{objtype(ot)}, Num={num}, {kind} {value}".strip()'''
           if old_expr not in s: raise SystemExit("Expression rendering marker was not found")
           s=s.replace(old_expr,new_expr)
           p.write_text(s,encoding="utf-8")
