@@ -4153,7 +4153,12 @@
     "objectType": 34,
     "objectTypeName": "Cursor",
     "num": 104,
-    "meaning": null,
+    "meaning": {
+      "label": "Set cursor shape from an Active object",
+      "confidence": "source mapped",
+      "evidence": "Anaconda KcCursor maps local action 24 to 'Set Cursor Shape->Set shape from Active object'; MFA action Num 104 maps to local action index 24.",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/KcCursor.py"
+    },
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4174,7 +4179,12 @@
     "objectType": 34,
     "objectTypeName": "Cursor",
     "num": 94,
-    "meaning": null,
+    "meaning": {
+      "label": "Set cursor shape from image name",
+      "confidence": "source mapped",
+      "evidence": "Anaconda KcCursor maps local action 14 to 'Set Cursor Shape->Image name'; MFA action Num 94 maps to local action index 14.",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/KcCursor.py"
+    },
     "count": 2,
     "frames": [
       "08 New Title Screen",
@@ -4192,7 +4202,12 @@
     "objectType": 35,
     "objectTypeName": "Date & Time",
     "num": 88,
-    "meaning": null,
+    "meaning": {
+      "label": "Reset stopwatch",
+      "confidence": "source mapped",
+      "evidence": "Anaconda kcclock maps local action 8 to 'Reset stop watch to 00:00:00'; MFA action Num 88 maps to local action index 8.",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/kcclock.py"
+    },
     "count": 1,
     "frames": [
       "60 Chicas Magic Rainbow"
@@ -4207,7 +4222,12 @@
     "objectType": 35,
     "objectTypeName": "Date & Time",
     "num": 89,
-    "meaning": null,
+    "meaning": {
+      "label": "Start stopwatch",
+      "confidence": "source mapped",
+      "evidence": "Anaconda kcclock maps local action 9 to 'Start stop watch'; MFA action Num 89 maps to local action index 9.",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/kcclock.py"
+    },
     "count": 1,
     "frames": [
       "60 Chicas Magic Rainbow"
@@ -4222,7 +4242,12 @@
     "objectType": 35,
     "objectTypeName": "Date & Time",
     "num": 90,
-    "meaning": null,
+    "meaning": {
+      "label": "Pause stopwatch",
+      "confidence": "source mapped",
+      "evidence": "Anaconda kcclock maps local action 10 to 'Pause stop watch'; MFA action Num 90 maps to local action index 10.",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/kcclock.py"
+    },
     "count": 1,
     "frames": [
       "60 Chicas Magic Rainbow"
