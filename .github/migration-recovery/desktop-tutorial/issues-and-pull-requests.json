@@ -1,0 +1,80 @@
+{
+  "source_repository": "Yehuda0Rothman/desktop-tutorial",
+  "source_visibility": "private",
+  "exported_at": "2026-12-10",
+  "standalone_issue_count": 0,
+  "pull_request_count": 14,
+  "pull_request_archive": [
+    {
+      "number": 1,
+      "title": "www",
+      "file": "pull-requests/batch-01.json"
+    },
+    {
+      "number": 2,
+      "title": "שיפור משמעותי למהירות מנוע השחמט – v19",
+      "file": "pull-requests/batch-01.json"
+    },
+    {
+      "number": 3,
+      "title": "Chess V20: precomputed pondering branches",
+      "file": "pull-requests/batch-01.json"
+    },
+    {
+      "number": 4,
+      "title": "Chess V21: bounded ponder memory, tactical scheduling and code guide",
+      "file": "pull-requests/batch-01.json"
+    },
+    {
+      "number": 5,
+      "title": "Fix online move synchronization and server game ending",
+      "file": "pull-requests/batch-02.json"
+    },
+    {
+      "number": 6,
+      "title": "Simplify quiescence search",
+      "file": "pull-requests/batch-02.json"
+    },
+    {
+      "number": 7,
+      "title": "Trigger FNaF World Update 3 build audit",
+      "file": "pull-requests/batch-02.json"
+    },
+    {
+      "number": 8,
+      "title": "Export every FNaF World event group in full",
+      "file": "pull-requests/batch-02.json"
+    },
+    {
+      "number": 9,
+      "title": "Extract every FNaF World build in the GitHub library",
+      "file": "pull-requests/batch-03.json"
+    },
+    {
+      "number": 10,
+      "title": "Fix full-library extraction artifact upload",
+      "file": "pull-requests/batch-03.json"
+    },
+    {
+      "number": 11,
+      "title": "Speed up full-library 7-Zip setup",
+      "file": "pull-requests/batch-03.json"
+    },
+    {
+      "number": 12,
+      "title": "Include historical FNaF World archive in full extraction",
+      "file": "pull-requests/batch-03.json"
+    },
+    {
+      "number": 13,
+      "title": "Repair full-library extraction workflow file",
+      "file": "pull-requests/batch-04.json"
+    },
+    {
+      "number": 14,
+      "title": "Fix FNaF MFA decompiler to export the complete game",
+      "file": "pull-requests/batch-04.json"
+    }
+  ],
+  "note": "The source repository is private. The GitHub Actions PAT used by the migration lacks the Issues REST permission, so PR details, diffs and discussion timelines were exported using the connected GitHub integration and stored in the listed batch files. Search returned no standalone Issues; all 14 conversation records are pull requests."
+}
