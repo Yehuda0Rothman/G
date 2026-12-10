@@ -247,6 +247,30 @@ jobs:
             gh release upload "$tag" "${parts[@]}" --repo "$GITHUB_REPOSITORY" --clobber
           fi
 
+  mirror-actions-artifacts:
+    name: Copy every non-expired Actions artifact payload
+    needs: [snapshot-and-history, mirror-all-releases]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Check out destination repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install Python HTTP client
+        shell: bash
+        run: python3 -m pip install --quiet requests
+
+      - name: Copy all available Actions artifacts and verify their bytes
+        env:
+          SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/mirror-desktop-tutorial-artifacts.py
+
   mirror-all-releases:
     name: Copy every source Release and every asset byte-for-byte
     needs: snapshot-and-history
