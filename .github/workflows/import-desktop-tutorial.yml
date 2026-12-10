@@ -60,7 +60,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p Projects/desktop-tutorial
-          rsync -a --delete --exclude='.git' source/ Projects/desktop-tutorial/
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github-migration/***' \
+            --exclude='MIGRATION-INFO.md' \
+            source/ Projects/desktop-tutorial/
           cat > Projects/desktop-tutorial/MIGRATION-INFO.md <<'EOF'
           # Complete repository mirror
 
