@@ -65,7 +65,7 @@ jobs:
 
           data=json.loads(Path("build/output/fnaf-data.json").read_text(encoding="utf-8"))
           wanted_frames={17,18,19,20,21,46,47,64,67}
-          wanted_groups={2540,2541,2550,2552,2553,2555,2557}
+          wanted_groups={1,44,48,49,62,1922,1959,1982,2019,2537,2540,2541,2550,2552,2553,2555,2557,2560,2561,2900,2901,2962}
           terms=("fredbear icon","in room","star 4","portal","8bit hitbox","shopkeeper","butterfly","feel bottom","time x")
           report_frames=[]
           all_names=set()
