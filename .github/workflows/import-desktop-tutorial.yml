@@ -135,6 +135,8 @@ jobs:
           PY
 
       - name: Package available Actions job logs for the destination Release
+        env:
+          SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
