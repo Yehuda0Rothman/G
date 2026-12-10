@@ -4,6 +4,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": 0,
+    "meaning": null,
     "count": 1814,
     "frames": [
       "08 New Title Screen",
@@ -50,6 +51,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 0,
+    "meaning": null,
     "count": 118,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -74,6 +76,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 1,
+    "meaning": null,
     "count": 75,
     "frames": [
       "01 TCE Splash Screen",
@@ -132,6 +135,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 11,
+    "meaning": null,
     "count": 2158,
     "frames": [
       "06 Static",
@@ -191,6 +195,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 12,
+    "meaning": null,
     "count": 273,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -246,6 +251,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 15,
+    "meaning": null,
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -269,6 +275,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 17,
+    "meaning": null,
     "count": 75,
     "frames": [
       "13 Settings",
@@ -295,6 +302,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 20,
+    "meaning": null,
     "count": 1,
     "frames": [
       "13 Settings"
@@ -309,6 +317,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 21,
+    "meaning": null,
     "count": 4,
     "frames": [
       "08 New Title Screen",
@@ -326,6 +335,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 4,
+    "meaning": null,
     "count": 47,
     "frames": [
       "01 TCE Splash Screen",
@@ -348,6 +358,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 6,
+    "meaning": null,
     "count": 8,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -369,6 +380,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 0,
+    "meaning": null,
     "count": 36,
     "frames": [
       "01 TCE Splash Screen",
@@ -398,6 +410,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 14,
+    "meaning": null,
     "count": 1,
     "frames": [
       "13 Settings"
@@ -410,6 +423,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 15,
+    "meaning": null,
     "count": 1,
     "frames": [
       "13 Settings"
@@ -422,6 +436,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 16,
+    "meaning": null,
     "count": 3,
     "frames": [
       "50 Foxy Fighters"
@@ -436,6 +451,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 19,
+    "meaning": null,
     "count": 1,
     "frames": [
       "13 Settings"
@@ -448,6 +464,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 2,
+    "meaning": null,
     "count": 350,
     "frames": [
       "04 Glitch Fredbear Intro Check",
@@ -511,6 +528,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 20,
+    "meaning": null,
     "count": 1,
     "frames": [
       "13 Settings"
@@ -523,6 +541,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 23,
+    "meaning": null,
     "count": 7,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -541,6 +560,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 37,
+    "meaning": null,
     "count": 2,
     "frames": [
       "13 Settings"
@@ -555,6 +575,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 4,
+    "meaning": null,
     "count": 42,
     "frames": [
       "01 TCE Splash Screen",
@@ -607,6 +628,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 7,
+    "meaning": null,
     "count": 57,
     "frames": [
       "11 File Select 2",
@@ -637,6 +659,11 @@
     "objectType": -5,
     "objectTypeName": "Create",
     "num": 0,
+    "meaning": {
+      "label": "Create object",
+      "confidence": "explicit",
+      "evidence": "The action uses parameter P9 (Create), which explicitly stores the object-creation descriptor."
+    },
     "count": 3237,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -684,6 +711,7 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": 0,
+    "meaning": null,
     "count": 17,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -706,6 +734,7 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": 1,
+    "meaning": null,
     "count": 14,
     "frames": [
       "08 New Title Screen",
@@ -726,6 +755,7 @@
     "objectType": -7,
     "objectTypeName": "Player",
     "num": 8,
+    "meaning": null,
     "count": 58,
     "frames": [
       "11 File Select 2",
@@ -767,6 +797,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 1,
+    "meaning": null,
     "count": 1713,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -938,6 +969,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 11,
+    "meaning": null,
     "count": 12,
     "frames": [
       "17 Overworld And Battle normal",
@@ -962,6 +994,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 13,
+    "meaning": null,
     "count": 64,
     "frames": [
       "17 Overworld And Battle normal",
@@ -995,6 +1028,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 14,
+    "meaning": null,
     "count": 59,
     "frames": [
       "17 Overworld And Battle normal",
@@ -1036,6 +1070,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 15,
+    "meaning": null,
     "count": 7,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -1055,6 +1090,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 16,
+    "meaning": null,
     "count": 32,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -1074,6 +1110,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 17,
+    "meaning": null,
     "count": 3653,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -1235,6 +1272,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 19,
+    "meaning": null,
     "count": 186,
     "frames": [
       "08 New Title Screen",
@@ -1269,6 +1307,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 2,
+    "meaning": null,
     "count": 66,
     "frames": [
       "11 File Select 2",
@@ -1312,6 +1351,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 23,
+    "meaning": null,
     "count": 313,
     "frames": [
       "14 Character Selection Screen 2",
@@ -1368,6 +1408,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 24,
+    "meaning": null,
     "count": 3136,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -1649,6 +1690,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 26,
+    "meaning": null,
     "count": 1637,
     "frames": [
       "03 Warning Screen",
@@ -1871,6 +1913,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 27,
+    "meaning": null,
     "count": 1371,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -2112,6 +2155,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 28,
+    "meaning": null,
     "count": 19,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -2145,6 +2189,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 29,
+    "meaning": null,
     "count": 221,
     "frames": [
       "17 Overworld And Battle normal",
@@ -2195,6 +2240,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 3,
+    "meaning": null,
     "count": 72,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -2233,6 +2279,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 30,
+    "meaning": null,
     "count": 88,
     "frames": [
       "17 Overworld And Battle normal",
@@ -2265,6 +2312,11 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 31,
+    "meaning": {
+      "label": "Write an alterable value",
+      "confidence": "high inference",
+      "evidence": "Active object action with P50 (AlterableValue) plus P22 (ExpressionParameter). The object value slot and assigned expression are both present."
+    },
     "count": 8416,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -2614,6 +2666,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 32,
+    "meaning": null,
     "count": 622,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -2744,6 +2797,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 33,
+    "meaning": null,
     "count": 673,
     "frames": [
       "08 New Title Screen",
@@ -2867,6 +2921,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 4,
+    "meaning": null,
     "count": 14,
     "frames": [
       "14 Character Selection Screen 2",
@@ -2893,6 +2948,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 40,
+    "meaning": null,
     "count": 28,
     "frames": [
       "11 File Select 2",
@@ -2930,6 +2986,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 41,
+    "meaning": null,
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -2948,6 +3005,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 5,
+    "meaning": null,
     "count": 12,
     "frames": [
       "17 Overworld And Battle normal",
@@ -2970,6 +3028,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 57,
+    "meaning": null,
     "count": 50,
     "frames": [
       "08 New Title Screen",
@@ -3006,6 +3065,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 58,
+    "meaning": null,
     "count": 14,
     "frames": [
       "17 Overworld And Battle normal",
@@ -3026,6 +3086,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 59,
+    "meaning": null,
     "count": 7,
     "frames": [
       "11 File Select 2",
@@ -3050,6 +3111,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 6,
+    "meaning": null,
     "count": 148,
     "frames": [
       "08 New Title Screen",
@@ -3110,6 +3172,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 60,
+    "meaning": null,
     "count": 20,
     "frames": [
       "17 Overworld And Battle normal",
@@ -3133,6 +3196,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 61,
+    "meaning": null,
     "count": 628,
     "frames": [
       "11 File Select 2",
@@ -3195,6 +3259,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 63,
+    "meaning": null,
     "count": 171,
     "frames": [
       "08 New Title Screen",
@@ -3259,6 +3324,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 64,
+    "meaning": null,
     "count": 34,
     "frames": [
       "11 File Select 2",
@@ -3299,6 +3365,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 65,
+    "meaning": null,
     "count": 175,
     "frames": [
       "08 New Title Screen",
@@ -3384,6 +3451,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 66,
+    "meaning": null,
     "count": 132,
     "frames": [
       "14 Character Selection Screen 2",
@@ -3451,6 +3519,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 80,
+    "meaning": null,
     "count": 1,
     "frames": [
       "60 Chicas Magic Rainbow"
@@ -3467,6 +3536,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 85,
+    "meaning": null,
     "count": 4,
     "frames": [
       "14 Character Selection Screen 2",
@@ -3485,6 +3555,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 86,
+    "meaning": null,
     "count": 1,
     "frames": [
       "63 Killed The Rainbow"
@@ -3501,6 +3572,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 87,
+    "meaning": null,
     "count": 1,
     "frames": [
       "63 Killed The Rainbow"
@@ -3517,6 +3589,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 88,
+    "meaning": null,
     "count": 3,
     "frames": [
       "16 Loading Screen",
@@ -3535,6 +3608,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 9,
+    "meaning": null,
     "count": 16,
     "frames": [
       "17 Overworld And Battle normal",
@@ -3557,6 +3631,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 1,
+    "meaning": null,
     "count": 1,
     "frames": [
       "50 Foxy Fighters"
@@ -3573,6 +3648,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 24,
+    "meaning": null,
     "count": 8,
     "frames": [
       "11 File Select 2",
@@ -3594,6 +3670,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 26,
+    "meaning": null,
     "count": 111,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -3644,6 +3721,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 27,
+    "meaning": null,
     "count": 141,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -3693,6 +3771,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 57,
+    "meaning": null,
     "count": 4,
     "frames": [
       "50 Foxy Fighters",
@@ -3711,6 +3790,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 60,
+    "meaning": null,
     "count": 1,
     "frames": [
       "64 Desk Man Ending (Update 2)"
@@ -3727,6 +3807,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 65,
+    "meaning": null,
     "count": 2,
     "frames": [
       "15 Walk cycle"
@@ -3743,6 +3824,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 84,
+    "meaning": null,
     "count": 23,
     "frames": [
       "11 File Select 2",
@@ -3768,6 +3850,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 86,
+    "meaning": null,
     "count": 14,
     "frames": [
       "16 Loading Screen"
@@ -3782,6 +3865,11 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 88,
+    "meaning": {
+      "label": "Set text from an expression",
+      "confidence": "medium inference",
+      "evidence": "Text object action with an ExpressionParameter. The exact formatting side effects are not encoded in this signature."
+    },
     "count": 2704,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -3856,8 +3944,9 @@
   {
     "kind": "action",
     "objectType": 32,
-    "objectTypeName": "Extension",
+    "objectTypeName": "Ini",
     "num": 80,
+    "meaning": null,
     "count": 135,
     "frames": [
       "01 TCE Splash Screen",
@@ -3900,8 +3989,9 @@
   {
     "kind": "action",
     "objectType": 32,
-    "objectTypeName": "Extension",
+    "objectTypeName": "Ini",
     "num": 86,
+    "meaning": null,
     "count": 138,
     "frames": [
       "01 TCE Splash Screen",
@@ -3944,8 +4034,9 @@
   {
     "kind": "action",
     "objectType": 32,
-    "objectTypeName": "Extension",
+    "objectTypeName": "Ini",
     "num": 87,
+    "meaning": null,
     "count": 1407,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -3985,8 +4076,9 @@
   {
     "kind": "action",
     "objectType": 32,
-    "objectTypeName": "Extension",
+    "objectTypeName": "Ini",
     "num": 93,
+    "meaning": null,
     "count": 7,
     "frames": [
       "11 File Select 2"
@@ -4001,8 +4093,9 @@
   {
     "kind": "action",
     "objectType": 33,
-    "objectTypeName": "ObjectType 33 (unmapped code)",
+    "objectTypeName": "Easing Object",
     "num": 80,
+    "meaning": null,
     "count": 31,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -4033,8 +4126,9 @@
   {
     "kind": "action",
     "objectType": 34,
-    "objectTypeName": "ObjectType 34 (unmapped code)",
+    "objectTypeName": "Cursor",
     "num": 104,
+    "meaning": null,
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4053,8 +4147,9 @@
   {
     "kind": "action",
     "objectType": 34,
-    "objectTypeName": "ObjectType 34 (unmapped code)",
+    "objectTypeName": "Cursor",
     "num": 94,
+    "meaning": null,
     "count": 2,
     "frames": [
       "08 New Title Screen",
@@ -4070,8 +4165,9 @@
   {
     "kind": "action",
     "objectType": 35,
-    "objectTypeName": "ObjectType 35 (unmapped code)",
+    "objectTypeName": "Date & Time",
     "num": 88,
+    "meaning": null,
     "count": 1,
     "frames": [
       "60 Chicas Magic Rainbow"
@@ -4084,8 +4180,9 @@
   {
     "kind": "action",
     "objectType": 35,
-    "objectTypeName": "ObjectType 35 (unmapped code)",
+    "objectTypeName": "Date & Time",
     "num": 89,
+    "meaning": null,
     "count": 1,
     "frames": [
       "60 Chicas Magic Rainbow"
@@ -4098,8 +4195,9 @@
   {
     "kind": "action",
     "objectType": 35,
-    "objectTypeName": "ObjectType 35 (unmapped code)",
+    "objectTypeName": "Date & Time",
     "num": 90,
+    "meaning": null,
     "count": 1,
     "frames": [
       "60 Chicas Magic Rainbow"
@@ -4112,8 +4210,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 26,
+    "meaning": null,
     "count": 29,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4136,8 +4235,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 27,
+    "meaning": null,
     "count": 13,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4159,8 +4259,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 57,
+    "meaning": null,
     "count": 3,
     "frames": [
       "53 Freddy In Space"
@@ -4175,8 +4276,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 80,
+    "meaning": null,
     "count": 27,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4198,8 +4300,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 81,
+    "meaning": null,
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4216,8 +4319,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 82,
+    "meaning": null,
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4234,8 +4338,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 83,
+    "meaning": null,
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4252,8 +4357,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 85,
+    "meaning": null,
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4272,8 +4378,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 87,
+    "meaning": null,
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4290,8 +4397,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 88,
+    "meaning": null,
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4308,8 +4416,9 @@
   {
     "kind": "action",
     "objectType": 36,
-    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "objectTypeName": "Perspective",
     "num": 90,
+    "meaning": null,
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4326,8 +4435,9 @@
   {
     "kind": "action",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": 80,
+    "meaning": null,
     "count": 642,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -4361,8 +4471,9 @@
   {
     "kind": "action",
     "objectType": 39,
-    "objectTypeName": "ObjectType 39 (unmapped code)",
+    "objectTypeName": "Layer object",
     "num": 127,
+    "meaning": null,
     "count": 2,
     "frames": [
       "25 The Flipside 1"
@@ -4379,6 +4490,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 24,
+    "meaning": null,
     "count": 66,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4403,6 +4515,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 26,
+    "meaning": null,
     "count": 203,
     "frames": [
       "14 Character Selection Screen 2",
@@ -4451,6 +4564,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 27,
+    "meaning": null,
     "count": 136,
     "frames": [
       "14 Character Selection Screen 2",
@@ -4501,6 +4615,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 28,
+    "meaning": null,
     "count": 1,
     "frames": [
       "53 Freddy In Space"
@@ -4517,6 +4632,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 57,
+    "meaning": null,
     "count": 2,
     "frames": [
       "53 Freddy In Space"
@@ -4532,6 +4648,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 65,
+    "meaning": null,
     "count": 2,
     "frames": [
       "53 Freddy In Space"
@@ -4548,6 +4665,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 66,
+    "meaning": null,
     "count": 15,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4568,6 +4686,11 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 80,
+    "meaning": {
+      "label": "Set/change the counter value",
+      "confidence": "medium inference",
+      "evidence": "Counter action with an ExpressionParameter. The exact operation (set/add/subtract) is not proven by the parameter schema alone."
+    },
     "count": 5610,
     "frames": [
       "01 TCE Splash Screen",
@@ -4863,6 +4986,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 81,
+    "meaning": null,
     "count": 793,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -4972,6 +5096,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 82,
+    "meaning": null,
     "count": 385,
     "frames": [
       "11 File Select 2",
@@ -5044,6 +5169,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 83,
+    "meaning": null,
     "count": 70,
     "frames": [
       "11 File Select 2",
@@ -5068,6 +5194,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 84,
+    "meaning": null,
     "count": 125,
     "frames": [
       "11 File Select 2",
@@ -5097,6 +5224,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 85,
+    "meaning": null,
     "count": 80,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5120,6 +5248,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 86,
+    "meaning": null,
     "count": 80,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5143,6 +5272,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -1,
+    "meaning": null,
     "count": 205,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -5201,6 +5331,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -10,
+    "meaning": null,
     "count": 907,
     "frames": [
       "08 New Title Screen",
@@ -5249,6 +5380,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -11,
+    "meaning": null,
     "count": 907,
     "frames": [
       "08 New Title Screen",
@@ -5295,6 +5427,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -24,
+    "meaning": null,
     "count": 11,
     "frames": [
       "11 File Select 2",
@@ -5309,6 +5442,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -25,
+    "meaning": null,
     "count": 182,
     "frames": [
       "08 New Title Screen",
@@ -5333,6 +5467,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -26,
+    "meaning": null,
     "count": 48,
     "frames": [
       "11 File Select 2",
@@ -5354,6 +5489,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -3,
+    "meaning": null,
     "count": 272,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5385,6 +5521,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -4,
+    "meaning": null,
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5403,6 +5540,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -6,
+    "meaning": null,
     "count": 86,
     "frames": [
       "01 TCE Splash Screen",
@@ -5438,6 +5576,7 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -7,
+    "meaning": null,
     "count": 2885,
     "frames": [
       "01 TCE Splash Screen",
@@ -5496,6 +5635,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": -1,
+    "meaning": null,
     "count": 213,
     "frames": [
       "08 New Title Screen",
@@ -5524,6 +5664,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": -3,
+    "meaning": null,
     "count": 1,
     "frames": [
       "66 Update 2 End Credits"
@@ -5536,6 +5677,7 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": -8,
+    "meaning": null,
     "count": 16,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5556,6 +5698,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": -1,
+    "meaning": null,
     "count": 374,
     "frames": [
       "01 TCE Splash Screen",
@@ -5631,6 +5774,7 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": -2,
+    "meaning": null,
     "count": 10,
     "frames": [
       "13 Settings",
@@ -5652,6 +5796,7 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -1,
+    "meaning": null,
     "count": 68,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5671,6 +5816,7 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -2,
+    "meaning": null,
     "count": 1,
     "frames": [
       "14 Character Selection Screen 2"
@@ -5685,6 +5831,7 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -4,
+    "meaning": null,
     "count": 7,
     "frames": [
       "46 Desk Man",
@@ -5702,6 +5849,7 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -7,
+    "meaning": null,
     "count": 42,
     "frames": [
       "04 Glitch Fredbear Intro Check",
@@ -5735,6 +5883,7 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -8,
+    "meaning": null,
     "count": 1560,
     "frames": [
       "01 TCE Splash Screen",
@@ -5797,6 +5946,7 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -1,
+    "meaning": null,
     "count": 126,
     "frames": [
       "01 TCE Splash Screen",
@@ -5858,6 +6008,7 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -2,
+    "meaning": null,
     "count": 435,
     "frames": [
       "11 File Select 2",
@@ -5890,6 +6041,11 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -4,
+    "meaning": {
+      "label": "Test whether the mouse pointer is over an object",
+      "confidence": "high inference",
+      "evidence": "Keyboard/mouse object condition with P1 (ParamObject), which references the target object."
+    },
     "count": 518,
     "frames": [
       "11 File Select 2",
@@ -5921,6 +6077,7 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -5,
+    "meaning": null,
     "count": 4,
     "frames": [
       "35 Fredbear Cutscene",
@@ -5938,6 +6095,11 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -7,
+    "meaning": {
+      "label": "Test a mouse click on an object",
+      "confidence": "high inference",
+      "evidence": "Keyboard/mouse object condition with P32 (Click) and P1 (ParamObject)."
+    },
     "count": 219,
     "frames": [
       "03 Warning Screen",
@@ -5977,6 +6139,7 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -8,
+    "meaning": null,
     "count": 4,
     "frames": [
       "13 Settings"
@@ -5991,6 +6154,7 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -9,
+    "meaning": null,
     "count": 2,
     "frames": [
       "01 TCE Splash Screen",
@@ -6004,6 +6168,7 @@
     "objectType": -7,
     "objectTypeName": "Player",
     "num": -4,
+    "meaning": null,
     "count": 2,
     "frames": [
       "55 Foxy.exe PC"
@@ -6018,6 +6183,7 @@
     "objectType": -7,
     "objectTypeName": "Player",
     "num": -6,
+    "meaning": null,
     "count": 410,
     "frames": [
       "11 File Select 2",
@@ -6055,6 +6221,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -1,
+    "meaning": null,
     "count": 357,
     "frames": [
       "01 TCE Splash Screen",
@@ -6081,6 +6248,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -12,
+    "meaning": null,
     "count": 15,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6103,6 +6271,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -13,
+    "meaning": null,
     "count": 1,
     "frames": [
       "53 Freddy In Space"
@@ -6117,6 +6286,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -14,
+    "meaning": null,
     "count": 54,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6154,6 +6324,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -15,
+    "meaning": null,
     "count": 23,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6180,6 +6351,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -16,
+    "meaning": null,
     "count": 15,
     "frames": [
       "12 News and Updates",
@@ -6211,6 +6383,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -17,
+    "meaning": null,
     "count": 47,
     "frames": [
       "11 File Select 2",
@@ -6244,6 +6417,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -2,
+    "meaning": null,
     "count": 601,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -6324,6 +6498,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -20,
+    "meaning": null,
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6342,6 +6517,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -21,
+    "meaning": null,
     "count": 4,
     "frames": [
       "50 Foxy Fighters"
@@ -6359,6 +6535,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -22,
+    "meaning": null,
     "count": 106,
     "frames": [
       "08 New Title Screen",
@@ -6418,6 +6595,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -23,
+    "meaning": null,
     "count": 263,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6462,6 +6640,11 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -27,
+    "meaning": {
+      "label": "Compare an alterable value",
+      "confidence": "high inference",
+      "evidence": "Active object condition with P50 (AlterableValue) plus P23 (ExpressionParameter), including the comparison expression/operator."
+    },
     "count": 13197,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -6812,6 +6995,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -28,
+    "meaning": null,
     "count": 76,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6848,6 +7032,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -29,
+    "meaning": null,
     "count": 210,
     "frames": [
       "11 File Select 2",
@@ -6902,6 +7087,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -3,
+    "meaning": null,
     "count": 143,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6932,6 +7118,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -30,
+    "meaning": null,
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6953,6 +7140,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -32,
+    "meaning": null,
     "count": 608,
     "frames": [
       "11 File Select 2",
@@ -7066,6 +7254,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -34,
+    "meaning": null,
     "count": 524,
     "frames": [
       "08 New Title Screen",
@@ -7127,6 +7316,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -4,
+    "meaning": null,
     "count": 2489,
     "frames": [
       "11 File Select 2",
@@ -7260,6 +7450,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -49,
+    "meaning": null,
     "count": 14,
     "frames": [
       "24 Byte Select"
@@ -7276,6 +7467,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -7,
+    "meaning": null,
     "count": 427,
     "frames": [
       "17 Overworld And Battle normal",
@@ -7357,6 +7549,7 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -8,
+    "meaning": null,
     "count": 4,
     "frames": [
       "53 Freddy In Space"
@@ -7374,6 +7567,7 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": -29,
+    "meaning": null,
     "count": 1,
     "frames": [
       "40 Chipper's Revenge Ending"
@@ -7386,8 +7580,9 @@
   {
     "kind": "condition",
     "objectType": 33,
-    "objectTypeName": "ObjectType 33 (unmapped code)",
+    "objectTypeName": "Easing Object",
     "num": -82,
+    "meaning": null,
     "count": 69,
     "frames": [
       "08 New Title Screen",
@@ -7410,8 +7605,9 @@
   {
     "kind": "condition",
     "objectType": 33,
-    "objectTypeName": "ObjectType 33 (unmapped code)",
+    "objectTypeName": "Easing Object",
     "num": -83,
+    "meaning": null,
     "count": 1,
     "frames": [
       "11 File Select 2"
@@ -7426,8 +7622,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -81,
+    "meaning": null,
     "count": 2200,
     "frames": [
       "03 Warning Screen",
@@ -7481,8 +7678,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -82,
+    "meaning": null,
     "count": 125,
     "frames": [
       "03 Warning Screen",
@@ -7516,8 +7714,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -83,
+    "meaning": null,
     "count": 40,
     "frames": [
       "11 File Select 2",
@@ -7550,8 +7749,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -84,
+    "meaning": null,
     "count": 44,
     "frames": [
       "08 New Title Screen",
@@ -7577,8 +7777,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -85,
+    "meaning": null,
     "count": 18,
     "frames": [
       "14 Character Selection Screen 2",
@@ -7598,8 +7799,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -86,
+    "meaning": null,
     "count": 4,
     "frames": [
       "49 Foxy Fighters Title Screen",
@@ -7617,8 +7819,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -88,
+    "meaning": null,
     "count": 9,
     "frames": [
       "12 News and Updates",
@@ -7641,8 +7844,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -90,
+    "meaning": null,
     "count": 34,
     "frames": [
       "12 News and Updates",
@@ -7667,8 +7871,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -92,
+    "meaning": null,
     "count": 37,
     "frames": [
       "14 Character Selection Screen 2",
@@ -7693,8 +7898,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -93,
+    "meaning": null,
     "count": 6,
     "frames": [
       "14 Character Selection Screen 2",
@@ -7714,8 +7920,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -94,
+    "meaning": null,
     "count": 6,
     "frames": [
       "14 Character Selection Screen 2",
@@ -7735,8 +7942,9 @@
   {
     "kind": "condition",
     "objectType": 37,
-    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "objectTypeName": "XBOX Gamepad",
     "num": -98,
+    "meaning": null,
     "count": 5,
     "frames": [
       "01 TCE Splash Screen",
@@ -7757,6 +7965,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": -4,
+    "meaning": null,
     "count": 3,
     "frames": [
       "14 Character Selection Screen 2"
@@ -7773,6 +7982,7 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": -7,
+    "meaning": null,
     "count": 16,
     "frames": [
       "17 Overworld And Battle normal",
@@ -7794,6 +8004,11 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": -81,
+    "meaning": {
+      "label": "Compare the counter with an expression",
+      "confidence": "high inference",
+      "evidence": "Counter condition with an ExpressionParameter comparison."
+    },
     "count": 11329,
     "frames": [
       "04 Glitch Fredbear Intro Check",
