@@ -324,6 +324,40 @@ EVENT_MEANINGS={
         "evidence":"IniExporter local action 13 calls DeleteGroup; MFA action Num 93 maps to local action index 13.",
         "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/IniExporter.cs"
     },
+
+    # Cursor Object — action names and local IDs from the Anaconda extension parser.
+    ("action",34,94): {
+        "label":"Set cursor shape from image name",
+        "confidence":"source mapped",
+        "evidence":"Anaconda KcCursor maps local action 14 to 'Set Cursor Shape->Image name'; MFA action Num 94 maps to local action index 14.",
+        "source":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/KcCursor.py"
+    },
+    ("action",34,104): {
+        "label":"Set cursor shape from an Active object",
+        "confidence":"source mapped",
+        "evidence":"Anaconda KcCursor maps local action 24 to 'Set Cursor Shape->Set shape from Active object'; MFA action Num 104 maps to local action index 24.",
+        "source":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/KcCursor.py"
+    },
+
+    # Date & Time — action names and local IDs from the Anaconda extension parser.
+    ("action",35,88): {
+        "label":"Reset stopwatch",
+        "confidence":"source mapped",
+        "evidence":"Anaconda kcclock maps local action 8 to 'Reset stop watch to 00:00:00'; MFA action Num 88 maps to local action index 8.",
+        "source":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/kcclock.py"
+    },
+    ("action",35,89): {
+        "label":"Start stopwatch",
+        "confidence":"source mapped",
+        "evidence":"Anaconda kcclock maps local action 9 to 'Start stop watch'; MFA action Num 89 maps to local action index 9.",
+        "source":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/kcclock.py"
+    },
+    ("action",35,90): {
+        "label":"Pause stopwatch",
+        "confidence":"source mapped",
+        "evidence":"Anaconda kcclock maps local action 10 to 'Pause stop watch'; MFA action Num 90 maps to local action index 10.",
+        "source":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/kcclock.py"
+    },
 }
 
 def event_meaning(kind,object_type,num):
@@ -514,12 +548,17 @@ def main():
         ("action", 32, 86, "Set INI file name"),
         ("action", 32, 87, "Set INI value for an item"),
         ("action", 32, 93, "Delete INI group"),
+        ("action", 34, 94, "Set cursor shape from image name"),
+        ("action", 34, 104, "Set cursor shape from an Active object"),
+        ("action", 35, 88, "Reset stopwatch"),
+        ("action", 35, 89, "Start stopwatch"),
+        ("action", 35, 90, "Pause stopwatch"),
     ]
     for kind,object_type,num,label in checks:
         if EVENT_MEANINGS.get((kind,object_type,num),{}).get("label")!=label:
             raise SystemExit(f"Semantic mapping regression: {kind} ObjectType={object_type} Num={num}")
     print(f"SEMANTIC_MAPPING_CHECKS_OK|entries={len(checks)}|documented_hints={len(EVENT_MEANINGS)}",flush=True)
-    print(f"SOURCE_MAPPED_EXTENSION_CODES_OK|easing={sum(1 for k in EVENT_MEANINGS if k[1]==33)}|perspective={sum(1 for k in EVENT_MEANINGS if k[1]==36)}|xbox={sum(1 for k in EVENT_MEANINGS if k[1]==37)}|ini={sum(1 for k in EVENT_MEANINGS if k[1]==32)}",flush=True)
+    print(f"SOURCE_MAPPED_EXTENSION_CODES_OK|easing={sum(1 for k in EVENT_MEANINGS if k[1]==33)}|perspective={sum(1 for k in EVENT_MEANINGS if k[1]==36)}|xbox={sum(1 for k in EVENT_MEANINGS if k[1]==37)}|ini={sum(1 for k in EVENT_MEANINGS if k[1]==32)}|cursor={sum(1 for k in EVENT_MEANINGS if k[1]==34)}|date_time={sum(1 for k in EVENT_MEANINGS if k[1]==35)}",flush=True)
     summary=(sum(f["eventGroupCount"] or 0 for f in frames),sum(f["conditionCount"] or 0 for f in frames),sum(f["actionCount"] or 0 for f in frames))
     detailed=(sum(len(f["eventGroups"]) for f in frames),sum(sum(g["conditionCount"] for g in f["eventGroups"]) for f in frames),sum(sum(g["actionCount"] for g in f["eventGroups"]) for f in frames))
     expected=(19411,42660,45320)
