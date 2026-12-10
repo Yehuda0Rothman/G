@@ -1,4 +1,4 @@
-name: Trace FNaF Update 3 unlock and ending transition
+name: Inspect FNaF Update 3 unlock reads
 
 on:
   push:
@@ -11,10 +11,10 @@ permissions:
   contents: read
 
 jobs:
-  trace:
+  inspect-unlock:
     runs-on: ubuntu-latest
     steps:
-      - name: Download the decoded export from G
+      - name: Download decoded FNaF export from G
         shell: bash
         run: |
           set -euo pipefail
@@ -22,7 +22,7 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/fnaf-world-readable.txt"
           stat -c 'Decoded export bytes: %s' "$RUNNER_TEMP/fnaf-world-readable.txt"
 
-      - name: Trace Update 3 flags and post-ending frames
+      - name: Extract frames that read the Update 3 save flag
         shell: bash
         run: |
           set -euo pipefail
@@ -31,68 +31,66 @@ jobs:
           import re
 
           source = Path("${{ runner.temp }}/fnaf-world-readable.txt")
-          text = source.read_text(encoding="utf-8")
-          lines = text.splitlines()
-
-          # Save the complete post-ending scenes: To Be Continued, credits, U3 cutscene.
           frame_re = re.compile(r"^FRAME (\d+)/67\s+—\s+(.+?) \(index=(\d+), handle=(\d+)\)$")
-          targets = {65, 66, 67}
-          chunks = {}
-          active_frame = None
+          targets = {21, 24, 28, 34}
+          active = None
           current = []
-          for line in lines:
+          extracted = {}
+          for line in source.open("r", encoding="utf-8", errors="strict"):
               m = frame_re.match(line)
               if m:
-                  if active_frame in targets:
-                      chunks[active_frame] = current
-                  active_frame = int(m.group(1))
-                  current = [line] if active_frame in targets else []
-              elif active_frame in targets:
+                  if active in targets:
+                      extracted[active] = current
+                  active = int(m.group(1))
+                  current = [line] if active in targets else []
+              elif active in targets:
                   current.append(line)
-          if active_frame in targets:
-              chunks[active_frame] = current
+          if active in targets:
+              extracted[active] = current
 
           for n in sorted(targets):
-              if n not in chunks:
-                  raise SystemExit(f"Missing expected frame {n}/67 in decoded archive.")
-              Path(f"frame{n}-complete.txt").write_text("\n".join(chunks[n]) + "\n", encoding="utf-8")
+              if n not in extracted:
+                  raise SystemExit(f"Missing frame {n}.")
+              Path(f"frame{n}-complete.txt").write_text("".join(extracted[n]), encoding="utf-8")
 
-          # Find every occurrence of the save flags and frame transitions, with frame attribution.
-          terms = re.compile(r"beatgame7|update3info|resetpos|showend|Fredbear Update 3 Cutscene|To Be Continued Screen", re.I)
-          refs = []
-          active_title = "<before frames>"
-          for i, line in enumerate(lines, 1):
-              m = frame_re.match(line)
-              if m:
-                  active_title = f"FRAME {m.group(1)}/67 — {m.group(2)} (index={m.group(3)}, handle={m.group(4)})"
-              if terms.search(line):
-                  refs.append(f"LINE {i} | {active_title}\n{line}")
-          Path("update3-flag-occurrences.txt").write_text("\n\n".join(refs) + "\n", encoding="utf-8")
-
-          # An overview index allows us to verify the scene sequence and all flag references.
-          headers = [line for line in lines if frame_re.match(line)]
-          Path("all-frame-headers.txt").write_text("\n".join(headers) + "\n", encoding="utf-8")
+          # Keep only complete event groups that mention these specific persistent flags.
+          report = []
+          for n in sorted(targets):
+              data = "".join(extracted[n])
+              frame_title = next((x.strip() for x in data.splitlines() if frame_re.match(x)), f"FRAME {n}")
+              m = re.search(r"(?m)^  eventGroups \(\d+ items\):\n", data)
+              if not m:
+                  continue
+              tail = data[m.end():]
+              parts = re.split(r"(?m)^    \[(\d+)\]\n", tail)
+              groups = []
+              for i in range(1, len(parts), 2):
+                  idx, body = int(parts[i]), parts[i+1]
+                  if re.search(r'Value: "(?:beatgame7|update3info)"', body, re.I):
+                      groups.append((idx, body))
+              report.append(frame_title)
+              for idx, body in groups:
+                  report.append(f"\n  EVENT GROUP {idx}\n{body.rstrip()}\n")
+          Path("update3-flag-reading-event-groups.txt").write_text("\n".join(report), encoding="utf-8")
 
           print("Extracted frames:")
           for n in sorted(targets):
-              header = chunks[n][0]
-              print(f"  {header}; bytes={Path(f'frame{n}-complete.txt').stat().st_size}")
-          print(f"Flag/key occurrences: {len(refs)}")
-          print(f"Frame headings: {len(headers)}")
-          print("Key references:")
-          for item in refs:
-              print(item[:500])
+              print(f"  frame {n}: {Path(f'frame{n}-complete.txt').stat().st_size} bytes")
+          print("Groups with beatgame7/update3info values:")
+          for line in report:
+              if line.startswith("FRAME") or line.startswith("  EVENT GROUP"):
+                  print(line)
           PY
 
-      - name: Upload the ending sequence and U3 flag trace
+      - name: Upload the Update 3 unlock inspection
         uses: actions/upload-artifact@v4
         with:
-          name: fnaf-world-ending-sequence-u3-trace
+          name: fnaf-world-update3-unlock-event-groups
           path: |
-            frame65-complete.txt
-            frame66-complete.txt
-            frame67-complete.txt
-            update3-flag-occurrences.txt
-            all-frame-headers.txt
+            frame21-complete.txt
+            frame24-complete.txt
+            frame28-complete.txt
+            frame34-complete.txt
+            update3-flag-reading-event-groups.txt
           if-no-files-found: error
           retention-days: 5
