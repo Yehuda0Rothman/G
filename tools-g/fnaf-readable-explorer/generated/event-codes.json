@@ -4858,7 +4858,14 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 26,
-    "meaning": null,
+    "meaning": {
+      "label": "Hide",
+      "aceName": "Hide",
+      "confidence": "source mapped",
+      "evidence": "Perspective has no specific systemDict entry; Anaconda's getName falls back to action extensionDict[26] = Hide. The event uses Num=26.",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 29,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4883,7 +4890,14 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 27,
-    "meaning": null,
+    "meaning": {
+      "label": "Show",
+      "aceName": "Show",
+      "confidence": "source mapped",
+      "evidence": "Perspective has no specific systemDict entry; Anaconda's getName falls back to action extensionDict[27] = Show. The event uses Num=27.",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 13,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4907,7 +4921,14 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 57,
-    "meaning": null,
+    "meaning": {
+      "label": "Bring To Front",
+      "aceName": "BringToFront",
+      "confidence": "source mapped",
+      "evidence": "Perspective has no specific systemDict entry; Anaconda's getName falls back to action extensionDict[57] = BringToFront. The event uses Num=57.",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 3,
     "frames": [
       "53 Freddy In Space"
@@ -5164,7 +5185,13 @@
     "objectType": 39,
     "objectTypeName": "Layer object",
     "num": 127,
-    "meaning": null,
+    "meaning": {
+      "label": "Set RGB colour of layer",
+      "confidence": "source mapped",
+      "evidence": "Chowdren's Layer extension writer maps local action index 47 to set_rgb(layerIndex, rgbValue). CTFAK/Anaconda's extension index conversion is Num - 80, so MFA Num=127 resolves to local index 47.",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/Chowdren/chowdren/writers/extensions/Layer.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/events.pyx"
+    },
     "count": 2,
     "frames": [
       "25 The Flipside 1"
