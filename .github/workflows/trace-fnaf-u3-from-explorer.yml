@@ -227,11 +227,46 @@ jobs:
                                       "parameters":event.get("parameters")
                                   })
 
+          # Resolve the nested Counter/80 expression used by writes to the INI key cine.
+          cine_counter_frames=[]
+          for frame in data["frames"]:
+              definitions=frame.get("objects") or []
+              by_handle={str(o.get("handle")):o for o in definitions if isinstance(o,dict)}
+              source_handles=set()
+              for group in frame.get("eventGroups") or []:
+                  for event in group.get("actions") or []:
+                      for parameter in event.get("parameters") or []:
+                          text_value=str(parameter.get("text") or "")
+                          if "string \\"cine\\"" not in text_value or "Counter, Num=80" not in text_value or "raw=" not in text_value:
+                              continue
+                          raw_text=text_value.split("raw=",1)[1]
+                          raw_value, _=json.JSONDecoder().raw_decode(raw_text)
+                          if raw_value.get("ObjectInfo") is not None:
+                              source_handles.add(str(raw_value.get("ObjectInfo")))
+              for handle in sorted(source_handles):
+                  source_object=by_handle.get(handle,{})
+                  matched_groups=[]
+                  for group in frame.get("eventGroups") or []:
+                      for kind in ("conditions","actions"):
+                          hits=[e for e in group.get(kind) or [] if str(e.get("objectInfo"))==handle]
+                          if hits:
+                              matched_groups.append({
+                                  "group":group.get("index"),"kind":kind,
+                                  "conditions":group.get("conditions") or [],
+                                  "actions":group.get("actions") or []
+                              })
+                  cine_counter_frames.append({
+                      "frameNumber":frame["number"],"frameName":frame["name"],
+                      "counterHandle":handle,"counterObject":source_object,
+                      "groupsReferencingCounter":matched_groups
+                  })
+
           report={"source":"complete decoded export parsed by G readable explorer; ObjectInfo resolved by the official readable explorer via eventObjectMap then exact frame Handle",
                   "totals":data["totals"],"frames":report_frames,
                   "allResolvedNames":sorted(all_names),
                   "allInRoomEvents":all_in_room,"allFredbearIconEvents":all_fredbear,
-                  "mapFrameObjectStates":map_frame_state,"allCineReferences":all_cine_refs}
+                  "mapFrameObjectStates":map_frame_state,"allCineReferences":all_cine_refs,
+                  "cineCounterFrames":cine_counter_frames}
           Path("build/output/u3-correctly-mapped.json").write_text(
               json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
           with Path("build/output/u3-correctly-mapped.txt").open("w",encoding="utf-8") as out:
