@@ -50,6 +50,8 @@ def request(url: str, *, stream: bool = False, headers: dict | None = None):
     last_error = None
     for attempt in range(8):
         try:
+            # Avoid secondary rate limits while exporting hundreds of Actions runs.
+            time.sleep(0.25)
             response = requests.get(
                 url, headers=headers or HEADERS, timeout=(30, 180),
                 allow_redirects=True, stream=stream,
@@ -59,7 +61,14 @@ def request(url: str, *, stream: bool = False, headers: dict | None = None):
                 or "rate limit" in response.text.lower()
                 or "secondary rate" in response.text.lower()
             ):
-                delay = int(response.headers.get("Retry-After", min(60, 5 * (attempt + 1))))
+                retry_after = response.headers.get("Retry-After")
+                rate_reset = response.headers.get("X-RateLimit-Reset")
+                if retry_after:
+                    delay = int(retry_after)
+                elif rate_reset and int(response.headers.get("X-RateLimit-Remaining", "1")) == 0:
+                    delay = max(5, int(rate_reset) - int(time.time()) + 2)
+                else:
+                    delay = min(300, 60 * (attempt + 1))
                 print(f"Rate limited; retrying in {delay}s: {url}", flush=True)
                 response.close()
                 time.sleep(delay)
@@ -266,7 +275,7 @@ def export_issue(item: dict) -> None:
                 write_json(pr_dir / filename, {"export_error": str(exc)})
 
 
-with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
     list(pool.map(export_issue, issues))
 
 try:
@@ -279,7 +288,7 @@ write_json(ROOT / "actions" / "workflow-runs.json", runs)
 print(f"Exporting {len(runs)} Actions run histories...", flush=True)
 
 run_summaries = []
-with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
     futures = [pool.submit(export_run, run) for run in runs]
     for future in concurrent.futures.as_completed(futures):
         try:
