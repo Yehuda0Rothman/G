@@ -674,8 +674,8 @@ def main():
     native_ace_rows=[row for row in code_catalogue if (row.get("meaning") or {}).get("aceName")]
     unmapped_rows=[row for row in code_catalogue if not row.get("meaning")]
     unmapped_occurrences=sum(row["count"] for row in unmapped_rows)
-    if len(native_ace_rows)!=145:
-        raise SystemExit(f"Native ACE mapping regression: expected 145, got {len(native_ace_rows)}")
+    if len(native_ace_rows)!=148:
+        raise SystemExit(f"Native ACE mapping regression: expected 148, got {len(native_ace_rows)}")
     if len(mapped_rows)!=182 or mapped_occurrences!=87966 or len(unmapped_rows)!=1 or unmapped_occurrences!=14:
         raise SystemExit(
             "Semantic coverage regression: "
