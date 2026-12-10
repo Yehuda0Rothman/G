@@ -4,7 +4,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": 0,
-    "meaning": null,
+    "meaning": {
+      "label": "Skip",
+      "aceName": "Skip",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=0 to Skip through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1814,
     "frames": [
       "08 New Title Screen",
@@ -51,7 +59,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 0,
-    "meaning": null,
+    "meaning": {
+      "label": "Play Sample",
+      "aceName": "PlaySample",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=0 to PlaySample through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 118,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -76,7 +92,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 1,
-    "meaning": null,
+    "meaning": {
+      "label": "Stop All Samples",
+      "aceName": "StopAllSamples",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=1 to StopAllSamples through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 75,
     "frames": [
       "01 TCE Splash Screen",
@@ -135,7 +159,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 11,
-    "meaning": null,
+    "meaning": {
+      "label": "Play Channel Sample",
+      "aceName": "PlayChannelSample",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=11 to PlayChannelSample through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 2158,
     "frames": [
       "06 Static",
@@ -195,7 +227,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 12,
-    "meaning": null,
+    "meaning": {
+      "label": "Play Looping Channel Sample",
+      "aceName": "PlayLoopingChannelSample",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=12 to PlayLoopingChannelSample through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 273,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -251,7 +291,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 15,
-    "meaning": null,
+    "meaning": {
+      "label": "Stop Channel",
+      "aceName": "StopChannel",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=15 to StopChannel through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -275,7 +323,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 17,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Channel Volume",
+      "aceName": "SetChannelVolume",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=17 to SetChannelVolume through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 75,
     "frames": [
       "13 Settings",
@@ -302,7 +358,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 20,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Main Volume",
+      "aceName": "SetMainVolume",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=20 to SetMainVolume through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "13 Settings"
@@ -317,7 +381,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 21,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Sample Volume",
+      "aceName": "SetSampleVolume",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=21 to SetSampleVolume through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 4,
     "frames": [
       "08 New Title Screen",
@@ -335,7 +407,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 4,
-    "meaning": null,
+    "meaning": {
+      "label": "Play Looping Sample",
+      "aceName": "PlayLoopingSample",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=4 to PlayLoopingSample through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 47,
     "frames": [
       "01 TCE Splash Screen",
@@ -358,7 +438,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": 6,
-    "meaning": null,
+    "meaning": {
+      "label": "Stop Sample",
+      "aceName": "StopSample",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=6 to StopSample through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 8,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -380,7 +468,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 0,
-    "meaning": null,
+    "meaning": {
+      "label": "Next Frame",
+      "aceName": "NextFrame",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=0 to NextFrame through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 36,
     "frames": [
       "01 TCE Splash Screen",
@@ -410,7 +506,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 14,
-    "meaning": null,
+    "meaning": {
+      "label": "Fullscreen Mode",
+      "aceName": "FullscreenMode",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=14 to FullscreenMode through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "13 Settings"
@@ -423,7 +527,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 15,
-    "meaning": null,
+    "meaning": {
+      "label": "Windowed Mode",
+      "aceName": "WindowedMode",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=15 to WindowedMode through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "13 Settings"
@@ -436,7 +548,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 16,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Frame Rate",
+      "aceName": "SetFrameRate",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=16 to SetFrameRate through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 3,
     "frames": [
       "50 Foxy Fighters"
@@ -451,7 +571,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 19,
-    "meaning": null,
+    "meaning": {
+      "label": "Enable Vsync",
+      "aceName": "EnableVsync",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=19 to EnableVsync through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "13 Settings"
@@ -464,7 +592,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 2,
-    "meaning": null,
+    "meaning": {
+      "label": "Jump To Frame",
+      "aceName": "JumpToFrame",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=2 to JumpToFrame through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 350,
     "frames": [
       "04 Glitch Fredbear Intro Check",
@@ -528,7 +664,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 20,
-    "meaning": null,
+    "meaning": {
+      "label": "Disable Vsync",
+      "aceName": "DisableVsync",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=20 to DisableVsync through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "13 Settings"
@@ -541,7 +685,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 23,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Frame Background Color",
+      "aceName": "SetFrameBackgroundColor",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=23 to SetFrameBackgroundColor through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 7,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -560,7 +712,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 37,
-    "meaning": null,
+    "meaning": {
+      "label": "Toggle Flag",
+      "aceName": "ToggleFlag",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=37 to ToggleFlag through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 2,
     "frames": [
       "13 Settings"
@@ -575,7 +735,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 4,
-    "meaning": null,
+    "meaning": {
+      "label": "End Application",
+      "aceName": "EndApplication",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=4 to EndApplication through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 42,
     "frames": [
       "01 TCE Splash Screen",
@@ -628,7 +796,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": 7,
-    "meaning": null,
+    "meaning": {
+      "label": "Center Display",
+      "aceName": "CenterDisplay",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=7 to CenterDisplay through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 57,
     "frames": [
       "11 File Select 2",
@@ -660,9 +836,13 @@
     "objectTypeName": "Create",
     "num": 0,
     "meaning": {
-      "label": "Create object",
-      "confidence": "explicit",
-      "evidence": "The action uses parameter P9 (Create), which explicitly stores the object-creation descriptor."
+      "label": "Create Object",
+      "aceName": "CreateObject",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-5, Num=0 to CreateObject through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
     },
     "count": 3237,
     "frames": [
@@ -711,7 +891,15 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": 0,
-    "meaning": null,
+    "meaning": {
+      "label": "Hide Cursor",
+      "aceName": "HideCursor",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-6, Num=0 to HideCursor through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 17,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -734,7 +922,15 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": 1,
-    "meaning": null,
+    "meaning": {
+      "label": "Show Cursor",
+      "aceName": "ShowCursor",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-6, Num=1 to ShowCursor through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 14,
     "frames": [
       "08 New Title Screen",
@@ -755,7 +951,15 @@
     "objectType": -7,
     "objectTypeName": "Player",
     "num": 8,
-    "meaning": null,
+    "meaning": {
+      "label": "Change Control Type",
+      "aceName": "ChangeControlType",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-7, Num=8 to ChangeControlType through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 58,
     "frames": [
       "11 File Select 2",
@@ -797,7 +1001,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 1,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Position",
+      "aceName": "SetPosition",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=1 to SetPosition through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1713,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -969,7 +1181,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 11,
-    "meaning": null,
+    "meaning": {
+      "label": "Next Movement",
+      "aceName": "NextMovement",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=11 to NextMovement through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 12,
     "frames": [
       "17 Overworld And Battle normal",
@@ -994,7 +1214,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 13,
-    "meaning": null,
+    "meaning": {
+      "label": "Select Movement",
+      "aceName": "SelectMovement",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=13 to SelectMovement through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 64,
     "frames": [
       "17 Overworld And Battle normal",
@@ -1028,7 +1256,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 14,
-    "meaning": null,
+    "meaning": {
+      "label": "Look At",
+      "aceName": "LookAt",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=14 to LookAt through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 59,
     "frames": [
       "17 Overworld And Battle normal",
@@ -1070,7 +1306,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 15,
-    "meaning": null,
+    "meaning": {
+      "label": "Stop Animation",
+      "aceName": "StopAnimation",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=15 to StopAnimation through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 7,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -1090,7 +1334,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 16,
-    "meaning": null,
+    "meaning": {
+      "label": "Start Animation",
+      "aceName": "StartAnimation",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=16 to StartAnimation through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 32,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -1110,7 +1362,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 17,
-    "meaning": null,
+    "meaning": {
+      "label": "Force Animation",
+      "aceName": "ForceAnimation",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=17 to ForceAnimation through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 3653,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -1272,7 +1532,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 19,
-    "meaning": null,
+    "meaning": {
+      "label": "Force Speed",
+      "aceName": "ForceSpeed",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=19 to ForceSpeed through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 186,
     "frames": [
       "08 New Title Screen",
@@ -1307,7 +1575,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 2,
-    "meaning": null,
+    "meaning": {
+      "label": "Set X",
+      "aceName": "SetX",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=2 to SetX through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 66,
     "frames": [
       "11 File Select 2",
@@ -1351,7 +1627,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 23,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Direction",
+      "aceName": "SetDirection",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=23 to SetDirection through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 313,
     "frames": [
       "14 Character Selection Screen 2",
@@ -1408,7 +1692,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 24,
-    "meaning": null,
+    "meaning": {
+      "label": "Destroy",
+      "aceName": "Destroy",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=24 to Destroy through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 3136,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -1690,7 +1982,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 26,
-    "meaning": null,
+    "meaning": {
+      "label": "Hide",
+      "aceName": "Hide",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=26 to Hide through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1637,
     "frames": [
       "03 Warning Screen",
@@ -1913,7 +2213,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 27,
-    "meaning": null,
+    "meaning": {
+      "label": "Show",
+      "aceName": "Show",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=27 to Show through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1371,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -2155,7 +2463,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 28,
-    "meaning": null,
+    "meaning": {
+      "label": "Flash During",
+      "aceName": "FlashDuring",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=28 to FlashDuring through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 19,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -2189,7 +2505,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 29,
-    "meaning": null,
+    "meaning": {
+      "label": "Shoot",
+      "aceName": "Shoot",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=29 to Shoot through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 221,
     "frames": [
       "17 Overworld And Battle normal",
@@ -2240,7 +2564,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 3,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Y",
+      "aceName": "SetY",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=3 to SetY through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 72,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -2279,7 +2611,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 30,
-    "meaning": null,
+    "meaning": {
+      "label": "Shoot Toward",
+      "aceName": "ShootToward",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=30 to ShootToward through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 88,
     "frames": [
       "17 Overworld And Battle normal",
@@ -2313,9 +2653,13 @@
     "objectTypeName": "Active",
     "num": 31,
     "meaning": {
-      "label": "Write an alterable value",
-      "confidence": "high inference",
-      "evidence": "Active object action with P50 (AlterableValue) plus P22 (ExpressionParameter). The object value slot and assigned expression are both present."
+      "label": "Set Alterable Value",
+      "aceName": "SetAlterableValue",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=31 to SetAlterableValue through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
     },
     "count": 8416,
     "frames": [
@@ -2666,7 +3010,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 32,
-    "meaning": null,
+    "meaning": {
+      "label": "Add To Alterable",
+      "aceName": "AddToAlterable",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=32 to AddToAlterable through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 622,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -2797,7 +3149,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 33,
-    "meaning": null,
+    "meaning": {
+      "label": "Subtract From Alterable",
+      "aceName": "SubtractFromAlterable",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=33 to SubtractFromAlterable through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 673,
     "frames": [
       "08 New Title Screen",
@@ -2921,7 +3281,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 4,
-    "meaning": null,
+    "meaning": {
+      "label": "Stop",
+      "aceName": "Stop",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=4 to Stop through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 14,
     "frames": [
       "14 Character Selection Screen 2",
@@ -2948,7 +3316,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 40,
-    "meaning": null,
+    "meaning": {
+      "label": "Force Frame",
+      "aceName": "ForceFrame",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=40 to ForceFrame through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 28,
     "frames": [
       "11 File Select 2",
@@ -2986,7 +3362,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 41,
-    "meaning": null,
+    "meaning": {
+      "label": "Restore Frame",
+      "aceName": "RestoreFrame",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=41 to RestoreFrame through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -3005,7 +3389,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 5,
-    "meaning": null,
+    "meaning": {
+      "label": "Start",
+      "aceName": "Start",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=5 to Start through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 12,
     "frames": [
       "17 Overworld And Battle normal",
@@ -3028,7 +3420,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 57,
-    "meaning": null,
+    "meaning": {
+      "label": "Bring To Front",
+      "aceName": "BringToFront",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=57 to BringToFront through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 50,
     "frames": [
       "08 New Title Screen",
@@ -3065,7 +3465,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 58,
-    "meaning": null,
+    "meaning": {
+      "label": "Bring To Back",
+      "aceName": "BringToBack",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=58 to BringToBack through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 14,
     "frames": [
       "17 Overworld And Battle normal",
@@ -3086,7 +3494,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 59,
-    "meaning": null,
+    "meaning": {
+      "label": "Move Behind",
+      "aceName": "MoveBehind",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=59 to MoveBehind through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 7,
     "frames": [
       "11 File Select 2",
@@ -3111,7 +3527,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 6,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Speed",
+      "aceName": "SetSpeed",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=6 to SetSpeed through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 148,
     "frames": [
       "08 New Title Screen",
@@ -3172,7 +3596,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 60,
-    "meaning": null,
+    "meaning": {
+      "label": "Move In Front",
+      "aceName": "MoveInFront",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=60 to MoveInFront through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 20,
     "frames": [
       "17 Overworld And Battle normal",
@@ -3196,7 +3628,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 61,
-    "meaning": null,
+    "meaning": {
+      "label": "Move To Layer",
+      "aceName": "MoveToLayer",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=61 to MoveToLayer through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 628,
     "frames": [
       "11 File Select 2",
@@ -3259,7 +3699,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 63,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Effect",
+      "aceName": "SetEffect",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=63 to SetEffect through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 171,
     "frames": [
       "08 New Title Screen",
@@ -3324,7 +3772,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 64,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Effect Parameter",
+      "aceName": "SetEffectParameter",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=64 to SetEffectParameter through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 34,
     "frames": [
       "11 File Select 2",
@@ -3365,7 +3821,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 65,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Alpha Coefficient",
+      "aceName": "SetAlphaCoefficient",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=65 to SetAlphaCoefficient through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 175,
     "frames": [
       "08 New Title Screen",
@@ -3451,7 +3915,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 66,
-    "meaning": null,
+    "meaning": {
+      "label": "Set RGB Coefficient",
+      "aceName": "SetRGBCoefficient",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=66 to SetRGBCoefficient through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 132,
     "frames": [
       "14 Character Selection Screen 2",
@@ -3519,7 +3991,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 80,
-    "meaning": null,
+    "meaning": {
+      "label": "Paste Active",
+      "aceName": "PasteActive",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=80 to PasteActive through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "60 Chicas Magic Rainbow"
@@ -3536,7 +4016,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 85,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Scale",
+      "aceName": "SetScale",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=85 to SetScale through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 4,
     "frames": [
       "14 Character Selection Screen 2",
@@ -3555,7 +4043,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 86,
-    "meaning": null,
+    "meaning": {
+      "label": "Set X Scale",
+      "aceName": "SetXScale",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=86 to SetXScale through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "63 Killed The Rainbow"
@@ -3572,7 +4068,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 87,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Y Scale",
+      "aceName": "SetYScale",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=87 to SetYScale through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "63 Killed The Rainbow"
@@ -3589,7 +4093,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 88,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Angle",
+      "aceName": "SetAngle",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=88 to SetAngle through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 3,
     "frames": [
       "16 Loading Screen",
@@ -3608,7 +4120,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": 9,
-    "meaning": null,
+    "meaning": {
+      "label": "Bounce",
+      "aceName": "Bounce",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=9 to Bounce through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 16,
     "frames": [
       "17 Overworld And Battle normal",
@@ -3631,7 +4151,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 1,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Position",
+      "aceName": "SetPosition",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=1 to SetPosition through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "50 Foxy Fighters"
@@ -3648,7 +4176,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 24,
-    "meaning": null,
+    "meaning": {
+      "label": "Destroy",
+      "aceName": "Destroy",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=24 to Destroy through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 8,
     "frames": [
       "11 File Select 2",
@@ -3670,7 +4206,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 26,
-    "meaning": null,
+    "meaning": {
+      "label": "Hide",
+      "aceName": "Hide",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=26 to Hide through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 111,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -3721,7 +4265,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 27,
-    "meaning": null,
+    "meaning": {
+      "label": "Show",
+      "aceName": "Show",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=27 to Show through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 141,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -3771,7 +4323,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 57,
-    "meaning": null,
+    "meaning": {
+      "label": "Bring To Front",
+      "aceName": "BringToFront",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=57 to BringToFront through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 4,
     "frames": [
       "50 Foxy Fighters",
@@ -3790,7 +4350,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 60,
-    "meaning": null,
+    "meaning": {
+      "label": "Move In Front",
+      "aceName": "MoveInFront",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=60 to MoveInFront through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "64 Desk Man Ending (Update 2)"
@@ -3807,7 +4375,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 65,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Alpha Coefficient",
+      "aceName": "SetAlphaCoefficient",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=65 to SetAlphaCoefficient through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 2,
     "frames": [
       "15 Walk cycle"
@@ -3824,7 +4400,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 84,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Paragraph",
+      "aceName": "SetParagraph",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=84 to SetParagraph through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 23,
     "frames": [
       "11 File Select 2",
@@ -3850,7 +4434,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": 86,
-    "meaning": null,
+    "meaning": {
+      "label": "Next Paragraph",
+      "aceName": "NextParagraph",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=86 to NextParagraph through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 14,
     "frames": [
       "16 Loading Screen"
@@ -3866,9 +4458,13 @@
     "objectTypeName": "Text",
     "num": 88,
     "meaning": {
-      "label": "Set text from an expression",
-      "confidence": "medium inference",
-      "evidence": "Text object action with an ExpressionParameter. The exact formatting side effects are not encoded in this signature."
+      "label": "Set String",
+      "aceName": "SetString",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=88 to SetString through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
     },
     "count": 2704,
     "frames": [
@@ -4585,7 +5181,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 24,
-    "meaning": null,
+    "meaning": {
+      "label": "Destroy",
+      "aceName": "Destroy",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=24 to Destroy through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 66,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4610,7 +5214,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 26,
-    "meaning": null,
+    "meaning": {
+      "label": "Hide",
+      "aceName": "Hide",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=26 to Hide through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 203,
     "frames": [
       "14 Character Selection Screen 2",
@@ -4659,7 +5271,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 27,
-    "meaning": null,
+    "meaning": {
+      "label": "Show",
+      "aceName": "Show",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=27 to Show through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 136,
     "frames": [
       "14 Character Selection Screen 2",
@@ -4710,7 +5330,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 28,
-    "meaning": null,
+    "meaning": {
+      "label": "Flash During",
+      "aceName": "FlashDuring",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=28 to FlashDuring through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "53 Freddy In Space"
@@ -4727,7 +5355,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 57,
-    "meaning": null,
+    "meaning": {
+      "label": "Bring To Front",
+      "aceName": "BringToFront",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=57 to BringToFront through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 2,
     "frames": [
       "53 Freddy In Space"
@@ -4743,7 +5379,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 65,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Alpha Coefficient",
+      "aceName": "SetAlphaCoefficient",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=65 to SetAlphaCoefficient through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 2,
     "frames": [
       "53 Freddy In Space"
@@ -4760,7 +5404,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 66,
-    "meaning": null,
+    "meaning": {
+      "label": "Set RGB Coefficient",
+      "aceName": "SetRGBCoefficient",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=66 to SetRGBCoefficient through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 15,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4782,9 +5434,13 @@
     "objectTypeName": "Counter",
     "num": 80,
     "meaning": {
-      "label": "Set/change the counter value",
-      "confidence": "medium inference",
-      "evidence": "Counter action with an ExpressionParameter. The exact operation (set/add/subtract) is not proven by the parameter schema alone."
+      "label": "Set Counter Value",
+      "aceName": "SetCounterValue",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=80 to SetCounterValue through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
     },
     "count": 5610,
     "frames": [
@@ -5081,7 +5737,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 81,
-    "meaning": null,
+    "meaning": {
+      "label": "Add Counter Value",
+      "aceName": "AddCounterValue",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=81 to AddCounterValue through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 793,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -5191,7 +5855,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 82,
-    "meaning": null,
+    "meaning": {
+      "label": "Subtract Counter Value",
+      "aceName": "SubtractCounterValue",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=82 to SubtractCounterValue through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 385,
     "frames": [
       "11 File Select 2",
@@ -5264,7 +5936,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 83,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Minimum Value",
+      "aceName": "SetMinimumValue",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=83 to SetMinimumValue through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 70,
     "frames": [
       "11 File Select 2",
@@ -5289,7 +5969,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 84,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Maximum Value",
+      "aceName": "SetMaximumValue",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=84 to SetMaximumValue through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 125,
     "frames": [
       "11 File Select 2",
@@ -5319,7 +6007,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 85,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Counter Color1",
+      "aceName": "SetCounterColor1",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=85 to SetCounterColor1 through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 80,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5343,7 +6039,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": 86,
-    "meaning": null,
+    "meaning": {
+      "label": "Set Counter Color2",
+      "aceName": "SetCounterColor2",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=86 to SetCounterColor2 through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 80,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5367,7 +6071,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -1,
-    "meaning": null,
+    "meaning": {
+      "label": "Always",
+      "aceName": "Always",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-1 to Always through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 205,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -5426,7 +6138,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -10,
-    "meaning": null,
+    "meaning": {
+      "label": "New Group",
+      "aceName": "NewGroup",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-10 to NewGroup through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 907,
     "frames": [
       "08 New Title Screen",
@@ -5475,7 +6195,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -11,
-    "meaning": null,
+    "meaning": {
+      "label": "Group End",
+      "aceName": "GroupEnd",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-11 to GroupEnd through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 907,
     "frames": [
       "08 New Title Screen",
@@ -5522,7 +6250,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -24,
-    "meaning": null,
+    "meaning": {
+      "label": "Or Filtered",
+      "aceName": "OrFiltered",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-24 to OrFiltered through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 11,
     "frames": [
       "11 File Select 2",
@@ -5537,7 +6273,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -25,
-    "meaning": null,
+    "meaning": {
+      "label": "Or Logical",
+      "aceName": "OrLogical",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-25 to OrLogical through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 182,
     "frames": [
       "08 New Title Screen",
@@ -5562,7 +6306,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -26,
-    "meaning": null,
+    "meaning": {
+      "label": "Chance",
+      "aceName": "Chance",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-26 to Chance through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 48,
     "frames": [
       "11 File Select 2",
@@ -5584,7 +6336,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -3,
-    "meaning": null,
+    "meaning": {
+      "label": "Compare",
+      "aceName": "Compare",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-3 to Compare through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 272,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5616,7 +6376,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -4,
-    "meaning": null,
+    "meaning": {
+      "label": "Restrict For",
+      "aceName": "RestrictFor",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-4 to RestrictFor through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5635,7 +6403,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -6,
-    "meaning": null,
+    "meaning": {
+      "label": "Once",
+      "aceName": "Once",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-6 to Once through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 86,
     "frames": [
       "01 TCE Splash Screen",
@@ -5671,7 +6447,15 @@
     "objectType": -1,
     "objectTypeName": "System",
     "num": -7,
-    "meaning": null,
+    "meaning": {
+      "label": "Not Always",
+      "aceName": "NotAlways",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-1, Num=-7 to NotAlways through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 2885,
     "frames": [
       "01 TCE Splash Screen",
@@ -5730,7 +6514,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": -1,
-    "meaning": null,
+    "meaning": {
+      "label": "Sample Not Playing",
+      "aceName": "SampleNotPlaying",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=-1 to SampleNotPlaying through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 213,
     "frames": [
       "08 New Title Screen",
@@ -5759,7 +6551,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": -3,
-    "meaning": null,
+    "meaning": {
+      "label": "No Samples Playing",
+      "aceName": "NoSamplesPlaying",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=-3 to NoSamplesPlaying through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "66 Update 2 End Credits"
@@ -5772,7 +6572,15 @@
     "objectType": -2,
     "objectTypeName": "Speaker",
     "num": -8,
-    "meaning": null,
+    "meaning": {
+      "label": "Channel Not Playing",
+      "aceName": "ChannelNotPlaying",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-2, Num=-8 to ChannelNotPlaying through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 16,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5793,7 +6601,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": -1,
-    "meaning": null,
+    "meaning": {
+      "label": "Start Of Frame",
+      "aceName": "StartOfFrame",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=-1 to StartOfFrame through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 374,
     "frames": [
       "01 TCE Splash Screen",
@@ -5869,7 +6685,15 @@
     "objectType": -3,
     "objectTypeName": "Game",
     "num": -2,
-    "meaning": null,
+    "meaning": {
+      "label": "End Of Frame",
+      "aceName": "EndOfFrame",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-3, Num=-2 to EndOfFrame through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 10,
     "frames": [
       "13 Settings",
@@ -5891,7 +6715,15 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -1,
-    "meaning": null,
+    "meaning": {
+      "label": "Timer Greater",
+      "aceName": "TimerGreater",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-4, Num=-1 to TimerGreater through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 68,
     "frames": [
       "17 Overworld And Battle normal",
@@ -5911,7 +6743,15 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -2,
-    "meaning": null,
+    "meaning": {
+      "label": "Timer Less",
+      "aceName": "TimerLess",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-4, Num=-2 to TimerLess through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "14 Character Selection Screen 2"
@@ -5926,7 +6766,15 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -4,
-    "meaning": null,
+    "meaning": {
+      "label": "Every",
+      "aceName": "Every",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-4, Num=-4 to Every through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 7,
     "frames": [
       "46 Desk Man",
@@ -5944,7 +6792,15 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -7,
-    "meaning": null,
+    "meaning": {
+      "label": "Timer Equals",
+      "aceName": "TimerEquals",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-4, Num=-7 to TimerEquals through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 42,
     "frames": [
       "04 Glitch Fredbear Intro Check",
@@ -5978,7 +6834,15 @@
     "objectType": -4,
     "objectTypeName": "Timer",
     "num": -8,
-    "meaning": null,
+    "meaning": {
+      "label": "Every",
+      "aceName": "Every",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-4, Num=-8 to Every through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1560,
     "frames": [
       "01 TCE Splash Screen",
@@ -6041,7 +6905,15 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -1,
-    "meaning": null,
+    "meaning": {
+      "label": "Key Pressed",
+      "aceName": "KeyPressed",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-6, Num=-1 to KeyPressed through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 126,
     "frames": [
       "01 TCE Splash Screen",
@@ -6103,7 +6975,15 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -2,
-    "meaning": null,
+    "meaning": {
+      "label": "Key Down",
+      "aceName": "KeyDown",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-6, Num=-2 to KeyDown through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 435,
     "frames": [
       "11 File Select 2",
@@ -6137,9 +7017,13 @@
     "objectTypeName": "Keyboard",
     "num": -4,
     "meaning": {
-      "label": "Test whether the mouse pointer is over an object",
-      "confidence": "high inference",
-      "evidence": "Keyboard/mouse object condition with P1 (ParamObject), which references the target object."
+      "label": "Mouse On Object",
+      "aceName": "MouseOnObject",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-6, Num=-4 to MouseOnObject through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
     },
     "count": 518,
     "frames": [
@@ -6172,7 +7056,15 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -5,
-    "meaning": null,
+    "meaning": {
+      "label": "Mouse Clicked",
+      "aceName": "MouseClicked",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-6, Num=-5 to MouseClicked through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 4,
     "frames": [
       "35 Fredbear Cutscene",
@@ -6191,9 +7083,13 @@
     "objectTypeName": "Keyboard",
     "num": -7,
     "meaning": {
-      "label": "Test a mouse click on an object",
-      "confidence": "high inference",
-      "evidence": "Keyboard/mouse object condition with P32 (Click) and P1 (ParamObject)."
+      "label": "Object Clicked",
+      "aceName": "ObjectClicked",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-6, Num=-7 to ObjectClicked through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
     },
     "count": 219,
     "frames": [
@@ -6234,7 +7130,15 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -8,
-    "meaning": null,
+    "meaning": {
+      "label": "While Mouse Pressed",
+      "aceName": "WhileMousePressed",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-6, Num=-8 to WhileMousePressed through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 4,
     "frames": [
       "13 Settings"
@@ -6249,7 +7153,15 @@
     "objectType": -6,
     "objectTypeName": "Keyboard",
     "num": -9,
-    "meaning": null,
+    "meaning": {
+      "label": "Any Key Pressed",
+      "aceName": "AnyKeyPressed",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-6, Num=-9 to AnyKeyPressed through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 2,
     "frames": [
       "01 TCE Splash Screen",
@@ -6263,7 +7175,15 @@
     "objectType": -7,
     "objectTypeName": "Player",
     "num": -4,
-    "meaning": null,
+    "meaning": {
+      "label": "Player Key Pressed",
+      "aceName": "PlayerKeyPressed",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-7, Num=-4 to PlayerKeyPressed through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 2,
     "frames": [
       "55 Foxy.exe PC"
@@ -6278,7 +7198,15 @@
     "objectType": -7,
     "objectTypeName": "Player",
     "num": -6,
-    "meaning": null,
+    "meaning": {
+      "label": "Player Key Down",
+      "aceName": "PlayerKeyDown",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=-7, Num=-6 to PlayerKeyDown through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 410,
     "frames": [
       "11 File Select 2",
@@ -6316,7 +7244,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -1,
-    "meaning": null,
+    "meaning": {
+      "label": "Animation Frame",
+      "aceName": "AnimationFrame",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-1 to AnimationFrame through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 357,
     "frames": [
       "01 TCE Splash Screen",
@@ -6343,7 +7279,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -12,
-    "meaning": null,
+    "meaning": {
+      "label": "Leaving Playfield",
+      "aceName": "LeavingPlayfield",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-12 to LeavingPlayfield through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 15,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6366,7 +7310,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -13,
-    "meaning": null,
+    "meaning": {
+      "label": "On Background Collision",
+      "aceName": "OnBackgroundCollision",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-13 to OnBackgroundCollision through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "53 Freddy In Space"
@@ -6381,7 +7333,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -14,
-    "meaning": null,
+    "meaning": {
+      "label": "On Collision",
+      "aceName": "OnCollision",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-14 to OnCollision through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 54,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6419,7 +7379,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -15,
-    "meaning": null,
+    "meaning": {
+      "label": "Compare Speed",
+      "aceName": "CompareSpeed",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-15 to CompareSpeed through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 23,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6446,7 +7414,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -16,
-    "meaning": null,
+    "meaning": {
+      "label": "Compare Y",
+      "aceName": "CompareY",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-16 to CompareY through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 15,
     "frames": [
       "12 News and Updates",
@@ -6478,7 +7454,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -17,
-    "meaning": null,
+    "meaning": {
+      "label": "Compare X",
+      "aceName": "CompareX",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-17 to CompareX through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 47,
     "frames": [
       "11 File Select 2",
@@ -6512,7 +7496,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -2,
-    "meaning": null,
+    "meaning": {
+      "label": "Animation Finished",
+      "aceName": "AnimationFinished",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-2 to AnimationFinished through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 601,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -6593,7 +7585,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -20,
-    "meaning": null,
+    "meaning": {
+      "label": "Node Reached",
+      "aceName": "NodeReached",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-20 to NodeReached through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6612,7 +7612,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -21,
-    "meaning": null,
+    "meaning": {
+      "label": "Path Finished",
+      "aceName": "PathFinished",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-21 to PathFinished through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 4,
     "frames": [
       "50 Foxy Fighters"
@@ -6630,7 +7638,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -22,
-    "meaning": null,
+    "meaning": {
+      "label": "Near Window Border",
+      "aceName": "NearWindowBorder",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-22 to NearWindowBorder through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 106,
     "frames": [
       "08 New Title Screen",
@@ -6690,7 +7706,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -23,
-    "meaning": null,
+    "meaning": {
+      "label": "Is Overlapping Background",
+      "aceName": "IsOverlappingBackground",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-23 to IsOverlappingBackground through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 263,
     "frames": [
       "17 Overworld And Battle normal",
@@ -6736,9 +7760,13 @@
     "objectTypeName": "Active",
     "num": -27,
     "meaning": {
-      "label": "Compare an alterable value",
-      "confidence": "high inference",
-      "evidence": "Active object condition with P50 (AlterableValue) plus P23 (ExpressionParameter), including the comparison expression/operator."
+      "label": "Compare Alterable Value",
+      "aceName": "CompareAlterableValue",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-27 to CompareAlterableValue through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
     },
     "count": 13197,
     "frames": [
@@ -7090,7 +8118,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -28,
-    "meaning": null,
+    "meaning": {
+      "label": "Object Invisible",
+      "aceName": "ObjectInvisible",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-28 to ObjectInvisible through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 76,
     "frames": [
       "17 Overworld And Battle normal",
@@ -7127,7 +8163,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -29,
-    "meaning": null,
+    "meaning": {
+      "label": "Object Visible",
+      "aceName": "ObjectVisible",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-29 to ObjectVisible through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 210,
     "frames": [
       "11 File Select 2",
@@ -7182,7 +8226,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -3,
-    "meaning": null,
+    "meaning": {
+      "label": "Animation Playing",
+      "aceName": "AnimationPlaying",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-3 to AnimationPlaying through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 143,
     "frames": [
       "17 Overworld And Battle normal",
@@ -7213,7 +8265,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -30,
-    "meaning": null,
+    "meaning": {
+      "label": "Objects In Zone",
+      "aceName": "ObjectsInZone",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-30 to ObjectsInZone through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -7235,7 +8295,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -32,
-    "meaning": null,
+    "meaning": {
+      "label": "Number Of Objects",
+      "aceName": "NumberOfObjects",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-32 to NumberOfObjects through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 608,
     "frames": [
       "11 File Select 2",
@@ -7349,7 +8417,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -34,
-    "meaning": null,
+    "meaning": {
+      "label": "Pick Random",
+      "aceName": "PickRandom",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-34 to PickRandom through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 524,
     "frames": [
       "08 New Title Screen",
@@ -7411,7 +8487,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -4,
-    "meaning": null,
+    "meaning": {
+      "label": "Is Overlapping",
+      "aceName": "IsOverlapping",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-4 to IsOverlapping through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 2489,
     "frames": [
       "11 File Select 2",
@@ -7562,7 +8646,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -7,
-    "meaning": null,
+    "meaning": {
+      "label": "Movement Stopped",
+      "aceName": "MovementStopped",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-7 to MovementStopped through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 427,
     "frames": [
       "17 Overworld And Battle normal",
@@ -7644,7 +8736,15 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -8,
-    "meaning": null,
+    "meaning": {
+      "label": "Facing In Direction",
+      "aceName": "FacingInDirection",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=2, Num=-8 to FacingInDirection through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 4,
     "frames": [
       "53 Freddy In Space"
@@ -7662,7 +8762,15 @@
     "objectType": 3,
     "objectTypeName": "Text",
     "num": -29,
-    "meaning": null,
+    "meaning": {
+      "label": "Object Visible",
+      "aceName": "ObjectVisible",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=3, Num=-29 to ObjectVisible through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 1,
     "frames": [
       "40 Chipper's Revenge Ending"
@@ -8130,7 +9238,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": -4,
-    "meaning": null,
+    "meaning": {
+      "label": "Is Overlapping",
+      "aceName": "IsOverlapping",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=-4 to IsOverlapping through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 3,
     "frames": [
       "14 Character Selection Screen 2"
@@ -8147,7 +9263,15 @@
     "objectType": 7,
     "objectTypeName": "Counter",
     "num": -7,
-    "meaning": null,
+    "meaning": {
+      "label": "Movement Stopped",
+      "aceName": "MovementStopped",
+      "confidence": "source mapped",
+      "lookup": "extensionDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=-7 to MovementStopped through extensionDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
     "count": 16,
     "frames": [
       "17 Overworld And Battle normal",
@@ -8170,9 +9294,13 @@
     "objectTypeName": "Counter",
     "num": -81,
     "meaning": {
-      "label": "Compare the counter with an expression",
-      "confidence": "high inference",
-      "evidence": "Counter condition with an ExpressionParameter comparison."
+      "label": "Compare Counter",
+      "aceName": "CompareCounter",
+      "confidence": "source mapped",
+      "lookup": "systemDict",
+      "evidence": "Anaconda ACE name table maps ObjectType=7, Num=-81 to CompareCounter through systemDict; lookup order is systemDict[ObjectType][Num], then extensionDict[Num].",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
     },
     "count": 11329,
     "frames": [
