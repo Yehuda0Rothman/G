@@ -90,17 +90,16 @@ jobs:
                       index=int(raw)
                   except (TypeError,ValueError):
                       index=-1
-                  # In this Clickteam export, ObjectInfo is the frame object
-                  # handle. eventObjectMap is empty; eventObjects is a separate
-                  # collection and must not be indexed by ObjectInfo.
-                  handle=index
-                  mapped=None
-                  definition=defs_by_handle.get(str(handle),{})
-                  resolved_name=definition.get("name")
+                  # Use the official readable explorer's resolver result.
+                  # It first tries eventObjectMap, then exact frame Handle fallback.
+                  handle=e.get("objectHandle")
+                  resolution=e.get("objectResolution")
+                  definition=defs_by_handle.get(str(handle),{}) if handle is not None else {}
+                  resolved_name=e.get("objectName") or definition.get("Name") or definition.get("name")
                   e["resolvedObjectInfoIndex"]=index
-                  e["resolvedObjectMapEntry"]=mapped
                   e["resolvedObjectHandle"]=handle
                   e["resolvedObjectName"]=resolved_name
+                  e["resolvedObjectResolution"]=resolution
                   e["resolvedObjectDefinition"]=definition
                   if resolved_name:
                       all_names.add(resolved_name)
@@ -161,12 +160,12 @@ jobs:
                   conditions=[]; actions=[]
                   for kind,source,target in (("condition","conditions",conditions),("action","actions",actions)):
                       for event in group.get(source) or []:
-                          try: handle=str(int(event.get("objectInfo")))
-                          except (TypeError,ValueError): handle=""
-                          definition=defs_by_handle.get(handle,{})
+                          handle=event.get("objectHandle")
+                          name=event.get("objectName")
                           target.append({
                               "kind":kind,"handle":handle,
-                              "objectName":definition.get("name"),
+                              "objectName":name,
+                              "objectResolution":event.get("objectResolution"),
                               "objectType":event.get("objectType"),
                               "objectTypeName":event.get("objectTypeName"),
                               "num":event.get("num"),
@@ -211,7 +210,7 @@ jobs:
                   for kind in ("conditions","actions"):
                       for event in group.get(kind) or []:
                           for parameter in event.get("parameters") or []:
-                              if "cine" in str(parameter.get("text") or "").lower():
+                              if "cine" in str(parameter.get("text") or "").lower() or "cinematic" in str(parameter.get("text") or "").lower():
                                   all_cine_refs.append({
                                       "frameNumber":frame["number"],"frameName":frame["name"],
                                       "group":group["index"],"kind":kind,
@@ -222,7 +221,7 @@ jobs:
                                       "parameters":event.get("parameters")
                                   })
 
-          report={"source":"complete decoded export parsed by G readable explorer; ObjectInfo matched to frame object definitions by Handle",
+          report={"source":"complete decoded export parsed by G readable explorer; ObjectInfo resolved by the official readable explorer via eventObjectMap then exact frame Handle",
                   "totals":data["totals"],"frames":report_frames,
                   "allResolvedNames":sorted(all_names),
                   "allInRoomEvents":all_in_room,"allFredbearIconEvents":all_fredbear,
