@@ -167,7 +167,7 @@ jobs:
         run: |
           set -euo pipefail
           source_url="https://x-access-token:$SOURCE_REPO_TOKEN@github.com/Yehuda0Rothman/desktop-tutorial.git"
-          destination_url="https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          destination_url="https://x-access-token:$SOURCE_REPO_TOKEN@github.com/$GITHUB_REPOSITORY.git"
 
           rm -rf "$RUNNER_TEMP/desktop-tutorial-mirror.git"
           git clone --mirror "$source_url" "$RUNNER_TEMP/desktop-tutorial-mirror.git"
@@ -222,7 +222,7 @@ jobs:
         run: |
           set -euo pipefail
           wiki_url="https://x-access-token:$SOURCE_REPO_TOKEN@github.com/Yehuda0Rothman/desktop-tutorial.wiki.git"
-          destination_url="https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          destination_url="https://x-access-token:$SOURCE_REPO_TOKEN@github.com/$GITHUB_REPOSITORY.git"
           if git ls-remote "$wiki_url" >/dev/null 2>&1; then
             rm -rf "$RUNNER_TEMP/desktop-tutorial-wiki" "$RUNNER_TEMP/desktop-tutorial-wiki.git"
             git clone "$wiki_url" "$RUNNER_TEMP/desktop-tutorial-wiki"
