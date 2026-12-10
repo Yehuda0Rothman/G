@@ -142,7 +142,7 @@ def parse_frame(h,lines):
     event_map=find_entry(lines,"eventObjectMap",di+1) or []
     event_objects=find_entry(lines,"eventObjects",di+1) or []
     raw_groups=find_entry(lines,"eventGroups",di+1) or []
-    if num in (5,8,17):
+    if int(num) in (5,8,17):
         sample={"frame":num,"eventMapType":type(event_map).__name__,"eventMap":event_map[:4] if isinstance(event_map,list) else event_map,"eventObjectsType":type(event_objects).__name__,"eventObjects":event_objects[:4] if isinstance(event_objects,list) else event_objects,"firstGroup":raw_groups[0] if raw_groups else None}
         print("EVENT_OBJECT_MAPPING_SAMPLE|"+json.dumps(sample,ensure_ascii=False,default=str)[:12000],flush=True)
     groups=[]
