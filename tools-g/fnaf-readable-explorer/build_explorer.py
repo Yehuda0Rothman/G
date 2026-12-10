@@ -113,7 +113,7 @@ def parse_frame(h,lines):
     mi=next((i for i,x in enumerate(lines) if x.rstrip()=="frameMetadataAndObjectLoaderDetails:"),None)
     di=next((i for i,x in enumerate(lines) if x.rstrip()=="frameObjectMapInstancesAndEvents:"),None)
     if mi is None or di is None:raise ValueError(f"Frame {num}: missing sections")
-    meta,_=parse_entry(lines,mi,0)
+    _,meta,_=parse_entry(lines,mi,0)
     event_map=find_entry(lines,"eventObjectMap",di+1) or []
     event_objects=find_entry(lines,"eventObjects",di+1) or []
     raw_groups=find_entry(lines,"eventGroups",di+1) or []
