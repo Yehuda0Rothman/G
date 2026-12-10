@@ -4095,7 +4095,12 @@
     "objectType": 33,
     "objectTypeName": "Easing Object",
     "num": 80,
-    "meaning": null,
+    "meaning": {
+      "label": "Move object using an easing curve",
+      "confidence": "source confirmed",
+      "evidence": "Easing Object action index 0 is ACT_MOVEOBJ. The serialized extension action number is 80 for local action 0; its object, easing, coordinate and time parameters match the source definition.",
+      "source": "https://github.com/Andos/Easing/blob/master/Main.h"
+    },
     "count": 31,
     "frames": [
       "02 Update 3 Team Splash Screen",
@@ -4278,7 +4283,12 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 80,
-    "meaning": null,
+    "meaning": {
+      "label": "Set zoom value",
+      "confidence": "source confirmed",
+      "evidence": "Perspective action index 0 is Set Zoom Value; the serialized extension action number is 80.",
+      "source": "https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
     "count": 27,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4302,7 +4312,12 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 81,
-    "meaning": null,
+    "meaning": {
+      "label": "Set panorama mode",
+      "confidence": "source confirmed",
+      "evidence": "Perspective action index 1 is Set Panorama.",
+      "source": "https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4321,7 +4336,12 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 82,
-    "meaning": null,
+    "meaning": {
+      "label": "Set perspective mode",
+      "confidence": "source confirmed",
+      "evidence": "Perspective action index 2 is Set Perspective.",
+      "source": "https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4340,7 +4360,12 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 83,
-    "meaning": null,
+    "meaning": {
+      "label": "Set sine-wave mode",
+      "confidence": "source confirmed",
+      "evidence": "Perspective action index 3 is Set Sine Wave.",
+      "source": "https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4359,7 +4384,12 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 85,
-    "meaning": null,
+    "meaning": {
+      "label": "Set number of waves",
+      "confidence": "source confirmed",
+      "evidence": "Perspective action index 5 is Set Number of Waves and takes an expression parameter.",
+      "source": "https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4380,7 +4410,12 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 87,
-    "meaning": null,
+    "meaning": {
+      "label": "Set horizontal direction",
+      "confidence": "source confirmed",
+      "evidence": "Perspective action index 7 is Set Horizontal.",
+      "source": "https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4399,7 +4434,12 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 88,
-    "meaning": null,
+    "meaning": {
+      "label": "Set vertical direction",
+      "confidence": "source confirmed",
+      "evidence": "Perspective action index 8 is Set Vertical.",
+      "source": "https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
     "count": 10,
     "frames": [
       "17 Overworld And Battle normal",
@@ -4418,7 +4458,12 @@
     "objectType": 36,
     "objectTypeName": "Perspective",
     "num": 90,
-    "meaning": null,
+    "meaning": {
+      "label": "Set right/bottom orientation",
+      "confidence": "source confirmed",
+      "evidence": "Perspective action index 10 is Set Right Bottom.",
+      "source": "https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
     "count": 5,
     "frames": [
       "17 Overworld And Battle normal",
@@ -7582,7 +7627,12 @@
     "objectType": 33,
     "objectTypeName": "Easing Object",
     "num": -82,
-    "meaning": null,
+    "meaning": {
+      "label": "Test whether an object is moving",
+      "confidence": "source confirmed",
+      "evidence": "Easing Object condition index 2 is CND_ISOBJECTMOVING; the serialized condition number is -82.",
+      "source": "https://github.com/Andos/Easing/blob/master/Main.h"
+    },
     "count": 69,
     "frames": [
       "08 New Title Screen",
@@ -7607,7 +7657,12 @@
     "objectType": 33,
     "objectTypeName": "Easing Object",
     "num": -83,
-    "meaning": null,
+    "meaning": {
+      "label": "Test whether an object is paused",
+      "confidence": "source confirmed",
+      "evidence": "Easing Object condition index 3 is CND_ISOBJECTPAUSED; the serialized condition number is -83.",
+      "source": "https://github.com/Andos/Easing/blob/master/Main.h"
+    },
     "count": 1,
     "frames": [
       "11 File Select 2"
