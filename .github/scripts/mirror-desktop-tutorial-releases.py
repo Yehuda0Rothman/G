@@ -18,6 +18,8 @@ from urllib.parse import quote
 
 import requests
 
+MAX_RELEASE_ASSET_BYTES = 1_400_000_000
+
 OWNER = "Yehuda0Rothman"
 SOURCE_REPO = "desktop-tutorial"
 DEST_REPO = "G"
@@ -187,7 +189,153 @@ def upload_asset(release_id: int, name: str, path: Path, content_type: str) -> d
         raise RuntimeError(
             f"Upload failed for {name}: HTTP {response.status_code}: {response.text[:1500]}"
         )
-    return response.json()
+    payload = response.json()
+    if int(payload.get("size", -1)) != path.stat().st_size:
+        raise RuntimeError(f"Uploaded asset size mismatch for {name}")
+    expected_digest = sha256_file(path)
+    returned_digest = payload.get("digest")
+    if returned_digest and str(returned_digest).lower() != expected_digest.lower():
+        raise RuntimeError(f"Uploaded asset SHA-256 mismatch for {name}")
+    return payload
+
+
+def delete_existing_asset(asset: dict) -> None:
+    response = request(
+        "DELETE",
+        f"{DEST_BASE}/releases/assets/{asset['id']}",
+        headers=DEST_HEADERS,
+    )
+    if response.status_code not in (204, 404):
+        raise RuntimeError(
+            f"Could not replace existing asset {asset['name']}: "
+            f"HTTP {response.status_code}: {response.text[:1000]}"
+        )
+
+
+def split_and_upload_large_asset(
+    release_id: int,
+    source_asset: dict,
+    source_path: Path,
+    source_digest: str,
+    existing_assets: dict[str, dict],
+) -> tuple[int, int, list[dict]]:
+    original_name = source_asset["name"]
+    parts: list[dict] = []
+    uploaded_count = 0
+    skipped_count = 0
+
+    with source_path.open("rb") as source:
+        part_index = 0
+        while True:
+            part_path = Path(tempfile.gettempdir()) / (
+                f"desktop-tutorial-release-part-{source_asset['id']}-{part_index:03d}"
+            )
+            count = 0
+            with part_path.open("wb") as output:
+                while count < MAX_RELEASE_ASSET_BYTES:
+                    block = source.read(min(4 * 1024 * 1024, MAX_RELEASE_ASSET_BYTES - count))
+                    if not block:
+                        break
+                    output.write(block)
+                    count += len(block)
+
+            if count == 0:
+                part_path.unlink(missing_ok=True)
+                break
+
+            part_name = f"{original_name}.part-{part_index:03d}"
+            part_digest = sha256_file(part_path)
+            existing = existing_assets.get(part_name)
+
+            if (
+                existing
+                and int(existing.get("size", -1)) == count
+                and existing.get("digest")
+                and str(existing["digest"]).lower() == part_digest.lower()
+            ):
+                skipped_count += 1
+                uploaded = existing
+            else:
+                if existing:
+                    delete_existing_asset(existing)
+                uploaded = upload_asset(
+                    release_id,
+                    part_name,
+                    part_path,
+                    "application/octet-stream",
+                )
+                existing_assets[part_name] = uploaded
+                uploaded_count += 1
+
+            parts.append({
+                "name": part_name,
+                "index": part_index,
+                "bytes": count,
+                "sha256": part_digest,
+            })
+            print(
+                f"  Part {part_index + 1}: {part_name} ({count:,} bytes; {part_digest})",
+                flush=True,
+            )
+            part_path.unlink(missing_ok=True)
+            part_index += 1
+
+    if sum(part["bytes"] for part in parts) != source_path.stat().st_size:
+        raise RuntimeError(f"Split byte-count mismatch for {original_name}")
+    if source_path.stat().st_size > 0 and not parts:
+        raise RuntimeError(f"No parts were produced for {original_name}")
+
+    # The manifest makes the original file recoverable without ambiguity.
+    manifest = {
+        "source_repository": f"https://github.com/{OWNER}/{SOURCE_REPO}",
+        "source_release_tag": source_asset.get("release_tag"),
+        "original_filename": original_name,
+        "original_size_bytes": source_path.stat().st_size,
+        "original_sha256": source_digest,
+        "part_count": len(parts),
+        "parts": parts,
+        "windows_reassemble_command": (
+            f'copy /b "{original_name}.part-000"'
+            + "".join(f'+"{part["name"]}"' for part in parts[1:])
+            + f' "{original_name}"'
+        ),
+        "unix_reassemble_command": (
+            "cat "
+            + " ".join(f'"{part["name"]}"' for part in parts)
+            + f' > "{original_name}"'
+        ),
+    }
+    manifest_path = Path(tempfile.gettempdir()) / (
+        f"desktop-tutorial-release-manifest-{source_asset['id']}.json"
+    )
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    manifest_name = f"{original_name}.parts-manifest.json"
+    existing_manifest = existing_assets.get(manifest_name)
+    manifest_digest = sha256_file(manifest_path)
+
+    if (
+        existing_manifest
+        and int(existing_manifest.get("size", -1)) == manifest_path.stat().st_size
+        and existing_manifest.get("digest")
+        and str(existing_manifest["digest"]).lower() == manifest_digest.lower()
+    ):
+        skipped_count += 1
+    else:
+        if existing_manifest:
+            delete_existing_asset(existing_manifest)
+        uploaded = upload_asset(release_id, manifest_name, manifest_path, "application/json")
+        existing_assets[manifest_name] = uploaded
+        uploaded_count += 1
+
+    manifest_path.unlink(missing_ok=True)
+
+    # Remove a stale unsplit copy if a previous attempt left one behind.
+    stale_original = existing_assets.get(original_name)
+    if stale_original:
+        delete_existing_asset(stale_original)
+        existing_assets.pop(original_name, None)
+
+    return uploaded_count, skipped_count, parts
 
 
 def main() -> None:
@@ -229,6 +377,7 @@ def main() -> None:
         failed: list[dict] = []
 
         for asset_index, source_asset in enumerate(source_release.get("assets") or [], 1):
+            source_asset["release_tag"] = original_tag
             name = source_asset["name"]
             existing = by_name.get(name)
             expected_digest = source_asset.get("digest")
@@ -249,38 +398,45 @@ def main() -> None:
             try:
                 actual_digest = download_asset(source_asset, temp_path)
 
-                # A same-name but different or unverifiable asset is replaced only
-                # after the source bytes have been downloaded and verified.
-                if existing:
-                    delete_response = request(
-                        "DELETE",
-                        f"{DEST_BASE}/releases/assets/{existing['id']}",
-                        headers=DEST_HEADERS,
+                if temp_path.stat().st_size > MAX_RELEASE_ASSET_BYTES:
+                    copied_parts, skipped_parts, parts = split_and_upload_large_asset(
+                        int(target["id"]),
+                        source_asset,
+                        temp_path,
+                        actual_digest,
+                        by_name,
                     )
-                    if delete_response.status_code not in (204, 404):
-                        raise RuntimeError(
-                            f"Could not replace existing asset {name}: "
-                            f"HTTP {delete_response.status_code}: {delete_response.text[:1000]}"
-                        )
-                    replaced += 1
+                    copied += copied_parts
+                    skipped += skipped_parts
+                    print(
+                        f"Copied split asset {target_tag}/{name}: "
+                        f"{len(parts)} parts, {temp_path.stat().st_size:,} bytes, SHA-256 {actual_digest}",
+                        flush=True,
+                    )
+                else:
+                    # A same-name but different or unverifiable asset is replaced only
+                    # after the source bytes have been downloaded and verified.
+                    if existing:
+                        delete_existing_asset(existing)
+                        replaced += 1
 
-                uploaded = upload_asset(
-                    int(target["id"]),
-                    name,
-                    temp_path,
-                    source_asset.get("content_type") or "application/octet-stream",
-                )
-                if int(uploaded.get("size", -1)) != int(source_asset["size"]):
-                    raise RuntimeError(f"Uploaded asset size mismatch for {name}")
-                uploaded_digest = uploaded.get("digest")
-                if uploaded_digest and str(uploaded_digest).lower() != actual_digest.lower():
-                    raise RuntimeError(f"Uploaded asset digest mismatch for {name}")
-                copied += 1
-                by_name[name] = uploaded
-                print(
-                    f"Copied {target_tag}/{name}: {source_asset['size']:,} bytes ({actual_digest})",
-                    flush=True,
-                )
+                    uploaded = upload_asset(
+                        int(target["id"]),
+                        name,
+                        temp_path,
+                        source_asset.get("content_type") or "application/octet-stream",
+                    )
+                    if int(uploaded.get("size", -1)) != int(source_asset["size"]):
+                        raise RuntimeError(f"Uploaded asset size mismatch for {name}")
+                    uploaded_digest = uploaded.get("digest")
+                    if uploaded_digest and str(uploaded_digest).lower() != actual_digest.lower():
+                        raise RuntimeError(f"Uploaded asset digest mismatch for {name}")
+                    copied += 1
+                    by_name[name] = uploaded
+                    print(
+                        f"Copied {target_tag}/{name}: {source_asset['size']:,} bytes ({actual_digest})",
+                        flush=True,
+                    )
             except Exception as exc:
                 failed.append({"name": name, "error": str(exc)[:2000]})
                 print(f"ERROR {target_tag}/{name}: {exc}", flush=True)
