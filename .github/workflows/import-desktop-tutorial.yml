@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: full-mirror-desktop-tutorial
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   validate:
