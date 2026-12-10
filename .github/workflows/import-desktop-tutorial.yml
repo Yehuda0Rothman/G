@@ -156,6 +156,7 @@ jobs:
             echo "The complete source snapshot is already current."
           else
             git commit -m "Mirror the complete desktop-tutorial repository"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
 
