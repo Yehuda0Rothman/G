@@ -1,4 +1,4 @@
-name: Find direct jumps into FNaF Update 3 cutscene
+name: Trace portal and Fredbear U3 trigger across decoded worlds
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  find-jumps:
+  trace-portal:
     runs-on: ubuntu-latest
     steps:
       - name: Download decoded FNaF export from G
@@ -22,7 +22,7 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/fnaf-world-readable.txt"
           stat -c 'Decoded export bytes: %s' "$RUNNER_TEMP/fnaf-world-readable.txt"
 
-      - name: Find every storyboard jump to the U3 frame handle
+      - name: Extract portal writers and the Fredbear icon sequence
         shell: bash
         run: |
           set -euo pipefail
@@ -32,95 +32,77 @@ jobs:
 
           src = Path("${{ runner.temp }}/fnaf-world-readable.txt")
           frame_re = re.compile(r"^FRAME (\d+)/67\s+—\s+(.+?) \(index=(\d+), handle=(\d+)\)$")
-          action_re = re.compile(r"^          \[(\d+)\]$")
           group_re = re.compile(r"^    \[(\d+)\]$")
-          in_actions = False
-          current_frame = "<no frame>"
+          selected_frames = {17, 18, 19, 20, 21}
+          selected_groups = {2540, 2541, 2552, 2553, 2554, 2555, 2556, 2557, 2558, 2559, 2562, 2601, 2788}
+          active_frame = None
+          frame_title = None
+          in_event_groups = False
           current_group = None
-          current_action_index = None
-          action_lines = []
-          matches = []
-          all_jumps = []
+          group_lines = []
+          collected = []
+          portal_mentions = []
 
-          def flush():
-              global action_lines
-              if not action_lines:
+          def flush_group():
+              global group_lines, current_group
+              if current_group is None:
                   return
-              block = "".join(action_lines)
-              typ = re.search(r"(?m)^                ObjectType: (-?\d+)$", block)
-              num = re.search(r"(?m)^                Num: (-?\d+)$", block)
-              if typ and num and typ.group(1) == "-3" and num.group(1) == "2":
-                  shortvals = re.findall(
-                      r"Code: 26\s+Loader:\n\s+type: \"[^\"]*Parameters\.Short\"\n\s+fields:\n\s+Value: (-?\d+)",
-                      block,
-                      re.S,
-                  )
-                  # Fallback parser for line-oriented Short parameter blocks.
-                  if not shortvals:
-                      shortvals = re.findall(
-                          r"(?s)Code: 26.{0,250}?Parameters\.Short.{0,100}?Value: (-?\d+)",
-                          block,
-                      )
-                  row = (current_frame, current_group, current_action_index, shortvals, block)
-                  all_jumps.append(row)
-                  if "61" in shortvals:
-                      matches.append(row)
-              action_lines = []
+              block = "".join(group_lines)
+              # Save all relevant trigger-state events in world-map scenes.
+              if (active_frame in selected_frames and current_group in selected_groups):
+                  collected.append(f"\n===== {frame_title} | EVENT GROUP {current_group} =====\n{block}")
+              # Save every full event group containing the literal portal key.
+              if re.search(r'Value: "portal"', block, re.I):
+                  portal_mentions.append(f"\n===== {frame_title} | EVENT GROUP {current_group} =====\n{block}")
+              group_lines = []
+              current_group = None
 
           with src.open("r", encoding="utf-8", errors="strict") as f:
               for line in f:
-                  m = frame_re.match(line)
-                  if m:
-                      flush()
-                      in_actions = False
-                      current_frame = f"FRAME {m.group(1)}/67 — {m.group(2)} (index={m.group(3)}, handle={m.group(4)})"
-                      current_group = None
-                      current_action_index = None
+                  fm = frame_re.match(line)
+                  if fm:
+                      flush_group()
+                      active_frame = int(fm.group(1))
+                      frame_title = f"FRAME {fm.group(1)}/67 — {fm.group(2)} (index={fm.group(3)}, handle={fm.group(4)})"
+                      in_event_groups = False
                       continue
 
-                  if group_re.match(line):
-                      flush()
-                      in_actions = False
-                      current_group = int(line.strip()[1:-1])
-                      current_action_index = None
+                  if not in_event_groups:
+                      if re.match(r"^  eventGroups \(", line):
+                          in_event_groups = True
                       continue
 
-                  if line.startswith("        actions ("):
-                      flush()
-                      in_actions = True
-                      continue
+                  gm = group_re.match(line)
+                  if gm:
+                      flush_group()
+                      current_group = int(gm.group(1))
+                      group_lines = [line]
+                  elif current_group is not None:
+                      group_lines.append(line)
 
-                  if in_actions:
-                      am = action_re.match(line)
-                      if am:
-                          flush()
-                          current_action_index = int(am.group(1))
-                          action_lines = [line]
-                      elif action_lines:
-                          action_lines.append(line)
-          flush()
+          flush_group()
 
-          out = []
-          out.append("STORYBOARD JUMPS: -3 / action 2 (Jump to frame)")
-          out.append(f"All jump actions found: {len(all_jumps)}")
-          targets = {}
-          for frame, group, ai, values, _ in all_jumps:
-              for v in values:
-                  targets[v] = targets.get(v, 0) + 1
-          out.append("Target handle counts: " + ", ".join(f"{k}={v}" for k,v in sorted(targets.items(), key=lambda kv:int(kv[0]))))
-          out.append(f"Direct jumps to U3 frame handle 61: {len(matches)}")
-          for frame, group, ai, vals, block in matches:
-              out.append(f"\n{frame}\nGROUP {group}, ACTION {ai}, TARGETS {vals}\n{block}")
-          Path("jumps-to-update3-frame.txt").write_text("\n".join(out), encoding="utf-8")
-          print("\n".join(out[:50]))
-          if not matches:
-              print("No action-2 jump to frame handle 61 exists in the decoded event data.")
+          # Keep complete event group bodies; nothing is sampled within a selected group.
+          Path("fredbear-world-trigger-groups.txt").write_text("".join(collected), encoding="utf-8")
+          Path("all-portal-key-event-groups.txt").write_text("".join(portal_mentions), encoding="utf-8")
+
+          print(f"Selected world-map event groups extracted: {len(collected)}")
+          print(f"Event groups containing the literal portal key: {len(portal_mentions)}")
+          print("Portal-key groups:")
+          for block in portal_mentions:
+              header = block.splitlines()[1] if len(block.splitlines()) > 1 else block[:120]
+              print(header)
+          print("Relevant world-map groups:")
+          for block in collected:
+              print(block.splitlines()[1] if len(block.splitlines()) > 1 else block[:120])
           PY
 
-      - name: Upload storyboard jump trace
+      - name: Upload portal and Fredbear trigger event groups
         uses: actions/upload-artifact@v4
         with:
-          name: fnaf-world-update3-frame-jump-trace
-          path: jumps-to-update3-frame.txt
+          name: fnaf-world-fredbear-portal-u3-trigger
+          path: |
+            fredbear-world-trigger-groups.txt
+            all-portal-key-event-groups.txt
           if-no-files-found: error
           retention-days: 5
