@@ -359,6 +359,40 @@ EVENT_MEANINGS={
         "evidence":"Anaconda kcclock maps local action 10 to 'Pause stop watch'; MFA action Num 90 maps to local action index 10.",
         "source":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/player/extensions/kcclock.py"
     },
+
+    # Common object actions available to extension objects; exact ACE names from
+    # Anaconda's extensionDict fallback lookup for object types without a systemDict entry.
+    ("action",36,26): {
+        "label":"Hide",
+        "aceName":"Hide",
+        "confidence":"source mapped",
+        "evidence":"Perspective has no specific systemDict entry; Anaconda's getName falls back to action extensionDict[26] = Hide. The event uses Num=26.",
+        "source":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+        "lookupSource":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    ("action",36,27): {
+        "label":"Show",
+        "aceName":"Show",
+        "confidence":"source mapped",
+        "evidence":"Perspective has no specific systemDict entry; Anaconda's getName falls back to action extensionDict[27] = Show. The event uses Num=27.",
+        "source":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+        "lookupSource":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    ("action",36,57): {
+        "label":"Bring To Front",
+        "aceName":"BringToFront",
+        "confidence":"source mapped",
+        "evidence":"Perspective has no specific systemDict entry; Anaconda's getName falls back to action extensionDict[57] = BringToFront. The event uses Num=57.",
+        "source":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+        "lookupSource":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    ("action",39,127): {
+        "label":"Set RGB colour of layer",
+        "confidence":"source mapped",
+        "evidence":"Chowdren's Layer extension writer maps local action index 47 to set_rgb(layerIndex, rgbValue). CTFAK/Anaconda's extension index conversion is Num - 80, so MFA Num=127 resolves to local index 47.",
+        "source":"https://github.com/fnmwolf/Anaconda/blob/main/Chowdren/chowdren/writers/extensions/Layer.py",
+        "lookupSource":"https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/events.pyx"
+    },
 }
 
 def load_native_ace_name_map():
@@ -605,6 +639,10 @@ def main():
         ("action", 35, 88, "Reset stopwatch"),
         ("action", 35, 89, "Start stopwatch"),
         ("action", 35, 90, "Pause stopwatch"),
+        ("action", 36, 26, "Hide"),
+        ("action", 36, 27, "Show"),
+        ("action", 36, 57, "Bring To Front"),
+        ("action", 39, 127, "Set RGB colour of layer"),
     ]
     for kind,object_type,num,label in checks:
         if (event_meaning(kind,object_type,num) or {}).get("label")!=label:
@@ -638,7 +676,7 @@ def main():
     unmapped_occurrences=sum(row["count"] for row in unmapped_rows)
     if len(native_ace_rows)!=145:
         raise SystemExit(f"Native ACE mapping regression: expected 145, got {len(native_ace_rows)}")
-    if len(mapped_rows)!=178 or mapped_occurrences!=87919 or len(unmapped_rows)!=5 or unmapped_occurrences!=61:
+    if len(mapped_rows)!=182 or mapped_occurrences!=87966 or len(unmapped_rows)!=1 or unmapped_occurrences!=14:
         raise SystemExit(
             "Semantic coverage regression: "
             f"mapped={len(mapped_rows)}/{len(code_catalogue)} signatures, "
