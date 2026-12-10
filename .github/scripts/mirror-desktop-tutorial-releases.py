@@ -41,6 +41,28 @@ DEST_HEADERS = {
     "User-Agent": "desktop-tutorial-full-mirror",
 }
 
+# The destination G repository is public. Preserve complete Release/asset
+# metadata for audiovisual works, but do not publicly republish their binaries
+# without a clear redistribution license/authorization.
+MEDIA_METADATA_ONLY_TAGS = {
+    "valkaama-2010-1080p-zip",
+    "the-lost-world-1925-zip",
+    "the-lost-world-1925-self-extracting",
+    "the-lost-world-1925-archive",
+    "the-lost-world-1925",
+    "the-bat-1959-english-subtitles",
+    "suddenly-1954-english-with-subtitles",
+    "rising-tide-2011-720p-english",
+    "pendatang-2023-zip",
+    "pendatang-2023-self-extracting",
+    "pendatang-2023-private-archive",
+    "last-man-on-earth-1964",
+    "kansas-city-confidential-1952-english-subtitles",
+    "internets-own-boy-2014-english",
+    "bloodspell-2007-english",
+}
+
+
 
 def request(method: str, url: str, *, headers: dict, **kwargs):
     last_error = None
@@ -223,6 +245,61 @@ def main() -> None:
 
         target_assets = refresh_release_assets(int(target["id"]))
         by_name = {asset["name"]: asset for asset in target_assets}
+
+        if original_tag in MEDIA_METADATA_ONLY_TAGS:
+            # Preserve the full Release description and original asset metadata,
+            # including filenames, byte sizes, IDs, timestamps, URLs and digests.
+            # The actual audiovisual files are deliberately not re-published to
+            # this public repository without confirmed redistribution rights.
+            metadata = {
+                "source_repository": f"https://github.com/{OWNER}/{SOURCE_REPO}",
+                "source_release": {
+                    key: value for key, value in source_release.items() if key != "assets"
+                },
+                "assets": source_release.get("assets") or [],
+                "binary_policy": "metadata-only; public redistribution rights not established",
+            }
+            metadata_path = Path(tempfile.gettempdir()) / f"release-metadata-{safe_name(original_tag)}.json"
+            metadata_path.write_text(
+                json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n",
+                encoding="utf-8",
+            )
+            metadata_name = "SOURCE-RELEASE-METADATA.json"
+            existing = by_name.get(metadata_name)
+            if existing and int(existing.get("size", -1)) == metadata_path.stat().st_size:
+                metadata_status = "already-present"
+            else:
+                if existing:
+                    response = request(
+                        "DELETE", f"{DEST_BASE}/releases/assets/{existing['id']}", headers=DEST_HEADERS
+                    )
+                    if response.status_code not in (204, 404):
+                        raise RuntimeError(
+                            f"Could not replace metadata asset in {target_tag}: "
+                            f"HTTP {response.status_code}: {response.text[:1000]}"
+                        )
+                upload_asset(int(target["id"]), metadata_name, metadata_path, "application/json")
+                metadata_status = "uploaded"
+            metadata_path.unlink(missing_ok=True)
+            summary.append({
+                "source_tag": original_tag,
+                "destination_tag": target_tag,
+                "source_release_id": source_release["id"],
+                "destination_release_id": target["id"],
+                "source_asset_count": len(source_release.get("assets") or []),
+                "copied": 0,
+                "already_verified": 0,
+                "replaced": 0,
+                "metadata_asset": metadata_status,
+                "binary_assets_withheld": len(source_release.get("assets") or []),
+            })
+            print(
+                f"[{release_index}/{len(source_releases)}] {original_tag}: metadata-only; "
+                f"withheld {len(source_release.get('assets') or [])} audiovisual binary assets",
+                flush=True,
+            )
+            continue
+
         copied = 0
         skipped = 0
         replaced = 0
