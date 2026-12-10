@@ -146,6 +146,76 @@ EVENT_MEANINGS={
         "confidence":"high inference",
         "evidence":"Keyboard/mouse object condition with P32 (Click) and P1 (ParamObject)."
     },
+
+    # Easing Object — names and local ACE order confirmed from Andos/Easing Main.h/Main.cpp.
+    ("action",33,80): {
+        "label":"Move object using an easing curve",
+        "confidence":"source confirmed",
+        "evidence":"Easing Object action index 0 is ACT_MOVEOBJ. The serialized extension action number is 80 for local action 0; its object, easing, coordinate and time parameters match the source definition.",
+        "source":"https://github.com/Andos/Easing/blob/master/Main.h"
+    },
+    ("condition",33,-82): {
+        "label":"Test whether an object is moving",
+        "confidence":"source confirmed",
+        "evidence":"Easing Object condition index 2 is CND_ISOBJECTMOVING; the serialized condition number is -82.",
+        "source":"https://github.com/Andos/Easing/blob/master/Main.h"
+    },
+    ("condition",33,-83): {
+        "label":"Test whether an object is paused",
+        "confidence":"source confirmed",
+        "evidence":"Easing Object condition index 3 is CND_ISOBJECTPAUSED; the serialized condition number is -83.",
+        "source":"https://github.com/Andos/Easing/blob/master/Main.h"
+    },
+
+    # Perspective — names and local ACE order confirmed from Andos/Perspective Main.h/Main.cpp.
+    ("action",36,80): {
+        "label":"Set zoom value",
+        "confidence":"source confirmed",
+        "evidence":"Perspective action index 0 is Set Zoom Value; the serialized extension action number is 80.",
+        "source":"https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
+    ("action",36,81): {
+        "label":"Set panorama mode",
+        "confidence":"source confirmed",
+        "evidence":"Perspective action index 1 is Set Panorama.",
+        "source":"https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
+    ("action",36,82): {
+        "label":"Set perspective mode",
+        "confidence":"source confirmed",
+        "evidence":"Perspective action index 2 is Set Perspective.",
+        "source":"https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
+    ("action",36,83): {
+        "label":"Set sine-wave mode",
+        "confidence":"source confirmed",
+        "evidence":"Perspective action index 3 is Set Sine Wave.",
+        "source":"https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
+    ("action",36,85): {
+        "label":"Set number of waves",
+        "confidence":"source confirmed",
+        "evidence":"Perspective action index 5 is Set Number of Waves and takes an expression parameter.",
+        "source":"https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
+    ("action",36,87): {
+        "label":"Set horizontal direction",
+        "confidence":"source confirmed",
+        "evidence":"Perspective action index 7 is Set Horizontal.",
+        "source":"https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
+    ("action",36,88): {
+        "label":"Set vertical direction",
+        "confidence":"source confirmed",
+        "evidence":"Perspective action index 8 is Set Vertical.",
+        "source":"https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
+    ("action",36,90): {
+        "label":"Set right/bottom orientation",
+        "confidence":"source confirmed",
+        "evidence":"Perspective action index 10 is Set Right Bottom.",
+        "source":"https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
 }
 
 def event_meaning(kind,object_type,num):
@@ -277,8 +347,8 @@ var D=window.FNAF_DATA||{frames:[]},selected=0,q='';function $(s){return documen
 function renderMetrics(){var t=D.totals;$('#metrics').innerHTML=[['פריימים',t.frames],['אובייקטים',t.objects],['קבוצות אירועים',t.eventGroups],['תנאים',t.conditions],['פעולות',t.actions]].map(function(x){return '<div class="metric"><b>'+Number(x[1]).toLocaleString('en-US')+'</b>'+x[0]+'</div>'}).join('')}
 function frameMatches(f){if(!q)return true;return f.name.toLowerCase().includes(q)||f.objects.some(function(o){return (o.name||'').toLowerCase().includes(q)})||f.eventGroups.some(function(g){return g.search.toLowerCase().includes(q)})}
 function renderFrames(){$('#frames').innerHTML=D.frames.map(function(f,i){return '<button class="framebtn '+(selected===i?'active':'')+'" data-i="'+i+'" style="'+(frameMatches(f)?'':'opacity:.35')+'"><b>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</b><small>'+f.objects.length+' אובייקטים · '+f.eventGroupCount+' קבוצות · '+f.conditionCount+'/'+f.actionCount+' תנאים/פעולות</small></button>'}).join('');document.querySelectorAll('.framebtn').forEach(function(b){b.onclick=function(){selected=Number(b.dataset.i);renderFrames();renderMain()}})}
-function showEvent(e){var p=e.parameters.map(function(x){return 'P'+x.code+' ('+x.codeName+') '+x.kind+': '+x.text}).join(' | ');var subject=e.objectName?esc(e.objectName)+' <span class="muted">('+esc(e.objectTypeName)+')</span>':esc(e.objectTypeName);var m=e.meaning?'<br><span class="muted">פענוח '+esc(e.meaning.confidence)+': '+esc(e.meaning.label)+'</span>':'';return '<div class="line"><b>'+subject+'</b> · '+(e.kind==='condition'?'תנאי':'פעולה')+' · Num='+e.num+' · ObjectInfo='+e.objectInfo+m+(p?'<br>'+esc(p):'')+'</div>'}
-function renderMain(){var f=D.frames[selected];if(!f)return;var groups=f.eventGroups.filter(function(g){return !q||g.search.toLowerCase().includes(q)}),objects=f.objects.filter(function(o){return !q||(String(o.name)+' '+o.handle+' '+o.objectTypeName+' '+o.loaderType).toLowerCase().includes(q)});var h='<h2>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</h2><p>פריים '+f.index+' · handle '+f.handle+' · '+f.width+'×'+f.height+' · '+f.itemCount+' הגדרות אובייקט · '+f.instanceCount+' מופעים.</p><p><span class="tag">'+f.eventGroupCount+' קבוצות</span> <span class="tag">'+f.conditionCount+' תנאים</span> <span class="tag">'+f.actionCount+' פעולות</span></p><div class="toolbar"><button id="eventsTab">אירועים ותנאים</button><button id="objectsTab">אובייקטים</button><button id="codesTab">מילון קודי אירועים</button></div><section id="eventsView">';if(groups.length){groups.forEach(function(g){h+='<article class="card"><div class="cardhead"><b>קבוצת אירועים '+(g.index+1)+'</b> <span class="tag">'+g.conditionCount+' תנאים</span> <span class="tag">'+g.actionCount+' פעולות</span></div><div class="cardbody"><div class="logic"><section><h4 class="when">WHEN — תנאים</h4>'+(g.conditions.length?g.conditions.map(showEvent).join(''):'<span class="muted">אין תנאים</span>')+'</section><section><h4 class="then">THEN — פעולות</h4>'+(g.actions.length?g.actions.map(showEvent).join(''):'<span class="muted">אין פעולות</span>')+'</section></div></div></article>'})}else h+='<div class="empty">לא נמצאו קבוצות תואמות בפריים הזה.</div>';h+='</section><section id="objectsView" class="hidden"><div class="objects">'+objects.map(function(o){return '<div class="obj"><b>'+esc(o.name||'(ללא שם)')+'</b><div class="muted">Handle '+o.handle+' · '+esc(o.objectTypeName)+' ('+o.objectType+')<br>'+esc(o.loaderType)+'</div></div>'}).join('')+'</div></section><section id="codesView" class="hidden"><p class="muted">רשימת הקודים הייחודיים בפריים זה. הספירה היא מספר ההופעות; שם הפעולה/התנאי עצמו לא מוצג אם אין לו מיפוי מאומת.</p><div id="codesTable"></div></section>';$('#main').innerHTML=h;$('#eventsTab').onclick=function(){$('#eventsView').classList.remove('hidden');$('#objectsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#objectsTab').onclick=function(){$('#objectsView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#codesTab').onclick=function(){$('#codesView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#objectsView').classList.add('hidden')};var cat={};f.eventGroups.forEach(function(g){['conditions','actions'].forEach(function(k){(g[k]||[]).forEach(function(e){var key=k+'|'+e.objectType+'|'+e.num;var z=cat[key]||(cat[key]={kind:k==='conditions'?'תנאי':'פעולה',object:e.objectName||e.objectTypeName,num:e.num,count:0,params:{}});z.count++;(e.parameters||[]).forEach(function(p){var pk=p.code+': '+p.codeName;z.params[pk]=(z.params[pk]||0)+1})})})});var rows=Object.keys(cat).map(function(k){return cat[k]}).sort(function(a,b){return a.kind.localeCompare(b.kind)||String(a.object).localeCompare(String(b.object))||Number(a.num)-Number(b.num)});$('#codesTable').innerHTML='<table style="width:100%;border-collapse:collapse;direction:rtl"><thead><tr><th>סוג</th><th>אובייקט</th><th>Num</th><th>משמעות</th><th>רמת ביטחון</th><th>הופעות</th><th>סוגי פרמטרים</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.kind)+'</td><td>'+esc(x.object)+'</td><td>'+esc(x.num)+'</td><td>'+esc(x.meaning?x.meaning.label:'טרם פוענח')+'</td><td>'+esc(x.meaning?x.meaning.confidence:'—')+'</td><td>'+x.count+'</td><td>'+esc(Object.keys(x.params).join(', ')||'ללא פרמטרים')+'</td></tr>'}).join('')+'</tbody></table>'}
+function showEvent(e){var p=e.parameters.map(function(x){return 'P'+x.code+' ('+x.codeName+') '+x.kind+': '+x.text}).join(' | ');var subject=e.objectName?esc(e.objectName)+' <span class="muted">('+esc(e.objectTypeName)+')</span>':esc(e.objectTypeName);var m=e.meaning?'<br><span class="muted">פענוח '+esc(e.meaning.confidence)+': '+esc(e.meaning.label)+(e.meaning.source?' · <a href="'+esc(e.meaning.source)+'" target="_blank" rel="noopener">מקור</a>':'')+'</span>':'';return '<div class="line"><b>'+subject+'</b> · '+(e.kind==='condition'?'תנאי':'פעולה')+' · Num='+e.num+' · ObjectInfo='+e.objectInfo+m+(p?'<br>'+esc(p):'')+'</div>'}
+function renderMain(){var f=D.frames[selected];if(!f)return;var groups=f.eventGroups.filter(function(g){return !q||g.search.toLowerCase().includes(q)}),objects=f.objects.filter(function(o){return !q||(String(o.name)+' '+o.handle+' '+o.objectTypeName+' '+o.loaderType).toLowerCase().includes(q)});var h='<h2>'+String(f.number).padStart(2,'0')+'. '+esc(f.name)+'</h2><p>פריים '+f.index+' · handle '+f.handle+' · '+f.width+'×'+f.height+' · '+f.itemCount+' הגדרות אובייקט · '+f.instanceCount+' מופעים.</p><p><span class="tag">'+f.eventGroupCount+' קבוצות</span> <span class="tag">'+f.conditionCount+' תנאים</span> <span class="tag">'+f.actionCount+' פעולות</span></p><div class="toolbar"><button id="eventsTab">אירועים ותנאים</button><button id="objectsTab">אובייקטים</button><button id="codesTab">מילון קודי אירועים</button></div><section id="eventsView">';if(groups.length){groups.forEach(function(g){h+='<article class="card"><div class="cardhead"><b>קבוצת אירועים '+(g.index+1)+'</b> <span class="tag">'+g.conditionCount+' תנאים</span> <span class="tag">'+g.actionCount+' פעולות</span></div><div class="cardbody"><div class="logic"><section><h4 class="when">WHEN — תנאים</h4>'+(g.conditions.length?g.conditions.map(showEvent).join(''):'<span class="muted">אין תנאים</span>')+'</section><section><h4 class="then">THEN — פעולות</h4>'+(g.actions.length?g.actions.map(showEvent).join(''):'<span class="muted">אין פעולות</span>')+'</section></div></div></article>'})}else h+='<div class="empty">לא נמצאו קבוצות תואמות בפריים הזה.</div>';h+='</section><section id="objectsView" class="hidden"><div class="objects">'+objects.map(function(o){return '<div class="obj"><b>'+esc(o.name||'(ללא שם)')+'</b><div class="muted">Handle '+o.handle+' · '+esc(o.objectTypeName)+' ('+o.objectType+')<br>'+esc(o.loaderType)+'</div></div>'}).join('')+'</div></section><section id="codesView" class="hidden"><p class="muted">רשימת הקודים הייחודיים בפריים זה. הספירה היא מספר ההופעות; שם הפעולה/התנאי עצמו לא מוצג אם אין לו מיפוי מאומת.</p><div id="codesTable"></div></section>';$('#main').innerHTML=h;$('#eventsTab').onclick=function(){$('#eventsView').classList.remove('hidden');$('#objectsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#objectsTab').onclick=function(){$('#objectsView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#codesView').classList.add('hidden')};$('#codesTab').onclick=function(){$('#codesView').classList.remove('hidden');$('#eventsView').classList.add('hidden');$('#objectsView').classList.add('hidden')};var cat={};f.eventGroups.forEach(function(g){['conditions','actions'].forEach(function(k){(g[k]||[]).forEach(function(e){var key=k+'|'+e.objectType+'|'+e.num;var z=cat[key]||(cat[key]={kind:k==='conditions'?'תנאי':'פעולה',object:e.objectName||e.objectTypeName,num:e.num,count:0,params:{}});z.count++;(e.parameters||[]).forEach(function(p){var pk=p.code+': '+p.codeName;z.params[pk]=(z.params[pk]||0)+1})})})});var rows=Object.keys(cat).map(function(k){return cat[k]}).sort(function(a,b){return a.kind.localeCompare(b.kind)||String(a.object).localeCompare(String(b.object))||Number(a.num)-Number(b.num)});$('#codesTable').innerHTML='<table style="width:100%;border-collapse:collapse;direction:rtl"><thead><tr><th>סוג</th><th>אובייקט</th><th>Num</th><th>משמעות</th><th>רמת ביטחון</th><th>מקור</th><th>הופעות</th><th>סוגי פרמטרים</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.kind)+'</td><td>'+esc(x.object)+'</td><td>'+esc(x.num)+'</td><td>'+esc(x.meaning?x.meaning.label:'טרם פוענח')+'</td><td>'+esc(x.meaning?x.meaning.confidence:'—')+'</td><td>'+(x.meaning&&x.meaning.source?'<a href="'+esc(x.meaning.source)+'" target="_blank" rel="noopener">מקור</a>':'—')+'</td><td>'+x.count+'</td><td>'+esc(Object.keys(x.params).join(', ')||'ללא פרמטרים')+'</td></tr>'}).join('')+'</tbody></table>'}
 $('#search').addEventListener('input',function(){q=this.value.trim().toLowerCase();renderFrames();renderMain()});$('#clear').onclick=function(){$('#search').value='';q='';renderFrames();renderMain()};renderMetrics();renderFrames();renderMain();
 </script></body></html>'''
     (out/"index.html").write_text(page,encoding="utf-8")
@@ -308,11 +378,23 @@ def main():
         ("condition", 2, -27, "Compare an alterable value"),
         ("condition", 7, -81, "Compare the counter with an expression"),
         ("condition", -6, -7, "Test a mouse click on an object"),
+        ("action", 33, 80, "Move object using an easing curve"),
+        ("condition", 33, -82, "Test whether an object is moving"),
+        ("condition", 33, -83, "Test whether an object is paused"),
+        ("action", 36, 80, "Set zoom value"),
+        ("action", 36, 81, "Set panorama mode"),
+        ("action", 36, 82, "Set perspective mode"),
+        ("action", 36, 83, "Set sine-wave mode"),
+        ("action", 36, 85, "Set number of waves"),
+        ("action", 36, 87, "Set horizontal direction"),
+        ("action", 36, 88, "Set vertical direction"),
+        ("action", 36, 90, "Set right/bottom orientation"),
     ]
     for kind,object_type,num,label in checks:
         if EVENT_MEANINGS.get((kind,object_type,num),{}).get("label")!=label:
             raise SystemExit(f"Semantic mapping regression: {kind} ObjectType={object_type} Num={num}")
     print(f"SEMANTIC_MAPPING_CHECKS_OK|entries={len(checks)}|documented_hints={len(EVENT_MEANINGS)}",flush=True)
+    print(f"SOURCE_CONFIRMED_EXTENSION_CODES_OK|easing={sum(1 for k in EVENT_MEANINGS if k[1]==33)}|perspective={sum(1 for k in EVENT_MEANINGS if k[1]==36)}",flush=True)
     summary=(sum(f["eventGroupCount"] or 0 for f in frames),sum(f["conditionCount"] or 0 for f in frames),sum(f["actionCount"] or 0 for f in frames))
     detailed=(sum(len(f["eventGroups"]) for f in frames),sum(sum(g["conditionCount"] for g in f["eventGroups"]) for f in frames),sum(sum(g["actionCount"] for g in f["eventGroups"]) for f in frames))
     expected=(19411,42660,45320)
@@ -346,9 +428,9 @@ def main():
         for f in frames:
             for g in f["eventGroups"]:w.writerow([f["number"],f["name"],g["index"],g["conditionCount"],g["actionCount"],g["search"]])
     with (out/"event-codes.csv").open("w",encoding="utf-8-sig",newline="") as fp:
-        w=csv.writer(fp);w.writerow(["kind","object_type","object_type_name","num","meaning","confidence","evidence","occurrences","objects","frames","parameter_types"])
+        w=csv.writer(fp);w.writerow(["kind","object_type","object_type_name","num","meaning","confidence","evidence","source","occurrences","objects","frames","parameter_types"])
         for row in code_catalogue:
-            w.writerow([row["kind"],row["objectType"],row["objectTypeName"],row["num"],(row.get("meaning") or {}).get("label",""),(row.get("meaning") or {}).get("confidence",""),(row.get("meaning") or {}).get("evidence",""),row["count"],"; ".join(row["objects"]),"; ".join(row["frames"]),"; ".join(k+" × "+str(v) for k,v in row["parameterTypes"].items())])
+            w.writerow([row["kind"],row["objectType"],row["objectTypeName"],row["num"],(row.get("meaning") or {}).get("label",""),(row.get("meaning") or {}).get("confidence",""),(row.get("meaning") or {}).get("evidence",""),(row.get("meaning") or {}).get("source",""),row["count"],"; ".join(row["objects"]),"; ".join(row["frames"]),"; ".join(k+" × "+str(v) for k,v in row["parameterTypes"].items())])
     (out/"event-codes.json").write_text(json.dumps(code_catalogue,ensure_ascii=False,indent=2),encoding="utf-8")
     readme=f"""FNaF World Reimagined — מפענח MFA לא מקוון
 
