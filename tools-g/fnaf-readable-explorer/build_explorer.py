@@ -530,6 +530,35 @@ def parse_frame(h,lines):
     di=next((i for i,x in enumerate(lines) if x.rstrip()=="frameObjectMapInstancesAndEvents:"),None)
     if mi is None or di is None:raise ValueError(f"Frame {num}: missing sections")
     _,meta,_=parse_entry(lines,mi,0)
+    if int(num)==24:
+        target=next((o for o in (meta.get("objects") or [])
+                     if str(o.get("Name") or "").lower()=="byte icon 2"),None)
+        if target:
+            def compact_debug(value,depth=0):
+                if isinstance(value,dict):
+                    if depth>=6:
+                        return {"type":value.get("type"),"keys":list(value.keys())[:80]}
+                    return {k:compact_debug(v,depth+1) for k,v in value.items()
+                            if k not in {"pngBase64","rawData"}}
+                if isinstance(value,list):
+                    return {
+                        "length":len(value),
+                        "items":[compact_debug(v,depth+1) for v in value[:80]]
+                    }
+                return value
+            state=target.get("loaderState")
+            print(
+                "BYTE_ICON_2_ANIMATION_METADATA|"+
+                json.dumps({
+                    "keys":list(target.keys()),
+                    "name":target.get("Name"),
+                    "handle":target.get("Handle"),
+                    "objectType":target.get("ObjectType"),
+                    "loaderType":target.get("loaderType"),
+                    "loaderState":compact_debug(state)
+                },ensure_ascii=False,separators=(",",":")),
+                flush=True
+            )
     event_map=find_entry(lines,"eventObjectMap",di+1) or []
     event_objects=find_entry(lines,"eventObjects",di+1) or []
     raw_groups=find_entry(lines,"eventGroups",di+1) or []
