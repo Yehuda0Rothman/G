@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: desktop-tutorial-tag-mirror
@@ -28,6 +28,7 @@ jobs:
       - name: Mirror source tag refs into the namespaced destination
         env:
           SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -37,7 +38,7 @@ jobs:
           fi
 
           source_url="https://x-access-token:$SOURCE_REPO_TOKEN@github.com/Yehuda0Rothman/desktop-tutorial.git"
-          destination_url="https://x-access-token:$SOURCE_REPO_TOKEN@github.com/$GITHUB_REPOSITORY.git"
+          destination_url="https://x-access-token:$GITHUB_TOKEN@github.com/$GITHUB_REPOSITORY.git"
 
           rm -rf "$RUNNER_TEMP/desktop-tutorial-tag-mirror.git"
           git clone --mirror "$source_url" "$RUNNER_TEMP/desktop-tutorial-tag-mirror.git"
