@@ -13,6 +13,7 @@ import os
 import re
 import tempfile
 from pathlib import Path
+from urllib.parse import quote
 
 import requests
 
@@ -104,7 +105,7 @@ def release_asset_list(release_id: int) -> list[dict]:
 def upload(release_id: int, name: str, path: Path, digest: str) -> dict:
     url = (
         f"https://uploads.github.com/repos/{OWNER}/{DEST_REPO}/releases/{release_id}/assets"
-        f"?name={requests.utils.quote(name, safe='')}"
+        f"?name={quote(name, safe='')}"
     )
     with path.open("rb") as source:
         response = requests.post(
