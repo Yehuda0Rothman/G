@@ -294,24 +294,26 @@ Source repository: https://github.com/{SOURCE_OWNER}/{SOURCE_REPO}
 - Issues and pull requests: {issue_count} records, including {pr_count} PRs
 - Actions workflows: {workflow_count}
 - Actions workflow runs: {len(runs)}
-- Actions run artifacts inventoried: {artifact_count}
-- Job-log ZIPs successfully archived: {log_count}
+- Actions run artifact records inventoried: {artifact_count}
+- Available Actions artifact ZIPs are copied to the G Release desktop-tutorial-full-actions-artifacts
+- Job-log ZIPs successfully archived: {log_count}; the split TAR is in desktop-tutorial-full-actions-logs
 - Per-run details: actions/runs/
-- Per-job log ZIPs: actions/logs/
-- Issue comments: issues/
+- Issue comments and event timelines: issues/
 - PR reviews, comments, commits and changed files: pull-requests/
-- Repository settings and environment inventories: repository-settings/
+- Repository settings, project-board metadata and environment inventories: repository-settings/
 
 ## GitHub-only items that cannot be copied exactly
 
 - Secret values cannot be read back from GitHub. Names and available metadata are
   archived, but secret values must be recreated in the destination repository.
-- Actions artifact inventories are preserved. Actual Actions artifact payloads are
-  not copied here; many are large or may already have expired. All Release assets
-  are copied separately.
-- GitHub repository IDs, original numeric issue/PR IDs, comment IDs, run IDs,
-  webhook secrets, branch-protection enforcement, environment protection rules,
-  app installations and service integrations cannot be recreated exactly.
+- Expired or inaccessible Actions artifacts remain in the metadata index but their
+  binary payloads cannot be downloaded. All payloads still available are copied to G.
+- Issues and PRs, including their conversations, are preserved as complete JSON
+  archives; GitHub does not provide an operation to retain their original numeric
+  IDs while recreating them in another repository.
+- GitHub repository IDs, comment IDs, run IDs, webhook secrets, branch-protection
+  enforcement, environment protection rules, app installations and service integrations
+  cannot be recreated exactly.
 - Workflow files are preserved byte-for-byte inside Projects/desktop-tutorial.
   GitHub executes workflows only from the destination repository's root
   .github/workflows; archived workflow copies under the project folder are retained
