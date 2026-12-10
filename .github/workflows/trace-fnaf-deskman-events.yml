@@ -37,7 +37,7 @@ jobs:
               global group
               if group is not None and frame==46:
                   body=''.join(group['lines'])
-                  if re.search(r'^\\s*ObjectInfo: (292|349|928|1656|1657|1658)\\s*$',body,re.M):
+                  if re.search(r'^\s*ObjectInfo: (292|349|928|1656|1657|1658)\s*$',body,re.M):
                       found.append((group.get('index'),body))
               group=None
           def flush_inst():
@@ -47,7 +47,7 @@ jobs:
               inst=None
           with src.open('r',encoding='utf-8',errors='strict') as f:
               for line in f:
-                  fm=re.match(r'^FRAME (\\d+)/67\\s+—',line)
+                  fm=re.match(r'^FRAME (\d+)/67\s+—',line)
                   if fm:
                       flush_group(); flush_inst()
                       frame=int(fm.group(1)); in_groups=False; in_instances=False
@@ -57,38 +57,38 @@ jobs:
                       flush_group(); in_groups=True; in_instances=False; continue
                   if line.startswith('  instances ('):
                       flush_group(); in_groups=False; in_instances=True; continue
-                  if re.match(r'^  [A-Za-z][A-Za-z0-9_]* \\(',line):
+                  if re.match(r'^  [A-Za-z][A-Za-z0-9_]* \(',line):
                       flush_group(); flush_inst()
                       in_groups=False; in_instances=False
                       continue
                   if in_groups:
-                      if re.match(r'^    \\[\\d+\\]$',line.rstrip('\\n')):
+                      if re.match(r'^    \[\d+\]$',line.rstrip('\n')):
                           flush_group()
                           group={'index':None,'lines':[line]}
                           continue
                       if group is not None:
                           group['lines'].append(line)
-                          gm=re.match(r'^        groupIndex: (\\d+)$',line)
+                          gm=re.match(r'^        groupIndex: (\d+)$',line)
                           if gm: group['index']=int(gm.group(1))
                   if in_instances:
-                      if re.match(r'^    \\[\\d+\\]$',line.rstrip('\\n')):
+                      if re.match(r'^    \[\d+\]$',line.rstrip('\n')):
                           flush_inst(); inst={'item_handle':None,'lines':[line]}; continue
                       if inst is not None:
                           inst['lines'].append(line)
-                          hm=re.match(r'^        ItemHandle: (\\d+)$',line)
+                          hm=re.match(r'^        ItemHandle: (\d+)$',line)
                           if hm: inst['item_handle']=int(hm.group(1))
                           for k in ['X','Y','Layer']:
-                              vm=re.match(rf'^        {k}: (-?\\d+)$',line)
+                              vm=re.match(rf'^        {k}: (-?\d+)$',line)
                               if vm: inst[k.lower()]=int(vm.group(1))
               flush_group(); flush_inst()
           out=Path('fnaf-world-deskman-related-events.txt')
           with out.open('w',encoding='utf-8') as w:
-              w.write(f'FRAME 46 matching groups: {len(found)}\\n')
+              w.write(f'FRAME 46 matching groups: {len(found)}\n')
               for idx,body in found:
-                  w.write(f'\\n===== EVENT GROUP {idx} =====\\n{body}')
-              w.write('\\n\\nFRAME 46 relevant instances:\\n')
+                  w.write(f'\n===== EVENT GROUP {idx} =====\n{body}')
+              w.write('\n\nFRAME 46 relevant instances:\n')
               for item in instances:
-                  w.write(f"ItemHandle={item.get('item_handle')} X={item.get('x')} Y={item.get('y')} Layer={item.get('layer')}\\n")
+                  w.write(f"ItemHandle={item.get('item_handle')} X={item.get('x')} Y={item.get('y')} Layer={item.get('layer')}\n")
           print('matching groups:',len(found),'relevant instances:',len(instances),'report bytes:',out.stat().st_size)
           for idx,body in found: print('group',idx)
           for item in instances: print('instance',item.get('item_handle'),item.get('x'),item.get('y'))
