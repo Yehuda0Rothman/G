@@ -1,0 +1,60 @@
+name: Trace FNaF in-room counter references
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/trace-fnaf-in-room-v2.yml
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download decoded archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/game.txt"
+          stat -c 'Archive size: %s bytes' "$RUNNER_TEMP/game.txt"
+      - name: Find reads and writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from collections import deque
+          src = Path("${{ runner.temp }}/game.txt")
+          out = Path('in-room-counter-references.txt')
+          before = deque(maxlen=35)
+          matches = []
+          with src.open('r', encoding='utf-8', errors='strict') as f:
+              for line_no, line in enumerate(f, 1):
+                  if 'ObjectInfo: 349' in line or 'Name: "in room"' in line:
+                      block = list(before) + [(line_no, line)]
+                      for offset, future in enumerate(f, 1):
+                          block.append((line_no + offset, future))
+                          if offset >= 75 or future.lstrip().startswith('===== FRAME '):
+                              break
+                      matches.append(block)
+                      before.clear()
+                      if len(matches) >= 500:
+                          break
+                  before.append((line_no, line))
+          with out.open('w', encoding='utf-8') as w:
+              w.write(f'Occurrences captured: {len(matches)}\\n')
+              for n, block in enumerate(matches, 1):
+                  w.write(f'\\n===== MATCH {n} =====\\n')
+                  for ln, line in block:
+                      w.write(f'{ln}: {line}')
+          print('Occurrences captured:', len(matches))
+          print('Report bytes:', out.stat().st_size)
+          PY
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-in-room-counter-references
+          path: in-room-counter-references.txt
+          if-no-files-found: error
+          retention-days: 5
