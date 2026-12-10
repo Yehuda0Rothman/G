@@ -1,4 +1,4 @@
-name: Probe decoded FNaF frame headings
+name: Extract Desk Man Update 2 ending from decoded archive
 
 on:
   push:
@@ -11,25 +11,112 @@ permissions:
   contents: read
 
 jobs:
-  probe:
+  extract-frame-64:
     runs-on: ubuntu-latest
     steps:
-      - name: Download the decoded export from G
+      - name: Download the already-decoded export from this repository's release
         shell: bash
         run: |
           set -euo pipefail
           url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
           curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/fnaf-world-readable.txt"
+          test "$(stat -c %s "$RUNNER_TEMP/fnaf-world-readable.txt")" -gt 400000000
+          echo "Downloaded the decoded export from G."
           stat -c 'Archive bytes: %s' "$RUNNER_TEMP/fnaf-world-readable.txt"
 
-      - name: Show the exact frame headings from the archive
+      - name: Extract the complete Desk Man Ending (Update 2) frame
         shell: bash
         run: |
           set -euo pipefail
-          file="$RUNNER_TEMP/fnaf-world-readable.txt"
-          echo "=== Lines mentioning Desk Man / Update 2 / ending ==="
-          grep -ni -E 'Desk Man|Update 2|To Be Continued|Killed The Rainbow|Deskman' "$file" | head -n 50 || true
-          echo "=== Frame headers around 60-67 ==="
-          grep -nE '^FRAME [0-9]+/[0-9]+ — ' "$file" | sed -n '55,72p' || true
-          echo "=== Exact frame 63 header, if any ==="
-          grep -nE '^FRAME 63/[0-9]+ — ' "$file" | head -n 5 || true
+          python - <<'PY'
+          from pathlib import Path
+          import re
+
+          source = Path("${{ runner.temp }}/fnaf-world-readable.txt")
+          full_out = Path("frame64-desk-man-ending-full.txt")
+          events_out = Path("frame64-desk-man-ending-events.txt")
+
+          header = re.compile(
+              r"^FRAME 64/67\s+—\s+Desk Man Ending \(Update 2\)\s+\("
+          )
+          next_frame = re.compile(r"^FRAME \d+/\d+\s+—\s+")
+          event_block = re.compile(r"^\s+eventGroups \((\d+) items\):\s*$")
+
+          capturing = False
+          capturing_events = False
+          found = False
+          full_lines = []
+          event_lines = []
+          event_count = None
+          frame_line = None
+
+          with source.open("r", encoding="utf-8", errors="strict") as src:
+              for line in src:
+                  if not capturing:
+                      if header.match(line):
+                          capturing = True
+                          found = True
+                          frame_line = line.rstrip("\\n")
+                          full_lines.append(line)
+                      continue
+
+                  if next_frame.match(line):
+                      break
+
+                  full_lines.append(line)
+                  if not capturing_events:
+                      match = event_block.match(line.rstrip("\\n"))
+                      if match:
+                          capturing_events = True
+                          event_count = int(match.group(1))
+                          event_lines.append(line)
+                  elif capturing_events:
+                      event_lines.append(line)
+
+          if not found:
+              raise SystemExit("Could not locate Frame 64 — Desk Man Ending (Update 2).")
+          if not capturing_events or event_count is None:
+              raise SystemExit("Frame 64 was found, but its eventGroups block is missing.")
+
+          full_text = "".join(full_lines)
+          event_text = "".join(event_lines)
+          full_out.write_text(full_text, encoding="utf-8")
+          events_out.write_text(event_text, encoding="utf-8")
+
+          group_starts = len(re.findall(r"^\s{4}\[\d+\]$", event_text, re.M))
+          conditions = [int(x) for x in re.findall(r"conditionCount: (\d+)", event_text)]
+          actions = [int(x) for x in re.findall(r"actionCount: (\d+)", event_text)]
+          condition_total = sum(conditions)
+          action_total = sum(actions)
+
+          print(frame_line)
+          print(f"Event groups reported: {event_count}")
+          print(f"Serialized group entries detected: {group_starts}")
+          print(f"Condition counts present: {len(conditions)} (sum={condition_total})")
+          print(f"Action counts present: {len(actions)} (sum={action_total})")
+          print(f"Full frame bytes: {full_out.stat().st_size}")
+          print(f"Event block bytes: {events_out.stat().st_size}")
+
+          if group_starts != event_count:
+              raise SystemExit(f"Event group count mismatch: expected {event_count}, got {group_starts}.")
+          if len(conditions) != event_count or len(actions) != event_count:
+              raise SystemExit("Not every event group includes conditionCount and actionCount.")
+          if condition_total != 53 or action_total != 67:
+              raise SystemExit(
+                  f"Frame totals differ from the earlier inventory: conditions={condition_total}, actions={action_total}."
+              )
+          if not re.search(r"conditions \(", event_text):
+              raise SystemExit("No serialized conditions were found.")
+          if not re.search(r"actions \(", event_text):
+              raise SystemExit("No serialized actions were found.")
+          PY
+
+      - name: Upload the extracted frame and complete event groups
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-frame64-desk-man-ending-events
+          path: |
+            frame64-desk-man-ending-full.txt
+            frame64-desk-man-ending-events.txt
+          if-no-files-found: error
+          retention-days: 5
