@@ -3946,7 +3946,12 @@
     "objectType": 32,
     "objectTypeName": "Ini",
     "num": 80,
-    "meaning": null,
+    "meaning": {
+      "label": "Set current INI group",
+      "confidence": "source mapped",
+      "evidence": "IniExporter local action 0 calls SetCurrentGroup; MFA action Num 80 maps to local action index 0.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/IniExporter.cs"
+    },
     "count": 135,
     "frames": [
       "01 TCE Splash Screen",
@@ -3991,7 +3996,12 @@
     "objectType": 32,
     "objectTypeName": "Ini",
     "num": 86,
-    "meaning": null,
+    "meaning": {
+      "label": "Set INI file name",
+      "confidence": "source mapped",
+      "evidence": "IniExporter local action 6 calls SetFileName; MFA action Num 86 maps to local action index 6.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/IniExporter.cs"
+    },
     "count": 138,
     "frames": [
       "01 TCE Splash Screen",
@@ -4036,7 +4046,12 @@
     "objectType": 32,
     "objectTypeName": "Ini",
     "num": 87,
-    "meaning": null,
+    "meaning": {
+      "label": "Set INI value for an item",
+      "confidence": "source mapped",
+      "evidence": "IniExporter local action 7 calls SetValue(item, value); MFA action Num 87 maps to local action index 7.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/IniExporter.cs"
+    },
     "count": 1407,
     "frames": [
       "05 Glitch Fredbear Intro",
@@ -4078,7 +4093,12 @@
     "objectType": 32,
     "objectTypeName": "Ini",
     "num": 93,
-    "meaning": null,
+    "meaning": {
+      "label": "Delete INI group",
+      "confidence": "source mapped",
+      "evidence": "IniExporter local action 13 calls DeleteGroup; MFA action Num 93 maps to local action index 13.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/IniExporter.cs"
+    },
     "count": 7,
     "frames": [
       "11 File Select 2"
@@ -4482,7 +4502,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": 80,
-    "meaning": null,
+    "meaning": {
+      "label": "Vibrate gamepad",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local action 0 is Vibrate; MFA action Num 80 maps to local action index 0.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 642,
     "frames": [
       "09 Title Screen Easter Egg",
@@ -7679,7 +7704,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -81,
-    "meaning": null,
+    "meaning": {
+      "label": "Gamepad is connected",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 1 tests GamepadIsConnected; MFA condition Num -81 maps to local condition index 1.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 2200,
     "frames": [
       "03 Warning Screen",
@@ -7735,7 +7765,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -82,
-    "meaning": null,
+    "meaning": {
+      "label": "Button A pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 2 tests Button A; MFA condition Num -82 maps to local condition index 2.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 125,
     "frames": [
       "03 Warning Screen",
@@ -7771,7 +7806,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -83,
-    "meaning": null,
+    "meaning": {
+      "label": "Button B pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 3 tests Button B; MFA condition Num -83 maps to local condition index 3.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 40,
     "frames": [
       "11 File Select 2",
@@ -7806,7 +7846,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -84,
-    "meaning": null,
+    "meaning": {
+      "label": "Button X pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 4 tests Button X; MFA condition Num -84 maps to local condition index 4.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 44,
     "frames": [
       "08 New Title Screen",
@@ -7834,7 +7879,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -85,
-    "meaning": null,
+    "meaning": {
+      "label": "Button Y pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 5 tests Button Y; MFA condition Num -85 maps to local condition index 5.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 18,
     "frames": [
       "14 Character Selection Screen 2",
@@ -7856,7 +7906,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -86,
-    "meaning": null,
+    "meaning": {
+      "label": "Back button pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 6 tests Button Back; MFA condition Num -86 maps to local condition index 6.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 4,
     "frames": [
       "49 Foxy Fighters Title Screen",
@@ -7876,7 +7931,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -88,
-    "meaning": null,
+    "meaning": {
+      "label": "Left shoulder button pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 8 tests the left shoulder; MFA condition Num -88 maps to local condition index 8.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 9,
     "frames": [
       "12 News and Updates",
@@ -7901,7 +7961,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -90,
-    "meaning": null,
+    "meaning": {
+      "label": "Right shoulder button pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 10 tests the right shoulder; MFA condition Num -90 maps to local condition index 10.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 34,
     "frames": [
       "12 News and Updates",
@@ -7928,7 +7993,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -92,
-    "meaning": null,
+    "meaning": {
+      "label": "Start button pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 12 tests Button Start; MFA condition Num -92 maps to local condition index 12.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 37,
     "frames": [
       "14 Character Selection Screen 2",
@@ -7955,7 +8025,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -93,
-    "meaning": null,
+    "meaning": {
+      "label": "D-pad Up pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 13 tests DPad Up; MFA condition Num -93 maps to local condition index 13.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 6,
     "frames": [
       "14 Character Selection Screen 2",
@@ -7977,7 +8052,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -94,
-    "meaning": null,
+    "meaning": {
+      "label": "D-pad Down pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 14 tests DPad Down; MFA condition Num -94 maps to local condition index 14.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 6,
     "frames": [
       "14 Character Selection Screen 2",
@@ -7999,7 +8079,12 @@
     "objectType": 37,
     "objectTypeName": "XBOX Gamepad",
     "num": -98,
-    "meaning": null,
+    "meaning": {
+      "label": "Any gamepad button pressed",
+      "confidence": "source mapped",
+      "evidence": "XBOXGamepadExporter local condition 18 tests AnyButtonPressed; MFA condition Num -98 maps to local condition index 18.",
+      "source": "https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
     "count": 5,
     "frames": [
       "01 TCE Splash Screen",
