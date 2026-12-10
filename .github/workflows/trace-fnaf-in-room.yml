@@ -1,0 +1,77 @@
+name: Trace FNaF World in-room counter
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/trace-fnaf-in-room.yml
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download decoded archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/game.txt"
+          stat -c 'Archive size: %s bytes' "$RUNNER_TEMP/game.txt"
+      - name: Find all in-room counter reads and writes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          src = Path("${{ runner.temp }}/game.txt")
+          out = []
+          frame = group = None
+          block = []
+          in_event = False
+          def flush():
+              global block
+              if block and re.search(r'ObjectInfo: 349', ''.join(block)):
+                  txt = ''.join(block)
+                  # Keep the complete event group to preserve every condition/action.
+                  out.append(txt)
+              block = []
+          with src.open('r', encoding='utf-8', errors='strict') as f:
+              for line in f:
+                  if line.startswith('===== FRAME '):
+                      flush()
+                      frame = line.strip()
+                      group = None
+                      continue
+                  if '===== FRAME ' in line and 'EVENT GROUP' in line:
+                      flush()
+                      group = line.strip()
+                      block = [line]
+                      in_event = True
+                      continue
+                  if in_event:
+                      if line.startswith('===== FRAME '):
+                          flush()
+                          group = line.strip()
+                          block = [line]
+                      else:
+                          block.append(line)
+              flush()
+          Path('in-room-counter-events.txt').write_text(
+              'Events referencing the in room counter (ObjectInfo 349)\\n'
+              'Total event groups: %d\\n\\n' % len(out) + '\\n'.join(out),
+              encoding='utf-8'
+          )
+          print('Total event groups referencing in room counter:', len(out))
+          for block in out:
+              head = block.splitlines()[0] if block.splitlines() else ''
+              print(head)
+          PY
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-in-room-counter-trace
+          path: in-room-counter-events.txt
+          if-no-files-found: error
+          retention-days: 5
