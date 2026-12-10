@@ -46,7 +46,17 @@ jobs:
           newret='''"objects":objects,"instances":find_entry(lines,"instances",di+1) or [],"eventObjectMap":event_map,"eventObjects":event_objects,"eventGroups":groups}'''
           if oldret not in s: raise SystemExit("Frame return marker was not found")
           s=s.replace(oldret,newret)
+          # Preserve raw identity fields for Counter/80 expressions used by cine saves.
+          old_expr='''    return f"{objtype(ot)}, Num={num}, {kind} {value}".strip()'''
+          new_expr='''    if ot == 7 and num == 80:
+              return (f"{objtype(ot)}, Num={num}, {kind} "
+                      f"ObjectInfo={f.get('ObjectInfo')}, ObjectInfoList={f.get('ObjectInfoList')}, "
+                      f"raw={json.dumps(f,ensure_ascii=False,separators=(',',':'))}")
+          return f"{objtype(ot)}, Num={num}, {kind} {value}".strip()'''
+          if old_expr not in s: raise SystemExit("Expression rendering marker was not found")
+          s=s.replace(old_expr,new_expr)
           p.write_text(s,encoding="utf-8")
+
           print("Added object loader state and frame instances to the temporary analysis parser.")
           PY
 
