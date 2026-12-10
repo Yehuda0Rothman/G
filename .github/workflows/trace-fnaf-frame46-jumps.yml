@@ -36,7 +36,7 @@ jobs:
               if current_group is not None:
                   body=''.join(current_group['lines'])
                   # Clickteam Storyboard Control: Jump to frame is Action ObjectType=-3, Num=2.
-                  if re.search(r"ObjectType: -3\n\s+Num: 2\n\s+ObjectInfo: 0",body) and re.search(r"Loader:\n\s+type: \"CTFAK\.MMFParser\.EXE\.Loaders\.Events\.Parameters\.Short\"\n\s+fields:\n\s+Value: 46",body):
+                  if re.search(r"ObjectType: -3\n\s+Num: 2\n\s+ObjectInfo: 0",body) and re.search(r"Loader:\n\s+type: \"CTFAK\.MMFParser\.EXE\.Loaders\.Events\.Parameters\.Short\"\n\s+fields:\n\s+Value: 41",body):
                       matches.append((current_group['frame'],current_group['index'],body))
               current_group=None
           with src.open('r',encoding='utf-8',errors='strict') as f:
@@ -64,7 +64,7 @@ jobs:
               flush()
           out=Path('fnaf-world-jumps-to-frame46.txt')
           with out.open('w',encoding='utf-8') as w:
-              w.write(f"Storyboard jumps to frame 46: {len(matches)}\\n")
+              w.write(f"Storyboard jumps to frame handle 41: {len(matches)}\\n")
               for frame,idx,body in matches:
                   w.write(f"\\n===== {frame} | EVENT GROUP {idx} =====\\n")
                   w.write(body)
