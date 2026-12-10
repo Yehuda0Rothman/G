@@ -44,3 +44,10 @@ Download the split TAR assets from the G Release:
 https://github.com/Yehuda0Rothman/G/releases/tag/desktop-tutorial-full-actions-logs
 
 The metadata JSON records which log archives were available or expired.
+
+## Actions job-log payload
+
+Download the split TAR assets from the G Release:
+https://github.com/Yehuda0Rothman/G/releases/tag/desktop-tutorial-full-actions-logs
+
+The metadata archive includes the download report and marks expired logs.
