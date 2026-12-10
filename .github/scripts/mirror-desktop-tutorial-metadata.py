@@ -33,6 +33,11 @@ HEADERS = {
     "X-GitHub-Api-Version": "2022-11-28",
     "User-Agent": "desktop-tutorial-full-mirror",
 }
+PUBLIC_HEADERS = {
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "desktop-tutorial-full-mirror",
+}
 ROOT.mkdir(parents=True, exist_ok=True)
 
 
@@ -66,18 +71,22 @@ def request(url: str, *, stream: bool = False, headers: dict | None = None):
     raise RuntimeError(f"Request failed after retries: {url}: {last_error}")
 
 
-def get_json(url: str) -> Any:
+def get_json(url: str, *, public_fallback: bool = False) -> Any:
     response = request(url)
+    if response.status_code == 403 and public_fallback and "Resource not accessible" in response.text:
+        response = request(url, headers=PUBLIC_HEADERS)
     if response.status_code >= 400:
         raise RuntimeError(f"GitHub API {response.status_code} for {url}: {response.text[:500]}")
     return response.json()
 
 
-def paginate(path: str, collection_key: str | None = None) -> list[dict]:
+def paginate(path: str, collection_key: str | None = None, *, public_fallback: bool = False) -> list[dict]:
     url = path if path.startswith("https://") else f"{BASE}/{path.lstrip('/')}"
     items: list[dict] = []
     while url:
         response = request(url)
+        if response.status_code == 403 and public_fallback and "Resource not accessible" in response.text:
+            response = request(url, headers=PUBLIC_HEADERS)
         if response.status_code >= 400:
             raise RuntimeError(f"GitHub API {response.status_code} for {url}: {response.text[:500]}")
         payload = response.json()
@@ -183,7 +192,8 @@ collections = [
 ]
 for filename, endpoint, key in collections:
     try:
-        data = paginate(endpoint, key)
+        use_public = filename in {"issues-and-pull-requests.json", "labels.json", "milestones.json"}
+        data = paginate(endpoint, key, public_fallback=use_public)
         write_json(ROOT / filename, data)
         print(f"Saved {filename}: {len(data)} records", flush=True)
     except Exception as exc:
@@ -223,11 +233,11 @@ def export_issue(item: dict) -> None:
     base_dir = ROOT / "issues" / f"{number:05d}"
     write_json(base_dir / "issue.json", item)
     try:
-        write_json(base_dir / "comments.json", paginate(f"issues/{number}/comments?per_page=100"))
+        write_json(base_dir / "comments.json", paginate(f"issues/{number}/comments?per_page=100", public_fallback=True))
     except Exception as exc:
         write_json(base_dir / "comments.json", {"export_error": str(exc)})
     try:
-        write_json(base_dir / "timeline.json", paginate(f"issues/{number}/timeline?per_page=100"))
+        write_json(base_dir / "timeline.json", paginate(f"issues/{number}/timeline?per_page=100", public_fallback=True))
     except Exception as exc:
         write_json(base_dir / "timeline.json", {"export_error": str(exc)})
     if item.get("pull_request"):
@@ -241,7 +251,7 @@ def export_issue(item: dict) -> None:
         ]
         for filename, endpoint, single in endpoints:
             try:
-                payload = get_json(f"{BASE}/{endpoint}") if single else paginate(endpoint)
+                payload = get_json(f"{BASE}/{endpoint}", public_fallback=True) if single else paginate(endpoint, public_fallback=True)
                 write_json(pr_dir / filename, payload)
             except Exception as exc:
                 write_json(pr_dir / filename, {"export_error": str(exc)})
