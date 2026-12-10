@@ -161,6 +161,7 @@ jobs:
           fi
 
       - name: Mirror every branch, tag and all reachable Git history
+        continue-on-error: true
         env:
           SOURCE_REPO_TOKEN: ${{ secrets.SOURCE_REPO_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
