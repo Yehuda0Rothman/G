@@ -12,6 +12,7 @@ import json
 import os
 import re
 import tempfile
+import time
 from pathlib import Path
 from urllib.parse import quote
 
@@ -44,11 +45,32 @@ RELEASE_TAG = "desktop-tutorial-full-actions-artifacts"
 
 
 def api_request(method: str, url: str, headers: dict, **kwargs):
-    response = requests.request(
-        method, url, headers=headers, timeout=(60, 900),
-        allow_redirects=True, **kwargs
-    )
-    return response
+    last_error = None
+    for attempt in range(8):
+        try:
+            response = requests.request(
+                method, url, headers=headers, timeout=(60, 900),
+                allow_redirects=True, **kwargs
+            )
+            if response.status_code in (403, 429) and (
+                response.headers.get("Retry-After")
+                or "rate limit" in response.text.lower()
+                or "secondary rate" in response.text.lower()
+            ):
+                delay = int(response.headers.get("Retry-After", min(90, 10 * (attempt + 1))))
+                print(f"Rate limited; waiting {delay}s: {url}", flush=True)
+                response.close()
+                time.sleep(delay)
+                continue
+            if response.status_code >= 500 and attempt < 7:
+                response.close()
+                time.sleep(min(90, 5 * (attempt + 1)))
+                continue
+            return response
+        except requests.RequestException as exc:
+            last_error = exc
+            time.sleep(min(90, 5 * (attempt + 1)))
+    raise RuntimeError(f"{method} failed after retries: {url}: {last_error}")
 
 
 def pages(url: str, headers: dict) -> list[dict]:
@@ -287,7 +309,7 @@ def main() -> None:
                 "error": str(exc)[:2000],
             })
             print(f"FAILED run={run_id} artifact={artifact_id}: {exc}", flush=True)
-            raise
+            continue
         finally:
             temp.unlink(missing_ok=True)
 
