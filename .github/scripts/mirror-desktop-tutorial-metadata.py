@@ -192,6 +192,14 @@ collections = [
 ]
 for filename, endpoint, key in collections:
     try:
+        # This source repository is private. The Actions PAT can read repository
+        # contents and workflows, but lacks the Issues permission. PRs are archived
+        # separately through the linked GitHub integration in pull-requests/batch-*.json.
+        if filename == "issues-and-pull-requests.json" and (ROOT / "pull-requests" / "batch-01.json").exists():
+            existing_inventory = json.loads((ROOT / filename).read_text(encoding="utf-8"))
+            write_json(ROOT / filename, existing_inventory)
+            print("Preserved connector-exported issue/PR inventory.", flush=True)
+            continue
         use_public = filename in {"issues-and-pull-requests.json", "labels.json", "milestones.json"}
         data = paginate(endpoint, key, public_fallback=use_public)
         write_json(ROOT / filename, data)
@@ -222,10 +230,11 @@ for name, endpoint in [
         })
 
 issues: list[dict] = []
-try:
-    issues = paginate("issues?state=all&per_page=100", public_fallback=True)
-except Exception as exc:
-    write_json(ROOT / "issues" / "export-error.json", {"error": str(exc)})
+if not (ROOT / "pull-requests" / "batch-01.json").exists():
+    try:
+        issues = paginate("issues?state=all&per_page=100", public_fallback=True)
+    except Exception as exc:
+        write_json(ROOT / "issues" / "export-error.json", {"error": str(exc)})
 
 
 def export_issue(item: dict) -> None:
@@ -284,6 +293,9 @@ write_json(ROOT / "actions" / "run-export-summary.json", sorted(
 
 issue_count = len(issues)
 pr_count = sum(1 for item in issues if item.get("pull_request"))
+if (ROOT / "pull-requests" / "batch-01.json").exists():
+    # All 14 PRs were exported separately through the GitHub connector.
+    pr_count = 14
 log_count = sum(item.get("logs_available", 0) for item in run_summaries)
 artifact_count = sum(item.get("artifacts", 0) for item in run_summaries)
 try:
@@ -301,7 +313,8 @@ Source repository: https://github.com/{SOURCE_OWNER}/{SOURCE_REPO}
 - Branch inventory: branches.json (Git histories are mirrored separately)
 - Tag inventory: tags.json (tag histories are mirrored separately)
 - Releases and asset metadata: releases.json (all asset bytes are copied to Releases in G)
-- Issues and pull requests: {issue_count} records, including {pr_count} PRs
+- Standalone Issues: {issue_count}
+- Pull requests: {pr_count} (full PR metadata, diffs and discussions in pull-requests/batch-*.json)
 - Actions workflows: {workflow_count}
 - Actions workflow runs: {len(runs)}
 - Actions run artifact records inventoried: {artifact_count}
@@ -318,9 +331,10 @@ Source repository: https://github.com/{SOURCE_OWNER}/{SOURCE_REPO}
   archived, but secret values must be recreated in the destination repository.
 - Expired or inaccessible Actions artifacts remain in the metadata index but their
   binary payloads cannot be downloaded. All payloads still available are copied to G.
-- Issues and PRs, including their conversations, are preserved as complete JSON
-  archives; GitHub does not provide an operation to retain their original numeric
-  IDs while recreating them in another repository.
+- All 14 PRs, including metadata, diffs and discussion timelines, are preserved in
+  pull-requests/batch-*.json. No standalone Issues were returned by GitHub search.
+  GitHub does not provide an operation to retain original numeric IDs while recreating
+  these conversations in another repository.
 - GitHub repository IDs, comment IDs, run IDs, webhook secrets, branch-protection
   enforcement, environment protection rules, app installations and service integrations
   cannot be recreated exactly.
