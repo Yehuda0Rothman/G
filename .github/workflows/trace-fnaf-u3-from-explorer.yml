@@ -1,0 +1,128 @@
+name: Trace FNaF Update 3 using the readable event explorer
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/trace-fnaf-u3-from-explorer.yml
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the current explorer from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download the full decoded file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p build/input build/output
+          gh release download desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'fnaf-world-update3-v1.2.89-full-readable.txt' \
+            --dir build/input
+          wc -c build/input/fnaf-world-update3-v1.2.89-full-readable.txt
+      - name: Run the repository's event viewer parser
+        run: |
+          set -euo pipefail
+          python tools-g/fnaf-readable-explorer/build_explorer.py \
+            build/input/fnaf-world-update3-v1.2.89-full-readable.txt \
+            build/output
+      - name: Extract catalog-resolved U3 route events
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data=json.loads(Path("build/output/fnaf-data.json").read_text(encoding="utf-8"))
+          wanted_frames={17,18,19,20,21,46,47,64,67}
+          wanted_group_ids={2540,2541,2550,2552,2553,2555,2557,2600,2601,2602,2603,2605,2607}
+          object_terms=("fredbear icon","in room","star 4","portal","8bit hitbox","shopkeeper")
+          frames=[]
+          all_names=set()
+          for f in data["frames"]:
+              if f["number"] not in wanted_frames:
+                  continue
+              groups=[]
+              for g in f["eventGroups"]:
+                  refs=[]
+                  for key in ("conditions","actions"):
+                      for e in g[key]:
+                          name=e.get("objectName") or ""
+                          if name:
+                              all_names.add(name)
+                          if any(term in name.lower() for term in object_terms):
+                              refs.append({
+                                  "kind":key[:-1],
+                                  "objectType":e.get("objectType"),
+                                  "objectTypeName":e.get("objectTypeName"),
+                                  "objectInfo":e.get("objectInfo"),
+                                  "objectName":name,
+                                  "objectHandle":e.get("objectHandle"),
+                                  "num":e.get("num"),
+                                  "parameters":e.get("parameters")
+                              })
+                  if g["index"] in wanted_group_ids or refs:
+                      groups.append({
+                          "index":g["index"],
+                          "conditionCount":g["conditionCount"],
+                          "actionCount":g["actionCount"],
+                          "conditions":g["conditions"],
+                          "actions":g["actions"],
+                          "matchedObjectReferences":refs
+                      })
+              objects=[o for o in f["objects"] if any(term in (o.get("name") or "").lower() for term in object_terms)]
+              frames.append({
+                  "number":f["number"],"index":f["index"],"handle":f["handle"],
+                  "name":f["name"],"objectDefinitions":objects,"eventGroups":groups
+              })
+          report={
+              "source":"tools-g/fnaf-readable-explorer/build_explorer.py",
+              "totals":data["totals"],
+              "catalogNamesResolved":sorted(all_names),
+              "frames":frames
+          }
+          Path("build/output/u3-catalog-resolved-trace.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+          with Path("build/output/u3-catalog-resolved-trace.txt").open("w",encoding="utf-8") as out:
+              out.write("FNAF U3 CATALOG-RESOLVED EVENT TRACE\n")
+              out.write(json.dumps(data["totals"],ensure_ascii=False)+"\n")
+              for frame in frames:
+                  out.write(f"\n===== FRAME {frame['number']} {frame['name']} (handle={frame['handle']}) =====\n")
+                  out.write("OBJECT DEFINITIONS:\n")
+                  for obj in frame["objectDefinitions"]:
+                      out.write(f"  handle={obj.get('handle')} name={obj.get('name')} type={obj.get('objectTypeName')}\n")
+                  for group in frame["eventGroups"]:
+                      out.write(f"\n--- EVENT GROUP {group['index']} ({group['conditionCount']} conditions / {group['actionCount']} actions) ---\n")
+                      for kind in ("conditions","actions"):
+                          out.write(kind.upper()+"\n")
+                          for ev in group[kind]:
+                              out.write(f"  {ev.get('objectTypeName')} | object={ev.get('objectName')} | handle={ev.get('objectHandle')} | Num={ev.get('num')} | ObjectInfo={ev.get('objectInfo')}\n")
+                              for p in ev.get("parameters",[]):
+                                  out.write(f"    P{p.get('code')} {p.get('codeName')} {p.get('kind')}: {p.get('text')}\n")
+              out.write("\nALL RESOLVED EVENT OBJECT NAMES:\n")
+              out.write("\n".join(sorted(all_names)))
+          print("Frames extracted:",len(frames))
+          print("Report bytes:",Path("build/output/u3-catalog-resolved-trace.txt").stat().st_size)
+          print("Viewer totals:",data["totals"])
+          for f in frames:
+              print(f"FRAME {f['number']} {f['name']}: groups={len(f['eventGroups'])} resolvedObjects={len(f['objectDefinitions'])}")
+          PY
+      - name: Upload trace generated by the event explorer
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-u3-catalog-resolved-trace
+          path: |
+            build/output/u3-catalog-resolved-trace.json
+            build/output/u3-catalog-resolved-trace.txt
+          if-no-files-found: error
+          retention-days: 5
