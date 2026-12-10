@@ -119,21 +119,65 @@ def param(p):
         if (isinstance(v,(str,int,float,bool)) or v is None) and k!="Val1":parts.append(f"{k}={json.dumps(v,ensure_ascii=False)}")
     return {"code":code,"codeName":PARAM_CODES.get(code,"קוד פרמטר לא ממופה"),"kind":kind,"text":", ".join(parts) if parts else kind}
 
-def event(e,kind,event_objects=None):
-    f=flds(e);ot=int(f.get("ObjectType",-999));params=[param(p) for p in ((f.get("Items") or {}).get("items") or [])]
-    object_info=f.get("ObjectInfo");mapped={};object_index=None
+def map_entry_handle(entry):
+    """Return the frame-object handle stored in one eventObjectMap entry."""
+    if isinstance(entry,dict):
+        for key in ("handle","Handle","objectHandle","ObjectHandle","itemHandle","ItemHandle"):
+            if entry.get(key) is not None:
+                return entry[key]
+        return None
+    if isinstance(entry,(str,int)) and not isinstance(entry,bool):
+        return entry
+    return None
+
+def resolve_object_reference(object_info,event_object_map,definitions_by_handle):
+    """Resolve ObjectInfo through eventObjectMap, then by an exact frame-object handle.
+
+    eventObjects is deliberately not used here: it is a separate runtime list whose
+    position is not the frame object's identity. Indexing it with ObjectInfo can
+    silently attach an unrelated name (for example Quick Backdrop 142 instead of
+    Fredbear icon).
+    """
     try:
         object_index=int(object_info)
-        if ot>=0 and event_objects and 0<=object_index<len(event_objects) and isinstance(event_objects[object_index],dict):
-            mapped=event_objects[object_index]
-        elif ot>=0 and event_objects:
-            mapped=next((x for x in event_objects if isinstance(x,dict) and str(x.get("Handle"))==str(object_info)),{})
     except (TypeError,ValueError):
-        pass
+        return {},None,"invalid-object-info"
+
+    map_entry=None
+    if isinstance(event_object_map,dict):
+        map_entry=event_object_map.get(str(object_index),event_object_map.get(object_index))
+    elif isinstance(event_object_map,list) and 0<=object_index<len(event_object_map):
+        map_entry=event_object_map[object_index]
+
+    mapped_handle=map_entry_handle(map_entry)
+    if mapped_handle is not None:
+        definition=definitions_by_handle.get(str(mapped_handle))
+        if definition:
+            return definition,mapped_handle,"eventObjectMap"
+        # Some map exports carry the original name even when the definition
+        # table was not included. Keep it only when it came from the map entry.
+        if isinstance(map_entry,dict) and (map_entry.get("name") or map_entry.get("Name")):
+            return map_entry,mapped_handle,"eventObjectMap-name-only"
+
+    # Some CTFAK MFA exports have no ObjectHandles array, so the serialized
+    # eventObjectMap is empty. In that format ObjectInfo itself matches the
+    # frame's MFAObjectInfo.Handle. Require an exact definition match; never
+    # substitute an eventObjects list index.
+    definition=definitions_by_handle.get(str(object_index))
+    if definition:
+        return definition,object_index,"frame-object-handle"
+
+    return {},mapped_handle,"unresolved"
+
+def event(e,kind,event_object_map=None,definitions_by_handle=None):
+    f=flds(e);ot=int(f.get("ObjectType",-999));params=[param(p) for p in ((f.get("Items") or {}).get("items") or [])]
+    object_info=f.get("ObjectInfo");mapped={};object_handle=None;resolution="not-applicable"
+    if ot>=0:
+        mapped,object_handle,resolution=resolve_object_reference(
+            object_info,event_object_map or [],definitions_by_handle or {})
     object_name=mapped.get("Name") or mapped.get("name") or mapped.get("TypeName")
-    object_handle=mapped.get("Handle")
     search=" ".join([objtype(ot),str(object_info),str(object_name or ""),str(f.get("Num")),*[p["text"] for p in params]])
-    return {"kind":kind,"objectType":ot,"objectTypeName":objtype(ot),"num":f.get("Num"),"objectInfo":object_info,"objectName":object_name,"objectHandle":object_handle,"parameters":params,"search":search}
+    return {"kind":kind,"objectType":ot,"objectTypeName":objtype(ot),"num":f.get("Num"),"objectInfo":object_info,"objectName":object_name,"objectHandle":object_handle,"objectResolution":resolution,"parameters":params,"search":search}
 def parse_frame(h,lines):
     num,total,name,index,handle=h
     mi=next((i for i,x in enumerate(lines) if x.rstrip()=="frameMetadataAndObjectLoaderDetails:"),None)
@@ -143,13 +187,16 @@ def parse_frame(h,lines):
     event_map=find_entry(lines,"eventObjectMap",di+1) or []
     event_objects=find_entry(lines,"eventObjects",di+1) or []
     raw_groups=find_entry(lines,"eventGroups",di+1) or []
+    raw_definitions=meta.get("objects") or []
+    definitions_by_handle={str(o.get("Handle")):o for o in raw_definitions
+                           if isinstance(o,dict) and o.get("Handle") is not None}
     groups=[]
     for g in raw_groups:
-        cs=[event(x,"condition",event_objects) for x in (g.get("conditions") or [])]
-        acts=[event(x,"action",event_objects) for x in (g.get("actions") or [])]
+        cs=[event(x,"condition",event_map,definitions_by_handle) for x in (g.get("conditions") or [])]
+        acts=[event(x,"action",event_map,definitions_by_handle) for x in (g.get("actions") or [])]
         groups.append({"index":g.get("groupIndex"),"conditionCount":g.get("conditionCount",len(cs)),"actionCount":g.get("actionCount",len(acts)),"conditions":cs,"actions":acts,"search":" ".join([str(g.get("groupIndex")),*[x["search"] for x in cs],*[x["search"] for x in acts]])})
     objects=[]
-    for o in (meta.get("objects") or []):
+    for o in raw_definitions:
         objects.append({"handle":o.get("Handle"),"name":o.get("Name"),"objectType":o.get("ObjectType"),"objectTypeName":objtype(o.get("ObjectType",-999)),"loaderType":tail(o.get("loaderType"))})
     return {"number":int(num),"total":int(total),"index":int(index),"handle":int(handle),"name":name,"width":meta.get("width"),"height":meta.get("height"),"itemCount":meta.get("itemCount"),"instanceCount":meta.get("instanceCount"),"eventGroupCount":meta.get("eventGroups"),"conditionCount":meta.get("conditions"),"actionCount":meta.get("actions"),"objects":objects,"eventObjectMap":event_map,"eventObjects":event_objects,"eventGroups":groups}
 
@@ -168,7 +215,7 @@ def html_page(out):
     page=r'''<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FNaF World — מפענח אירועים</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10141c;color:#edf2fa;font-family:Arial,sans-serif}header{padding:20px;background:#1a2230;border-bottom:1px solid #39465b}h1{margin:0 0 8px;font-size:24px}p{color:#b9c5d8}.metrics,.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.metric{background:#263348;border:1px solid #455b79;border-radius:9px;padding:8px 12px}.metric b{display:block;font-size:20px}input,button{font:inherit;background:#253145;border:1px solid #526783;color:#f4f7fb;border-radius:8px;padding:10px}input{flex:1;min-width:240px}button{cursor:pointer}.layout{display:grid;grid-template-columns:310px 1fr;min-height:70vh}.sidebar{padding:12px;border-left:1px solid #344157;max-height:calc(100vh - 225px);overflow:auto}.main{padding:16px;min-width:0}.framebtn{display:block;width:100%;text-align:right;margin:5px 0}.framebtn small{display:block;color:#afbed3}.framebtn.active{background:#3c5c88}.card{background:#1a2433;border:1px solid #394b64;border-radius:10px;margin:12px 0;overflow:hidden}.cardhead{padding:12px;border-bottom:1px solid #394b64}.cardbody{padding:12px}.logic{display:grid;grid-template-columns:1fr 1fr;gap:12px}.logic section{background:#111a26;border-radius:8px;padding:10px}.logic h4{margin:0 0 8px}.when{color:#f2d58f}.then{color:#a6e5bf}.line{padding:8px;border-bottom:1px solid #2d3b50;direction:ltr;text-align:left;font:13px Consolas,monospace;overflow-wrap:anywhere}.tag{display:inline-block;border:1px solid #536781;border-radius:20px;padding:2px 7px;color:#c2d2e8;font-size:12px}.objects{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.obj{background:#111a26;border:1px solid #34445a;border-radius:8px;padding:8px;direction:ltr;text-align:left}.muted{color:#aab7ca}.hidden{display:none}.empty{padding:30px;text-align:center;color:#b8c5d7}@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{max-height:240px;border:0;border-bottom:1px solid #344157}.logic{grid-template-columns:1fr}}
-</style></head><body><header><h1>FNaF World Reimagined — מפענח אירועים</h1><p>כל פריימי v1.2.89. בכל קבוצת אירועים מוצגים התנאים (WHEN) והפעולות (THEN) בסדר המקורי. כשאפשר, ObjectInfo מקושר לשם האובייקט המקורי; קודי פעולה ותנאי שטרם זוהו נשארים גלויים כמספרים.</p><div id="metrics" class="metrics"></div><p><a href="event-codes.csv" download style="color:#b9d8ff">הורדת קטלוג כל קודי האירועים (CSV)</a></p><div class="toolbar"><input id="search" placeholder="חפש שם פריים, אובייקט, טקסט, Num או פרמטר"><button id="clear">נקה</button></div></header><div class="layout"><aside id="frames" class="sidebar"></aside><main id="main" class="main"><div class="empty">בחר פריים או חפש מונח.</div></main></div><script src="fnaf-data.js"></script><script>
+</style></head><body><header><h1>FNaF World Reimagined — מפענח אירועים</h1><p>כל פריימי v1.2.89. בכל קבוצת אירועים מוצגים התנאים (WHEN) והפעולות (THEN) בסדר המקורי. ObjectInfo נפתר תחילה דרך eventObjectMap ומקושר להגדרת האובייקט בפריים; כאשר המפה חסרה משתמשים רק בהתאמה מדויקת ל־Handle של הגדרת אובייקט. לא משתמשים ב־ObjectInfo כאינדקס של eventObjects. קודי פעולה ותנאי שטרם זוהו נשארים גלויים כמספרים.</p><div id="metrics" class="metrics"></div><p><a href="event-codes.csv" download style="color:#b9d8ff">הורדת קטלוג כל קודי האירועים (CSV)</a></p><div class="toolbar"><input id="search" placeholder="חפש שם פריים, אובייקט, טקסט, Num או פרמטר"><button id="clear">נקה</button></div></header><div class="layout"><aside id="frames" class="sidebar"></aside><main id="main" class="main"><div class="empty">בחר פריים או חפש מונח.</div></main></div><script src="fnaf-data.js"></script><script>
 var D=window.FNAF_DATA||{frames:[]},selected=0,q='';function $(s){return document.querySelector(s)}function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function renderMetrics(){var t=D.totals;$('#metrics').innerHTML=[['פריימים',t.frames],['אובייקטים',t.objects],['קבוצות אירועים',t.eventGroups],['תנאים',t.conditions],['פעולות',t.actions]].map(function(x){return '<div class="metric"><b>'+Number(x[1]).toLocaleString('en-US')+'</b>'+x[0]+'</div>'}).join('')}
 function frameMatches(f){if(!q)return true;return f.name.toLowerCase().includes(q)||f.objects.some(function(o){return (o.name||'').toLowerCase().includes(q)})||f.eventGroups.some(function(g){return g.search.toLowerCase().includes(q)})}
@@ -186,6 +233,17 @@ def main():
         frames.append(f)
         if len(frames)%10==0:print(f"PARSED_FRAMES|{len(frames)}",flush=True)
     if len(frames)!=67:raise SystemExit(f"Expected 67 frames, got {len(frames)}")
+    # Regression check for the known world-map mismatch: in frame 17,
+    # ObjectInfo=292 must resolve to the frame definition "Fredbear icon".
+    map_frame=next((f for f in frames if f["number"]==17),None)
+    map_refs=[e for g in (map_frame or {}).get("eventGroups",[])
+              for e in g["conditions"]+g["actions"]
+              if e.get("objectType")>=0 and str(e.get("objectInfo"))=="292"]
+    if map_frame and map_refs and any(e.get("objectName")!="Fredbear icon" for e in map_refs):
+        wrong=sorted({str(e.get("objectName")) for e in map_refs})
+        raise SystemExit(f"Object mapping regression: frame 17 ObjectInfo=292 resolved as {wrong}, expected Fredbear icon")
+    if map_refs:
+        print(f"OBJECT_MAPPING_REGRESSION_OK|frame=17|ObjectInfo=292|name=Fredbear icon|events={len(map_refs)}",flush=True)
     summary=(sum(f["eventGroupCount"] or 0 for f in frames),sum(f["conditionCount"] or 0 for f in frames),sum(f["actionCount"] or 0 for f in frames))
     detailed=(sum(len(f["eventGroups"]) for f in frames),sum(sum(g["conditionCount"] for g in f["eventGroups"]) for f in frames),sum(sum(g["actionCount"] for g in f["eventGroups"]) for f in frames))
     expected=(19411,42660,45320)
