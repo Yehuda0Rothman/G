@@ -8656,7 +8656,12 @@
     "objectType": 2,
     "objectTypeName": "Active",
     "num": -49,
-    "meaning": null,
+    "meaning": {
+      "label": "Which animation of the object is playing?",
+      "confidence": "strong inference",
+      "evidence": "Byte Select uses this condition on Byte Icon 2 with values 0, 22 and 23, followed by actions that force animations 32 and 33. The original MFA defines 34 animation sequences; sequences 0, 22, 23, 32 and 33 each contain exactly one frame. This rules out a current-frame comparison and supports a comparison of the active animation sequence. ClickWiki documents the corresponding Active condition separately from 'Compare current frame of animation to a value'. The exact numeric ACE mapping for Num=-49 is not present in the Anaconda table, so the ID-to-label link remains a strong inference.",
+      "source": "https://clickwiki.github.io/mediawiki-archive/wiki/Active"
+    },
     "count": 14,
     "frames": [
       "24 Byte Select"
