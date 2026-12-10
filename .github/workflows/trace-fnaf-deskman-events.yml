@@ -1,0 +1,102 @@
+name: Trace Desk Man Fredbear and star event logic
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/trace-fnaf-deskman-events.yml
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download decoded archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/game.txt"
+      - name: Extract related Frame 46 event groups and instances
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          src=Path("${{ runner.temp }}/game.txt")
+          frame=None
+          in_groups=False
+          group=None
+          found=[]
+          in_instances=False
+          wanted={292,349,928,1656,1657,1658}
+          instances=[]
+          inst=None
+          def flush_group():
+              global group
+              if group is not None and frame==46:
+                  body=''.join(group['lines'])
+                  if re.search(r'^\\s*ObjectInfo: (292|349|928|1656|1657|1658)\\s*$',body,re.M):
+                      found.append((group.get('index'),body))
+              group=None
+          def flush_inst():
+              global inst
+              if inst is not None and frame==46 and inst.get('item_handle') in wanted:
+                  instances.append(inst.copy())
+              inst=None
+          with src.open('r',encoding='utf-8',errors='strict') as f:
+              for line in f:
+                  fm=re.match(r'^FRAME (\\d+)/67\\s+—',line)
+                  if fm:
+                      flush_group(); flush_inst()
+                      frame=int(fm.group(1)); in_groups=False; in_instances=False
+                      continue
+                  if frame!=46: continue
+                  if line.startswith('  eventGroups ('):
+                      flush_group(); in_groups=True; in_instances=False; continue
+                  if line.startswith('  instances ('):
+                      flush_group(); in_groups=False; in_instances=True; continue
+                  if re.match(r'^  [A-Za-z][A-Za-z0-9_]* \\(',line):
+                      flush_group(); flush_inst()
+                      in_groups=False; in_instances=False
+                      continue
+                  if in_groups:
+                      if re.match(r'^    \\[\\d+\\]$',line.rstrip('\\n')):
+                          flush_group()
+                          group={'index':None,'lines':[line]}
+                          continue
+                      if group is not None:
+                          group['lines'].append(line)
+                          gm=re.match(r'^        groupIndex: (\\d+)$',line)
+                          if gm: group['index']=int(gm.group(1))
+                  if in_instances:
+                      if re.match(r'^    \\[\\d+\\]$',line.rstrip('\\n')):
+                          flush_inst(); inst={'item_handle':None,'lines':[line]}; continue
+                      if inst is not None:
+                          inst['lines'].append(line)
+                          hm=re.match(r'^        ItemHandle: (\\d+)$',line)
+                          if hm: inst['item_handle']=int(hm.group(1))
+                          for k in ['X','Y','Layer']:
+                              vm=re.match(rf'^        {k}: (-?\\d+)$',line)
+                              if vm: inst[k.lower()]=int(vm.group(1))
+              flush_group(); flush_inst()
+          out=Path('fnaf-world-deskman-related-events.txt')
+          with out.open('w',encoding='utf-8') as w:
+              w.write(f'FRAME 46 matching groups: {len(found)}\\n')
+              for idx,body in found:
+                  w.write(f'\\n===== EVENT GROUP {idx} =====\\n{body}')
+              w.write('\\n\\nFRAME 46 relevant instances:\\n')
+              for item in instances:
+                  w.write(f"ItemHandle={item.get('item_handle')} X={item.get('x')} Y={item.get('y')} Layer={item.get('layer')}\\n")
+          print('matching groups:',len(found),'relevant instances:',len(instances),'report bytes:',out.stat().st_size)
+          for idx,body in found: print('group',idx)
+          for item in instances: print('instance',item.get('item_handle'),item.get('x'),item.get('y'))
+          PY
+      - name: Upload trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-deskman-related-events
+          path: fnaf-world-deskman-related-events.txt
+          if-no-files-found: error
+          retention-days: 5
