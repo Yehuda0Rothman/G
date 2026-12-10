@@ -1,4 +1,4 @@
-name: Trace portal and Fredbear U3 trigger across decoded worlds
+name: Trace how the Fredbear portal cutscene is entered
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  trace-portal:
+  find-fredbear-entry:
     runs-on: ubuntu-latest
     steps:
       - name: Download decoded FNaF export from G
@@ -22,7 +22,7 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/fnaf-world-readable.txt"
           stat -c 'Decoded export bytes: %s' "$RUNNER_TEMP/fnaf-world-readable.txt"
 
-      - name: Extract portal writers and the Fredbear icon sequence
+      - name: Find every jump into Fredbear Halloween Cutscene
         shell: bash
         run: |
           set -euo pipefail
@@ -32,77 +32,83 @@ jobs:
 
           src = Path("${{ runner.temp }}/fnaf-world-readable.txt")
           frame_re = re.compile(r"^FRAME (\d+)/67\s+—\s+(.+?) \(index=(\d+), handle=(\d+)\)$")
-          group_re = re.compile(r"^    \[(\d+)\]$")
-          selected_frames = {17, 18, 19, 20, 21}
-          selected_groups = {2540, 2541, 2552, 2553, 2554, 2555, 2556, 2557, 2558, 2559, 2562, 2601, 2788}
-          active_frame = None
-          frame_title = None
-          in_event_groups = False
-          current_group = None
+          grp_re = re.compile(r"^    \[(\d+)\]$")
+          in_events = False
+          active_frame = "<unknown>"
+          group_id = None
           group_lines = []
-          collected = []
-          portal_mentions = []
+          matches = []
 
-          def flush_group():
-              global group_lines, current_group
-              if current_group is None:
+          def flush():
+              global group_id, group_lines
+              if group_id is None:
                   return
               block = "".join(group_lines)
-              # Save all relevant trigger-state events in world-map scenes.
-              if (active_frame in selected_frames and current_group in selected_groups):
-                  collected.append(f"\n===== {frame_title} | EVENT GROUP {current_group} =====\n{block}")
-              # Save every full event group containing the literal portal key.
-              if re.search(r'Value: "portal"', block, re.I):
-                  portal_mentions.append(f"\n===== {frame_title} | EVENT GROUP {current_group} =====\n{block}")
+              if re.search(r"ObjectType: -3\n\s+Num: 2", block):
+                  # Short parameter for storyboard jump
+                  vals = re.findall(
+                      r"Parameters\.Short\"\n\s+fields:\n\s+Value: (-?\d+)",
+                      block,
+                  )
+                  if "47" in vals:
+                      matches.append((active_frame, group_id, vals, block))
+              group_id = None
               group_lines = []
-              current_group = None
 
           with src.open("r", encoding="utf-8", errors="strict") as f:
               for line in f:
                   fm = frame_re.match(line)
                   if fm:
-                      flush_group()
-                      active_frame = int(fm.group(1))
-                      frame_title = f"FRAME {fm.group(1)}/67 — {fm.group(2)} (index={fm.group(3)}, handle={fm.group(4)})"
-                      in_event_groups = False
+                      flush()
+                      in_events = False
+                      active_frame = f"FRAME {fm.group(1)}/67 — {fm.group(2)} (index={fm.group(3)}, handle={fm.group(4)})"
                       continue
-
-                  if not in_event_groups:
+                  if not in_events:
                       if re.match(r"^  eventGroups \(", line):
-                          in_event_groups = True
+                          in_events = True
                       continue
-
-                  gm = group_re.match(line)
+                  gm = grp_re.match(line)
                   if gm:
-                      flush_group()
-                      current_group = int(gm.group(1))
+                      flush()
+                      group_id = int(gm.group(1))
                       group_lines = [line]
-                  elif current_group is not None:
+                  elif group_id is not None:
                       group_lines.append(line)
+          flush()
 
-          flush_group()
+          out = []
+          out.append(f"Storyboard jump actions to frame handle 47: {len(matches)}")
+          for frame, group, vals, block in matches:
+              out.append(f"\n===== {frame} | EVENT GROUP {group} | short params {vals} =====\n{block}")
+          Path("jumps-to-fredbear-halloween-cutscene.txt").write_text("\n".join(out), encoding="utf-8")
+          print(out[0])
+          for frame, group, vals, _ in matches:
+              print(f"{frame} | GROUP {group} | target {vals}")
 
-          # Keep complete event group bodies; nothing is sampled within a selected group.
-          Path("fredbear-world-trigger-groups.txt").write_text("".join(collected), encoding="utf-8")
-          Path("all-portal-key-event-groups.txt").write_text("".join(portal_mentions), encoding="utf-8")
-
-          print(f"Selected world-map event groups extracted: {len(collected)}")
-          print(f"Event groups containing the literal portal key: {len(portal_mentions)}")
-          print("Portal-key groups:")
-          for block in portal_mentions:
-              header = block.splitlines()[1] if len(block.splitlines()) > 1 else block[:120]
-              print(header)
-          print("Relevant world-map groups:")
-          for block in collected:
-              print(block.splitlines()[1] if len(block.splitlines()) > 1 else block[:120])
+          # Extract object loader info for the Fredbear cutscene's special counter,
+          # text object, and timer object so their event meanings are not guessed.
+          full = src.read_text(encoding="utf-8", errors="strict")
+          h = re.search(r"(?m)^FRAME 47/67\s+—\s+Fredbear Halloween Cutscene[^\n]*$", full)
+          if not h:
+              raise SystemExit("Fredbear Halloween Cutscene frame header not found.")
+          next_h = re.search(r"(?m)^FRAME 48/67\s+—\s+", full[h.end():])
+          frame_text = full[h.start():h.end()+next_h.start()] if next_h else full[h.start():]
+          lines = frame_text.splitlines()
+          target_handles = {"1666","1655","1668"}
+          chunks = []
+          for i,line in enumerate(lines):
+              if re.match(r"^\s*Handle: (1666|1655|1668)$", line):
+                  chunks.append("\n".join(lines[max(0,i-3):min(len(lines),i+35)]))
+          Path("fredbear-cutscene-object-definitions.txt").write_text("\n\n".join(chunks), encoding="utf-8")
+          print(f"Cutscene special-object definitions extracted: {len(chunks)}")
           PY
 
-      - name: Upload portal and Fredbear trigger event groups
+      - name: Upload entry routes and Fredbear scene objects
         uses: actions/upload-artifact@v4
         with:
-          name: fnaf-world-fredbear-portal-u3-trigger
+          name: fnaf-world-fredbear-cutscene-entry-trace
           path: |
-            fredbear-world-trigger-groups.txt
-            all-portal-key-event-groups.txt
+            jumps-to-fredbear-halloween-cutscene.txt
+            fredbear-cutscene-object-definitions.txt
           if-no-files-found: error
           retention-days: 5
