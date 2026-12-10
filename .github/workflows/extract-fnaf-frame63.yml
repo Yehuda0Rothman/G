@@ -1,4 +1,4 @@
-name: Inspect FNaF Update 3 unlock reads
+name: Find direct jumps into FNaF Update 3 cutscene
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  inspect-unlock:
+  find-jumps:
     runs-on: ubuntu-latest
     steps:
       - name: Download decoded FNaF export from G
@@ -22,7 +22,7 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/fnaf-world-readable.txt"
           stat -c 'Decoded export bytes: %s' "$RUNNER_TEMP/fnaf-world-readable.txt"
 
-      - name: Extract frames that read the Update 3 save flag
+      - name: Find every storyboard jump to the U3 frame handle
         shell: bash
         run: |
           set -euo pipefail
@@ -30,67 +30,97 @@ jobs:
           from pathlib import Path
           import re
 
-          source = Path("${{ runner.temp }}/fnaf-world-readable.txt")
+          src = Path("${{ runner.temp }}/fnaf-world-readable.txt")
           frame_re = re.compile(r"^FRAME (\d+)/67\s+—\s+(.+?) \(index=(\d+), handle=(\d+)\)$")
-          targets = {21, 24, 28, 34}
-          active = None
-          current = []
-          extracted = {}
-          for line in source.open("r", encoding="utf-8", errors="strict"):
-              m = frame_re.match(line)
-              if m:
-                  if active in targets:
-                      extracted[active] = current
-                  active = int(m.group(1))
-                  current = [line] if active in targets else []
-              elif active in targets:
-                  current.append(line)
-          if active in targets:
-              extracted[active] = current
+          action_re = re.compile(r"^          \[(\d+)\]$")
+          group_re = re.compile(r"^    \[(\d+)\]$")
+          in_actions = False
+          current_frame = "<no frame>"
+          current_group = None
+          current_action_index = None
+          action_lines = []
+          matches = []
+          all_jumps = []
 
-          for n in sorted(targets):
-              if n not in extracted:
-                  raise SystemExit(f"Missing frame {n}.")
-              Path(f"frame{n}-complete.txt").write_text("".join(extracted[n]), encoding="utf-8")
+          def flush():
+              global action_lines
+              if not action_lines:
+                  return
+              block = "".join(action_lines)
+              typ = re.search(r"(?m)^                ObjectType: (-?\d+)$", block)
+              num = re.search(r"(?m)^                Num: (-?\d+)$", block)
+              if typ and num and typ.group(1) == "-3" and num.group(1) == "2":
+                  shortvals = re.findall(
+                      r"Code: 26\s+Loader:\n\s+type: \"[^\"]*Parameters\.Short\"\n\s+fields:\n\s+Value: (-?\d+)",
+                      block,
+                      re.S,
+                  )
+                  # Fallback parser for line-oriented Short parameter blocks.
+                  if not shortvals:
+                      shortvals = re.findall(
+                          r"(?s)Code: 26.{0,250}?Parameters\.Short.{0,100}?Value: (-?\d+)",
+                          block,
+                      )
+                  row = (current_frame, current_group, current_action_index, shortvals, block)
+                  all_jumps.append(row)
+                  if "61" in shortvals:
+                      matches.append(row)
+              action_lines = []
 
-          # Keep only complete event groups that mention these specific persistent flags.
-          report = []
-          for n in sorted(targets):
-              data = "".join(extracted[n])
-              frame_title = next((x.strip() for x in data.splitlines() if frame_re.match(x)), f"FRAME {n}")
-              m = re.search(r"(?m)^  eventGroups \(\d+ items\):\n", data)
-              if not m:
-                  continue
-              tail = data[m.end():]
-              parts = re.split(r"(?m)^    \[(\d+)\]\n", tail)
-              groups = []
-              for i in range(1, len(parts), 2):
-                  idx, body = int(parts[i]), parts[i+1]
-                  if re.search(r'Value: "(?:beatgame7|update3info)"', body, re.I):
-                      groups.append((idx, body))
-              report.append(frame_title)
-              for idx, body in groups:
-                  report.append(f"\n  EVENT GROUP {idx}\n{body.rstrip()}\n")
-          Path("update3-flag-reading-event-groups.txt").write_text("\n".join(report), encoding="utf-8")
+          with src.open("r", encoding="utf-8", errors="strict") as f:
+              for line in f:
+                  m = frame_re.match(line)
+                  if m:
+                      flush()
+                      in_actions = False
+                      current_frame = f"FRAME {m.group(1)}/67 — {m.group(2)} (index={m.group(3)}, handle={m.group(4)})"
+                      current_group = None
+                      current_action_index = None
+                      continue
 
-          print("Extracted frames:")
-          for n in sorted(targets):
-              print(f"  frame {n}: {Path(f'frame{n}-complete.txt').stat().st_size} bytes")
-          print("Groups with beatgame7/update3info values:")
-          for line in report:
-              if line.startswith("FRAME") or line.startswith("  EVENT GROUP"):
-                  print(line)
+                  if group_re.match(line):
+                      flush()
+                      in_actions = False
+                      current_group = int(line.strip()[1:-1])
+                      current_action_index = None
+                      continue
+
+                  if line.startswith("        actions ("):
+                      flush()
+                      in_actions = True
+                      continue
+
+                  if in_actions:
+                      am = action_re.match(line)
+                      if am:
+                          flush()
+                          current_action_index = int(am.group(1))
+                          action_lines = [line]
+                      elif action_lines:
+                          action_lines.append(line)
+          flush()
+
+          out = []
+          out.append("STORYBOARD JUMPS: -3 / action 2 (Jump to frame)")
+          out.append(f"All jump actions found: {len(all_jumps)}")
+          targets = {}
+          for frame, group, ai, values, _ in all_jumps:
+              for v in values:
+                  targets[v] = targets.get(v, 0) + 1
+          out.append("Target handle counts: " + ", ".join(f"{k}={v}" for k,v in sorted(targets.items(), key=lambda kv:int(kv[0]))))
+          out.append(f"Direct jumps to U3 frame handle 61: {len(matches)}")
+          for frame, group, ai, vals, block in matches:
+              out.append(f"\n{frame}\nGROUP {group}, ACTION {ai}, TARGETS {vals}\n{block}")
+          Path("jumps-to-update3-frame.txt").write_text("\n".join(out), encoding="utf-8")
+          print("\n".join(out[:50]))
+          if not matches:
+              print("No action-2 jump to frame handle 61 exists in the decoded event data.")
           PY
 
-      - name: Upload the Update 3 unlock inspection
+      - name: Upload storyboard jump trace
         uses: actions/upload-artifact@v4
         with:
-          name: fnaf-world-update3-unlock-event-groups
-          path: |
-            frame21-complete.txt
-            frame24-complete.txt
-            frame28-complete.txt
-            frame34-complete.txt
-            update3-flag-reading-event-groups.txt
+          name: fnaf-world-update3-frame-jump-trace
+          path: jumps-to-update3-frame.txt
           if-no-files-found: error
           retention-days: 5
