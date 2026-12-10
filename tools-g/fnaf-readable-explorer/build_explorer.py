@@ -167,7 +167,7 @@ def html_page(out):
     page=r'''<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FNaF World — מפענח אירועים</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#10141c;color:#edf2fa;font-family:Arial,sans-serif}header{padding:20px;background:#1a2230;border-bottom:1px solid #39465b}h1{margin:0 0 8px;font-size:24px}p{color:#b9c5d8}.metrics,.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.metric{background:#263348;border:1px solid #455b79;border-radius:9px;padding:8px 12px}.metric b{display:block;font-size:20px}input,button{font:inherit;background:#253145;border:1px solid #526783;color:#f4f7fb;border-radius:8px;padding:10px}input{flex:1;min-width:240px}button{cursor:pointer}.layout{display:grid;grid-template-columns:310px 1fr;min-height:70vh}.sidebar{padding:12px;border-left:1px solid #344157;max-height:calc(100vh - 225px);overflow:auto}.main{padding:16px;min-width:0}.framebtn{display:block;width:100%;text-align:right;margin:5px 0}.framebtn small{display:block;color:#afbed3}.framebtn.active{background:#3c5c88}.card{background:#1a2433;border:1px solid #394b64;border-radius:10px;margin:12px 0;overflow:hidden}.cardhead{padding:12px;border-bottom:1px solid #394b64}.cardbody{padding:12px}.logic{display:grid;grid-template-columns:1fr 1fr;gap:12px}.logic section{background:#111a26;border-radius:8px;padding:10px}.logic h4{margin:0 0 8px}.when{color:#f2d58f}.then{color:#a6e5bf}.line{padding:8px;border-bottom:1px solid #2d3b50;direction:ltr;text-align:left;font:13px Consolas,monospace;overflow-wrap:anywhere}.tag{display:inline-block;border:1px solid #536781;border-radius:20px;padding:2px 7px;color:#c2d2e8;font-size:12px}.objects{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.obj{background:#111a26;border:1px solid #34445a;border-radius:8px;padding:8px;direction:ltr;text-align:left}.muted{color:#aab7ca}.hidden{display:none}.empty{padding:30px;text-align:center;color:#b8c5d7}@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{max-height:240px;border:0;border-bottom:1px solid #344157}.logic{grid-template-columns:1fr}}
-</style></head><body><header><h1>FNaF World Reimagined — מפענח אירועים</h1><p>כל פריימי v1.2.89. בכל קבוצת אירועים מוצגים התנאים (WHEN) והפעולות (THEN) בסדר המקורי. כשאפשר, ObjectInfo מקושר לשם האובייקט המקורי; קודי פעולה ותנאי שטרם זוהו נשארים גלויים כמספרים.</p><div id="metrics" class="metrics"></div><div class="toolbar"><input id="search" placeholder="חפש שם פריים, אובייקט, טקסט, Num או פרמטר"><button id="clear">נקה</button></div></header><div class="layout"><aside id="frames" class="sidebar"></aside><main id="main" class="main"><div class="empty">בחר פריים או חפש מונח.</div></main></div><script src="fnaf-data.js"></script><script>
+</style></head><body><header><h1>FNaF World Reimagined — מפענח אירועים</h1><p>כל פריימי v1.2.89. בכל קבוצת אירועים מוצגים התנאים (WHEN) והפעולות (THEN) בסדר המקורי. כשאפשר, ObjectInfo מקושר לשם האובייקט המקורי; קודי פעולה ותנאי שטרם זוהו נשארים גלויים כמספרים.</p><div id="metrics" class="metrics"></div><p><a href="event-codes.csv" download style="color:#b9d8ff">הורדת קטלוג כל קודי האירועים (CSV)</a></p><div class="toolbar"><input id="search" placeholder="חפש שם פריים, אובייקט, טקסט, Num או פרמטר"><button id="clear">נקה</button></div></header><div class="layout"><aside id="frames" class="sidebar"></aside><main id="main" class="main"><div class="empty">בחר פריים או חפש מונח.</div></main></div><script src="fnaf-data.js"></script><script>
 var D=window.FNAF_DATA||{frames:[]},selected=0,q='';function $(s){return document.querySelector(s)}function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function renderMetrics(){var t=D.totals;$('#metrics').innerHTML=[['פריימים',t.frames],['אובייקטים',t.objects],['קבוצות אירועים',t.eventGroups],['תנאים',t.conditions],['פעולות',t.actions]].map(function(x){return '<div class="metric"><b>'+Number(x[1]).toLocaleString('en-US')+'</b>'+x[0]+'</div>'}).join('')}
 function frameMatches(f){if(!q)return true;return f.name.toLowerCase().includes(q)||f.objects.some(function(o){return (o.name||'').toLowerCase().includes(q)})||f.eventGroups.some(function(g){return g.search.toLowerCase().includes(q)})}
@@ -189,7 +189,21 @@ def main():
     detailed=(sum(len(f["eventGroups"]) for f in frames),sum(sum(g["conditionCount"] for g in f["eventGroups"]) for f in frames),sum(sum(g["actionCount"] for g in f["eventGroups"]) for f in frames))
     expected=(19411,42660,45320)
     if summary!=expected or detailed!=expected:raise SystemExit(f"Coverage mismatch: summary={summary}, details={detailed}, expected={expected}")
-    data={"version":"v1.2.89","frames":frames,"totals":{"frames":67,"objects":sum(len(f["objects"]) for f in frames),"eventGroups":summary[0],"conditions":summary[1],"actions":summary[2]}}
+    catalogue={}
+    for frame in frames:
+        for group in frame["eventGroups"]:
+            for kind,items in (("condition",group["conditions"]),("action",group["actions"])):
+                for e in items:
+                    key=(kind,str(e["objectType"]),str(e["num"]))
+                    row=catalogue.setdefault(key,{"kind":kind,"objectType":e["objectType"],"objectTypeName":e["objectTypeName"],"num":e["num"],"count":0,"frames":set(),"objects":set(),"parameterTypes":{}})
+                    row["count"]+=1
+                    row["frames"].add(str(frame["number"]).zfill(2)+" "+frame["name"])
+                    if e.get("objectName"):row["objects"].add(e["objectName"])
+                    for p in e["parameters"]:
+                        label=str(p["code"])+": "+p["codeName"]+" ("+p["kind"]+")"
+                        row["parameterTypes"][label]=row["parameterTypes"].get(label,0)+1
+    code_catalogue=sorted([{"kind":v["kind"],"objectType":v["objectType"],"objectTypeName":v["objectTypeName"],"num":v["num"],"count":v["count"],"frames":sorted(v["frames"]),"objects":sorted(v["objects"]),"parameterTypes":v["parameterTypes"]} for v in catalogue.values()],key=lambda x:(x["kind"],str(x["objectType"]),str(x["num"])))
+    data={"version":"v1.2.89","frames":frames,"codeCatalogue":code_catalogue,"totals":{"frames":67,"objects":sum(len(f["objects"]) for f in frames),"eventGroups":summary[0],"conditions":summary[1],"actions":summary[2],"uniqueEventCodes":len(code_catalogue)}}
     (out/"fnaf-data.js").write_text("window.FNAF_DATA="+json.dumps(data,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
     (out/"fnaf-data.json").write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
     html_page(out)
@@ -201,6 +215,11 @@ def main():
         w=csv.writer(fp);w.writerow(["frame","frame_name","group","conditions","actions","search"])
         for f in frames:
             for g in f["eventGroups"]:w.writerow([f["number"],f["name"],g["index"],g["conditionCount"],g["actionCount"],g["search"]])
+    with (out/"event-codes.csv").open("w",encoding="utf-8-sig",newline="") as fp:
+        w=csv.writer(fp);w.writerow(["kind","object_type","object_type_name","num","occurrences","objects","frames","parameter_types"])
+        for row in code_catalogue:
+            w.writerow([row["kind"],row["objectType"],row["objectTypeName"],row["num"],row["count"],"; ".join(row["objects"]),"; ".join(row["frames"]),"; ".join(k+" × "+str(v) for k,v in row["parameterTypes"].items())])
+    (out/"event-codes.json").write_text(json.dumps(code_catalogue,ensure_ascii=False,indent=2),encoding="utf-8")
     readme=f"""FNaF World Reimagined — מפענח MFA לא מקוון
 
 פתחו את index.html בדפדפן. אין צורך באינטרנט או בהתקנה.
@@ -211,7 +230,9 @@ def main():
 את תנאי WHEN ואת פעולות THEN לפי הסדר המקורי.
 
 fnaf-data.json מכיל את הנתונים המובנים המלאים. objects.csv ו-event-groups.csv הם אינדקסים.
-קודים שלא זוהו נשארים מספריים; אין להמציא את משמעותם.
+event-codes.csv ו-event-codes.json מרכזים את כל צירופי סוג האירוע, ObjectType ו-Num,
+עם ספירות, שמות אובייקטים, פריימים וסוגי פרמטרים. זהו קטלוג שימושי לפענוח נוסף.
+קודי פעולות/תנאים שלא נמצאה להם הגדרה מפורשת נשארים מספריים; אין להמציא את משמעותם.
 """
     (out/"README.txt").write_text(readme,encoding="utf-8")
     print(f"FULL_COVERAGE_OK|frames=67|objects={data['totals']['objects']}|groups={summary[0]}|conditions={summary[1]}|actions={summary[2]}",flush=True)
