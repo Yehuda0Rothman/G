@@ -126,8 +126,52 @@ jobs:
                   "eventGroups":groups
               })
 
-          report={"source":"complete decoded export parsed by G readable explorer; ObjectInfo resolved through eventObjectMap",
-                  "totals":data["totals"],"frames":report_frames,"allResolvedNames":sorted(all_names)}
+          # Full-project audit: resolve ObjectInfo directly against frame item handles.
+          all_in_room=[]
+          all_fredbear=[]
+          for frame in data["frames"]:
+              definitions=frame.get("objects") or []
+              defs_by_handle={str(x.get("handle")):x for x in definitions if isinstance(x,dict)}
+              in_room_handles={str(x.get("handle")) for x in definitions
+                               if str(x.get("name") or "").lower()=="in room"}
+              fredbear_handles={str(x.get("handle")) for x in definitions
+                                if str(x.get("name") or "").lower()=="fredbear icon"}
+              if not in_room_handles and not fredbear_handles:
+                  continue
+              for group in frame.get("eventGroups") or []:
+                  conditions=[]; actions=[]
+                  for kind,source,target in (("condition","conditions",conditions),("action","actions",actions)):
+                      for event in group.get(source) or []:
+                          try: handle=str(int(event.get("objectInfo")))
+                          except (TypeError,ValueError): handle=""
+                          definition=defs_by_handle.get(handle,{})
+                          target.append({
+                              "kind":kind,"handle":handle,
+                              "objectName":definition.get("name"),
+                              "objectType":event.get("objectType"),
+                              "objectTypeName":event.get("objectTypeName"),
+                              "num":event.get("num"),
+                              "parameters":event.get("parameters")
+                          })
+                  refs=[x for x in conditions+actions
+                        if x["handle"] in in_room_handles or x["handle"] in fredbear_handles]
+                  if not refs:
+                      continue
+                  row={"frameNumber":frame["number"],"frameName":frame["name"],
+                       "frameHandle":frame["handle"],"group":group["index"],
+                       "conditionCount":group["conditionCount"],
+                       "actionCount":group["actionCount"],
+                       "conditions":conditions,"actions":actions,
+                       "matchedReferences":refs}
+                  if any(x["handle"] in in_room_handles for x in refs):
+                      all_in_room.append(row)
+                  if any(x["handle"] in fredbear_handles for x in refs):
+                      all_fredbear.append(row)
+
+          report={"source":"complete decoded export parsed by G readable explorer; ObjectInfo matched to frame object definitions by Handle",
+                  "totals":data["totals"],"frames":report_frames,
+                  "allResolvedNames":sorted(all_names),
+                  "allInRoomEvents":all_in_room,"allFredbearIconEvents":all_fredbear}
           Path("build/output/u3-correctly-mapped.json").write_text(
               json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
           with Path("build/output/u3-correctly-mapped.txt").open("w",encoding="utf-8") as out:
