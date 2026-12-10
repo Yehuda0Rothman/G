@@ -1,0 +1,80 @@
+name: Find every direct storyboard jump to Desk Man frame 46
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/trace-fnaf-frame46-jumps.yml
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download complete decoded export
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/game.txt"
+      - name: Extract jumps to frame 46
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          src=Path("${{ runner.temp }}/game.txt")
+          frame_re=re.compile(r"^FRAME (\d+)/67\s+—\s+(.+?) \(index=(\d+), handle=(\d+)\)$")
+          top_item_re=re.compile(r"^    \[(\d+)\]$")
+          current_frame="UNKNOWN"
+          in_groups=False
+          current_group=None
+          matches=[]
+          def flush():
+              global current_group
+              if current_group is not None:
+                  body=''.join(current_group['lines'])
+                  # Clickteam Storyboard Control: Jump to frame is Action ObjectType=-3, Num=2.
+                  if re.search(r"ObjectType: -3\n\s+Num: 2\n\s+ObjectInfo: 0",body) and re.search(r"Loader:\n\s+type: \"CTFAK\.MMFParser\.EXE\.Loaders\.Events\.Parameters\.Short\"\n\s+fields:\n\s+Value: 46",body):
+                      matches.append((current_group['frame'],current_group['index'],body))
+              current_group=None
+          with src.open('r',encoding='utf-8',errors='strict') as f:
+              for line in f:
+                  fm=frame_re.match(line.rstrip('\n'))
+                  if fm:
+                      flush()
+                      current_frame=f"FRAME {fm.group(1)}/67 — {fm.group(2)} (index={fm.group(3)}, handle={fm.group(4)})"
+                      in_groups=False
+                      continue
+                  if line.startswith("  eventGroups ("):
+                      flush(); in_groups=True; continue
+                  if in_groups and re.match(r"^  [A-Za-z][A-Za-z0-9_]* \(",line):
+                      flush(); in_groups=False; continue
+                  if not in_groups: continue
+                  m=top_item_re.match(line.rstrip('\n'))
+                  if m:
+                      flush()
+                      current_group={'frame':current_frame,'index':None,'lines':[line]}
+                      continue
+                  if current_group is not None:
+                      current_group['lines'].append(line)
+                      gm=re.match(r"^        groupIndex: (\d+)$",line)
+                      if gm: current_group['index']=int(gm.group(1))
+              flush()
+          out=Path('fnaf-world-jumps-to-frame46.txt')
+          with out.open('w',encoding='utf-8') as w:
+              w.write(f"Storyboard jumps to frame 46: {len(matches)}\\n")
+              for frame,idx,body in matches:
+                  w.write(f"\\n===== {frame} | EVENT GROUP {idx} =====\\n")
+                  w.write(body)
+          print(f"Storyboard jumps to frame 46: {len(matches)}")
+          for frame,idx,body in matches: print(frame,"group",idx)
+          PY
+      - name: Upload jump trace
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-jumps-to-frame46
+          path: fnaf-world-jumps-to-frame46.txt
+          if-no-files-found: error
+          retention-days: 5
