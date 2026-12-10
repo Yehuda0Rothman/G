@@ -5,7 +5,7 @@ from pathlib import Path
 
 FRAME_RE=re.compile(r"^FRAME\s+(\d+)/(\d+)\s+—\s+(.*?)\s+\(index=(\d+),\s+handle=(\d+)\)\s*$")
 LIST_RE=re.compile(r"^(.*?) \((\d+) items\):$")
-INDEX_RE=re.compile(r"^\[\d+\]$")
+INDEX_RE=re.compile(r"^\[(\d+)\](?::\s*(.*))?$")
 OBJECT_TYPES={-7:"Player",-6:"Keyboard",-5:"Create",-4:"Timer",-3:"Game",-2:"Speaker",-1:"System",0:"Quick Backdrop",1:"Backdrop",2:"Active",3:"Text",4:"Question",5:"Score",6:"Lives",7:"Counter",8:"Rich Text",9:"Sub-application",32:"Extension"}
 COMPARE={0:"==",1:"!=",2:"<=",3:"<",4:">=",5:">"}
 
