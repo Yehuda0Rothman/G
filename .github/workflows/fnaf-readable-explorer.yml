@@ -45,9 +45,10 @@ jobs:
       - name: Package offline explorer
         run: |
           cd build/output
-          zip -9 -r ../../fnaf-world-reimagined-readable-explorer.zip index.html fnaf-data.js objects.csv event-groups.csv README.txt
+          zip -9 -r ../../fnaf-world-reimagined-readable-explorer.zip index.html fnaf-data.js objects.csv event-groups.csv event-codes.csv event-codes.json README.txt
           cd ../..
           test -s fnaf-world-reimagined-readable-explorer.zip
+          test -s build/output/event-codes.csv
           sha256sum fnaf-world-reimagined-readable-explorer.zip
 
       - name: Publish verified explorer to a Release in G
@@ -59,8 +60,9 @@ jobs:
             gh release upload "$tag" fnaf-world-reimagined-readable-explorer.zip --repo "$GITHUB_REPOSITORY" --clobber
             gh release upload "$tag" build/output/index.html --repo "$GITHUB_REPOSITORY" --clobber
             gh release upload "$tag" build/output/README.txt --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$tag" build/output/event-codes.csv --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$tag" fnaf-world-reimagined-readable-explorer.zip build/output/index.html build/output/README.txt \
+            gh release create "$tag" fnaf-world-reimagined-readable-explorer.zip build/output/index.html build/output/README.txt build/output/event-codes.csv \
               --repo "$GITHUB_REPOSITORY" \
               --title 'FNaF World Reimagined v1.2.89 — Offline readable explorer' \
               --notes 'Built only from the complete MFA text export already archived in this repository. The ZIP contains an offline browser-based explorer with all 67 frames, event groups, conditions, actions, and object indexes. Coverage is checked against 19,411 groups, 42,660 conditions, and 45,320 actions before publication.'
