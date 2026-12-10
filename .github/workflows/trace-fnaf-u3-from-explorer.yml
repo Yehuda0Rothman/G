@@ -187,10 +187,46 @@ jobs:
                   if any(x["handle"] in fredbear_handles for x in refs):
                       all_fredbear.append(row)
 
+          # Inspect the saved-state inputs to the world-map Fredbear state machine.
+          map_frame_state=[]
+          for frame in data["frames"]:
+              if frame["number"] not in {17,18,19,20,21}:
+                  continue
+              wanted_names={"in room","fredbear icon","portal","star 4","u3 portal"}
+              chosen=[o for o in (frame.get("objects") or [])
+                      if str(o.get("name") or "").lower() in wanted_names]
+              wanted_handles={str(o.get("handle")) for o in chosen}
+              instances=[i for i in (frame.get("instances") or [])
+                         if str(i.get("ItemHandle",i.get("item_handle"))) in wanted_handles]
+              map_frame_state.append({
+                  "frameNumber":frame["number"],"frameName":frame["name"],
+                  "objects":chosen,"instances":instances,
+                  "eventObjectMapLength":len(frame.get("eventObjectMap") or []),
+                  "eventObjectsLength":len(frame.get("eventObjects") or [])
+              })
+
+          all_cine_refs=[]
+          for frame in data["frames"]:
+              for group in frame.get("eventGroups") or []:
+                  for kind in ("conditions","actions"):
+                      for event in group.get(kind) or []:
+                          for parameter in event.get("parameters") or []:
+                              if "cine" in str(parameter.get("text") or "").lower():
+                                  all_cine_refs.append({
+                                      "frameNumber":frame["number"],"frameName":frame["name"],
+                                      "group":group["index"],"kind":kind,
+                                      "objectInfo":event.get("objectInfo"),
+                                      "objectType":event.get("objectType"),
+                                      "objectTypeName":event.get("objectTypeName"),
+                                      "num":event.get("num"),
+                                      "parameters":event.get("parameters")
+                                  })
+
           report={"source":"complete decoded export parsed by G readable explorer; ObjectInfo matched to frame object definitions by Handle",
                   "totals":data["totals"],"frames":report_frames,
                   "allResolvedNames":sorted(all_names),
-                  "allInRoomEvents":all_in_room,"allFredbearIconEvents":all_fredbear}
+                  "allInRoomEvents":all_in_room,"allFredbearIconEvents":all_fredbear,
+                  "mapFrameObjectStates":map_frame_state,"allCineReferences":all_cine_refs}
           Path("build/output/u3-correctly-mapped.json").write_text(
               json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
           with Path("build/output/u3-correctly-mapped.txt").open("w",encoding="utf-8") as out:
