@@ -36,17 +36,28 @@ def parse_entry(lines,i,base):
     return key,{},i+1
 
 def parse_node(lines,i,base):
+    """Parse either complex '[n]' items or scalar '[n]: value' entries."""
     if i>=len(lines):return {},i
-    if INDEX_RE.match(lines[i][base:].strip()):
+    first=lines[i][base:].strip()
+    if INDEX_RE.match(first):
         arr=[];j=i
-        while j<len(lines) and ind(lines[j])==base and INDEX_RE.match(lines[j][base:].strip()):
+        while j<len(lines) and ind(lines[j])==base:
+            m=INDEX_RE.match(lines[j][base:].strip())
+            if not m:break
+            raw=m.group(2)
             j+=1
+            if raw is not None:
+                arr.append(scalar(raw))
+                continue
             while j<len(lines) and not lines[j].strip():j+=1
             if j<len(lines) and ind(lines[j])>base:
                 ci=ind(lines[j])
-                if lines[j][ci:].startswith("item:"):_ ,item,j=parse_entry(lines,j,ci)
-                else:item,j=parse_node(lines,j,ci)
-            else:item=None
+                if lines[j][ci:].startswith("item:"):
+                    _,item,j=parse_entry(lines,j,ci)
+                else:
+                    item,j=parse_node(lines,j,ci)
+            else:
+                item=None
             arr.append(item)
         return arr,j
     obj={};j=i
