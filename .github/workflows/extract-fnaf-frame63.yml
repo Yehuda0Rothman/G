@@ -1,0 +1,118 @@
+name: Extract FNaF World Update 2 ending from decoded archive
+
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/extract-fnaf-frame63.yml
+
+permissions:
+  contents: read
+
+jobs:
+  extract-frame-63:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the already-decoded export from this repository's release
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/fnaf-world-readable.txt"
+          test "$(stat -c %s "$RUNNER_TEMP/fnaf-world-readable.txt")" -gt 400000000
+          echo "Downloaded the decoded export from G."
+          stat -c 'Archive bytes: %s' "$RUNNER_TEMP/fnaf-world-readable.txt"
+
+      - name: Extract complete Frame 63 event data
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          source = Path("${{ runner.temp }}/fnaf-world-readable.txt")
+          full_out = Path("frame63-full.txt")
+          events_out = Path("frame63-event-groups.txt")
+
+          header = re.compile(
+              r"^FRAME 63/67\s+—\s+Desk Man Ending \(Update 2\)\s+\("
+          )
+          next_frame = re.compile(r"^FRAME \d+/\d+\s+—\s+")
+          event_block = re.compile(r"^\s+eventGroups \((\d+) items\):\s*$")
+
+          capturing = False
+          capturing_events = False
+          found = False
+          full_lines = []
+          event_lines = []
+          event_count = None
+          frame_line = None
+
+          with source.open("r", encoding="utf-8", errors="strict") as src:
+              for line in src:
+                  if not capturing:
+                      if header.match(line):
+                          capturing = True
+                          found = True
+                          frame_line = line.rstrip("\\n")
+                          full_lines.append(line)
+                      continue
+
+                  if next_frame.match(line):
+                      break
+
+                  full_lines.append(line)
+                  if not capturing_events:
+                      match = event_block.match(line.rstrip("\\n"))
+                      if match:
+                          capturing_events = True
+                          event_count = int(match.group(1))
+                          event_lines.append(line)
+                  elif capturing_events:
+                      event_lines.append(line)
+
+          if not found:
+              raise SystemExit("Could not locate Frame 63 — Desk Man Ending (Update 2).")
+          if not capturing_events or event_count is None:
+              raise SystemExit("Frame 63 was found, but its eventGroups block is missing.")
+
+          full_out.write_text("".join(full_lines), encoding="utf-8")
+          events_out.write_text("".join(event_lines), encoding="utf-8")
+
+          # Count serialized groups and the reported per-group condition/action totals.
+          group_starts = len(re.findall(r"^\\s{4}\[\d+\]$", "".join(event_lines), re.M))
+          conditions = [int(x) for x in re.findall(r"conditionCount: (\d+)", "".join(event_lines))]
+          actions = [int(x) for x in re.findall(r"actionCount: (\d+)", "".join(event_lines))]
+
+          print(frame_line)
+          print(f"Event groups reported: {event_count}")
+          print(f"Serialized group entries detected: {group_starts}")
+          print(f"Condition counts present: {len(conditions)} (sum={sum(conditions)})")
+          print(f"Action counts present: {len(actions)} (sum={sum(actions)})")
+          print(f"Full frame bytes: {full_out.stat().st_size}")
+          print(f"Event groups bytes: {events_out.stat().st_size}")
+
+          if group_starts != event_count:
+              raise SystemExit(
+                  f"Event group count mismatch: header says {event_count}, found {group_starts}."
+              )
+          if len(conditions) != event_count or len(actions) != event_count:
+              raise SystemExit("Not every event group includes conditionCount and actionCount.")
+          if not re.search(r"conditions \(", "".join(event_lines)):
+              raise SystemExit("No serialized conditions were found.")
+          if not re.search(r"actions \(", "".join(event_lines)):
+              raise SystemExit("No serialized actions were found.")
+          PY
+
+      - name: Upload the extracted frame and full event groups
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-frame63-decoded-events
+          path: |
+            frame63-full.txt
+            frame63-event-groups.txt
+          if-no-files-found: error
+          retention-days: 5
