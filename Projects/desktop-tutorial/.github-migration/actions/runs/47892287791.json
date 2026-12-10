@@ -1,0 +1,116 @@
+{
+  "run_id": 47892287791,
+  "name": "Inspect FNaF World Update 3 downloads",
+  "jobs": [
+    {
+      "id": 146885464763,
+      "run_id": 47892287791,
+      "workflow_name": "Inspect FNaF World Update 3 downloads",
+      "head_branch": "fnafworld-update3-import",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47892287791",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiMw5Suw",
+      "head_sha": "faec3ad46dd7db9700f72a4368277a2e99a65066",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/146885464763",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47892287791/job/146885464763",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T18:34:48Z",
+      "started_at": "2026-12-07T18:34:50Z",
+      "completed_at": "2026-12-07T18:34:56Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T18:34:51Z",
+          "completed_at": "2026-12-07T18:34:51Z"
+        },
+        {
+          "name": "Fetch Game Jolt build metadata",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T18:34:51Z",
+          "completed_at": "2026-12-07T18:34:52Z"
+        },
+        {
+          "name": "Save metadata",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T18:34:52Z",
+          "completed_at": "2026-12-07T18:34:54Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T18:34:54Z",
+          "completed_at": "2026-12-07T18:34:54Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/146885464763",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000729,
+      "runner_name": "GitHub Actions 1000000729",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 146885464763,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-07T18:34:50Z",
+      "completed_at": "2026-12-07T18:34:56Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T18:34:51Z",
+          "completed_at": "2026-12-07T18:34:51Z"
+        },
+        {
+          "name": "Fetch Game Jolt build metadata",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T18:34:51Z",
+          "completed_at": "2026-12-07T18:34:52Z"
+        },
+        {
+          "name": "Save metadata",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T18:34:52Z",
+          "completed_at": "2026-12-07T18:34:54Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T18:34:54Z",
+          "completed_at": "2026-12-07T18:34:54Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47892287791/job-146885464763.zip",
+        "bytes": 9364
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "run_id": 42195361300,
+  "name": "Publish The Internet's Own Boy (2014) as ZIP",
+  "jobs": [
+    {
+      "id": 127817167417,
+      "run_id": 42195361300,
+      "workflow_name": "Publish The Internet's Own Boy (2014) as ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42195361300",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdwn8yOQ",
+      "head_sha": "aa3a4d0061fbdef0ca57f4b0400dbe3687291d42",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127817167417",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42195361300/job/127817167417",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-06T09:28:53Z",
+      "started_at": "2026-11-06T09:28:54Z",
+      "completed_at": "2026-11-06T09:28:57Z",
+      "name": "package-film",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T09:28:55Z",
+          "completed_at": "2026-11-06T09:28:55Z"
+        },
+        {
+          "name": "Download creator-released HD English film",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 2,
+          "started_at": "2026-11-06T09:28:55Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        },
+        {
+          "name": "Verify duration, HD video, and English audio",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-11-06T09:28:56Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        },
+        {
+          "name": "Create and verify standard ZIP",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-06T09:28:56Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        },
+        {
+          "name": "Publish ZIP as private GitHub Release asset",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-06T09:28:56Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T09:28:56Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127817167417",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000355,
+      "runner_name": "GitHub Actions 1000000355",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127817167417,
+      "name": "package-film",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-06T09:28:54Z",
+      "completed_at": "2026-11-06T09:28:57Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T09:28:55Z",
+          "completed_at": "2026-11-06T09:28:55Z"
+        },
+        {
+          "name": "Download creator-released HD English film",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 2,
+          "started_at": "2026-11-06T09:28:55Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        },
+        {
+          "name": "Verify duration, HD video, and English audio",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-11-06T09:28:56Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        },
+        {
+          "name": "Create and verify standard ZIP",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-06T09:28:56Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        },
+        {
+          "name": "Publish ZIP as private GitHub Release asset",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-06T09:28:56Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T09:28:56Z",
+          "completed_at": "2026-11-06T09:28:56Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42195361300/job-127817167417.zip",
+        "bytes": 3865
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "run_id": 41911760323,
+  "name": "Full-game and position benchmark for AI Chess v20 pondering",
+  "jobs": [
+    {
+      "id": 126860884155,
+      "run_id": 41911760323,
+      "workflow_name": "Full-game and position benchmark for AI Chess v20 pondering",
+      "head_branch": "chess-v20-ponder-cache",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41911760323",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdiX94uw",
+      "head_sha": "33a6ae8cb8c81fa701dce19bae3015e46a62d796",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126860884155",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41911760323/job/126860884155",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-04T20:59:15Z",
+      "started_at": "2026-11-04T20:59:17Z",
+      "completed_at": "2026-11-04T20:59:49Z",
+      "name": "full-game-benchmark",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T20:59:18Z",
+          "completed_at": "2026-11-04T20:59:19Z"
+        },
+        {
+          "name": "Check out chess experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T20:59:19Z",
+          "completed_at": "2026-11-04T20:59:41Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T20:59:41Z",
+          "completed_at": "2026-11-04T20:59:45Z"
+        },
+        {
+          "name": "Run multi-position and complete-game benchmark",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-04T20:59:45Z",
+          "completed_at": "2026-11-04T20:59:47Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-04T20:59:47Z",
+          "completed_at": "2026-11-04T20:59:47Z"
+        },
+        {
+          "name": "Post Check out chess experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T20:59:47Z",
+          "completed_at": "2026-11-04T20:59:47Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T20:59:47Z",
+          "completed_at": "2026-11-04T20:59:47Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126860884155",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000132,
+      "runner_name": "GitHub Actions 1000000132",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126860884155,
+      "name": "full-game-benchmark",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-04T20:59:17Z",
+      "completed_at": "2026-11-04T20:59:49Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T20:59:18Z",
+          "completed_at": "2026-11-04T20:59:19Z"
+        },
+        {
+          "name": "Check out chess experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T20:59:19Z",
+          "completed_at": "2026-11-04T20:59:41Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T20:59:41Z",
+          "completed_at": "2026-11-04T20:59:45Z"
+        },
+        {
+          "name": "Run multi-position and complete-game benchmark",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-04T20:59:45Z",
+          "completed_at": "2026-11-04T20:59:47Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-04T20:59:47Z",
+          "completed_at": "2026-11-04T20:59:47Z"
+        },
+        {
+          "name": "Post Check out chess experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T20:59:47Z",
+          "completed_at": "2026-11-04T20:59:47Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T20:59:47Z",
+          "completed_at": "2026-11-04T20:59:47Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41911760323/job-126860884155.zip",
+        "bytes": 14020
+      }
+    }
+  ]
+}

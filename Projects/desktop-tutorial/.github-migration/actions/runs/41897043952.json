@@ -1,0 +1,196 @@
+{
+  "run_id": 41897043952,
+  "name": "Full game verification for AI Standalone Chess v18",
+  "jobs": [
+    {
+      "id": 126809235216,
+      "run_id": 41897043952,
+      "workflow_name": "Full game verification for AI Standalone Chess v18",
+      "head_branch": "full-game-v18-check",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41897043952",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdhmtfEA",
+      "head_sha": "04b7534b34bdc1e3e7a9e745f62f1c5a766cafe8",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126809235216",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41897043952/job/126809235216",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-04T19:27:04Z",
+      "started_at": "2026-11-04T19:27:07Z",
+      "completed_at": "2026-11-04T19:30:45Z",
+      "name": "full-game",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:27:08Z",
+          "completed_at": "2026-11-04T19:27:09Z"
+        },
+        {
+          "name": "Check out v18 test branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:27:09Z",
+          "completed_at": "2026-11-04T19:27:32Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:27:32Z",
+          "completed_at": "2026-11-04T19:27:33Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:27:33Z",
+          "completed_at": "2026-11-04T19:27:35Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T19:27:35Z",
+          "completed_at": "2026-11-04T19:30:33Z"
+        },
+        {
+          "name": "Run core and real-browser tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-11-04T19:30:33Z",
+          "completed_at": "2026-11-04T19:30:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-04T19:30:41Z",
+          "completed_at": "2026-11-04T19:30:41Z"
+        },
+        {
+          "name": "Post Check out v18 test branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-04T19:30:41Z",
+          "completed_at": "2026-11-04T19:30:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-04T19:30:41Z",
+          "completed_at": "2026-11-04T19:30:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126809235216",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000096,
+      "runner_name": "GitHub Actions 1000000096",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126809235216,
+      "name": "full-game",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-04T19:27:07Z",
+      "completed_at": "2026-11-04T19:30:45Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:27:08Z",
+          "completed_at": "2026-11-04T19:27:09Z"
+        },
+        {
+          "name": "Check out v18 test branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:27:09Z",
+          "completed_at": "2026-11-04T19:27:32Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:27:32Z",
+          "completed_at": "2026-11-04T19:27:33Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:27:33Z",
+          "completed_at": "2026-11-04T19:27:35Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T19:27:35Z",
+          "completed_at": "2026-11-04T19:30:33Z"
+        },
+        {
+          "name": "Run core and real-browser tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-11-04T19:30:33Z",
+          "completed_at": "2026-11-04T19:30:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-11-04T19:30:41Z",
+          "completed_at": "2026-11-04T19:30:41Z"
+        },
+        {
+          "name": "Post Check out v18 test branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-04T19:30:41Z",
+          "completed_at": "2026-11-04T19:30:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-04T19:30:41Z",
+          "completed_at": "2026-11-04T19:30:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41897043952/job-126809235216.zip",
+        "bytes": 42820
+      }
+    }
+  ]
+}

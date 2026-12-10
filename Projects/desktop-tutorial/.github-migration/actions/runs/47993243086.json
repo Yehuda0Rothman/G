@@ -1,0 +1,244 @@
+{
+  "run_id": 47993243086,
+  "name": "Inspect reconstructed FNaF World MFA projects",
+  "jobs": [
+    {
+      "id": 147230292682,
+      "run_id": 47993243086,
+      "workflow_name": "Inspect reconstructed FNaF World MFA projects",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47993243086",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiR5v6yg",
+      "head_sha": "a81ef23e58a56eb0d0bf642df29c4680e4db2ca4",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147230292682",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47993243086/job/147230292682",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-08T05:18:32Z",
+      "started_at": "2026-12-08T05:18:34Z",
+      "completed_at": "2026-12-08T05:23:30Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T05:18:35Z",
+          "completed_at": "2026-12-08T05:18:36Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T05:18:36Z",
+          "completed_at": "2026-12-08T05:18:51Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T05:18:51Z",
+          "completed_at": "2026-12-08T05:19:19Z"
+        },
+        {
+          "name": "Download reconstructed MFA files from the decompiler run",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T05:19:19Z",
+          "completed_at": "2026-12-08T05:19:43Z"
+        },
+        {
+          "name": "Download matching original EXEs to recover PAME/PAMU encoding",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T05:19:43Z",
+          "completed_at": "2026-12-08T05:19:51Z"
+        },
+        {
+          "name": "Build Clickteam MFA reader",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T05:19:51Z",
+          "completed_at": "2026-12-08T05:20:15Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T05:20:15Z",
+          "completed_at": "2026-12-08T05:20:18Z"
+        },
+        {
+          "name": "Inspect all reconstructed projects and compare frame inventories",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T05:20:18Z",
+          "completed_at": "2026-12-08T05:23:24Z"
+        },
+        {
+          "name": "Upload MFA inventory and comparison report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T05:23:24Z",
+          "completed_at": "2026-12-08T05:23:26Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-08T05:23:26Z",
+          "completed_at": "2026-12-08T05:23:26Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-08T05:23:26Z",
+          "completed_at": "2026-12-08T05:23:28Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-08T05:23:28Z",
+          "completed_at": "2026-12-08T05:23:29Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147230292682",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000001177,
+      "runner_name": "GitHub Actions 1000001177",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147230292682,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T05:18:34Z",
+      "completed_at": "2026-12-08T05:23:30Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T05:18:35Z",
+          "completed_at": "2026-12-08T05:18:36Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T05:18:36Z",
+          "completed_at": "2026-12-08T05:18:51Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T05:18:51Z",
+          "completed_at": "2026-12-08T05:19:19Z"
+        },
+        {
+          "name": "Download reconstructed MFA files from the decompiler run",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T05:19:19Z",
+          "completed_at": "2026-12-08T05:19:43Z"
+        },
+        {
+          "name": "Download matching original EXEs to recover PAME/PAMU encoding",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T05:19:43Z",
+          "completed_at": "2026-12-08T05:19:51Z"
+        },
+        {
+          "name": "Build Clickteam MFA reader",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T05:19:51Z",
+          "completed_at": "2026-12-08T05:20:15Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T05:20:15Z",
+          "completed_at": "2026-12-08T05:20:18Z"
+        },
+        {
+          "name": "Inspect all reconstructed projects and compare frame inventories",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T05:20:18Z",
+          "completed_at": "2026-12-08T05:23:24Z"
+        },
+        {
+          "name": "Upload MFA inventory and comparison report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T05:23:24Z",
+          "completed_at": "2026-12-08T05:23:26Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-08T05:23:26Z",
+          "completed_at": "2026-12-08T05:23:26Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-08T05:23:26Z",
+          "completed_at": "2026-12-08T05:23:28Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-08T05:23:28Z",
+          "completed_at": "2026-12-08T05:23:29Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47993243086/job-147230292682.zip",
+        "bytes": 2175036
+      }
+    }
+  ]
+}

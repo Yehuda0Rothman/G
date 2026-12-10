@@ -1,0 +1,212 @@
+{
+  "run_id": 41908695662,
+  "name": "Verify AI Standalone Chess v20 pondering",
+  "jobs": [
+    {
+      "id": 126850162672,
+      "run_id": 41908695662,
+      "workflow_name": "Verify AI Standalone Chess v20 pondering",
+      "head_branch": "chess-v20-ponder-cache",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41908695662",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdiNvf8A",
+      "head_sha": "5030984ddbaa9a02b5f42eb65ac379ae871aa935",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126850162672",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41908695662/job/126850162672",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T20:39:38Z",
+      "started_at": "2026-11-04T20:39:40Z",
+      "completed_at": "2026-11-04T20:40:36Z",
+      "name": "verify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T20:39:40Z",
+          "completed_at": "2026-11-04T20:39:41Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T20:39:41Z",
+          "completed_at": "2026-11-04T20:39:59Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T20:39:59Z",
+          "completed_at": "2026-11-04T20:40:00Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T20:40:00Z",
+          "completed_at": "2026-11-04T20:40:02Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T20:40:02Z",
+          "completed_at": "2026-11-04T20:40:24Z"
+        },
+        {
+          "name": "Run full chess rules and browser tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T20:40:24Z",
+          "completed_at": "2026-11-04T20:40:31Z"
+        },
+        {
+          "name": "Measure V19 versus V20 across a simulated game",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T20:40:31Z",
+          "completed_at": "2026-11-04T20:40:34Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-04T20:40:34Z",
+          "completed_at": "2026-11-04T20:40:34Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-04T20:40:34Z",
+          "completed_at": "2026-11-04T20:40:35Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-04T20:40:35Z",
+          "completed_at": "2026-11-04T20:40:35Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126850162672",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000130,
+      "runner_name": "GitHub Actions 1000000130",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126850162672,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T20:39:40Z",
+      "completed_at": "2026-11-04T20:40:36Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T20:39:40Z",
+          "completed_at": "2026-11-04T20:39:41Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T20:39:41Z",
+          "completed_at": "2026-11-04T20:39:59Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T20:39:59Z",
+          "completed_at": "2026-11-04T20:40:00Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T20:40:00Z",
+          "completed_at": "2026-11-04T20:40:02Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T20:40:02Z",
+          "completed_at": "2026-11-04T20:40:24Z"
+        },
+        {
+          "name": "Run full chess rules and browser tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T20:40:24Z",
+          "completed_at": "2026-11-04T20:40:31Z"
+        },
+        {
+          "name": "Measure V19 versus V20 across a simulated game",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T20:40:31Z",
+          "completed_at": "2026-11-04T20:40:34Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-04T20:40:34Z",
+          "completed_at": "2026-11-04T20:40:34Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-04T20:40:34Z",
+          "completed_at": "2026-11-04T20:40:35Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-04T20:40:35Z",
+          "completed_at": "2026-11-04T20:40:35Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41908695662/job-126850162672.zip",
+        "bytes": 45519
+      }
+    }
+  ]
+}

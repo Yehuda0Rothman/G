@@ -1,0 +1,479 @@
+{
+  "run_id": 42155625974,
+  "name": "Verify and publish AI Standalone Chess V25",
+  "jobs": [
+    {
+      "id": 127688963422,
+      "run_id": 42155625974,
+      "workflow_name": "Verify and publish AI Standalone Chess V25",
+      "head_branch": "chess-v25-2026-11-06",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42155625974",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdutr1Xg",
+      "head_sha": "901f87fd3f2d069fbe4cc72170b0a921e3afea5e",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127688963422",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42155625974/job/127688963422",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-06T03:17:25Z",
+      "started_at": "2026-11-06T03:17:26Z",
+      "completed_at": "2026-11-06T03:20:25Z",
+      "name": "verify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T03:17:27Z",
+          "completed_at": "2026-11-06T03:17:27Z"
+        },
+        {
+          "name": "Check out V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T03:17:27Z",
+          "completed_at": "2026-11-06T03:17:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T03:17:36Z",
+          "completed_at": "2026-11-06T03:17:37Z"
+        },
+        {
+          "name": "Install test and audit tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T03:17:37Z",
+          "completed_at": "2026-11-06T03:17:43Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T03:17:43Z",
+          "completed_at": "2026-11-06T03:18:05Z"
+        },
+        {
+          "name": "Verify V25 game rules and browser interface",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T03:18:05Z",
+          "completed_at": "2026-11-06T03:18:14Z"
+        },
+        {
+          "name": "Benchmark pruning techniques",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-06T03:18:14Z",
+          "completed_at": "2026-11-06T03:18:16Z"
+        },
+        {
+          "name": "Benchmark search bottlenecks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-06T03:18:16Z",
+          "completed_at": "2026-11-06T03:18:28Z"
+        },
+        {
+          "name": "Compare Ponder runtime and allocations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-06T03:18:28Z",
+          "completed_at": "2026-11-06T03:18:39Z"
+        },
+        {
+          "name": "Compare actual move response with and without Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-06T03:18:39Z",
+          "completed_at": "2026-11-06T03:19:28Z"
+        },
+        {
+          "name": "Confirm sort optimization across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-06T03:19:28Z",
+          "completed_at": "2026-11-06T03:19:32Z"
+        },
+        {
+          "name": "Compare aspiration windows across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-06T03:19:32Z",
+          "completed_at": "2026-11-06T03:19:41Z"
+        },
+        {
+          "name": "Diagnose material check slowdown in one engine context",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-06T03:19:41Z",
+          "completed_at": "2026-11-06T03:19:55Z"
+        },
+        {
+          "name": "Benchmark hot helper functions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-06T03:19:55Z",
+          "completed_at": "2026-11-06T03:20:20Z"
+        },
+        {
+          "name": "Profile operation frequency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-06T03:20:20Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        },
+        {
+          "name": "Audit main and generated Worker JavaScript",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-06T03:20:22Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-11-06T03:20:22Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        },
+        {
+          "name": "Post Check out V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-11-06T03:20:22Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-11-06T03:20:22Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127688963422",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000336,
+      "runner_name": "GitHub Actions 1000000336",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 127689958069,
+      "run_id": 42155625974,
+      "workflow_name": "Verify and publish AI Standalone Chess V25",
+      "head_branch": "chess-v25-2026-11-06",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42155625974",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAduuoitQ",
+      "head_sha": "901f87fd3f2d069fbe4cc72170b0a921e3afea5e",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127689958069",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42155625974/job/127689958069",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-06T03:20:25Z",
+      "started_at": "2026-11-06T03:20:27Z",
+      "completed_at": "2026-11-06T03:20:44Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T03:20:28Z",
+          "completed_at": "2026-11-06T03:20:28Z"
+        },
+        {
+          "name": "Check out verified V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T03:20:28Z",
+          "completed_at": "2026-11-06T03:20:38Z"
+        },
+        {
+          "name": "Anchor V25 release tag to the tested commit and verify its asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T03:20:38Z",
+          "completed_at": "2026-11-06T03:20:42Z"
+        },
+        {
+          "name": "Post Check out verified V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T03:20:42Z",
+          "completed_at": "2026-11-06T03:20:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-06T03:20:42Z",
+          "completed_at": "2026-11-06T03:20:42Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127689958069",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000337,
+      "runner_name": "GitHub Actions 1000000337",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127688963422,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-06T03:17:26Z",
+      "completed_at": "2026-11-06T03:20:25Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T03:17:27Z",
+          "completed_at": "2026-11-06T03:17:27Z"
+        },
+        {
+          "name": "Check out V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T03:17:27Z",
+          "completed_at": "2026-11-06T03:17:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T03:17:36Z",
+          "completed_at": "2026-11-06T03:17:37Z"
+        },
+        {
+          "name": "Install test and audit tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T03:17:37Z",
+          "completed_at": "2026-11-06T03:17:43Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T03:17:43Z",
+          "completed_at": "2026-11-06T03:18:05Z"
+        },
+        {
+          "name": "Verify V25 game rules and browser interface",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T03:18:05Z",
+          "completed_at": "2026-11-06T03:18:14Z"
+        },
+        {
+          "name": "Benchmark pruning techniques",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-06T03:18:14Z",
+          "completed_at": "2026-11-06T03:18:16Z"
+        },
+        {
+          "name": "Benchmark search bottlenecks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-06T03:18:16Z",
+          "completed_at": "2026-11-06T03:18:28Z"
+        },
+        {
+          "name": "Compare Ponder runtime and allocations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-06T03:18:28Z",
+          "completed_at": "2026-11-06T03:18:39Z"
+        },
+        {
+          "name": "Compare actual move response with and without Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-06T03:18:39Z",
+          "completed_at": "2026-11-06T03:19:28Z"
+        },
+        {
+          "name": "Confirm sort optimization across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-06T03:19:28Z",
+          "completed_at": "2026-11-06T03:19:32Z"
+        },
+        {
+          "name": "Compare aspiration windows across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-06T03:19:32Z",
+          "completed_at": "2026-11-06T03:19:41Z"
+        },
+        {
+          "name": "Diagnose material check slowdown in one engine context",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-06T03:19:41Z",
+          "completed_at": "2026-11-06T03:19:55Z"
+        },
+        {
+          "name": "Benchmark hot helper functions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-06T03:19:55Z",
+          "completed_at": "2026-11-06T03:20:20Z"
+        },
+        {
+          "name": "Profile operation frequency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-06T03:20:20Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        },
+        {
+          "name": "Audit main and generated Worker JavaScript",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-06T03:20:22Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 31,
+          "started_at": "2026-11-06T03:20:22Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        },
+        {
+          "name": "Post Check out V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 32,
+          "started_at": "2026-11-06T03:20:22Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 33,
+          "started_at": "2026-11-06T03:20:22Z",
+          "completed_at": "2026-11-06T03:20:22Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42155625974/job-127688963422.zip",
+        "bytes": 82409
+      }
+    },
+    {
+      "job_id": 127689958069,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-06T03:20:27Z",
+      "completed_at": "2026-11-06T03:20:44Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T03:20:28Z",
+          "completed_at": "2026-11-06T03:20:28Z"
+        },
+        {
+          "name": "Check out verified V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T03:20:28Z",
+          "completed_at": "2026-11-06T03:20:38Z"
+        },
+        {
+          "name": "Anchor V25 release tag to the tested commit and verify its asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T03:20:38Z",
+          "completed_at": "2026-11-06T03:20:42Z"
+        },
+        {
+          "name": "Post Check out verified V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T03:20:42Z",
+          "completed_at": "2026-11-06T03:20:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-06T03:20:42Z",
+          "completed_at": "2026-11-06T03:20:42Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42155625974/job-127689958069.zip",
+        "bytes": 14940
+      }
+    }
+  ]
+}

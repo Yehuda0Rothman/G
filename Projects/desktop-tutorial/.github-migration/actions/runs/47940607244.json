@@ -1,0 +1,169 @@
+{
+  "run_id": 47940607244,
+  "name": "Inspect FNaF World Update 3 Windows downloads",
+  "jobs": [
+    {
+      "id": 147052819396,
+      "run_id": 47940607244,
+      "workflow_name": "Inspect FNaF World Update 3 Windows downloads",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47940607244",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiPQfzxA",
+      "head_sha": "d818efa9831e10644e348a0414456f08a6e69956",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147052819396",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47940607244/job/147052819396",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T23:04:07Z",
+      "started_at": "2026-12-07T23:04:08Z",
+      "completed_at": "2026-12-07T23:04:29Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T23:04:10Z",
+          "completed_at": "2026-12-07T23:04:10Z"
+        },
+        {
+          "name": "Download the published Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T23:04:10Z",
+          "completed_at": "2026-12-07T23:04:15Z"
+        },
+        {
+          "name": "Inspect PE sections and Clickteam data signatures without running files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T23:04:15Z",
+          "completed_at": "2026-12-07T23:04:24Z"
+        },
+        {
+          "name": "Compare embedded Clickteam packs and game-data chunks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T23:04:24Z",
+          "completed_at": "2026-12-07T23:04:26Z"
+        },
+        {
+          "name": "Save inspection report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-07T23:04:26Z",
+          "completed_at": "2026-12-07T23:04:28Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-07T23:04:28Z",
+          "completed_at": "2026-12-07T23:04:28Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147052819396",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000845,
+      "runner_name": "GitHub Actions 1000000845",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16115250161,
+      "node_id": "MDg6QXJ0aWZhY3QxNjExNTI1MDE2MQ==",
+      "name": "fnaf-world-update3-inspection-report-static",
+      "size_in_bytes": 7576,
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/16115250161",
+      "archive_download_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/16115250161/zip",
+      "expired": false,
+      "digest": "sha256:3a93088c45b8db97ee9c0f5c7c119b8d6606a92169e921970aab4dac881700fc",
+      "created_at": "2026-12-07T23:04:27Z",
+      "updated_at": "2026-12-07T23:04:27Z",
+      "expires_at": "2026-12-21T23:04:27Z",
+      "workflow_run": {
+        "id": 47940607244,
+        "repository_id": 1121152724,
+        "head_repository_id": 1121152724,
+        "head_branch": "main",
+        "head_sha": "d818efa9831e10644e348a0414456f08a6e69956"
+      }
+    }
+  ],
+  "job_details": [
+    {
+      "job_id": 147052819396,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-07T23:04:08Z",
+      "completed_at": "2026-12-07T23:04:29Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T23:04:10Z",
+          "completed_at": "2026-12-07T23:04:10Z"
+        },
+        {
+          "name": "Download the published Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T23:04:10Z",
+          "completed_at": "2026-12-07T23:04:15Z"
+        },
+        {
+          "name": "Inspect PE sections and Clickteam data signatures without running files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T23:04:15Z",
+          "completed_at": "2026-12-07T23:04:24Z"
+        },
+        {
+          "name": "Compare embedded Clickteam packs and game-data chunks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T23:04:24Z",
+          "completed_at": "2026-12-07T23:04:26Z"
+        },
+        {
+          "name": "Save inspection report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-07T23:04:26Z",
+          "completed_at": "2026-12-07T23:04:28Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-07T23:04:28Z",
+          "completed_at": "2026-12-07T23:04:28Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47940607244/job-147052819396.zip",
+        "bytes": 52579
+      }
+    }
+  ]
+}

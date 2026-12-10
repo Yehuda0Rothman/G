@@ -1,0 +1,212 @@
+{
+  "run_id": 42433860396,
+  "name": "V25 quiet-check quiescence test against baseline",
+  "jobs": [
+    {
+      "id": 128588382769,
+      "run_id": 42433860396,
+      "workflow_name": "V25 quiet-check quiescence test against baseline",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433860396",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HcCMQ",
+      "head_sha": "af7c8af06545537f7f407789f5ca035741c6a52a",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588382769",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433860396/job/128588382769",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-08T01:20:55Z",
+      "started_at": "2026-11-08T01:20:57Z",
+      "completed_at": "2026-11-08T01:46:01Z",
+      "name": "Quiet-check V25 vs original V25 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:20:58Z",
+          "completed_at": "2026-11-08T01:20:59Z"
+        },
+        {
+          "name": "Check out quiet-check V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:20:59Z",
+          "completed_at": "2026-11-08T01:21:08Z"
+        },
+        {
+          "name": "Check out unchanged V25 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:08Z",
+          "completed_at": "2026-11-08T01:21:18Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:18Z",
+          "completed_at": "2026-11-08T01:21:18Z"
+        },
+        {
+          "name": "Run 12-game controlled head-to-head",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:21:18Z",
+          "completed_at": "2026-11-08T01:45:58Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-08T01:45:58Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:45:59Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        },
+        {
+          "name": "Post Check out unchanged V25 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:45:59Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        },
+        {
+          "name": "Post Check out quiet-check V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-08T01:45:59Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-08T01:45:59Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588382769",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000430,
+      "runner_name": "GitHub Actions 1000000430",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128588382769,
+      "name": "Quiet-check V25 vs original V25 - 12 games",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-08T01:20:57Z",
+      "completed_at": "2026-11-08T01:46:01Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:20:58Z",
+          "completed_at": "2026-11-08T01:20:59Z"
+        },
+        {
+          "name": "Check out quiet-check V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:20:59Z",
+          "completed_at": "2026-11-08T01:21:08Z"
+        },
+        {
+          "name": "Check out unchanged V25 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:08Z",
+          "completed_at": "2026-11-08T01:21:18Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:18Z",
+          "completed_at": "2026-11-08T01:21:18Z"
+        },
+        {
+          "name": "Run 12-game controlled head-to-head",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:21:18Z",
+          "completed_at": "2026-11-08T01:45:58Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-08T01:45:58Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:45:59Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        },
+        {
+          "name": "Post Check out unchanged V25 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:45:59Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        },
+        {
+          "name": "Post Check out quiet-check V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-08T01:45:59Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-08T01:45:59Z",
+          "completed_at": "2026-11-08T01:45:59Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433860396/job-128588382769.zip",
+        "bytes": 32237
+      }
+    }
+  ]
+}

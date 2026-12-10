@@ -1,0 +1,212 @@
+{
+  "run_id": 40225050469,
+  "name": "Build and publish Exit Fate v1.02 Combat Fix",
+  "jobs": [
+    {
+      "id": 121264537332,
+      "run_id": 40225050469,
+      "workflow_name": "Build and publish Exit Fate v1.02 Combat Fix",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/40225050469",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAcO-3-9A",
+      "head_sha": "9a3d83188496806e37c84d8092c7848997cc8932",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/121264537332",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/40225050469/job/121264537332",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-25T19:14:07Z",
+      "started_at": "2026-10-25T19:14:09Z",
+      "completed_at": "2026-10-25T19:16:26Z",
+      "name": "build-and-release",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-25T19:14:10Z",
+          "completed_at": "2026-10-25T19:14:12Z"
+        },
+        {
+          "name": "Checkout repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-25T19:14:12Z",
+          "completed_at": "2026-10-25T19:14:18Z"
+        },
+        {
+          "name": "Set up Ruby",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-25T19:14:18Z",
+          "completed_at": "2026-10-25T19:14:55Z"
+        },
+        {
+          "name": "Download and verify Exit Fate v1.02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-10-25T19:14:55Z",
+          "completed_at": "2026-10-25T19:15:37Z"
+        },
+        {
+          "name": "Extract the encrypted RPG Maker XP archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-25T19:15:37Z",
+          "completed_at": "2026-10-25T19:15:42Z"
+        },
+        {
+          "name": "Apply and verify combat fix",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-10-25T19:15:42Z",
+          "completed_at": "2026-10-25T19:15:43Z"
+        },
+        {
+          "name": "Build self-extracting portable EXE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-10-25T19:15:43Z",
+          "completed_at": "2026-10-25T19:16:02Z"
+        },
+        {
+          "name": "Publish as a direct GitHub Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-10-25T19:16:02Z",
+          "completed_at": "2026-10-25T19:16:16Z"
+        },
+        {
+          "name": "Post Checkout repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-10-25T19:16:16Z",
+          "completed_at": "2026-10-25T19:16:18Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-10-25T19:16:18Z",
+          "completed_at": "2026-10-25T19:16:19Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/121264537332",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000000054,
+      "runner_name": "GitHub Actions 1000000054",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 121264537332,
+      "name": "build-and-release",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-25T19:14:09Z",
+      "completed_at": "2026-10-25T19:16:26Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-25T19:14:10Z",
+          "completed_at": "2026-10-25T19:14:12Z"
+        },
+        {
+          "name": "Checkout repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-25T19:14:12Z",
+          "completed_at": "2026-10-25T19:14:18Z"
+        },
+        {
+          "name": "Set up Ruby",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-25T19:14:18Z",
+          "completed_at": "2026-10-25T19:14:55Z"
+        },
+        {
+          "name": "Download and verify Exit Fate v1.02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-10-25T19:14:55Z",
+          "completed_at": "2026-10-25T19:15:37Z"
+        },
+        {
+          "name": "Extract the encrypted RPG Maker XP archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-25T19:15:37Z",
+          "completed_at": "2026-10-25T19:15:42Z"
+        },
+        {
+          "name": "Apply and verify combat fix",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-10-25T19:15:42Z",
+          "completed_at": "2026-10-25T19:15:43Z"
+        },
+        {
+          "name": "Build self-extracting portable EXE",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-10-25T19:15:43Z",
+          "completed_at": "2026-10-25T19:16:02Z"
+        },
+        {
+          "name": "Publish as a direct GitHub Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-10-25T19:16:02Z",
+          "completed_at": "2026-10-25T19:16:16Z"
+        },
+        {
+          "name": "Post Checkout repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-10-25T19:16:16Z",
+          "completed_at": "2026-10-25T19:16:18Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-10-25T19:16:18Z",
+          "completed_at": "2026-10-25T19:16:19Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/40225050469/job-121264537332.zip",
+        "bytes": 57463
+      }
+    }
+  ]
+}

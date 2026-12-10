@@ -1,0 +1,1035 @@
+{
+  "run_id": 42419094291,
+  "name": "V25 variant round-robin",
+  "jobs": [
+    {
+      "id": 128543447043,
+      "run_id": 42419094291,
+      "workflow_name": "V25 variant round-robin",
+      "head_branch": "chess-v25-variant-roundrobin-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7clYAw",
+      "head_sha": "cf27efaec25718f285f294d80bcb9903a21afc99",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128543447043",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291/job/128543447043",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T22:07:20Z",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:45Z",
+      "name": "no_null_1s_vs_no_lmr_1s - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:25Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:25Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:42Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:42Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:43Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:43Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:43Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:43Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128543447043",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000421,
+      "runner_name": "GitHub Actions 1000000421",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128543447074,
+      "run_id": 42419094291,
+      "workflow_name": "V25 variant round-robin",
+      "head_branch": "chess-v25-variant-roundrobin-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7clYIg",
+      "head_sha": "cf27efaec25718f285f294d80bcb9903a21afc99",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128543447074",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291/job/128543447074",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T22:07:20Z",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:43Z",
+      "name": "original_1s_vs_no_null_1s - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:24Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:24Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:39Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:39Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:40Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:40Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:40Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128543447074",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000419,
+      "runner_name": "GitHub Actions 1000000419",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128543447075,
+      "run_id": 42419094291,
+      "workflow_name": "V25 variant round-robin",
+      "head_branch": "chess-v25-variant-roundrobin-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7clYIw",
+      "head_sha": "cf27efaec25718f285f294d80bcb9903a21afc99",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128543447075",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291/job/128543447075",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T22:07:20Z",
+      "started_at": "2026-11-07T22:07:21Z",
+      "completed_at": "2026-11-07T22:07:38Z",
+      "name": "original_1s_vs_original_3s - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:22Z",
+          "completed_at": "2026-11-07T22:07:23Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:34Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:34Z",
+          "completed_at": "2026-11-07T22:07:35Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:35Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:36Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:36Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:36Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:36Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128543447075",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000418,
+      "runner_name": "GitHub Actions 1000000418",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128543447087,
+      "run_id": 42419094291,
+      "workflow_name": "V25 variant round-robin",
+      "head_branch": "chess-v25-variant-roundrobin-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7clYLw",
+      "head_sha": "cf27efaec25718f285f294d80bcb9903a21afc99",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128543447087",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291/job/128543447087",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T22:07:20Z",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:39Z",
+      "name": "original_3s_vs_no_lmr_1s - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:23Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:33Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:33Z",
+          "completed_at": "2026-11-07T22:07:34Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:34Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128543447087",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000420,
+      "runner_name": "GitHub Actions 1000000420",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128543447148,
+      "run_id": 42419094291,
+      "workflow_name": "V25 variant round-robin",
+      "head_branch": "chess-v25-variant-roundrobin-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7clYbA",
+      "head_sha": "cf27efaec25718f285f294d80bcb9903a21afc99",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128543447148",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291/job/128543447148",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T22:07:20Z",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:42Z",
+      "name": "original_3s_vs_no_null_1s - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:22Z",
+          "completed_at": "2026-11-07T22:07:23Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128543447148",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000423,
+      "runner_name": "GitHub Actions 1000000423",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128543447154,
+      "run_id": 42419094291,
+      "workflow_name": "V25 variant round-robin",
+      "head_branch": "chess-v25-variant-roundrobin-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7clYcg",
+      "head_sha": "cf27efaec25718f285f294d80bcb9903a21afc99",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128543447154",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42419094291/job/128543447154",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T22:07:20Z",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:42Z",
+      "name": "original_1s_vs_no_lmr_1s - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:24Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:24Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:39Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:39Z",
+          "completed_at": "2026-11-07T22:07:39Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:39Z",
+          "completed_at": "2026-11-07T22:07:39Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:39Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:40Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128543447154",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000422,
+      "runner_name": "GitHub Actions 1000000422",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128543447043,
+      "name": "no_null_1s_vs_no_lmr_1s - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:45Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:25Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:25Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:42Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:42Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:43Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:43Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:43Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:43Z",
+          "completed_at": "2026-11-07T22:07:43Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42419094291/job-128543447043.zip",
+        "bytes": 15022
+      }
+    },
+    {
+      "job_id": 128543447074,
+      "name": "original_1s_vs_no_null_1s - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:43Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:24Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:24Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:39Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:39Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:40Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:40Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:40Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42419094291/job-128543447074.zip",
+        "bytes": 14788
+      }
+    },
+    {
+      "job_id": 128543447075,
+      "name": "original_1s_vs_original_3s - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T22:07:21Z",
+      "completed_at": "2026-11-07T22:07:38Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:22Z",
+          "completed_at": "2026-11-07T22:07:23Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:34Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:34Z",
+          "completed_at": "2026-11-07T22:07:35Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:35Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:36Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:36Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:36Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:36Z",
+          "completed_at": "2026-11-07T22:07:36Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42419094291/job-128543447075.zip",
+        "bytes": 14792
+      }
+    },
+    {
+      "job_id": 128543447087,
+      "name": "original_3s_vs_no_lmr_1s - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:39Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:23Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:33Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:33Z",
+          "completed_at": "2026-11-07T22:07:34Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:34Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42419094291/job-128543447087.zip",
+        "bytes": 14788
+      }
+    },
+    {
+      "job_id": 128543447148,
+      "name": "original_3s_vs_no_null_1s - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:22Z",
+          "completed_at": "2026-11-07T22:07:23Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:37Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:41Z",
+          "completed_at": "2026-11-07T22:07:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42419094291/job-128543447148.zip",
+        "bytes": 14787
+      }
+    },
+    {
+      "job_id": 128543447154,
+      "name": "original_1s_vs_no_lmr_1s - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T22:07:22Z",
+      "completed_at": "2026-11-07T22:07:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:07:23Z",
+          "completed_at": "2026-11-07T22:07:24Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:07:24Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:38Z"
+        },
+        {
+          "name": "Run controlled 12-game matchup",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T22:07:38Z",
+          "completed_at": "2026-11-07T22:07:39Z"
+        },
+        {
+          "name": "Upload matchup results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-07T22:07:39Z",
+          "completed_at": "2026-11-07T22:07:39Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T22:07:39Z",
+          "completed_at": "2026-11-07T22:07:39Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T22:07:39Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T22:07:40Z",
+          "completed_at": "2026-11-07T22:07:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42419094291/job-128543447154.zip",
+        "bytes": 14786
+      }
+    }
+  ]
+}

@@ -1,0 +1,351 @@
+{
+  "run_id": 41901046146,
+  "name": "Chess move-list append experiment",
+  "jobs": [
+    {
+      "id": 126823229969,
+      "run_id": 41901046146,
+      "workflow_name": "Chess move-list append experiment",
+      "head_branch": "chess-move-list-append-experiment",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41901046146",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdh0DqEQ",
+      "head_sha": "a196ccb27c7775c1ac8a74aabda157f3afe55396",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126823229969",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41901046146/job/126823229969",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T19:51:53Z",
+      "started_at": "2026-11-04T19:51:55Z",
+      "completed_at": "2026-11-04T19:52:44Z",
+      "name": "full-game-verification",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:51:55Z",
+          "completed_at": "2026-11-04T19:51:56Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:51:56Z",
+          "completed_at": "2026-11-04T19:52:12Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:52:12Z",
+          "completed_at": "2026-11-04T19:52:13Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:52:13Z",
+          "completed_at": "2026-11-04T19:52:15Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T19:52:15Z",
+          "completed_at": "2026-11-04T19:52:35Z"
+        },
+        {
+          "name": "Run full game tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T19:52:35Z",
+          "completed_at": "2026-11-04T19:52:42Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-04T19:52:42Z",
+          "completed_at": "2026-11-04T19:52:42Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-04T19:52:42Z",
+          "completed_at": "2026-11-04T19:52:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-04T19:52:42Z",
+          "completed_at": "2026-11-04T19:52:42Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126823229969",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000110,
+      "runner_name": "GitHub Actions 1000000110",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 126823230526,
+      "run_id": 41901046146,
+      "workflow_name": "Chess move-list append experiment",
+      "head_branch": "chess-move-list-append-experiment",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41901046146",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdh0DsPg",
+      "head_sha": "a196ccb27c7775c1ac8a74aabda157f3afe55396",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126823230526",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41901046146/job/126823230526",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T19:51:53Z",
+      "started_at": "2026-11-04T19:51:55Z",
+      "completed_at": "2026-11-04T19:52:38Z",
+      "name": "performance-comparison",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:51:56Z",
+          "completed_at": "2026-11-04T19:51:57Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:51:57Z",
+          "completed_at": "2026-11-04T19:52:17Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:52:17Z",
+          "completed_at": "2026-11-04T19:52:18Z"
+        },
+        {
+          "name": "Compare v18 with loop-based list append",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:52:18Z",
+          "completed_at": "2026-11-04T19:52:35Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T19:52:35Z",
+          "completed_at": "2026-11-04T19:52:35Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T19:52:35Z",
+          "completed_at": "2026-11-04T19:52:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T19:52:36Z",
+          "completed_at": "2026-11-04T19:52:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126823230526",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000111,
+      "runner_name": "GitHub Actions 1000000111",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126823229969,
+      "name": "full-game-verification",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T19:51:55Z",
+      "completed_at": "2026-11-04T19:52:44Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:51:55Z",
+          "completed_at": "2026-11-04T19:51:56Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:51:56Z",
+          "completed_at": "2026-11-04T19:52:12Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:52:12Z",
+          "completed_at": "2026-11-04T19:52:13Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:52:13Z",
+          "completed_at": "2026-11-04T19:52:15Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T19:52:15Z",
+          "completed_at": "2026-11-04T19:52:35Z"
+        },
+        {
+          "name": "Run full game tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T19:52:35Z",
+          "completed_at": "2026-11-04T19:52:42Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-04T19:52:42Z",
+          "completed_at": "2026-11-04T19:52:42Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-04T19:52:42Z",
+          "completed_at": "2026-11-04T19:52:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-04T19:52:42Z",
+          "completed_at": "2026-11-04T19:52:42Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41901046146/job-126823229969.zip",
+        "bytes": 39753
+      }
+    },
+    {
+      "job_id": 126823230526,
+      "name": "performance-comparison",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T19:51:55Z",
+      "completed_at": "2026-11-04T19:52:38Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:51:56Z",
+          "completed_at": "2026-11-04T19:51:57Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:51:57Z",
+          "completed_at": "2026-11-04T19:52:17Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:52:17Z",
+          "completed_at": "2026-11-04T19:52:18Z"
+        },
+        {
+          "name": "Compare v18 with loop-based list append",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:52:18Z",
+          "completed_at": "2026-11-04T19:52:35Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T19:52:35Z",
+          "completed_at": "2026-11-04T19:52:35Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T19:52:35Z",
+          "completed_at": "2026-11-04T19:52:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T19:52:36Z",
+          "completed_at": "2026-11-04T19:52:36Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41901046146/job-126823230526.zip",
+        "bytes": 16020
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "run_id": 36408908523,
+  "name": "Fresh game artifacts",
+  "jobs": [
+    {
+      "id": 108884150168,
+      "run_id": 36408908523,
+      "workflow_name": "Fresh game artifacts",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36408908523",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZWgBHmA",
+      "head_sha": "de3f40c887c38d2ecd950754b91351fe540a9271",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108884150168",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36408908523/job/108884150168",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-28T10:18:17Z",
+      "started_at": "2026-09-28T10:18:19Z",
+      "completed_at": "2026-09-28T10:19:01Z",
+      "name": "refresh",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T10:18:20Z",
+          "completed_at": "2026-09-28T10:18:21Z"
+        },
+        {
+          "name": "Fetch existing game files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T10:18:21Z",
+          "completed_at": "2026-09-28T10:18:48Z"
+        },
+        {
+          "name": "Upload Project Racer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T10:18:48Z",
+          "completed_at": "2026-09-28T10:18:51Z"
+        },
+        {
+          "name": "Upload Purffle City Racing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T10:18:51Z",
+          "completed_at": "2026-09-28T10:18:54Z"
+        },
+        {
+          "name": "Upload Copper Rally",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-28T10:18:54Z",
+          "completed_at": "2026-09-28T10:18:57Z"
+        },
+        {
+          "name": "Upload Copper Rally Low End",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-09-28T10:18:57Z",
+          "completed_at": "2026-09-28T10:18:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-09-28T10:18:59Z",
+          "completed_at": "2026-09-28T10:18:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108884150168",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000022,
+      "runner_name": "GitHub Actions 1000000022",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108884150168,
+      "name": "refresh",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-28T10:18:19Z",
+      "completed_at": "2026-09-28T10:19:01Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T10:18:20Z",
+          "completed_at": "2026-09-28T10:18:21Z"
+        },
+        {
+          "name": "Fetch existing game files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T10:18:21Z",
+          "completed_at": "2026-09-28T10:18:48Z"
+        },
+        {
+          "name": "Upload Project Racer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T10:18:48Z",
+          "completed_at": "2026-09-28T10:18:51Z"
+        },
+        {
+          "name": "Upload Purffle City Racing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T10:18:51Z",
+          "completed_at": "2026-09-28T10:18:54Z"
+        },
+        {
+          "name": "Upload Copper Rally",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-28T10:18:54Z",
+          "completed_at": "2026-09-28T10:18:57Z"
+        },
+        {
+          "name": "Upload Copper Rally Low End",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-09-28T10:18:57Z",
+          "completed_at": "2026-09-28T10:18:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-09-28T10:18:59Z",
+          "completed_at": "2026-09-28T10:18:59Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36408908523/job-108884150168.zip",
+        "bytes": 15131
+      }
+    }
+  ]
+}

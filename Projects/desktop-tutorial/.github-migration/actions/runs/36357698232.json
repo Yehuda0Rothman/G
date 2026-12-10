@@ -1,0 +1,100 @@
+{
+  "run_id": 36357698232,
+  "name": "Diagnose itch free download",
+  "jobs": [
+    {
+      "id": 108728592094,
+      "run_id": 36357698232,
+      "workflow_name": "Diagnose itch free download",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36357698232",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZULqm3g",
+      "head_sha": "e096d0e48a92c7f5add57531119cd52fdfe81bf6",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108728592094",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36357698232/job/108728592094",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-27T23:08:48Z",
+      "started_at": "2026-09-27T23:08:50Z",
+      "completed_at": "2026-09-27T23:08:54Z",
+      "name": "diagnose",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:08:51Z",
+          "completed_at": "2026-09-27T23:08:51Z"
+        },
+        {
+          "name": "Inspect GameDownload init opts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:08:51Z",
+          "completed_at": "2026-09-27T23:08:52Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:08:52Z",
+          "completed_at": "2026-09-27T23:08:52Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108728592094",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000011,
+      "runner_name": "GitHub Actions 1000000011",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108728592094,
+      "name": "diagnose",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-27T23:08:50Z",
+      "completed_at": "2026-09-27T23:08:54Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:08:51Z",
+          "completed_at": "2026-09-27T23:08:51Z"
+        },
+        {
+          "name": "Inspect GameDownload init opts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:08:51Z",
+          "completed_at": "2026-09-27T23:08:52Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:08:52Z",
+          "completed_at": "2026-09-27T23:08:52Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36357698232/job-108728592094.zip",
+        "bytes": 53237
+      }
+    }
+  ]
+}

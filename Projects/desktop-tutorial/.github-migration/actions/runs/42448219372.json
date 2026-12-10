@@ -1,0 +1,52 @@
+{
+  "run_id": 42448219372,
+  "name": "V26 engine rewrite validation",
+  "jobs": [
+    {
+      "id": 128631600448,
+      "run_id": 42448219372,
+      "workflow_name": "V26 engine rewrite validation",
+      "head_branch": "chess-v26-engine-rewrite-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42448219372",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8wp1QA",
+      "head_sha": "eef315d8b6769bb6bd79c4d2c08076bc1ac1dd08",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128631600448",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42448219372/job/128631600448",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T04:47:35Z",
+      "started_at": "2026-11-08T04:47:35Z",
+      "completed_at": "2026-11-09T04:47:35Z",
+      "name": "Smoke tests and 12-game comparison",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128631600448",
+      "labels": [
+        "self-hosted",
+        "Windows",
+        "X64"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128631600448,
+      "name": "Smoke tests and 12-game comparison",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T04:47:35Z",
+      "completed_at": "2026-11-09T04:47:35Z",
+      "steps": [],
+      "log": {
+        "available": false,
+        "status": 404,
+        "message": "<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:77a8d519-701e-0051-1e3c-8826f1000000\nTime:2026-12-10T00:21:16.4544370Z</Message></Error>"
+      }
+    }
+  ]
+}

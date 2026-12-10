@@ -1,0 +1,244 @@
+{
+  "run_id": 47968225920,
+  "name": "Decompile FNaF World builds for a real project merge",
+  "jobs": [
+    {
+      "id": 147147323349,
+      "run_id": 47968225920,
+      "workflow_name": "Decompile FNaF World builds for a real project merge",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47968225920",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiQqn31Q",
+      "head_sha": "a863ace91c88e89d2243e0b0a39a7808ea083885",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147147323349",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47968225920/job/147147323349",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-08T02:07:23Z",
+      "started_at": "2026-12-08T02:07:25Z",
+      "completed_at": "2026-12-08T02:11:16Z",
+      "name": "decompile",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T02:07:25Z",
+          "completed_at": "2026-12-08T02:07:28Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T02:07:28Z",
+          "completed_at": "2026-12-08T02:07:40Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T02:07:40Z",
+          "completed_at": "2026-12-08T02:08:01Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T02:08:01Z",
+          "completed_at": "2026-12-08T02:08:01Z"
+        },
+        {
+          "name": "Download all relevant Windows builds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T02:08:01Z",
+          "completed_at": "2026-12-08T02:08:14Z"
+        },
+        {
+          "name": "Build CTFAK 2.0 decompiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T02:08:14Z",
+          "completed_at": "2026-12-08T02:08:50Z"
+        },
+        {
+          "name": "Assemble CTFAK runtime and template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T02:08:50Z",
+          "completed_at": "2026-12-08T02:08:51Z"
+        },
+        {
+          "name": "Export each EXE to an editable MFA project",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T02:08:51Z",
+          "completed_at": "2026-12-08T02:10:35Z"
+        },
+        {
+          "name": "Upload reconstructed project files for the merge step",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T02:10:35Z",
+          "completed_at": "2026-12-08T02:11:10Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-08T02:11:10Z",
+          "completed_at": "2026-12-08T02:11:10Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-08T02:11:10Z",
+          "completed_at": "2026-12-08T02:11:14Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-08T02:11:14Z",
+          "completed_at": "2026-12-08T02:11:14Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147147323349",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000000946,
+      "runner_name": "GitHub Actions 1000000946",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147147323349,
+      "name": "decompile",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T02:07:25Z",
+      "completed_at": "2026-12-08T02:11:16Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T02:07:25Z",
+          "completed_at": "2026-12-08T02:07:28Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T02:07:28Z",
+          "completed_at": "2026-12-08T02:07:40Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T02:07:40Z",
+          "completed_at": "2026-12-08T02:08:01Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T02:08:01Z",
+          "completed_at": "2026-12-08T02:08:01Z"
+        },
+        {
+          "name": "Download all relevant Windows builds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T02:08:01Z",
+          "completed_at": "2026-12-08T02:08:14Z"
+        },
+        {
+          "name": "Build CTFAK 2.0 decompiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T02:08:14Z",
+          "completed_at": "2026-12-08T02:08:50Z"
+        },
+        {
+          "name": "Assemble CTFAK runtime and template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T02:08:50Z",
+          "completed_at": "2026-12-08T02:08:51Z"
+        },
+        {
+          "name": "Export each EXE to an editable MFA project",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T02:08:51Z",
+          "completed_at": "2026-12-08T02:10:35Z"
+        },
+        {
+          "name": "Upload reconstructed project files for the merge step",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T02:10:35Z",
+          "completed_at": "2026-12-08T02:11:10Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-08T02:11:10Z",
+          "completed_at": "2026-12-08T02:11:10Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-08T02:11:10Z",
+          "completed_at": "2026-12-08T02:11:14Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-08T02:11:14Z",
+          "completed_at": "2026-12-08T02:11:14Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47968225920/job-147147323349.zip",
+        "bytes": 869995
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "run_id": 42202882980,
+  "name": "Publish Rising Tide (2011) English feature as ZIP",
+  "jobs": [
+    {
+      "id": 127842784691,
+      "run_id": 42202882980,
+      "workflow_name": "Publish Rising Tide (2011) English feature as ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42202882980",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdxAYVsw",
+      "head_sha": "aa3d47c0d54391433005631b6c292649e29ba0c3",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127842784691",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42202882980/job/127842784691",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-06T10:29:19Z",
+      "started_at": "2026-11-06T10:29:20Z",
+      "completed_at": "2026-11-06T10:32:04Z",
+      "name": "package-film",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T10:29:21Z",
+          "completed_at": "2026-11-06T10:29:21Z"
+        },
+        {
+          "name": "Download archived VODO 720p feature and release metadata",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T10:29:21Z",
+          "completed_at": "2026-11-06T10:29:55Z"
+        },
+        {
+          "name": "Verify complete feature, 720p video and English audio",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T10:29:55Z",
+          "completed_at": "2026-11-06T10:30:15Z"
+        },
+        {
+          "name": "Re-encode the verified 720p source into a high-quality, GitHub-sized MP4",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-06T10:30:15Z",
+          "completed_at": "2026-11-06T10:32:03Z"
+        },
+        {
+          "name": "Create and verify standard ZIP",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-06T10:32:03Z",
+          "completed_at": "2026-11-06T10:32:03Z"
+        },
+        {
+          "name": "Publish standard ZIP as private GitHub Release asset",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-11-06T10:32:03Z",
+          "completed_at": "2026-11-06T10:32:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-06T10:32:03Z",
+          "completed_at": "2026-11-06T10:32:03Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127842784691",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000363,
+      "runner_name": "GitHub Actions 1000000363",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127842784691,
+      "name": "package-film",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-06T10:29:20Z",
+      "completed_at": "2026-11-06T10:32:04Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T10:29:21Z",
+          "completed_at": "2026-11-06T10:29:21Z"
+        },
+        {
+          "name": "Download archived VODO 720p feature and release metadata",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T10:29:21Z",
+          "completed_at": "2026-11-06T10:29:55Z"
+        },
+        {
+          "name": "Verify complete feature, 720p video and English audio",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T10:29:55Z",
+          "completed_at": "2026-11-06T10:30:15Z"
+        },
+        {
+          "name": "Re-encode the verified 720p source into a high-quality, GitHub-sized MP4",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-06T10:30:15Z",
+          "completed_at": "2026-11-06T10:32:03Z"
+        },
+        {
+          "name": "Create and verify standard ZIP",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-06T10:32:03Z",
+          "completed_at": "2026-11-06T10:32:03Z"
+        },
+        {
+          "name": "Publish standard ZIP as private GitHub Release asset",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-11-06T10:32:03Z",
+          "completed_at": "2026-11-06T10:32:03Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-06T10:32:03Z",
+          "completed_at": "2026-11-06T10:32:03Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42202882980/job-127842784691.zip",
+        "bytes": 122966
+      }
+    }
+  ]
+}

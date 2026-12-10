@@ -1,0 +1,148 @@
+{
+  "run_id": 42193804021,
+  "name": "Publish BloodSpell (2007) as a standard ZIP",
+  "jobs": [
+    {
+      "id": 127811939126,
+      "run_id": 42193804021,
+      "workflow_name": "Publish BloodSpell (2007) as a standard ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42193804021",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdwi9rNg",
+      "head_sha": "655022499e0886f41ef2c42238f543689968cab7",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127811939126",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42193804021/job/127811939126",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-06T09:16:34Z",
+      "started_at": "2026-11-06T09:16:36Z",
+      "completed_at": "2026-11-06T09:17:56Z",
+      "name": "package-film",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T09:16:37Z",
+          "completed_at": "2026-11-06T09:16:37Z"
+        },
+        {
+          "name": "Download the original feature-film file",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T09:16:37Z",
+          "completed_at": "2026-11-06T09:16:57Z"
+        },
+        {
+          "name": "Verify video duration and English audio stream",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T09:16:57Z",
+          "completed_at": "2026-11-06T09:17:20Z"
+        },
+        {
+          "name": "Create and verify a standard ZIP",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T09:17:20Z",
+          "completed_at": "2026-11-06T09:17:25Z"
+        },
+        {
+          "name": "Publish the ZIP as a Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T09:17:25Z",
+          "completed_at": "2026-11-06T09:17:54Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T09:17:54Z",
+          "completed_at": "2026-11-06T09:17:54Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127811939126",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000350,
+      "runner_name": "GitHub Actions 1000000350",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127811939126,
+      "name": "package-film",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-06T09:16:36Z",
+      "completed_at": "2026-11-06T09:17:56Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T09:16:37Z",
+          "completed_at": "2026-11-06T09:16:37Z"
+        },
+        {
+          "name": "Download the original feature-film file",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T09:16:37Z",
+          "completed_at": "2026-11-06T09:16:57Z"
+        },
+        {
+          "name": "Verify video duration and English audio stream",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T09:16:57Z",
+          "completed_at": "2026-11-06T09:17:20Z"
+        },
+        {
+          "name": "Create and verify a standard ZIP",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T09:17:20Z",
+          "completed_at": "2026-11-06T09:17:25Z"
+        },
+        {
+          "name": "Publish the ZIP as a Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T09:17:25Z",
+          "completed_at": "2026-11-06T09:17:54Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T09:17:54Z",
+          "completed_at": "2026-11-06T09:17:54Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42193804021/job-127811939126.zip",
+        "bytes": 70779
+      }
+    }
+  ]
+}

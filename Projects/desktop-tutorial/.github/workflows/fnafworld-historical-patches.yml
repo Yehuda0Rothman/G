@@ -1,0 +1,46 @@
+name: Retrieve historical FNaF World Update 3 patches
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-historical-patches.yml"
+      - ".github/scripts/download_fnafworld_historical.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  retrieve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependency
+        run: python -m pip install requests
+      - name: Probe public package/build history and download available historical builds
+        id: retrieve
+        run: python .github/scripts/download_fnafworld_historical.py
+      - name: Upload probe data and any retrieved patches
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-update3-historical-retrieval
+          path: dist/historical-probe/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Publish retrieved historical patches
+        if: success() && steps.retrieve.outputs.archive != '' && steps.retrieve.outputs.downloaded_count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCHIVE: ${{ steps.retrieve.outputs.archive }}
+        run: |
+          set -euo pipefail
+          TAG="fnaf-world-update3-historical-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$ARCHIVE" dist/historical-probe/historical-download-report.md dist/historical-probe/historical-download-report.json \
+            --title "FNaF World Update 3 — historical patches retrieved" \
+            --notes "Only historical builds returned by public Game Jolt build endpoints are included. The report distinguishes successful downloads from unavailable announcement-only versions. Source: https://gamejolt.com/games/FnafWorldUpdate3/488610"

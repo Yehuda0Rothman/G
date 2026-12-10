@@ -1,0 +1,148 @@
+{
+  "run_id": 42411563088,
+  "name": "Rename Valkaama ZIP parts to standard numbered extensions",
+  "jobs": [
+    {
+      "id": 128520610430,
+      "run_id": 42411563088,
+      "workflow_name": "Rename Valkaama ZIP parts to standard numbered extensions",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42411563088",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7Gzifg",
+      "head_sha": "8fe8fcff9de30990b92b656534b51cd59aab5967",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128520610430",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42411563088/job/128520610430",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-07T20:32:40Z",
+      "started_at": "2026-11-07T20:32:41Z",
+      "completed_at": "2026-11-07T20:36:37Z",
+      "name": "rename-release-assets",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T20:32:42Z",
+          "completed_at": "2026-11-07T20:32:42Z"
+        },
+        {
+          "name": "Download the existing verified release assets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T20:32:42Z",
+          "completed_at": "2026-11-07T20:33:44Z"
+        },
+        {
+          "name": "Rename parts and regenerate Windows join instructions and checksums",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T20:33:44Z",
+          "completed_at": "2026-11-07T20:35:20Z"
+        },
+        {
+          "name": "Upload the renamed assets and verify before deleting the old names",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T20:35:20Z",
+          "completed_at": "2026-11-07T20:36:34Z"
+        },
+        {
+          "name": "Remove the old .part00 names after the new assets are verified",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T20:36:34Z",
+          "completed_at": "2026-11-07T20:36:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-07T20:36:36Z",
+          "completed_at": "2026-11-07T20:36:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128520610430",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000411,
+      "runner_name": "GitHub Actions 1000000411",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128520610430,
+      "name": "rename-release-assets",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-07T20:32:41Z",
+      "completed_at": "2026-11-07T20:36:37Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T20:32:42Z",
+          "completed_at": "2026-11-07T20:32:42Z"
+        },
+        {
+          "name": "Download the existing verified release assets",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T20:32:42Z",
+          "completed_at": "2026-11-07T20:33:44Z"
+        },
+        {
+          "name": "Rename parts and regenerate Windows join instructions and checksums",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T20:33:44Z",
+          "completed_at": "2026-11-07T20:35:20Z"
+        },
+        {
+          "name": "Upload the renamed assets and verify before deleting the old names",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T20:35:20Z",
+          "completed_at": "2026-11-07T20:36:34Z"
+        },
+        {
+          "name": "Remove the old .part00 names after the new assets are verified",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T20:36:34Z",
+          "completed_at": "2026-11-07T20:36:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-07T20:36:36Z",
+          "completed_at": "2026-11-07T20:36:36Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42411563088/job-128520610430.zip",
+        "bytes": 14419
+      }
+    }
+  ]
+}

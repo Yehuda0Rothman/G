@@ -1,0 +1,50 @@
+{
+  "run_id": 45623198655,
+  "name": "Active chess server tests",
+  "jobs": [
+    {
+      "id": 139236479894,
+      "run_id": 45623198655,
+      "workflow_name": "Active chess server tests",
+      "head_branch": "fix/online-server-sync",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/45623198655",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAgayQTlg",
+      "head_sha": "11e98a0f38899ea38f242a66b11c49cb71fc5526",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/139236479894",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/45623198655/job/139236479894",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-25T13:24:09Z",
+      "started_at": "2026-11-25T13:24:09Z",
+      "completed_at": "2026-11-25T13:24:10Z",
+      "name": "online-server",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/139236479894",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 139236479894,
+      "name": "online-server",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-25T13:24:09Z",
+      "completed_at": "2026-11-25T13:24:10Z",
+      "steps": [],
+      "log": {
+        "available": false,
+        "status": 404,
+        "message": "<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:bb0341ec-b01e-00c3-223c-88c3fb000000\nTime:2026-12-10T00:21:14.5479762Z</Message></Error>"
+      }
+    }
+  ]
+}

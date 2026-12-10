@@ -1,0 +1,260 @@
+{
+  "run_id": 48120964398,
+  "name": "Inspect reconstructed FNaF World MFA projects",
+  "jobs": [
+    {
+      "id": 147671109506,
+      "run_id": 48120964398,
+      "workflow_name": "Inspect reconstructed FNaF World MFA projects",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48120964398",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiYeJPgg",
+      "head_sha": "068526665d734180c294de13ab4511b996893036",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147671109506",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48120964398/job/147671109506",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-08T17:39:48Z",
+      "started_at": "2026-12-08T17:39:51Z",
+      "completed_at": "2026-12-08T17:44:16Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T17:39:53Z",
+          "completed_at": "2026-12-08T17:39:55Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T17:39:55Z",
+          "completed_at": "2026-12-08T17:40:11Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T17:40:11Z",
+          "completed_at": "2026-12-08T17:40:42Z"
+        },
+        {
+          "name": "Download reconstructed MFA files from the decompiler run",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T17:40:42Z",
+          "completed_at": "2026-12-08T17:43:23Z"
+        },
+        {
+          "name": "Verify reconstructed MFA input set",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T17:43:23Z",
+          "completed_at": "2026-12-08T17:43:24Z"
+        },
+        {
+          "name": "Download matching original EXEs to recover PAME/PAMU encoding",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T17:43:24Z",
+          "completed_at": "2026-12-08T17:43:38Z"
+        },
+        {
+          "name": "Build Clickteam MFA reader",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7,
+          "started_at": "2026-12-08T17:43:38Z",
+          "completed_at": "2026-12-08T17:44:04Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-08T17:44:04Z",
+          "completed_at": "2026-12-08T17:44:04Z"
+        },
+        {
+          "name": "Inspect all reconstructed projects and compare frame inventories",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-08T17:44:04Z",
+          "completed_at": "2026-12-08T17:44:04Z"
+        },
+        {
+          "name": "Upload MFA inventory and comparison report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-08T17:44:04Z",
+          "completed_at": "2026-12-08T17:44:05Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-12-08T17:44:05Z",
+          "completed_at": "2026-12-08T17:44:05Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-08T17:44:05Z",
+          "completed_at": "2026-12-08T17:44:13Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-08T17:44:13Z",
+          "completed_at": "2026-12-08T17:44:13Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147671109506",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000001392,
+      "runner_name": "GitHub Actions 1000001392",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147671109506,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-08T17:39:51Z",
+      "completed_at": "2026-12-08T17:44:16Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T17:39:53Z",
+          "completed_at": "2026-12-08T17:39:55Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T17:39:55Z",
+          "completed_at": "2026-12-08T17:40:11Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T17:40:11Z",
+          "completed_at": "2026-12-08T17:40:42Z"
+        },
+        {
+          "name": "Download reconstructed MFA files from the decompiler run",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T17:40:42Z",
+          "completed_at": "2026-12-08T17:43:23Z"
+        },
+        {
+          "name": "Verify reconstructed MFA input set",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T17:43:23Z",
+          "completed_at": "2026-12-08T17:43:24Z"
+        },
+        {
+          "name": "Download matching original EXEs to recover PAME/PAMU encoding",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T17:43:24Z",
+          "completed_at": "2026-12-08T17:43:38Z"
+        },
+        {
+          "name": "Build Clickteam MFA reader",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7,
+          "started_at": "2026-12-08T17:43:38Z",
+          "completed_at": "2026-12-08T17:44:04Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-08T17:44:04Z",
+          "completed_at": "2026-12-08T17:44:04Z"
+        },
+        {
+          "name": "Inspect all reconstructed projects and compare frame inventories",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-08T17:44:04Z",
+          "completed_at": "2026-12-08T17:44:04Z"
+        },
+        {
+          "name": "Upload MFA inventory and comparison report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-08T17:44:04Z",
+          "completed_at": "2026-12-08T17:44:05Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-12-08T17:44:05Z",
+          "completed_at": "2026-12-08T17:44:05Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-08T17:44:05Z",
+          "completed_at": "2026-12-08T17:44:13Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-08T17:44:13Z",
+          "completed_at": "2026-12-08T17:44:13Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48120964398/job-147671109506.zip",
+        "bytes": 169655
+      }
+    }
+  ]
+}

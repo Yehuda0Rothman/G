@@ -1,0 +1,308 @@
+{
+  "run_id": 42109743537,
+  "name": "Verify Chess V24 (Ponder)",
+  "jobs": [
+    {
+      "id": 127533837815,
+      "run_id": 42109743537,
+      "workflow_name": "Verify Chess V24 (Ponder)",
+      "head_branch": "chess-v24-cleanup-2026-11-05",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42109743537",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdsZvt9w",
+      "head_sha": "2c63b6e6987f1654b4d3a03ce47351b2f4c9b5e7",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127533837815",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42109743537/job/127533837815",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-05T21:07:35Z",
+      "started_at": "2026-11-05T21:07:37Z",
+      "completed_at": "2026-11-05T21:18:42Z",
+      "name": "verify-v24",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:07:38Z",
+          "completed_at": "2026-11-05T21:07:40Z"
+        },
+        {
+          "name": "Check out V24 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:07:40Z",
+          "completed_at": "2026-11-05T21:07:56Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:07:56Z",
+          "completed_at": "2026-11-05T21:07:57Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:07:57Z",
+          "completed_at": "2026-11-05T21:07:59Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T21:07:59Z",
+          "completed_at": "2026-11-05T21:17:10Z"
+        },
+        {
+          "name": "Verify V24 with Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T21:17:10Z",
+          "completed_at": "2026-11-05T21:17:21Z"
+        },
+        {
+          "name": "Benchmark pruning techniques",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T21:17:21Z",
+          "completed_at": "2026-11-05T21:17:24Z"
+        },
+        {
+          "name": "Benchmark search bottlenecks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:17:24Z",
+          "completed_at": "2026-11-05T21:17:39Z"
+        },
+        {
+          "name": "Compare Ponder runtime and allocations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:17:39Z",
+          "completed_at": "2026-11-05T21:17:51Z"
+        },
+        {
+          "name": "Compare actual move response with and without Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-05T21:17:51Z",
+          "completed_at": "2026-11-05T21:18:14Z"
+        },
+        {
+          "name": "Confirm sort optimization across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-05T21:18:14Z",
+          "completed_at": "2026-11-05T21:18:19Z"
+        },
+        {
+          "name": "Compare aspiration windows across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-05T21:18:19Z",
+          "completed_at": "2026-11-05T21:18:32Z"
+        },
+        {
+          "name": "Diagnose material check slowdown in one engine context",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-05T21:18:32Z",
+          "completed_at": "2026-11-05T21:18:39Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-11-05T21:18:39Z",
+          "completed_at": "2026-11-05T21:18:39Z"
+        },
+        {
+          "name": "Post Check out V24 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-11-05T21:18:39Z",
+          "completed_at": "2026-11-05T21:18:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-11-05T21:18:40Z",
+          "completed_at": "2026-11-05T21:18:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127533837815",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000235,
+      "runner_name": "GitHub Actions 1000000235",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127533837815,
+      "name": "verify-v24",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-05T21:07:37Z",
+      "completed_at": "2026-11-05T21:18:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:07:38Z",
+          "completed_at": "2026-11-05T21:07:40Z"
+        },
+        {
+          "name": "Check out V24 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:07:40Z",
+          "completed_at": "2026-11-05T21:07:56Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:07:56Z",
+          "completed_at": "2026-11-05T21:07:57Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:07:57Z",
+          "completed_at": "2026-11-05T21:07:59Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T21:07:59Z",
+          "completed_at": "2026-11-05T21:17:10Z"
+        },
+        {
+          "name": "Verify V24 with Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T21:17:10Z",
+          "completed_at": "2026-11-05T21:17:21Z"
+        },
+        {
+          "name": "Benchmark pruning techniques",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T21:17:21Z",
+          "completed_at": "2026-11-05T21:17:24Z"
+        },
+        {
+          "name": "Benchmark search bottlenecks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:17:24Z",
+          "completed_at": "2026-11-05T21:17:39Z"
+        },
+        {
+          "name": "Compare Ponder runtime and allocations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:17:39Z",
+          "completed_at": "2026-11-05T21:17:51Z"
+        },
+        {
+          "name": "Compare actual move response with and without Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-05T21:17:51Z",
+          "completed_at": "2026-11-05T21:18:14Z"
+        },
+        {
+          "name": "Confirm sort optimization across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-05T21:18:14Z",
+          "completed_at": "2026-11-05T21:18:19Z"
+        },
+        {
+          "name": "Compare aspiration windows across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-05T21:18:19Z",
+          "completed_at": "2026-11-05T21:18:32Z"
+        },
+        {
+          "name": "Diagnose material check slowdown in one engine context",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-05T21:18:32Z",
+          "completed_at": "2026-11-05T21:18:39Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-11-05T21:18:39Z",
+          "completed_at": "2026-11-05T21:18:39Z"
+        },
+        {
+          "name": "Post Check out V24 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-11-05T21:18:39Z",
+          "completed_at": "2026-11-05T21:18:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-11-05T21:18:40Z",
+          "completed_at": "2026-11-05T21:18:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42109743537/job-127533837815.zip",
+        "bytes": 71945
+      }
+    }
+  ]
+}

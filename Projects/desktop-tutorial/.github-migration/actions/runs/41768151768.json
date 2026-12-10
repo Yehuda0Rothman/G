@@ -1,0 +1,132 @@
+{
+  "run_id": 41768151768,
+  "name": "Publish AI Standalone Chess v7 release",
+  "jobs": [
+    {
+      "id": 126371304917,
+      "run_id": 41768151768,
+      "workflow_name": "Publish AI Standalone Chess v7 release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41768151768",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdbFEV1Q",
+      "head_sha": "a279dedde456701f2bdf616cbbcb0d98a42c76af",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126371304917",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41768151768/job/126371304917",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T03:36:18Z",
+      "started_at": "2026-11-04T03:36:19Z",
+      "completed_at": "2026-11-04T03:36:47Z",
+      "name": "publish-release",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T03:36:27Z",
+          "completed_at": "2026-11-04T03:36:28Z"
+        },
+        {
+          "name": "Check out the repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T03:36:28Z",
+          "completed_at": "2026-11-04T03:36:42Z"
+        },
+        {
+          "name": "Create or update the standalone game Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T03:36:42Z",
+          "completed_at": "2026-11-04T03:36:45Z"
+        },
+        {
+          "name": "Post Check out the repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T03:36:45Z",
+          "completed_at": "2026-11-04T03:36:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T03:36:45Z",
+          "completed_at": "2026-11-04T03:36:45Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126371304917",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000065,
+      "runner_name": "GitHub Actions 1000000065",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126371304917,
+      "name": "publish-release",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T03:36:19Z",
+      "completed_at": "2026-11-04T03:36:47Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T03:36:27Z",
+          "completed_at": "2026-11-04T03:36:28Z"
+        },
+        {
+          "name": "Check out the repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T03:36:28Z",
+          "completed_at": "2026-11-04T03:36:42Z"
+        },
+        {
+          "name": "Create or update the standalone game Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T03:36:42Z",
+          "completed_at": "2026-11-04T03:36:45Z"
+        },
+        {
+          "name": "Post Check out the repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T03:36:45Z",
+          "completed_at": "2026-11-04T03:36:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T03:36:45Z",
+          "completed_at": "2026-11-04T03:36:45Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41768151768/job-126371304917.zip",
+        "bytes": 11128
+      }
+    }
+  ]
+}

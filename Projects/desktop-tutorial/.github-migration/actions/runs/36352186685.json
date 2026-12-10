@@ -1,0 +1,189 @@
+{
+  "run_id": 36352186685,
+  "name": "Fetch freeware game archives",
+  "jobs": [
+    {
+      "id": 108712864422,
+      "run_id": 36352186685,
+      "workflow_name": "Fetch freeware game archives",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36352186685",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZT8qqpg",
+      "head_sha": "94cf35beea172a8e55670d761a914e17c01e13fe",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108712864422",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36352186685/job/108712864422",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-27T21:33:52Z",
+      "started_at": "2026-09-27T21:33:54Z",
+      "completed_at": "2026-09-27T21:34:09Z",
+      "name": "fetch",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T21:33:55Z",
+          "completed_at": "2026-09-27T21:33:56Z"
+        },
+        {
+          "name": "Download Last Scenario",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T21:33:56Z",
+          "completed_at": "2026-09-27T21:33:59Z"
+        },
+        {
+          "name": "Upload Last Scenario",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T21:33:59Z",
+          "completed_at": "2026-09-27T21:34:01Z"
+        },
+        {
+          "name": "Download Exit Fate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-27T21:34:01Z",
+          "completed_at": "2026-09-27T21:34:06Z"
+        },
+        {
+          "name": "Upload Exit Fate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-27T21:34:06Z",
+          "completed_at": "2026-09-27T21:34:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-09-27T21:34:08Z",
+          "completed_at": "2026-09-27T21:34:08Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108712864422",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000000,
+      "runner_name": "GitHub Actions 1000000000",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 10942137934,
+      "node_id": "MDg6QXJ0aWZhY3QxMDk0MjEzNzkzNA==",
+      "name": "Last-Scenario-v122",
+      "size_in_bytes": 75481428,
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/10942137934",
+      "archive_download_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/10942137934/zip",
+      "expired": false,
+      "digest": "sha256:92889f099518ac3ef3d3a8a325c6b780eb1e5b44af36a0a801f23fc48f71580e",
+      "created_at": "2026-09-27T21:34:01Z",
+      "updated_at": "2026-09-27T21:34:01Z",
+      "expires_at": "2026-12-26T21:33:52Z",
+      "workflow_run": {
+        "id": 36352186685,
+        "repository_id": 1121152724,
+        "head_repository_id": 1121152724,
+        "head_branch": "main",
+        "head_sha": "94cf35beea172a8e55670d761a914e17c01e13fe"
+      }
+    },
+    {
+      "id": 10941624828,
+      "node_id": "MDg6QXJ0aWZhY3QxMDk0MTYyNDgyOA==",
+      "name": "Exit-Fate-v102",
+      "size_in_bytes": 152764387,
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/10941624828",
+      "archive_download_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/10941624828/zip",
+      "expired": false,
+      "digest": "sha256:6d29caff8bdbef5ac567817a5c08d33d21b446aa9f643b1e47b6db80b1535f63",
+      "created_at": "2026-09-27T21:34:08Z",
+      "updated_at": "2026-09-27T21:34:08Z",
+      "expires_at": "2026-12-26T21:33:52Z",
+      "workflow_run": {
+        "id": 36352186685,
+        "repository_id": 1121152724,
+        "head_repository_id": 1121152724,
+        "head_branch": "main",
+        "head_sha": "94cf35beea172a8e55670d761a914e17c01e13fe"
+      }
+    }
+  ],
+  "job_details": [
+    {
+      "job_id": 108712864422,
+      "name": "fetch",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-27T21:33:54Z",
+      "completed_at": "2026-09-27T21:34:09Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T21:33:55Z",
+          "completed_at": "2026-09-27T21:33:56Z"
+        },
+        {
+          "name": "Download Last Scenario",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T21:33:56Z",
+          "completed_at": "2026-09-27T21:33:59Z"
+        },
+        {
+          "name": "Upload Last Scenario",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T21:33:59Z",
+          "completed_at": "2026-09-27T21:34:01Z"
+        },
+        {
+          "name": "Download Exit Fate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-27T21:34:01Z",
+          "completed_at": "2026-09-27T21:34:06Z"
+        },
+        {
+          "name": "Upload Exit Fate",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-27T21:34:06Z",
+          "completed_at": "2026-09-27T21:34:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-09-27T21:34:08Z",
+          "completed_at": "2026-09-27T21:34:08Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36352186685/job-108712864422.zip",
+        "bytes": 10843
+      }
+    }
+  ]
+}

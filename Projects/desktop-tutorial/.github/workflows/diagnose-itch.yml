@@ -1,0 +1,40 @@
+name: Diagnose itch free download
+
+on:
+  push:
+    paths:
+      - ".github/workflows/diagnose-itch.yml"
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect GameDownload init opts
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://secnero-games.itch.io"
+          slug="project-racer"
+          curl -fsSL -A "Mozilla/5.0" -c cookies.txt "$base/$slug/purchase" -o page.html
+          csrf=$(python3 - <<'PY'
+          import re,html
+          s=open("page.html",encoding="utf-8",errors="ignore").read()
+          print(html.unescape(re.search(r'<meta name="csrf_token" value="([^"]+)"',s).group(1)))
+          PY
+          )
+          curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt             -H "Referer: $base/$slug/purchase" -H "X-Requested-With: XMLHttpRequest"             -X POST "$base/$slug/download_url" --data-urlencode "csrf_token=$csrf" -o response.json
+          signed=$(python3 - <<'PY'
+          import json
+          print(json.load(open("response.json"))["url"])
+          PY
+          )
+          curl -fsSL -A "Mozilla/5.0" -b cookies.txt -c cookies.txt "$signed" -o dl.html
+          python3 - <<'PY'
+          import re,html
+          s=open("dl.html",encoding="utf-8",errors="ignore").read()
+          for n in ["init_GameDownload","GameDownload(","game_download_","show_download_lightbox","ecommerce_tracking","key"]:
+              print("\n====",n,"====")
+              for m in list(re.finditer(re.escape(n),s))[:5]:
+                  i=m.start()
+                  print(html.unescape(s[max(0,i-1800):i+6000]))
+          PY

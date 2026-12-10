@@ -1,0 +1,431 @@
+{
+  "run_id": 42110823664,
+  "name": "Verify and publish AI Standalone Chess V24 cleanup build",
+  "jobs": [
+    {
+      "id": 127537597719,
+      "run_id": 42110823664,
+      "workflow_name": "Verify and publish AI Standalone Chess V24 cleanup build",
+      "head_branch": "chess-v24-cleanup-2026-11-05",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42110823664",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdsdVNFw",
+      "head_sha": "e285db42cc28d1b07786382c97bc8e7931e7036a",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127537597719",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42110823664/job/127537597719",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-05T21:14:33Z",
+      "started_at": "2026-11-05T21:14:35Z",
+      "completed_at": "2026-11-05T21:26:43Z",
+      "name": "verify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:14:36Z",
+          "completed_at": "2026-11-05T21:14:37Z"
+        },
+        {
+          "name": "Check out cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:14:37Z",
+          "completed_at": "2026-11-05T21:14:50Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:14:50Z",
+          "completed_at": "2026-11-05T21:14:54Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:14:54Z",
+          "completed_at": "2026-11-05T21:14:59Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T21:14:59Z",
+          "completed_at": "2026-11-05T21:24:57Z"
+        },
+        {
+          "name": "Verify V24 with Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T21:24:57Z",
+          "completed_at": "2026-11-05T21:25:08Z"
+        },
+        {
+          "name": "Benchmark pruning techniques",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T21:25:08Z",
+          "completed_at": "2026-11-05T21:25:14Z"
+        },
+        {
+          "name": "Benchmark search bottlenecks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:25:14Z",
+          "completed_at": "2026-11-05T21:25:29Z"
+        },
+        {
+          "name": "Compare Ponder runtime and allocations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:25:29Z",
+          "completed_at": "2026-11-05T21:25:41Z"
+        },
+        {
+          "name": "Compare actual move response with and without Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-05T21:25:41Z",
+          "completed_at": "2026-11-05T21:26:04Z"
+        },
+        {
+          "name": "Confirm sort optimization across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-05T21:26:04Z",
+          "completed_at": "2026-11-05T21:26:09Z"
+        },
+        {
+          "name": "Compare aspiration windows across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-05T21:26:09Z",
+          "completed_at": "2026-11-05T21:26:22Z"
+        },
+        {
+          "name": "Diagnose material check slowdown with 21 full-search repeats",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-05T21:26:22Z",
+          "completed_at": "2026-11-05T21:26:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-11-05T21:26:41Z",
+          "completed_at": "2026-11-05T21:26:41Z"
+        },
+        {
+          "name": "Post Check out cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-11-05T21:26:41Z",
+          "completed_at": "2026-11-05T21:26:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-11-05T21:26:41Z",
+          "completed_at": "2026-11-05T21:26:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127537597719",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000239,
+      "runner_name": "GitHub Actions 1000000239",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 127544109577,
+      "run_id": 42110823664,
+      "workflow_name": "Verify and publish AI Standalone Chess V24 cleanup build",
+      "head_branch": "chess-v24-cleanup-2026-11-05",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42110823664",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdsjiqCQ",
+      "head_sha": "e285db42cc28d1b07786382c97bc8e7931e7036a",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127544109577",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42110823664/job/127544109577",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-05T21:26:44Z",
+      "started_at": "2026-11-05T21:26:46Z",
+      "completed_at": "2026-11-05T21:27:00Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:26:47Z",
+          "completed_at": "2026-11-05T21:26:47Z"
+        },
+        {
+          "name": "Check out verified cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:26:47Z",
+          "completed_at": "2026-11-05T21:26:57Z"
+        },
+        {
+          "name": "Publish verified HTML as a separate Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:26:57Z",
+          "completed_at": "2026-11-05T21:26:59Z"
+        },
+        {
+          "name": "Post Check out verified cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T21:26:59Z",
+          "completed_at": "2026-11-05T21:26:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T21:26:59Z",
+          "completed_at": "2026-11-05T21:26:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127544109577",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000243,
+      "runner_name": "GitHub Actions 1000000243",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127537597719,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-05T21:14:35Z",
+      "completed_at": "2026-11-05T21:26:43Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:14:36Z",
+          "completed_at": "2026-11-05T21:14:37Z"
+        },
+        {
+          "name": "Check out cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:14:37Z",
+          "completed_at": "2026-11-05T21:14:50Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:14:50Z",
+          "completed_at": "2026-11-05T21:14:54Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:14:54Z",
+          "completed_at": "2026-11-05T21:14:59Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T21:14:59Z",
+          "completed_at": "2026-11-05T21:24:57Z"
+        },
+        {
+          "name": "Verify V24 with Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T21:24:57Z",
+          "completed_at": "2026-11-05T21:25:08Z"
+        },
+        {
+          "name": "Benchmark pruning techniques",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T21:25:08Z",
+          "completed_at": "2026-11-05T21:25:14Z"
+        },
+        {
+          "name": "Benchmark search bottlenecks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:25:14Z",
+          "completed_at": "2026-11-05T21:25:29Z"
+        },
+        {
+          "name": "Compare Ponder runtime and allocations",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:25:29Z",
+          "completed_at": "2026-11-05T21:25:41Z"
+        },
+        {
+          "name": "Compare actual move response with and without Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-05T21:25:41Z",
+          "completed_at": "2026-11-05T21:26:04Z"
+        },
+        {
+          "name": "Confirm sort optimization across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-05T21:26:04Z",
+          "completed_at": "2026-11-05T21:26:09Z"
+        },
+        {
+          "name": "Compare aspiration windows across repeated runs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-05T21:26:09Z",
+          "completed_at": "2026-11-05T21:26:22Z"
+        },
+        {
+          "name": "Diagnose material check slowdown with 21 full-search repeats",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-05T21:26:22Z",
+          "completed_at": "2026-11-05T21:26:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-11-05T21:26:41Z",
+          "completed_at": "2026-11-05T21:26:41Z"
+        },
+        {
+          "name": "Post Check out cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-11-05T21:26:41Z",
+          "completed_at": "2026-11-05T21:26:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-11-05T21:26:41Z",
+          "completed_at": "2026-11-05T21:26:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42110823664/job-127537597719.zip",
+        "bytes": 72315
+      }
+    },
+    {
+      "job_id": 127544109577,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-05T21:26:46Z",
+      "completed_at": "2026-11-05T21:27:00Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:26:47Z",
+          "completed_at": "2026-11-05T21:26:47Z"
+        },
+        {
+          "name": "Check out verified cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:26:47Z",
+          "completed_at": "2026-11-05T21:26:57Z"
+        },
+        {
+          "name": "Publish verified HTML as a separate Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:26:57Z",
+          "completed_at": "2026-11-05T21:26:59Z"
+        },
+        {
+          "name": "Post Check out verified cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T21:26:59Z",
+          "completed_at": "2026-11-05T21:26:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T21:26:59Z",
+          "completed_at": "2026-11-05T21:26:59Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42110823664/job-127544109577.zip",
+        "bytes": 13543
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "run_id": 42434878145,
+  "name": "Publish V25 Capture History experiment download",
+  "jobs": [
+    {
+      "id": 128591478674,
+      "run_id": 42434878145,
+      "workflow_name": "Publish V25 Capture History experiment download",
+      "head_branch": "chess-v25-capture-history-experiment-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42434878145",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8KY_kg",
+      "head_sha": "d37b0eaffb3f3c6f34e6724ba73a87a0d8744fb6",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128591478674",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42434878145/job/128591478674",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-08T01:35:10Z",
+      "started_at": "2026-11-08T01:35:12Z",
+      "completed_at": "2026-11-08T01:35:33Z",
+      "name": "release",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:35:13Z",
+          "completed_at": "2026-11-08T01:35:13Z"
+        },
+        {
+          "name": "Check out experiment build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:35:13Z",
+          "completed_at": "2026-11-08T01:35:23Z"
+        },
+        {
+          "name": "Publish direct HTML asset on GitHub Release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:35:23Z",
+          "completed_at": "2026-11-08T01:35:31Z"
+        },
+        {
+          "name": "Post Check out experiment build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-08T01:35:31Z",
+          "completed_at": "2026-11-08T01:35:31Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-08T01:35:31Z",
+          "completed_at": "2026-11-08T01:35:31Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128591478674",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000447,
+      "runner_name": "GitHub Actions 1000000447",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128591478674,
+      "name": "release",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-08T01:35:12Z",
+      "completed_at": "2026-11-08T01:35:33Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:35:13Z",
+          "completed_at": "2026-11-08T01:35:13Z"
+        },
+        {
+          "name": "Check out experiment build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:35:13Z",
+          "completed_at": "2026-11-08T01:35:23Z"
+        },
+        {
+          "name": "Publish direct HTML asset on GitHub Release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:35:23Z",
+          "completed_at": "2026-11-08T01:35:31Z"
+        },
+        {
+          "name": "Post Check out experiment build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-08T01:35:31Z",
+          "completed_at": "2026-11-08T01:35:31Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-08T01:35:31Z",
+          "completed_at": "2026-11-08T01:35:31Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42434878145/job-128591478674.zip",
+        "bytes": 13805
+      }
+    }
+  ]
+}

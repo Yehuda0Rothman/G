@@ -1,0 +1,260 @@
+{
+  "run_id": 47997376838,
+  "name": "Merge FNaF World Update 3 into one Clickteam project",
+  "jobs": [
+    {
+      "id": 147243932147,
+      "run_id": 47997376838,
+      "workflow_name": "Merge FNaF World Update 3 into one Clickteam project",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47997376838",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiSGwZ8w",
+      "head_sha": "09f93e6ce55d22cfae72c9f6e79bc7e88f82c395",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147243932147",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47997376838/job/147243932147",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-08T05:50:23Z",
+      "started_at": "2026-12-08T05:50:25Z",
+      "completed_at": "2026-12-08T05:52:44Z",
+      "name": "merge",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T05:50:26Z",
+          "completed_at": "2026-12-08T05:50:28Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T05:50:28Z",
+          "completed_at": "2026-12-08T05:50:39Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T05:50:39Z",
+          "completed_at": "2026-12-08T05:51:07Z"
+        },
+        {
+          "name": "Download all five reconstructed source projects",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T05:51:07Z",
+          "completed_at": "2026-12-08T05:51:37Z"
+        },
+        {
+          "name": "Download matching original Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T05:51:37Z",
+          "completed_at": "2026-12-08T05:51:53Z"
+        },
+        {
+          "name": "Patch and build Clickteam MFA tooling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T05:51:53Z",
+          "completed_at": "2026-12-08T05:52:14Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T05:52:14Z",
+          "completed_at": "2026-12-08T05:52:15Z"
+        },
+        {
+          "name": "Merge unique frames and remap resource references",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 8,
+          "started_at": "2026-12-08T05:52:15Z",
+          "completed_at": "2026-12-08T05:52:39Z"
+        },
+        {
+          "name": "Upload integrated editable project",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-08T05:52:39Z",
+          "completed_at": "2026-12-08T05:52:39Z"
+        },
+        {
+          "name": "Upload merge and validation report",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-08T05:52:39Z",
+          "completed_at": "2026-12-08T05:52:39Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-12-08T05:52:39Z",
+          "completed_at": "2026-12-08T05:52:39Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-08T05:52:39Z",
+          "completed_at": "2026-12-08T05:52:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-08T05:52:42Z",
+          "completed_at": "2026-12-08T05:52:42Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147243932147",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000001210,
+      "runner_name": "GitHub Actions 1000001210",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147243932147,
+      "name": "merge",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-08T05:50:25Z",
+      "completed_at": "2026-12-08T05:52:44Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T05:50:26Z",
+          "completed_at": "2026-12-08T05:50:28Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T05:50:28Z",
+          "completed_at": "2026-12-08T05:50:39Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T05:50:39Z",
+          "completed_at": "2026-12-08T05:51:07Z"
+        },
+        {
+          "name": "Download all five reconstructed source projects",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T05:51:07Z",
+          "completed_at": "2026-12-08T05:51:37Z"
+        },
+        {
+          "name": "Download matching original Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T05:51:37Z",
+          "completed_at": "2026-12-08T05:51:53Z"
+        },
+        {
+          "name": "Patch and build Clickteam MFA tooling",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T05:51:53Z",
+          "completed_at": "2026-12-08T05:52:14Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T05:52:14Z",
+          "completed_at": "2026-12-08T05:52:15Z"
+        },
+        {
+          "name": "Merge unique frames and remap resource references",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 8,
+          "started_at": "2026-12-08T05:52:15Z",
+          "completed_at": "2026-12-08T05:52:39Z"
+        },
+        {
+          "name": "Upload integrated editable project",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-08T05:52:39Z",
+          "completed_at": "2026-12-08T05:52:39Z"
+        },
+        {
+          "name": "Upload merge and validation report",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-08T05:52:39Z",
+          "completed_at": "2026-12-08T05:52:39Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-12-08T05:52:39Z",
+          "completed_at": "2026-12-08T05:52:39Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-08T05:52:39Z",
+          "completed_at": "2026-12-08T05:52:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-08T05:52:42Z",
+          "completed_at": "2026-12-08T05:52:42Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47997376838/job-147243932147.zip",
+        "bytes": 844270
+      }
+    }
+  ]
+}

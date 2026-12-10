@@ -1,0 +1,116 @@
+{
+  "run_id": 42136546261,
+  "name": "Publish Night of the Living Dead 1968",
+  "jobs": [
+    {
+      "id": 127626038742,
+      "run_id": 42136546261,
+      "workflow_name": "Publish Night of the Living Dead 1968",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42136546261",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdtxrN1g",
+      "head_sha": "90b77a2f24d190c28621d5dafde74fd554375c30",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127626038742",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42136546261/job/127626038742",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-06T00:24:09Z",
+      "started_at": "2026-11-06T00:24:11Z",
+      "completed_at": "2026-11-06T00:26:29Z",
+      "name": "publish-movie",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T00:24:12Z",
+          "completed_at": "2026-11-06T00:24:13Z"
+        },
+        {
+          "name": "Download the public-domain film from Internet Archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T00:24:13Z",
+          "completed_at": "2026-11-06T00:26:27Z"
+        },
+        {
+          "name": "Publish a dedicated GitHub Release with the MP4 asset",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-11-06T00:26:27Z",
+          "completed_at": "2026-11-06T00:26:27Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T00:26:27Z",
+          "completed_at": "2026-11-06T00:26:27Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127626038742",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000314,
+      "runner_name": "GitHub Actions 1000000314",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127626038742,
+      "name": "publish-movie",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-06T00:24:11Z",
+      "completed_at": "2026-11-06T00:26:29Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T00:24:12Z",
+          "completed_at": "2026-11-06T00:24:13Z"
+        },
+        {
+          "name": "Download the public-domain film from Internet Archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T00:24:13Z",
+          "completed_at": "2026-11-06T00:26:27Z"
+        },
+        {
+          "name": "Publish a dedicated GitHub Release with the MP4 asset",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-11-06T00:26:27Z",
+          "completed_at": "2026-11-06T00:26:27Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T00:26:27Z",
+          "completed_at": "2026-11-06T00:26:27Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42136546261/job-127626038742.zip",
+        "bytes": 20339
+      }
+    }
+  ]
+}

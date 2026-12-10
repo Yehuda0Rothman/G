@@ -1,0 +1,228 @@
+{
+  "run_id": 41934954846,
+  "name": "Verify Chess V23 LMR check safety",
+  "jobs": [
+    {
+      "id": 126940961736,
+      "run_id": 41934954846,
+      "workflow_name": "Verify Chess V23 LMR check safety",
+      "head_branch": "chess-v23-lmr-check-safety",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41934954846",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdjkVbyA",
+      "head_sha": "b8b58e59f6aaac457b55930fb97a7b7c697aeec0",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126940961736",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41934954846/job/126940961736",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T23:35:43Z",
+      "started_at": "2026-11-04T23:35:46Z",
+      "completed_at": "2026-11-04T23:36:40Z",
+      "name": "verify-and-benchmark",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T23:35:46Z",
+          "completed_at": "2026-11-04T23:35:47Z"
+        },
+        {
+          "name": "Check out Chess V23 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T23:35:47Z",
+          "completed_at": "2026-11-04T23:36:02Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T23:36:02Z",
+          "completed_at": "2026-11-04T23:36:02Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T23:36:02Z",
+          "completed_at": "2026-11-04T23:36:04Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T23:36:04Z",
+          "completed_at": "2026-11-04T23:36:22Z"
+        },
+        {
+          "name": "Verify chess rules, interface and persistent Worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T23:36:22Z",
+          "completed_at": "2026-11-04T23:36:29Z"
+        },
+        {
+          "name": "Compare V22 with V23 in a short benchmark",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T23:36:29Z",
+          "completed_at": "2026-11-04T23:36:31Z"
+        },
+        {
+          "name": "Test representative positions and a complete self-play game",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T23:36:31Z",
+          "completed_at": "2026-11-04T23:36:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-04T23:36:37Z",
+          "completed_at": "2026-11-04T23:36:37Z"
+        },
+        {
+          "name": "Post Check out Chess V23 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-04T23:36:37Z",
+          "completed_at": "2026-11-04T23:36:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-04T23:36:38Z",
+          "completed_at": "2026-11-04T23:36:38Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126940961736",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000144,
+      "runner_name": "GitHub Actions 1000000144",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126940961736,
+      "name": "verify-and-benchmark",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T23:35:46Z",
+      "completed_at": "2026-11-04T23:36:40Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T23:35:46Z",
+          "completed_at": "2026-11-04T23:35:47Z"
+        },
+        {
+          "name": "Check out Chess V23 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T23:35:47Z",
+          "completed_at": "2026-11-04T23:36:02Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T23:36:02Z",
+          "completed_at": "2026-11-04T23:36:02Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T23:36:02Z",
+          "completed_at": "2026-11-04T23:36:04Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T23:36:04Z",
+          "completed_at": "2026-11-04T23:36:22Z"
+        },
+        {
+          "name": "Verify chess rules, interface and persistent Worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T23:36:22Z",
+          "completed_at": "2026-11-04T23:36:29Z"
+        },
+        {
+          "name": "Compare V22 with V23 in a short benchmark",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T23:36:29Z",
+          "completed_at": "2026-11-04T23:36:31Z"
+        },
+        {
+          "name": "Test representative positions and a complete self-play game",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T23:36:31Z",
+          "completed_at": "2026-11-04T23:36:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-04T23:36:37Z",
+          "completed_at": "2026-11-04T23:36:37Z"
+        },
+        {
+          "name": "Post Check out Chess V23 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-04T23:36:37Z",
+          "completed_at": "2026-11-04T23:36:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-04T23:36:38Z",
+          "completed_at": "2026-11-04T23:36:38Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41934954846/job-126940961736.zip",
+        "bytes": 91219
+      }
+    }
+  ]
+}

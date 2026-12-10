@@ -1,0 +1,196 @@
+{
+  "run_id": 42212911086,
+  "name": "Head-to-head chess strength test V24 vs V25",
+  "jobs": [
+    {
+      "id": 127875687160,
+      "run_id": 42212911086,
+      "workflow_name": "Head-to-head chess strength test V24 vs V25",
+      "head_branch": "chess-v24-v25-benchmark-48-2026-11-06",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42212911086",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdxfwi-A",
+      "head_sha": "035dd0f51ea8f8bdcd961f216e0ec3bd6446852c",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127875687160",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42212911086/job/127875687160",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-06T11:48:07Z",
+      "started_at": "2026-11-06T11:48:09Z",
+      "completed_at": "2026-11-06T13:10:33Z",
+      "name": "head-to-head",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T11:48:09Z",
+          "completed_at": "2026-11-06T11:48:10Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T11:48:10Z",
+          "completed_at": "2026-11-06T11:48:20Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T11:48:20Z",
+          "completed_at": "2026-11-06T11:48:21Z"
+        },
+        {
+          "name": "Fetch latest pre-V25 V24 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T11:48:21Z",
+          "completed_at": "2026-11-06T11:48:21Z"
+        },
+        {
+          "name": "Run V24 vs V25 self-play tournament",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T11:48:21Z",
+          "completed_at": "2026-11-06T13:10:30Z"
+        },
+        {
+          "name": "Upload detailed game results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T13:10:30Z",
+          "completed_at": "2026-11-06T13:10:31Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-06T13:10:31Z",
+          "completed_at": "2026-11-06T13:10:31Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-06T13:10:31Z",
+          "completed_at": "2026-11-06T13:10:32Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-06T13:10:32Z",
+          "completed_at": "2026-11-06T13:10:32Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127875687160",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000368,
+      "runner_name": "GitHub Actions 1000000368",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127875687160,
+      "name": "head-to-head",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-06T11:48:09Z",
+      "completed_at": "2026-11-06T13:10:33Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T11:48:09Z",
+          "completed_at": "2026-11-06T11:48:10Z"
+        },
+        {
+          "name": "Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T11:48:10Z",
+          "completed_at": "2026-11-06T11:48:20Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T11:48:20Z",
+          "completed_at": "2026-11-06T11:48:21Z"
+        },
+        {
+          "name": "Fetch latest pre-V25 V24 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T11:48:21Z",
+          "completed_at": "2026-11-06T11:48:21Z"
+        },
+        {
+          "name": "Run V24 vs V25 self-play tournament",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T11:48:21Z",
+          "completed_at": "2026-11-06T13:10:30Z"
+        },
+        {
+          "name": "Upload detailed game results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T13:10:30Z",
+          "completed_at": "2026-11-06T13:10:31Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-06T13:10:31Z",
+          "completed_at": "2026-11-06T13:10:31Z"
+        },
+        {
+          "name": "Post Check out isolated benchmark branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-06T13:10:31Z",
+          "completed_at": "2026-11-06T13:10:32Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-06T13:10:32Z",
+          "completed_at": "2026-11-06T13:10:32Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42212911086/job-127875687160.zip",
+        "bytes": 29064
+      }
+    }
+  ]
+}

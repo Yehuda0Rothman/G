@@ -1,0 +1,50 @@
+{
+  "run_id": 44551411622,
+  "name": "Verify Chess V31 Ponder",
+  "jobs": [
+    {
+      "id": 135655836811,
+      "run_id": 44551411622,
+      "workflow_name": "Verify Chess V31 Ponder",
+      "head_branch": "chess-v31-ponder-2026-11-19",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/44551411622",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAflbfMiw",
+      "head_sha": "3faf17b4c97d76a69ab2fc47a3f49baa6be2518a",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/135655836811",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/44551411622/job/135655836811",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-19T15:08:25Z",
+      "started_at": "2026-11-19T15:08:25Z",
+      "completed_at": "2026-11-19T15:08:27Z",
+      "name": "verify",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/135655836811",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 135655836811,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-19T15:08:25Z",
+      "completed_at": "2026-11-19T15:08:27Z",
+      "steps": [],
+      "log": {
+        "available": false,
+        "status": 404,
+        "message": "<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:e055fb25-001e-004b-233c-88fe59000000\nTime:2026-12-10T00:21:14.6287955Z</Message></Error>"
+      }
+    }
+  ]
+}

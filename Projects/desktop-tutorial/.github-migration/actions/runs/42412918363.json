@@ -1,0 +1,196 @@
+{
+  "run_id": 42412918363,
+  "name": "V25 Loss Mate Diagnostics",
+  "jobs": [
+    {
+      "id": 128524706885,
+      "run_id": 42412918363,
+      "workflow_name": "V25 Loss Mate Diagnostics",
+      "head_branch": "chess-v25-loss-mate-diagnostics-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42412918363",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7KtkRQ",
+      "head_sha": "eeb62f250c7198f88de8b6116398c2e3cb785574",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128524706885",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42412918363/job/128524706885",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-07T20:49:49Z",
+      "started_at": "2026-11-07T20:49:51Z",
+      "completed_at": "2026-11-07T20:50:21Z",
+      "name": "diagnose",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T20:49:52Z",
+          "completed_at": "2026-11-07T20:49:54Z"
+        },
+        {
+          "name": "Checkout V25 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T20:49:54Z",
+          "completed_at": "2026-11-07T20:50:09Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T20:50:09Z",
+          "completed_at": "2026-11-07T20:50:14Z"
+        },
+        {
+          "name": "Download completed tournament results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T20:50:14Z",
+          "completed_at": "2026-11-07T20:50:15Z"
+        },
+        {
+          "name": "Check all 40 final V25 moves for avoidable mate in one",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T20:50:15Z",
+          "completed_at": "2026-11-07T20:50:16Z"
+        },
+        {
+          "name": "Upload diagnostic report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-07T20:50:16Z",
+          "completed_at": "2026-11-07T20:50:17Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T20:50:17Z",
+          "completed_at": "2026-11-07T20:50:18Z"
+        },
+        {
+          "name": "Post Checkout V25 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-07T20:50:18Z",
+          "completed_at": "2026-11-07T20:50:18Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-07T20:50:18Z",
+          "completed_at": "2026-11-07T20:50:18Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128524706885",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000415,
+      "runner_name": "GitHub Actions 1000000415",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128524706885,
+      "name": "diagnose",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-07T20:49:51Z",
+      "completed_at": "2026-11-07T20:50:21Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T20:49:52Z",
+          "completed_at": "2026-11-07T20:49:54Z"
+        },
+        {
+          "name": "Checkout V25 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T20:49:54Z",
+          "completed_at": "2026-11-07T20:50:09Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T20:50:09Z",
+          "completed_at": "2026-11-07T20:50:14Z"
+        },
+        {
+          "name": "Download completed tournament results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T20:50:14Z",
+          "completed_at": "2026-11-07T20:50:15Z"
+        },
+        {
+          "name": "Check all 40 final V25 moves for avoidable mate in one",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T20:50:15Z",
+          "completed_at": "2026-11-07T20:50:16Z"
+        },
+        {
+          "name": "Upload diagnostic report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-07T20:50:16Z",
+          "completed_at": "2026-11-07T20:50:17Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T20:50:17Z",
+          "completed_at": "2026-11-07T20:50:18Z"
+        },
+        {
+          "name": "Post Checkout V25 source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-07T20:50:18Z",
+          "completed_at": "2026-11-07T20:50:18Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-07T20:50:18Z",
+          "completed_at": "2026-11-07T20:50:18Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42412918363/job-128524706885.zip",
+        "bytes": 68682
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "run_id": 42418763727,
+  "name": "Rename Valkaama ZIP chunks to numbered .zip filenames",
+  "jobs": [
+    {
+      "id": 128542451669,
+      "run_id": 42418763727,
+      "workflow_name": "Rename Valkaama ZIP chunks to numbered .zip filenames",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42418763727",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7bon1Q",
+      "head_sha": "ad663da8e9fe7ba400a245ed582fc73e942af8f2",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128542451669",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42418763727/job/128542451669",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-07T22:03:17Z",
+      "started_at": "2026-11-07T22:03:18Z",
+      "completed_at": "2026-11-07T22:05:37Z",
+      "name": "rename-release-assets",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:03:19Z",
+          "completed_at": "2026-11-07T22:03:19Z"
+        },
+        {
+          "name": "Download the four existing verified ZIP chunks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:03:19Z",
+          "completed_at": "2026-11-07T22:03:52Z"
+        },
+        {
+          "name": "Rename without making duplicate 7 GB copies and regenerate instructions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:03:52Z",
+          "completed_at": "2026-11-07T22:04:03Z"
+        },
+        {
+          "name": "Upload new .zip filenames and verify all assets before removing old names",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T22:04:03Z",
+          "completed_at": "2026-11-07T22:05:32Z"
+        },
+        {
+          "name": "Delete old .001-.004 names only after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T22:05:32Z",
+          "completed_at": "2026-11-07T22:05:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-07T22:05:36Z",
+          "completed_at": "2026-11-07T22:05:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128542451669",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000417,
+      "runner_name": "GitHub Actions 1000000417",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128542451669,
+      "name": "rename-release-assets",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-07T22:03:18Z",
+      "completed_at": "2026-11-07T22:05:37Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T22:03:19Z",
+          "completed_at": "2026-11-07T22:03:19Z"
+        },
+        {
+          "name": "Download the four existing verified ZIP chunks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T22:03:19Z",
+          "completed_at": "2026-11-07T22:03:52Z"
+        },
+        {
+          "name": "Rename without making duplicate 7 GB copies and regenerate instructions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T22:03:52Z",
+          "completed_at": "2026-11-07T22:04:03Z"
+        },
+        {
+          "name": "Upload new .zip filenames and verify all assets before removing old names",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T22:04:03Z",
+          "completed_at": "2026-11-07T22:05:32Z"
+        },
+        {
+          "name": "Delete old .001-.004 names only after successful verification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T22:05:32Z",
+          "completed_at": "2026-11-07T22:05:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-07T22:05:36Z",
+          "completed_at": "2026-11-07T22:05:36Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42418763727/job-128542451669.zip",
+        "bytes": 15708
+      }
+    }
+  ]
+}

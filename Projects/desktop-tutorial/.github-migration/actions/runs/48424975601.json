@@ -1,0 +1,100 @@
+{
+  "run_id": 48424975601,
+  "name": "Delete migrated game Releases from source",
+  "jobs": [
+    {
+      "id": 148736019547,
+      "run_id": 48424975601,
+      "workflow_name": "Delete migrated game Releases from source",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48424975601",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAioVuMWw",
+      "head_sha": "2d10140459df3e91f4a21ff48406ae0d3861e368",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/148736019547",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48424975601/job/148736019547",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T22:53:37Z",
+      "started_at": "2026-12-09T22:53:39Z",
+      "completed_at": "2026-12-09T22:54:22Z",
+      "name": "delete-migrated-releases",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T22:53:39Z",
+          "completed_at": "2026-12-09T22:53:39Z"
+        },
+        {
+          "name": "Delete only the game Releases already copied to G",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T22:53:39Z",
+          "completed_at": "2026-12-09T22:54:20Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T22:54:20Z",
+          "completed_at": "2026-12-09T22:54:20Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/148736019547",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002119,
+      "runner_name": "GitHub Actions 1000002119",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 148736019547,
+      "name": "delete-migrated-releases",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T22:53:39Z",
+      "completed_at": "2026-12-09T22:54:22Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T22:53:39Z",
+          "completed_at": "2026-12-09T22:53:39Z"
+        },
+        {
+          "name": "Delete only the game Releases already copied to G",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T22:53:39Z",
+          "completed_at": "2026-12-09T22:54:20Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T22:54:20Z",
+          "completed_at": "2026-12-09T22:54:20Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48424975601/job-148736019547.zip",
+        "bytes": 6336
+      }
+    }
+  ]
+}

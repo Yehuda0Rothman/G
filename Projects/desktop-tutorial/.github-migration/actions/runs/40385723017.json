@@ -1,0 +1,132 @@
+{
+  "run_id": 40385723017,
+  "name": "Export Exit Fate for Library Transfer",
+  "jobs": [
+    {
+      "id": 121793333547,
+      "run_id": 40385723017,
+      "workflow_name": "Export Exit Fate for Library Transfer",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/40385723017",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAcW3LJKw",
+      "head_sha": "be4e24b3d53da20b5de48ec84dcbb0cb34762992",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/121793333547",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/40385723017/job/121793333547",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-10-26T19:19:36Z",
+      "started_at": "2026-10-26T19:19:39Z",
+      "completed_at": "2026-10-26T19:20:10Z",
+      "name": "export",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-26T19:19:40Z",
+          "completed_at": "2026-10-26T19:19:40Z"
+        },
+        {
+          "name": "Download the verified release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-26T19:19:40Z",
+          "completed_at": "2026-10-26T19:19:44Z"
+        },
+        {
+          "name": "Remove redundant temporary artifacts with copies preserved in Releases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-26T19:19:44Z",
+          "completed_at": "2026-10-26T19:20:08Z"
+        },
+        {
+          "name": "Upload the EXE for transfer into ChatGPT Library",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-10-26T19:20:08Z",
+          "completed_at": "2026-10-26T19:20:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-26T19:20:09Z",
+          "completed_at": "2026-10-26T19:20:09Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/121793333547",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000058,
+      "runner_name": "GitHub Actions 1000000058",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 121793333547,
+      "name": "export",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-10-26T19:19:39Z",
+      "completed_at": "2026-10-26T19:20:10Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-26T19:19:40Z",
+          "completed_at": "2026-10-26T19:19:40Z"
+        },
+        {
+          "name": "Download the verified release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-26T19:19:40Z",
+          "completed_at": "2026-10-26T19:19:44Z"
+        },
+        {
+          "name": "Remove redundant temporary artifacts with copies preserved in Releases",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-26T19:19:44Z",
+          "completed_at": "2026-10-26T19:20:08Z"
+        },
+        {
+          "name": "Upload the EXE for transfer into ChatGPT Library",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-10-26T19:20:08Z",
+          "completed_at": "2026-10-26T19:20:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-26T19:20:09Z",
+          "completed_at": "2026-10-26T19:20:09Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/40385723017/job-121793333547.zip",
+        "bytes": 8684
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "run_id": 42115747279,
+  "name": "Profile V24 Operation Frequency",
+  "jobs": [
+    {
+      "id": 127554795086,
+      "run_id": 42115747279,
+      "workflow_name": "Profile V24 Operation Frequency",
+      "head_branch": "chess-v24-cleanup-2026-11-05",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42115747279",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdstu2Tg",
+      "head_sha": "aaa4be123095337a54646c4d32a8073d225bbdbf",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127554795086",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42115747279/job/127554795086",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-05T21:47:05Z",
+      "started_at": "2026-11-05T21:47:06Z",
+      "completed_at": "2026-11-05T21:47:23Z",
+      "name": "profile",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:47:07Z",
+          "completed_at": "2026-11-05T21:47:08Z"
+        },
+        {
+          "name": "Check out cleanup experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:47:08Z",
+          "completed_at": "2026-11-05T21:47:18Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:47:18Z",
+          "completed_at": "2026-11-05T21:47:18Z"
+        },
+        {
+          "name": "Count real search-operation frequencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:47:18Z",
+          "completed_at": "2026-11-05T21:47:21Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T21:47:21Z",
+          "completed_at": "2026-11-05T21:47:21Z"
+        },
+        {
+          "name": "Post Check out cleanup experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:47:21Z",
+          "completed_at": "2026-11-05T21:47:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:47:21Z",
+          "completed_at": "2026-11-05T21:47:21Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127554795086",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000249,
+      "runner_name": "GitHub Actions 1000000249",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127554795086,
+      "name": "profile",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-05T21:47:06Z",
+      "completed_at": "2026-11-05T21:47:23Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:47:07Z",
+          "completed_at": "2026-11-05T21:47:08Z"
+        },
+        {
+          "name": "Check out cleanup experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:47:08Z",
+          "completed_at": "2026-11-05T21:47:18Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:47:18Z",
+          "completed_at": "2026-11-05T21:47:18Z"
+        },
+        {
+          "name": "Count real search-operation frequencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:47:18Z",
+          "completed_at": "2026-11-05T21:47:21Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T21:47:21Z",
+          "completed_at": "2026-11-05T21:47:21Z"
+        },
+        {
+          "name": "Post Check out cleanup experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:47:21Z",
+          "completed_at": "2026-11-05T21:47:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:47:21Z",
+          "completed_at": "2026-11-05T21:47:21Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42115747279/job-127554795086.zip",
+        "bytes": 20172
+      }
+    }
+  ]
+}

@@ -1,0 +1,2574 @@
+{
+  "run_id": 42408677891,
+  "name": "V25 versus all earlier chess versions - 12 games each",
+  "jobs": [
+    {
+      "id": 128511861076,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-dhVA",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861076",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861076",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:46Z",
+      "name": "V25 vs V\\14 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:27Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:27Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:42Z",
+          "completed_at": "2026-11-07T19:57:43Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:43Z",
+          "completed_at": "2026-11-07T19:57:43Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:43Z",
+          "completed_at": "2026-11-07T19:57:43Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:43Z",
+          "completed_at": "2026-11-07T19:57:43Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:43Z",
+          "completed_at": "2026-11-07T19:57:44Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:44Z",
+          "completed_at": "2026-11-07T19:57:44Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861076",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000381,
+      "runner_name": "GitHub Actions 1000000381",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861247,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-dh_w",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861247",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861247",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:41Z",
+      "name": "V25 vs V\\5 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861247",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000382,
+      "runner_name": "GitHub Actions 1000000382",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861260,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-diDA",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861260",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861260",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "name": "V25 vs V\\12 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861260",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000383,
+      "runner_name": "GitHub Actions 1000000383",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861261,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-diDQ",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861261",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861261",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:25Z",
+      "completed_at": "2026-11-07T19:57:44Z",
+      "name": "V25 vs V\\18 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:27Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:27Z",
+          "completed_at": "2026-11-07T19:57:40Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:40Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861261",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000385,
+      "runner_name": "GitHub Actions 1000000385",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861277,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-diHQ",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861277",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861277",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "name": "V25 vs V\\21 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861277",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000384,
+      "runner_name": "GitHub Actions 1000000384",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861313,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-diQQ",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861313",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861313",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "name": "V25 vs V\\16 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861313",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000387,
+      "runner_name": "GitHub Actions 1000000387",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861343,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-diXw",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861343",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861343",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:38Z",
+      "name": "V25 vs V\\24 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861343",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000386,
+      "runner_name": "GitHub Actions 1000000386",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861353,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-diaQ",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861353",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861353",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:45Z",
+      "name": "V25 vs V\\23 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:27Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:27Z",
+          "completed_at": "2026-11-07T19:57:40Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:40Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:42Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:42Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:42Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861353",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000389,
+      "runner_name": "GitHub Actions 1000000389",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861358,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-dibg",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861358",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861358",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:42Z",
+      "name": "V25 vs V\\19 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:40Z",
+          "completed_at": "2026-11-07T19:57:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861358",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000388,
+      "runner_name": "GitHub Actions 1000000388",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861377,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-digQ",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861377",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861377",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "name": "V25 vs V\\6 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861377",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000391,
+      "runner_name": "GitHub Actions 1000000391",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861384,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-diiA",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861384",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861384",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:25Z",
+      "completed_at": "2026-11-07T19:57:48Z",
+      "name": "V25 vs V\\7 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:29Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:29Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:44Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:44Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:45Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:45Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:45Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:45Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861384",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000390,
+      "runner_name": "GitHub Actions 1000000390",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861445,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-dixQ",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861445",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861445",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:25Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "name": "V25 vs V\\20 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861445",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000392,
+      "runner_name": "GitHub Actions 1000000392",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861448,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-diyA",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861448",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861448",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:22Z",
+      "started_at": "2026-11-07T19:57:25Z",
+      "completed_at": "2026-11-07T19:57:41Z",
+      "name": "V25 vs V\\22 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:27Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:27Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861448",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000393,
+      "runner_name": "GitHub Actions 1000000393",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861474,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-di4g",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861474",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861474",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:23Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:40Z",
+      "name": "V25 vs V\\17 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861474",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000395,
+      "runner_name": "GitHub Actions 1000000395",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128511861477,
+      "run_id": 42408677891,
+      "workflow_name": "V25 versus all earlier chess versions - 12 games each",
+      "head_branch": "chess-v25-all-opponents-12-games-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6-di5Q",
+      "head_sha": "259a749b9ad44f854c64e1c68d0b025fb1d9bc22",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128511861477",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42408677891/job/128511861477",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:57:23Z",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:40Z",
+      "name": "V25 vs V\\15 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:25Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128511861477",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000394,
+      "runner_name": "GitHub Actions 1000000394",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128511861076,
+      "name": "V25 vs V\\14 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:46Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:27Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:27Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:42Z",
+          "completed_at": "2026-11-07T19:57:43Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:43Z",
+          "completed_at": "2026-11-07T19:57:43Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:43Z",
+          "completed_at": "2026-11-07T19:57:43Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:43Z",
+          "completed_at": "2026-11-07T19:57:43Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:43Z",
+          "completed_at": "2026-11-07T19:57:44Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:44Z",
+          "completed_at": "2026-11-07T19:57:44Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861076.zip",
+        "bytes": 16876
+      }
+    },
+    {
+      "job_id": 128511861247,
+      "name": "V25 vs V\\5 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:41Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861247.zip",
+        "bytes": 16752
+      }
+    },
+    {
+      "job_id": 128511861260,
+      "name": "V25 vs V\\12 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861260.zip",
+        "bytes": 16876
+      }
+    },
+    {
+      "job_id": 128511861261,
+      "name": "V25 vs V\\18 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:25Z",
+      "completed_at": "2026-11-07T19:57:44Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:27Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:27Z",
+          "completed_at": "2026-11-07T19:57:40Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:40Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861261.zip",
+        "bytes": 16875
+      }
+    },
+    {
+      "job_id": 128511861277,
+      "name": "V25 vs V\\21 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861277.zip",
+        "bytes": 16875
+      }
+    },
+    {
+      "job_id": 128511861313,
+      "name": "V25 vs V\\16 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861313.zip",
+        "bytes": 16875
+      }
+    },
+    {
+      "job_id": 128511861343,
+      "name": "V25 vs V\\24 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:38Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861343.zip",
+        "bytes": 16878
+      }
+    },
+    {
+      "job_id": 128511861353,
+      "name": "V25 vs V\\23 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:45Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:27Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:27Z",
+          "completed_at": "2026-11-07T19:57:40Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:40Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:42Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:42Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:42Z",
+          "completed_at": "2026-11-07T19:57:42Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861353.zip",
+        "bytes": 16876
+      }
+    },
+    {
+      "job_id": 128511861358,
+      "name": "V25 vs V\\19 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:39Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:39Z",
+          "completed_at": "2026-11-07T19:57:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:40Z",
+          "completed_at": "2026-11-07T19:57:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861358.zip",
+        "bytes": 17173
+      }
+    },
+    {
+      "job_id": 128511861377,
+      "name": "V25 vs V\\6 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861377.zip",
+        "bytes": 16754
+      }
+    },
+    {
+      "job_id": 128511861384,
+      "name": "V25 vs V\\7 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:25Z",
+      "completed_at": "2026-11-07T19:57:48Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:29Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:29Z",
+          "completed_at": "2026-11-07T19:57:41Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:41Z",
+          "completed_at": "2026-11-07T19:57:44Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:44Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:45Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:45Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:45Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:45Z",
+          "completed_at": "2026-11-07T19:57:45Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861384.zip",
+        "bytes": 16870
+      }
+    },
+    {
+      "job_id": 128511861445,
+      "name": "V25 vs V\\20 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:25Z",
+      "completed_at": "2026-11-07T19:57:39Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:36Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:36Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861445.zip",
+        "bytes": 16883
+      }
+    },
+    {
+      "job_id": 128511861448,
+      "name": "V25 vs V\\22 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:25Z",
+      "completed_at": "2026-11-07T19:57:41Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:27Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:27Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861448.zip",
+        "bytes": 17118
+      }
+    },
+    {
+      "job_id": 128511861474,
+      "name": "V25 vs V\\17 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:40Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:26Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:26Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861474.zip",
+        "bytes": 16883
+      }
+    },
+    {
+      "job_id": 128511861477,
+      "name": "V25 vs V\\15 - 12 games",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:57:24Z",
+      "completed_at": "2026-11-07T19:57:40Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:25Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:57:25Z",
+          "completed_at": "2026-11-07T19:57:37Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:57:37Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T19:57:38Z",
+          "completed_at": "2026-11-07T19:57:38Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42408677891/job-128511861477.zip",
+        "bytes": 16760
+      }
+    }
+  ]
+}

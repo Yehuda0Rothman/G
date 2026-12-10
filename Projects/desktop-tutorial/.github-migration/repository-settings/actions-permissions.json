@@ -1,0 +1,5 @@
+{
+  "http_status": 403,
+  "available": false,
+  "data": "{\"message\":\"Resource not accessible by personal access token\",\"documentation_url\":\"https://docs.github.com/rest/actions/permissions#get-github-actions-permissions-for-a-repository\",\"status\":\"403\"}"
+}

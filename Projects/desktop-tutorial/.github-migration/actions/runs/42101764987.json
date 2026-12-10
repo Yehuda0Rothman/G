@@ -1,0 +1,180 @@
+{
+  "run_id": 42101764987,
+  "name": "Temporary V24 IntelliSense audit",
+  "jobs": [
+    {
+      "id": 127506074618,
+      "run_id": 42101764987,
+      "workflow_name": "Temporary V24 IntelliSense audit",
+      "head_branch": "chess-v24-intellisense-audit",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42101764987",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdr_RL-g",
+      "head_sha": "51077612d435c347abafe6ea1a449101b93cbd07",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127506074618",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42101764987/job/127506074618",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-05T20:15:58Z",
+      "started_at": "2026-11-05T20:16:00Z",
+      "completed_at": "2026-11-05T20:16:21Z",
+      "name": "typecheck",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T20:16:00Z",
+          "completed_at": "2026-11-05T20:16:01Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T20:16:01Z",
+          "completed_at": "2026-11-05T20:16:11Z"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T20:16:11Z",
+          "completed_at": "2026-11-05T20:16:12Z"
+        },
+        {
+          "name": "Install TypeScript",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T20:16:12Z",
+          "completed_at": "2026-11-05T20:16:14Z"
+        },
+        {
+          "name": "Run complete TypeScript diagnostic classification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T20:16:14Z",
+          "completed_at": "2026-11-05T20:16:18Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T20:16:18Z",
+          "completed_at": "2026-11-05T20:16:19Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-05T20:16:19Z",
+          "completed_at": "2026-11-05T20:16:19Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-05T20:16:19Z",
+          "completed_at": "2026-11-05T20:16:19Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127506074618",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000222,
+      "runner_name": "GitHub Actions 1000000222",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127506074618,
+      "name": "typecheck",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-05T20:16:00Z",
+      "completed_at": "2026-11-05T20:16:21Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T20:16:00Z",
+          "completed_at": "2026-11-05T20:16:01Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T20:16:01Z",
+          "completed_at": "2026-11-05T20:16:11Z"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T20:16:11Z",
+          "completed_at": "2026-11-05T20:16:12Z"
+        },
+        {
+          "name": "Install TypeScript",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T20:16:12Z",
+          "completed_at": "2026-11-05T20:16:14Z"
+        },
+        {
+          "name": "Run complete TypeScript diagnostic classification",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T20:16:14Z",
+          "completed_at": "2026-11-05T20:16:18Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T20:16:18Z",
+          "completed_at": "2026-11-05T20:16:19Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-05T20:16:19Z",
+          "completed_at": "2026-11-05T20:16:19Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-05T20:16:19Z",
+          "completed_at": "2026-11-05T20:16:19Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42101764987/job-127506074618.zip",
+        "bytes": 41905
+      }
+    }
+  ]
+}

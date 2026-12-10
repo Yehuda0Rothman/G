@@ -1,0 +1,100 @@
+{
+  "run_id": 36357666155,
+  "name": "Diagnose itch free download",
+  "jobs": [
+    {
+      "id": 108728497644,
+      "run_id": 36357666155,
+      "workflow_name": "Diagnose itch free download",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36357666155",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZULk17A",
+      "head_sha": "64b0d4673ba02a67a0b2bd0a0e2dd6d06896228b",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108728497644",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36357666155/job/108728497644",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-27T23:08:12Z",
+      "started_at": "2026-09-27T23:08:14Z",
+      "completed_at": "2026-09-27T23:08:19Z",
+      "name": "diagnose",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:08:15Z",
+          "completed_at": "2026-09-27T23:08:15Z"
+        },
+        {
+          "name": "Inspect signed page javascript",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:08:15Z",
+          "completed_at": "2026-09-27T23:08:17Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:08:17Z",
+          "completed_at": "2026-09-27T23:08:17Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108728497644",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000010,
+      "runner_name": "GitHub Actions 1000000010",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108728497644,
+      "name": "diagnose",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-27T23:08:14Z",
+      "completed_at": "2026-09-27T23:08:19Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:08:15Z",
+          "completed_at": "2026-09-27T23:08:15Z"
+        },
+        {
+          "name": "Inspect signed page javascript",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:08:15Z",
+          "completed_at": "2026-09-27T23:08:17Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:08:17Z",
+          "completed_at": "2026-09-27T23:08:17Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36357666155/job-108728497644.zip",
+        "bytes": 29602
+      }
+    }
+  ]
+}

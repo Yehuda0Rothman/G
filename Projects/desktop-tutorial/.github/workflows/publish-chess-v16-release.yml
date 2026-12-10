@@ -1,0 +1,46 @@
+name: Verify and publish AI Standalone Chess v16
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v15.html"
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v16.html"
+      - "tests/chess-verify-v16.cjs"
+      - ".github/workflows/publish-chess-v16-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare v16 with v15 and run regression checks
+        run: node tests/chess-verify-v16.cjs
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Publish verified HTML as a Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view ai-standalone-chess-v16 >/dev/null 2>&1; then
+            gh release upload ai-standalone-chess-v16 dist/AI-STANDALONE-CHESS-LEARNING-v16.html --clobber
+          else
+            gh release create ai-standalone-chess-v16 \
+              dist/AI-STANDALONE-CHESS-LEARNING-v16.html \
+              --title "AI Standalone Chess v16 - Avoid repeated search checks" \
+              --notes "Standalone HTML chess game. The leaf search passes its already-computed check status into quiescence, avoiding a second king-attack scan. Repetition checks remain unchanged. The workflow compares legal moves, Perft counts, move ordering, search scores and node counts against v15 before publishing."
+          fi

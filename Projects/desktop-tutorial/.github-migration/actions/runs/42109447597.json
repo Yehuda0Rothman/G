@@ -1,0 +1,196 @@
+{
+  "run_id": 42109447597,
+  "name": "Audit V24 code simplification opportunities",
+  "jobs": [
+    {
+      "id": 127532809563,
+      "run_id": 42109447597,
+      "workflow_name": "Audit V24 code simplification opportunities",
+      "head_branch": "chess-v24-cleanup-2026-11-05",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42109447597",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdsYw9Ww",
+      "head_sha": "db48bdf42227b080d64bb935f7700a0f6b0ceaa1",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127532809563",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42109447597/job/127532809563",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-05T21:05:43Z",
+      "started_at": "2026-11-05T21:05:45Z",
+      "completed_at": "2026-11-05T21:06:07Z",
+      "name": "audit",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:05:46Z",
+          "completed_at": "2026-11-05T21:05:47Z"
+        },
+        {
+          "name": "Check out V24",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:05:47Z",
+          "completed_at": "2026-11-05T21:05:58Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:05:58Z",
+          "completed_at": "2026-11-05T21:05:58Z"
+        },
+        {
+          "name": "Extract main JavaScript and generated Worker JavaScript",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:05:58Z",
+          "completed_at": "2026-11-05T21:05:58Z"
+        },
+        {
+          "name": "Install ESLint",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T21:05:58Z",
+          "completed_at": "2026-11-05T21:06:03Z"
+        },
+        {
+          "name": "Find unused and suspicious constructs in both execution contexts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T21:06:03Z",
+          "completed_at": "2026-11-05T21:06:04Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-05T21:06:04Z",
+          "completed_at": "2026-11-05T21:06:04Z"
+        },
+        {
+          "name": "Post Check out V24",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-05T21:06:04Z",
+          "completed_at": "2026-11-05T21:06:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-05T21:06:04Z",
+          "completed_at": "2026-11-05T21:06:04Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127532809563",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000234,
+      "runner_name": "GitHub Actions 1000000234",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127532809563,
+      "name": "audit",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-05T21:05:45Z",
+      "completed_at": "2026-11-05T21:06:07Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:05:46Z",
+          "completed_at": "2026-11-05T21:05:47Z"
+        },
+        {
+          "name": "Check out V24",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:05:47Z",
+          "completed_at": "2026-11-05T21:05:58Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:05:58Z",
+          "completed_at": "2026-11-05T21:05:58Z"
+        },
+        {
+          "name": "Extract main JavaScript and generated Worker JavaScript",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:05:58Z",
+          "completed_at": "2026-11-05T21:05:58Z"
+        },
+        {
+          "name": "Install ESLint",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T21:05:58Z",
+          "completed_at": "2026-11-05T21:06:03Z"
+        },
+        {
+          "name": "Find unused and suspicious constructs in both execution contexts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T21:06:03Z",
+          "completed_at": "2026-11-05T21:06:04Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-05T21:06:04Z",
+          "completed_at": "2026-11-05T21:06:04Z"
+        },
+        {
+          "name": "Post Check out V24",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-05T21:06:04Z",
+          "completed_at": "2026-11-05T21:06:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-05T21:06:04Z",
+          "completed_at": "2026-11-05T21:06:04Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42109447597/job-127532809563.zip",
+        "bytes": 18367
+      }
+    }
+  ]
+}

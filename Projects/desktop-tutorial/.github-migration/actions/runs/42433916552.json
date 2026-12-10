@@ -1,0 +1,2574 @@
+{
+  "run_id": 42433916552,
+  "name": "V25 quiet-check quiescence versus all earlier versions",
+  "jobs": [
+    {
+      "id": 128588548598,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmJ9g",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548598",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548598",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "name": "V25-QC vs 5 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:21:55Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:55Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548598",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000431,
+      "runner_name": "GitHub Actions 1000000431",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548725,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmKdQ",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548725",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548725",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "name": "V25-QC vs 19 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:51Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:51Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548725",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000432,
+      "runner_name": "GitHub Actions 1000000432",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548747,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmKiw",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548747",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548747",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "name": "V25-QC vs 18 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:54Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:54Z",
+          "completed_at": "2026-11-08T01:21:55Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:55Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548747",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000433,
+      "runner_name": "GitHub Actions 1000000433",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548756,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmKlA",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548756",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548756",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "name": "V25-QC vs 6 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:54Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:54Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548756",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000435,
+      "runner_name": "GitHub Actions 1000000435",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548774,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmKpg",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548774",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548774",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "name": "V25-QC vs 24 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:54Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:54Z",
+          "completed_at": "2026-11-08T01:21:55Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:55Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548774",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000437,
+      "runner_name": "GitHub Actions 1000000437",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548776,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmKqA",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548776",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548776",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "name": "V25-QC vs 17 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548776",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000434,
+      "runner_name": "GitHub Actions 1000000434",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548805,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmKxQ",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548805",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548805",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:43Z",
+      "name": "V25-QC vs 21 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548805",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000442,
+      "runner_name": "GitHub Actions 1000000442",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548807,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmKxw",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548807",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548807",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:43Z",
+      "name": "V25-QC vs 15 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548807",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000436,
+      "runner_name": "GitHub Actions 1000000436",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548821,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmK1Q",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548821",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548821",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:44Z",
+      "name": "V25-QC vs 14 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:43Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:43Z",
+          "completed_at": "2026-11-08T01:22:07Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:22:07Z",
+          "completed_at": "2026-11-08T01:22:08Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:22:08Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548821",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000439,
+      "runner_name": "GitHub Actions 1000000439",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548828,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmK3A",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548828",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548828",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:43Z",
+      "name": "V25-QC vs 12 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:43Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:43Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:54Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:54Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:42Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548828",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000438,
+      "runner_name": "GitHub Actions 1000000438",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548831,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmK3w",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548831",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548831",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:44Z",
+      "name": "V25-QC vs 23 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:43Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:43Z",
+          "completed_at": "2026-11-08T01:21:57Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:57Z",
+          "completed_at": "2026-11-08T01:22:00Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:22:00Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548831",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000443,
+      "runner_name": "GitHub Actions 1000000443",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548860,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmK_A",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548860",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548860",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "name": "V25-QC vs 7 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:39Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:39Z",
+          "completed_at": "2026-11-08T01:33:39Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:39Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548860",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000440,
+      "runner_name": "GitHub Actions 1000000440",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548879,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmLDw",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548879",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548879",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:43Z",
+      "name": "V25-QC vs 22 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548879",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000441,
+      "runner_name": "GitHub Actions 1000000441",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548892,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmLHA",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548892",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548892",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "name": "V25-QC vs 16 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:43Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:43Z",
+          "completed_at": "2026-11-08T01:21:55Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:55Z",
+          "completed_at": "2026-11-08T01:21:59Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:59Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548892",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000445,
+      "runner_name": "GitHub Actions 1000000445",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 128588548931,
+      "run_id": 42433916552,
+      "workflow_name": "V25 quiet-check quiescence versus all earlier versions",
+      "head_branch": "chess-v25-tactical-qsearch-quiet-checks-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8HmLQw",
+      "head_sha": "5d47eafd805435367117e47a5f0c5d7521025b44",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128588548931",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42433916552/job/128588548931",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-08T01:21:39Z",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "name": "V25-QC vs 20 - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128588548931",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000444,
+      "runner_name": "GitHub Actions 1000000444",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128588548598,
+      "name": "V25-QC vs 5 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:21:55Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:55Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548598.zip",
+        "bytes": 17654
+      }
+    },
+    {
+      "job_id": 128588548725,
+      "name": "V25-QC vs 19 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:51Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:51Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548725.zip",
+        "bytes": 17442
+      }
+    },
+    {
+      "job_id": 128588548747,
+      "name": "V25-QC vs 18 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:54Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:54Z",
+          "completed_at": "2026-11-08T01:21:55Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:55Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548747.zip",
+        "bytes": 17545
+      }
+    },
+    {
+      "job_id": 128588548756,
+      "name": "V25-QC vs 6 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:54Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:54Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548756.zip",
+        "bytes": 17304
+      }
+    },
+    {
+      "job_id": 128588548774,
+      "name": "V25-QC vs 24 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:54Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:54Z",
+          "completed_at": "2026-11-08T01:21:55Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:55Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548774.zip",
+        "bytes": 17424
+      }
+    },
+    {
+      "job_id": 128588548776,
+      "name": "V25-QC vs 17 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548776.zip",
+        "bytes": 17447
+      }
+    },
+    {
+      "job_id": 128588548805,
+      "name": "V25-QC vs 21 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:43Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548805.zip",
+        "bytes": 17291
+      }
+    },
+    {
+      "job_id": 128588548807,
+      "name": "V25-QC vs 15 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:43Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548807.zip",
+        "bytes": 17418
+      }
+    },
+    {
+      "job_id": 128588548821,
+      "name": "V25-QC vs 14 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:44Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:43Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:43Z",
+          "completed_at": "2026-11-08T01:22:07Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:22:07Z",
+          "completed_at": "2026-11-08T01:22:08Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:22:08Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548821.zip",
+        "bytes": 17414
+      }
+    },
+    {
+      "job_id": 128588548828,
+      "name": "V25-QC vs 12 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:43Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:43Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:43Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:54Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:54Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:42Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548828.zip",
+        "bytes": 17724
+      }
+    },
+    {
+      "job_id": 128588548831,
+      "name": "V25-QC vs 23 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:44Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:43Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:43Z",
+          "completed_at": "2026-11-08T01:21:57Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:57Z",
+          "completed_at": "2026-11-08T01:22:00Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:22:00Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548831.zip",
+        "bytes": 17292
+      }
+    },
+    {
+      "job_id": 128588548860,
+      "name": "V25-QC vs 7 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:39Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:39Z",
+          "completed_at": "2026-11-08T01:33:39Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:39Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548860.zip",
+        "bytes": 17301
+      }
+    },
+    {
+      "job_id": 128588548879,
+      "name": "V25-QC vs 22 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:40Z",
+      "completed_at": "2026-11-08T01:33:43Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:41Z",
+          "completed_at": "2026-11-08T01:33:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548879.zip",
+        "bytes": 17173
+      }
+    },
+    {
+      "job_id": 128588548892,
+      "name": "V25-QC vs 16 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:43Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:43Z",
+          "completed_at": "2026-11-08T01:21:55Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:55Z",
+          "completed_at": "2026-11-08T01:21:59Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:59Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548892.zip",
+        "bytes": 17790
+      }
+    },
+    {
+      "job_id": 128588548931,
+      "name": "V25-QC vs 20 - 12 games",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-08T01:21:41Z",
+      "completed_at": "2026-11-08T01:33:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:21:41Z",
+          "completed_at": "2026-11-08T01:21:42Z"
+        },
+        {
+          "name": "Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:21:42Z",
+          "completed_at": "2026-11-08T01:21:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:21:52Z",
+          "completed_at": "2026-11-08T01:21:53Z"
+        },
+        {
+          "name": "Run 12-game head-to-head tournament",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 4,
+          "started_at": "2026-11-08T01:21:53Z",
+          "completed_at": "2026-11-08T01:33:38Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:33:38Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Post Check out isolated tournament branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-08T01:33:40Z",
+          "completed_at": "2026-11-08T01:33:40Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42433916552/job-128588548931.zip",
+        "bytes": 17296
+      }
+    }
+  ]
+}

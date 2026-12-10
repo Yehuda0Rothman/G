@@ -1,0 +1,100 @@
+{
+  "run_id": 36357602122,
+  "name": "Diagnose itch free download",
+  "jobs": [
+    {
+      "id": 108728313881,
+      "run_id": 36357602122,
+      "workflow_name": "Diagnose itch free download",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36357602122",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZULZoGQ",
+      "head_sha": "0ace1155f9e0efe478242783b449c0453404f8ac",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108728313881",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36357602122/job/108728313881",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-27T23:07:04Z",
+      "started_at": "2026-09-27T23:07:06Z",
+      "completed_at": "2026-09-27T23:07:11Z",
+      "name": "diagnose",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:07:07Z",
+          "completed_at": "2026-09-27T23:07:07Z"
+        },
+        {
+          "name": "Resolve final itch file URL with raw key",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:07:07Z",
+          "completed_at": "2026-09-27T23:07:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:07:09Z",
+          "completed_at": "2026-09-27T23:07:09Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108728313881",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000008,
+      "runner_name": "GitHub Actions 1000000008",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108728313881,
+      "name": "diagnose",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-27T23:07:06Z",
+      "completed_at": "2026-09-27T23:07:11Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:07:07Z",
+          "completed_at": "2026-09-27T23:07:07Z"
+        },
+        {
+          "name": "Resolve final itch file URL with raw key",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:07:07Z",
+          "completed_at": "2026-09-27T23:07:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:07:09Z",
+          "completed_at": "2026-09-27T23:07:09Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36357602122/job-108728313881.zip",
+        "bytes": 4378
+      }
+    }
+  ]
+}

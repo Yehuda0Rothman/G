@@ -1,0 +1,265 @@
+{
+  "run_id": 47970966986,
+  "name": "Inspect original FNaF World executables directly",
+  "jobs": [
+    {
+      "id": 147156657344,
+      "run_id": 47970966986,
+      "workflow_name": "Inspect original FNaF World executables directly",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47970966986",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiQzhkwA",
+      "head_sha": "416b0e81b651d3f761f1f95e8ef7c13f2ef43c6a",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147156657344",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47970966986/job/147156657344",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-08T02:27:32Z",
+      "started_at": "2026-12-08T02:27:34Z",
+      "completed_at": "2026-12-08T02:29:19Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T02:27:35Z",
+          "completed_at": "2026-12-08T02:27:36Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T02:27:36Z",
+          "completed_at": "2026-12-08T02:27:48Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T02:27:48Z",
+          "completed_at": "2026-12-08T02:28:11Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T02:28:11Z",
+          "completed_at": "2026-12-08T02:28:12Z"
+        },
+        {
+          "name": "Download original FNaF World EXE files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T02:28:12Z",
+          "completed_at": "2026-12-08T02:28:29Z"
+        },
+        {
+          "name": "Build direct EXE inspector",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T02:28:29Z",
+          "completed_at": "2026-12-08T02:28:47Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T02:28:47Z",
+          "completed_at": "2026-12-08T02:28:49Z"
+        },
+        {
+          "name": "Read original EXE frames, objects and event data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T02:28:49Z",
+          "completed_at": "2026-12-08T02:29:12Z"
+        },
+        {
+          "name": "Upload direct EXE inventory and comparison source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T02:29:13Z",
+          "completed_at": "2026-12-08T02:29:15Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-08T02:29:15Z",
+          "completed_at": "2026-12-08T02:29:15Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-08T02:29:15Z",
+          "completed_at": "2026-12-08T02:29:17Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-08T02:29:17Z",
+          "completed_at": "2026-12-08T02:29:17Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147156657344",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000000976,
+      "runner_name": "GitHub Actions 1000000976",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16128440710,
+      "node_id": "MDg6QXJ0aWZhY3QxNjEyODQ0MDcxMA==",
+      "name": "fnaf-world-direct-exe-inventory",
+      "size_in_bytes": 1057108,
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/16128440710",
+      "archive_download_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/16128440710/zip",
+      "expired": false,
+      "digest": "sha256:30d9f639a2d295727ef5b166a8cfd68372f2ff995b3a5094e9c075f80521ea3d",
+      "created_at": "2026-12-08T02:29:14Z",
+      "updated_at": "2026-12-08T02:29:14Z",
+      "expires_at": "2027-01-07T02:29:13Z",
+      "workflow_run": {
+        "id": 47970966986,
+        "repository_id": 1121152724,
+        "head_repository_id": 1121152724,
+        "head_branch": "main",
+        "head_sha": "416b0e81b651d3f761f1f95e8ef7c13f2ef43c6a"
+      }
+    }
+  ],
+  "job_details": [
+    {
+      "job_id": 147156657344,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T02:27:34Z",
+      "completed_at": "2026-12-08T02:29:19Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T02:27:35Z",
+          "completed_at": "2026-12-08T02:27:36Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T02:27:36Z",
+          "completed_at": "2026-12-08T02:27:48Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T02:27:48Z",
+          "completed_at": "2026-12-08T02:28:11Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T02:28:11Z",
+          "completed_at": "2026-12-08T02:28:12Z"
+        },
+        {
+          "name": "Download original FNaF World EXE files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T02:28:12Z",
+          "completed_at": "2026-12-08T02:28:29Z"
+        },
+        {
+          "name": "Build direct EXE inspector",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T02:28:29Z",
+          "completed_at": "2026-12-08T02:28:47Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T02:28:47Z",
+          "completed_at": "2026-12-08T02:28:49Z"
+        },
+        {
+          "name": "Read original EXE frames, objects and event data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T02:28:49Z",
+          "completed_at": "2026-12-08T02:29:12Z"
+        },
+        {
+          "name": "Upload direct EXE inventory and comparison source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T02:29:13Z",
+          "completed_at": "2026-12-08T02:29:15Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-08T02:29:15Z",
+          "completed_at": "2026-12-08T02:29:15Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-08T02:29:15Z",
+          "completed_at": "2026-12-08T02:29:17Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-08T02:29:17Z",
+          "completed_at": "2026-12-08T02:29:17Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47970966986/job-147156657344.zip",
+        "bytes": 372339
+      }
+    }
+  ]
+}

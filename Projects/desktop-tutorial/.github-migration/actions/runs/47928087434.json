@@ -1,0 +1,169 @@
+{
+  "run_id": 47928087434,
+  "name": "Inspect FNaF World Update 3 Windows downloads",
+  "jobs": [
+    {
+      "id": 147008763459,
+      "run_id": 47928087434,
+      "workflow_name": "Inspect FNaF World Update 3 Windows downloads",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47928087434",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiOme2Qw",
+      "head_sha": "c1f341f5271215847b3aa70ea86c2bf190c0f6a9",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147008763459",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47928087434/job/147008763459",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T21:54:11Z",
+      "started_at": "2026-12-07T21:54:13Z",
+      "completed_at": "2026-12-07T21:55:01Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T21:54:14Z",
+          "completed_at": "2026-12-07T21:54:15Z"
+        },
+        {
+          "name": "Download the published Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T21:54:15Z",
+          "completed_at": "2026-12-07T21:54:34Z"
+        },
+        {
+          "name": "Install safe inspection tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T21:54:34Z",
+          "completed_at": "2026-12-07T21:54:52Z"
+        },
+        {
+          "name": "Inspect executable containers without running them",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T21:54:52Z",
+          "completed_at": "2026-12-07T21:54:58Z"
+        },
+        {
+          "name": "Save inspection report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-07T21:54:58Z",
+          "completed_at": "2026-12-07T21:54:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-07T21:54:59Z",
+          "completed_at": "2026-12-07T21:54:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147008763459",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000787,
+      "runner_name": "GitHub Actions 1000000787",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16108236736,
+      "node_id": "MDg6QXJ0aWZhY3QxNjEwODIzNjczNg==",
+      "name": "fnaf-world-update3-inspection-report",
+      "size_in_bytes": 767,
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/16108236736",
+      "archive_download_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/16108236736/zip",
+      "expired": false,
+      "digest": "sha256:6598fc5314ed4269f2aa0ba7058f04582645975d78357d068d768a32ef5fd940",
+      "created_at": "2026-12-07T21:54:59Z",
+      "updated_at": "2026-12-07T21:54:59Z",
+      "expires_at": "2026-12-21T21:54:58Z",
+      "workflow_run": {
+        "id": 47928087434,
+        "repository_id": 1121152724,
+        "head_repository_id": 1121152724,
+        "head_branch": "main",
+        "head_sha": "c1f341f5271215847b3aa70ea86c2bf190c0f6a9"
+      }
+    }
+  ],
+  "job_details": [
+    {
+      "job_id": 147008763459,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-07T21:54:13Z",
+      "completed_at": "2026-12-07T21:55:01Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T21:54:14Z",
+          "completed_at": "2026-12-07T21:54:15Z"
+        },
+        {
+          "name": "Download the published Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T21:54:15Z",
+          "completed_at": "2026-12-07T21:54:34Z"
+        },
+        {
+          "name": "Install safe inspection tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T21:54:34Z",
+          "completed_at": "2026-12-07T21:54:52Z"
+        },
+        {
+          "name": "Inspect executable containers without running them",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T21:54:52Z",
+          "completed_at": "2026-12-07T21:54:58Z"
+        },
+        {
+          "name": "Save inspection report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-07T21:54:58Z",
+          "completed_at": "2026-12-07T21:54:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-07T21:54:59Z",
+          "completed_at": "2026-12-07T21:54:59Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47928087434/job-147008763459.zip",
+        "bytes": 16495
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+name: Verify AI Standalone Chess v19
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v18.html"
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v19.html"
+      - "tests/chess-verify-v19.cjs"
+      - ".github/workflows/verify-chess-v19.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare v19 with v18 and measure fixed-depth search
+        run: node tests/chess-verify-v19.cjs

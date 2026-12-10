@@ -1,0 +1,164 @@
+{
+  "run_id": 47928459351,
+  "name": "Inspect FNaF World Update 3 Windows downloads",
+  "jobs": [
+    {
+      "id": 147010059698,
+      "run_id": 47928459351,
+      "workflow_name": "Inspect FNaF World Update 3 Windows downloads",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47928459351",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiOnt9sg",
+      "head_sha": "1417615b0618533ac148cf61475a5605c8b2c9e7",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147010059698",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47928459351/job/147010059698",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-07T21:56:10Z",
+      "started_at": "2026-12-07T21:56:12Z",
+      "completed_at": "2026-12-07T21:58:25Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T21:56:13Z",
+          "completed_at": "2026-12-07T21:56:14Z"
+        },
+        {
+          "name": "Download the published Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T21:56:14Z",
+          "completed_at": "2026-12-07T21:56:28Z"
+        },
+        {
+          "name": "Install safe inspection tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T21:56:28Z",
+          "completed_at": "2026-12-07T21:56:38Z"
+        },
+        {
+          "name": "Inspect executable containers without running them",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T21:56:38Z",
+          "completed_at": "2026-12-07T21:56:45Z"
+        },
+        {
+          "name": "Parse embedded Clickteam game data",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-12-07T21:56:45Z",
+          "completed_at": "2026-12-07T21:58:21Z"
+        },
+        {
+          "name": "Save inspection report",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-07T21:58:21Z",
+          "completed_at": "2026-12-07T21:58:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-07T21:58:21Z",
+          "completed_at": "2026-12-07T21:58:22Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147010059698",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000792,
+      "runner_name": "GitHub Actions 1000000792",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147010059698,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-07T21:56:12Z",
+      "completed_at": "2026-12-07T21:58:25Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T21:56:13Z",
+          "completed_at": "2026-12-07T21:56:14Z"
+        },
+        {
+          "name": "Download the published Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T21:56:14Z",
+          "completed_at": "2026-12-07T21:56:28Z"
+        },
+        {
+          "name": "Install safe inspection tools",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T21:56:28Z",
+          "completed_at": "2026-12-07T21:56:38Z"
+        },
+        {
+          "name": "Inspect executable containers without running them",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T21:56:38Z",
+          "completed_at": "2026-12-07T21:56:45Z"
+        },
+        {
+          "name": "Parse embedded Clickteam game data",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-12-07T21:56:45Z",
+          "completed_at": "2026-12-07T21:58:21Z"
+        },
+        {
+          "name": "Save inspection report",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-07T21:58:21Z",
+          "completed_at": "2026-12-07T21:58:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-07T21:58:21Z",
+          "completed_at": "2026-12-07T21:58:22Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47928459351/job-147010059698.zip",
+        "bytes": 17246
+      }
+    }
+  ]
+}

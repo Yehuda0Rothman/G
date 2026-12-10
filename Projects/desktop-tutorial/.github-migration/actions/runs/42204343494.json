@@ -1,0 +1,148 @@
+{
+  "run_id": 42204343494,
+  "name": "Publish Rising Tide (2011) English feature as ZIP",
+  "jobs": [
+    {
+      "id": 127847241890,
+      "run_id": 42204343494,
+      "workflow_name": "Publish Rising Tide (2011) English feature as ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42204343494",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdxEoYog",
+      "head_sha": "c28cc1a59aea25af4406fbae415f3429b6d188ec",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127847241890",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42204343494/job/127847241890",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-06T10:39:53Z",
+      "started_at": "2026-11-06T10:39:55Z",
+      "completed_at": "2026-11-06T10:41:53Z",
+      "name": "package-film",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T10:39:56Z",
+          "completed_at": "2026-11-06T10:39:56Z"
+        },
+        {
+          "name": "Download archived VODO 720p feature and release metadata",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T10:39:56Z",
+          "completed_at": "2026-11-06T10:40:41Z"
+        },
+        {
+          "name": "Verify complete feature, 720p video and English audio",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T10:40:41Z",
+          "completed_at": "2026-11-06T10:41:05Z"
+        },
+        {
+          "name": "Split the original verified 720p film into two reversible parts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T10:41:05Z",
+          "completed_at": "2026-11-06T10:41:50Z"
+        },
+        {
+          "name": "Publish standard ZIP as private GitHub Release asset",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-11-06T10:41:50Z",
+          "completed_at": "2026-11-06T10:41:51Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T10:41:51Z",
+          "completed_at": "2026-11-06T10:41:51Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127847241890",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000365,
+      "runner_name": "GitHub Actions 1000000365",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127847241890,
+      "name": "package-film",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-06T10:39:55Z",
+      "completed_at": "2026-11-06T10:41:53Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T10:39:56Z",
+          "completed_at": "2026-11-06T10:39:56Z"
+        },
+        {
+          "name": "Download archived VODO 720p feature and release metadata",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T10:39:56Z",
+          "completed_at": "2026-11-06T10:40:41Z"
+        },
+        {
+          "name": "Verify complete feature, 720p video and English audio",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T10:40:41Z",
+          "completed_at": "2026-11-06T10:41:05Z"
+        },
+        {
+          "name": "Split the original verified 720p film into two reversible parts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T10:41:05Z",
+          "completed_at": "2026-11-06T10:41:50Z"
+        },
+        {
+          "name": "Publish standard ZIP as private GitHub Release asset",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-11-06T10:41:50Z",
+          "completed_at": "2026-11-06T10:41:51Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T10:41:51Z",
+          "completed_at": "2026-11-06T10:41:51Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42204343494/job-127847241890.zip",
+        "bytes": 106884
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "run_id": 36358481051,
+  "name": "Publish game downloads",
+  "jobs": [
+    {
+      "id": 108730812678,
+      "run_id": 36358481051,
+      "workflow_name": "Publish game downloads",
+      "head_branch": "offline-games-ashes2063-driving-speed2",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36358481051",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZUNyJBg",
+      "head_sha": "dbe59cae93f57d1c6ae9f9e53252addb5cbcecd1",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108730812678",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36358481051/job/108730812678",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-09-27T23:22:38Z",
+      "started_at": "2026-09-27T23:22:40Z",
+      "completed_at": "2026-09-27T23:23:00Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:22:40Z",
+          "completed_at": "2026-09-27T23:22:41Z"
+        },
+        {
+          "name": "Download existing workflow artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:22:41Z",
+          "completed_at": "2026-09-27T23:22:58Z"
+        },
+        {
+          "name": "Create or update GitHub Release",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-09-27T23:22:58Z",
+          "completed_at": "2026-09-27T23:22:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-27T23:22:59Z",
+          "completed_at": "2026-09-27T23:22:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108730812678",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000017,
+      "runner_name": "GitHub Actions 1000000017",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108730812678,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-09-27T23:22:40Z",
+      "completed_at": "2026-09-27T23:23:00Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:22:40Z",
+          "completed_at": "2026-09-27T23:22:41Z"
+        },
+        {
+          "name": "Download existing workflow artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:22:41Z",
+          "completed_at": "2026-09-27T23:22:58Z"
+        },
+        {
+          "name": "Create or update GitHub Release",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-09-27T23:22:58Z",
+          "completed_at": "2026-09-27T23:22:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-27T23:22:59Z",
+          "completed_at": "2026-09-27T23:22:59Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36358481051/job-108730812678.zip",
+        "bytes": 5865
+      }
+    }
+  ]
+}

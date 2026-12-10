@@ -1,0 +1,68 @@
+{
+  "run_id": 48389880132,
+  "name": "Extract every FNaF World build in the GitHub library",
+  "jobs": [
+    {
+      "id": 148610437843,
+      "run_id": 48389880132,
+      "workflow_name": "Extract every FNaF World build in the GitHub library",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48389880132",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAimd9S0w",
+      "head_sha": "430b92bd2bfcd8310ad9f8f50d951d8da32e96b3",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/148610437843",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48389880132/job/148610437843",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T19:46:38Z",
+      "started_at": "2026-12-09T19:46:40Z",
+      "completed_at": "2026-12-09T19:46:44Z",
+      "name": "extract",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 1,
+          "started_at": "2026-12-09T19:46:41Z",
+          "completed_at": "2026-12-09T19:46:42Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/148610437843",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000002083,
+      "runner_name": "GitHub Actions 1000002083",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 148610437843,
+      "name": "extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-09T19:46:40Z",
+      "completed_at": "2026-12-09T19:46:44Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 1,
+          "started_at": "2026-12-09T19:46:41Z",
+          "completed_at": "2026-12-09T19:46:42Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48389880132/job-148610437843.zip",
+        "bytes": 1922
+      }
+    }
+  ]
+}

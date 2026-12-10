@@ -1,0 +1,132 @@
+{
+  "run_id": 36487874947,
+  "name": "Build portable EXE game packages",
+  "jobs": [
+    {
+      "id": 109149088665,
+      "run_id": 36487874947,
+      "workflow_name": "Build portable EXE game packages",
+      "head_branch": "warzone2100-4.7.0-hq-lossless",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36487874947",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZacrrmQ",
+      "head_sha": "02b6619b7879805e5de6c6ce5552f2f550547f55",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/109149088665",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36487874947/job/109149088665",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-28T21:42:26Z",
+      "started_at": "2026-09-28T21:42:28Z",
+      "completed_at": "2026-09-28T21:46:21Z",
+      "name": "build",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T21:42:29Z",
+          "completed_at": "2026-09-28T21:42:29Z"
+        },
+        {
+          "name": "Download game ZIP artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T21:42:29Z",
+          "completed_at": "2026-09-28T21:42:57Z"
+        },
+        {
+          "name": "Build self-extracting portable EXEs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T21:42:57Z",
+          "completed_at": "2026-09-28T21:46:09Z"
+        },
+        {
+          "name": "Upload EXEs to GitHub Release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T21:46:09Z",
+          "completed_at": "2026-09-28T21:46:19Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-28T21:46:19Z",
+          "completed_at": "2026-09-28T21:46:19Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/109149088665",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000000043,
+      "runner_name": "GitHub Actions 1000000043",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 109149088665,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-28T21:42:28Z",
+      "completed_at": "2026-09-28T21:46:21Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T21:42:29Z",
+          "completed_at": "2026-09-28T21:42:29Z"
+        },
+        {
+          "name": "Download game ZIP artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T21:42:29Z",
+          "completed_at": "2026-09-28T21:42:57Z"
+        },
+        {
+          "name": "Build self-extracting portable EXEs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T21:42:57Z",
+          "completed_at": "2026-09-28T21:46:09Z"
+        },
+        {
+          "name": "Upload EXEs to GitHub Release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T21:46:09Z",
+          "completed_at": "2026-09-28T21:46:19Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-28T21:46:19Z",
+          "completed_at": "2026-09-28T21:46:19Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36487874947/job-109149088665.zip",
+        "bytes": 15940
+      }
+    }
+  ]
+}

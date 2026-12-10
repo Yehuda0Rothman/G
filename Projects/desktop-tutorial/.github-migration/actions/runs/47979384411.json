@@ -1,0 +1,212 @@
+{
+  "run_id": 47979384411,
+  "name": "Test patched CTFAK source converter",
+  "jobs": [
+    {
+      "id": 147184693787,
+      "run_id": 47979384411,
+      "workflow_name": "Test patched CTFAK source converter",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47979384411",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiROQyGw",
+      "head_sha": "13665a9f1a4fbe467941fd493edb93ee27cf5daa",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147184693787",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47979384411/job/147184693787",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-08T03:30:48Z",
+      "started_at": "2026-12-08T03:30:50Z",
+      "completed_at": "2026-12-08T03:31:47Z",
+      "name": "test-xbox",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T03:30:51Z",
+          "completed_at": "2026-12-08T03:30:52Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T03:30:52Z",
+          "completed_at": "2026-12-08T03:31:07Z"
+        },
+        {
+          "name": "Clone CTFAK 0.5 beta source and patch extension parameter length",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T03:31:07Z",
+          "completed_at": "2026-12-08T03:31:08Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T03:31:08Z",
+          "completed_at": "2026-12-08T03:31:09Z"
+        },
+        {
+          "name": "Restore NuGet packages and build CTFAK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T03:31:09Z",
+          "completed_at": "2026-12-08T03:31:34Z"
+        },
+        {
+          "name": "Download Xbox Controller Patch 2 v1.2.89",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T03:31:34Z",
+          "completed_at": "2026-12-08T03:31:41Z"
+        },
+        {
+          "name": "Run patched CTFAK and generate MFA",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7,
+          "started_at": "2026-12-08T03:31:41Z",
+          "completed_at": "2026-12-08T03:31:43Z"
+        },
+        {
+          "name": "Upload patched CTFAK MFA output and logs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T03:31:43Z",
+          "completed_at": "2026-12-08T03:31:43Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-08T03:31:43Z",
+          "completed_at": "2026-12-08T03:31:46Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-08T03:31:46Z",
+          "completed_at": "2026-12-08T03:31:46Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147184693787",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000001076,
+      "runner_name": "GitHub Actions 1000001076",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147184693787,
+      "name": "test-xbox",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-08T03:30:50Z",
+      "completed_at": "2026-12-08T03:31:47Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T03:30:51Z",
+          "completed_at": "2026-12-08T03:30:52Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T03:30:52Z",
+          "completed_at": "2026-12-08T03:31:07Z"
+        },
+        {
+          "name": "Clone CTFAK 0.5 beta source and patch extension parameter length",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T03:31:07Z",
+          "completed_at": "2026-12-08T03:31:08Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T03:31:08Z",
+          "completed_at": "2026-12-08T03:31:09Z"
+        },
+        {
+          "name": "Restore NuGet packages and build CTFAK",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T03:31:09Z",
+          "completed_at": "2026-12-08T03:31:34Z"
+        },
+        {
+          "name": "Download Xbox Controller Patch 2 v1.2.89",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T03:31:34Z",
+          "completed_at": "2026-12-08T03:31:41Z"
+        },
+        {
+          "name": "Run patched CTFAK and generate MFA",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7,
+          "started_at": "2026-12-08T03:31:41Z",
+          "completed_at": "2026-12-08T03:31:43Z"
+        },
+        {
+          "name": "Upload patched CTFAK MFA output and logs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T03:31:43Z",
+          "completed_at": "2026-12-08T03:31:43Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-08T03:31:43Z",
+          "completed_at": "2026-12-08T03:31:46Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-08T03:31:46Z",
+          "completed_at": "2026-12-08T03:31:46Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47979384411/job-147184693787.zip",
+        "bytes": 77000
+      }
+    }
+  ]
+}

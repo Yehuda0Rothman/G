@@ -1,0 +1,202 @@
+[
+  {
+    "name": "warzone2100-4.7.0-portable",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/warzone2100-4.7.0-portable",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/warzone2100-4.7.0-portable",
+    "commit": {
+      "sha": "446f24440c2667723677820b00c4b77cac7dd260",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/446f24440c2667723677820b00c4b77cac7dd260"
+    },
+    "node_id": "REF_kwDOQtNu1NoAJHJlZnMvdGFncy93YXJ6b25lMjEwMC00LjcuMC1wb3J0YWJsZQ"
+  },
+  {
+    "name": "warzone2100-4.7.0-hq-portable",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/warzone2100-4.7.0-hq-portable",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/warzone2100-4.7.0-hq-portable",
+    "commit": {
+      "sha": "5b411156ef94894d251e5c24ad1d68606b6645ba",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/5b411156ef94894d251e5c24ad1d68606b6645ba"
+    },
+    "node_id": "REF_kwDOQtNu1NoAJ3JlZnMvdGFncy93YXJ6b25lMjEwMC00LjcuMC1ocS1wb3J0YWJsZQ"
+  },
+  {
+    "name": "warzone2100-4.7.0-hq-lossless",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/warzone2100-4.7.0-hq-lossless",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/warzone2100-4.7.0-hq-lossless",
+    "commit": {
+      "sha": "02b6619b7879805e5de6c6ce5552f2f550547f55",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/02b6619b7879805e5de6c6ce5552f2f550547f55"
+    },
+    "node_id": "REF_kwDOQtNu1NoAJ3JlZnMvdGFncy93YXJ6b25lMjEwMC00LjcuMC1ocS1sb3NzbGVzcw"
+  },
+  {
+    "name": "valkaama-2010-1080p-zip",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/valkaama-2010-1080p-zip",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/valkaama-2010-1080p-zip",
+    "commit": {
+      "sha": "d2e50bbf161c289352a502a1d7f854ffdbf233eb",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/d2e50bbf161c289352a502a1d7f854ffdbf233eb"
+    },
+    "node_id": "REF_kwDOQtNu1NoAIXJlZnMvdGFncy92YWxrYWFtYS0yMDEwLTEwODBwLXppcA"
+  },
+  {
+    "name": "v25-capture-history-experiment-2026-11-08",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/v25-capture-history-experiment-2026-11-08",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/v25-capture-history-experiment-2026-11-08",
+    "commit": {
+      "sha": "d37b0eaffb3f3c6f34e6724ba73a87a0d8744fb6",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/d37b0eaffb3f3c6f34e6724ba73a87a0d8744fb6"
+    },
+    "node_id": "REF_kwDOQtNu1NoAM3JlZnMvdGFncy92MjUtY2FwdHVyZS1oaXN0b3J5LWV4cGVyaW1lbnQtMjAyNi0xMS0wOA"
+  },
+  {
+    "name": "the-lost-world-1925",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/the-lost-world-1925",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/the-lost-world-1925",
+    "commit": {
+      "sha": "f6d4fec1e2b0b35186186709310d03c0e5669a88",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/f6d4fec1e2b0b35186186709310d03c0e5669a88"
+    },
+    "node_id": "REF_kwDOQtNu1L1yZWZzL3RhZ3MvdGhlLWxvc3Qtd29ybGQtMTkyNQ"
+  },
+  {
+    "name": "the-lost-world-1925-zip",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/the-lost-world-1925-zip",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/the-lost-world-1925-zip",
+    "commit": {
+      "sha": "4f488136666b509a143fa1e4b6bf9a7c26e5736f",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/4f488136666b509a143fa1e4b6bf9a7c26e5736f"
+    },
+    "node_id": "REF_kwDOQtNu1NoAIXJlZnMvdGFncy90aGUtbG9zdC13b3JsZC0xOTI1LXppcA"
+  },
+  {
+    "name": "the-lost-world-1925-self-extracting",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/the-lost-world-1925-self-extracting",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/the-lost-world-1925-self-extracting",
+    "commit": {
+      "sha": "aa4d4858404149935ca0062dd2d8fd5ddd4cc883",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/aa4d4858404149935ca0062dd2d8fd5ddd4cc883"
+    },
+    "node_id": "REF_kwDOQtNu1NoALXJlZnMvdGFncy90aGUtbG9zdC13b3JsZC0xOTI1LXNlbGYtZXh0cmFjdGluZw"
+  },
+  {
+    "name": "the-lost-world-1925-archive",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/the-lost-world-1925-archive",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/the-lost-world-1925-archive",
+    "commit": {
+      "sha": "930bc79eaaea1238498d9f97550887f302326657",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/930bc79eaaea1238498d9f97550887f302326657"
+    },
+    "node_id": "REF_kwDOQtNu1NoAJXJlZnMvdGFncy90aGUtbG9zdC13b3JsZC0xOTI1LWFyY2hpdmU"
+  },
+  {
+    "name": "the-bat-1959-english-subtitles",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/the-bat-1959-english-subtitles",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/the-bat-1959-english-subtitles",
+    "commit": {
+      "sha": "2c28419f6fded8d49de0f9fe175131bab3559cb1",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/2c28419f6fded8d49de0f9fe175131bab3559cb1"
+    },
+    "node_id": "REF_kwDOQtNu1NoAKHJlZnMvdGFncy90aGUtYmF0LTE5NTktZW5nbGlzaC1zdWJ0aXRsZXM"
+  },
+  {
+    "name": "suddenly-1954-english-with-subtitles",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/suddenly-1954-english-with-subtitles",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/suddenly-1954-english-with-subtitles",
+    "commit": {
+      "sha": "506f7065fe599af9ea6945e86fb912ced1e5053f",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/506f7065fe599af9ea6945e86fb912ced1e5053f"
+    },
+    "node_id": "REF_kwDOQtNu1NoALnJlZnMvdGFncy9zdWRkZW5seS0xOTU0LWVuZ2xpc2gtd2l0aC1zdWJ0aXRsZXM"
+  },
+  {
+    "name": "rising-tide-2011-720p-english",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/rising-tide-2011-720p-english",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/rising-tide-2011-720p-english",
+    "commit": {
+      "sha": "1a7ee4d87ce50bc8e113d695ed6892fd78703526",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/1a7ee4d87ce50bc8e113d695ed6892fd78703526"
+    },
+    "node_id": "REF_kwDOQtNu1NoAJ3JlZnMvdGFncy9yaXNpbmctdGlkZS0yMDExLTcyMHAtZW5nbGlzaA"
+  },
+  {
+    "name": "pendatang-2023-zip",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/pendatang-2023-zip",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/pendatang-2023-zip",
+    "commit": {
+      "sha": "4f488136666b509a143fa1e4b6bf9a7c26e5736f",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/4f488136666b509a143fa1e4b6bf9a7c26e5736f"
+    },
+    "node_id": "REF_kwDOQtNu1LxyZWZzL3RhZ3MvcGVuZGF0YW5nLTIwMjMtemlw"
+  },
+  {
+    "name": "pendatang-2023-self-extracting",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/pendatang-2023-self-extracting",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/pendatang-2023-self-extracting",
+    "commit": {
+      "sha": "14f70491470410716a132fbdef0605a579a943ea",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/14f70491470410716a132fbdef0605a579a943ea"
+    },
+    "node_id": "REF_kwDOQtNu1NoAKHJlZnMvdGFncy9wZW5kYXRhbmctMjAyMy1zZWxmLWV4dHJhY3Rpbmc"
+  },
+  {
+    "name": "pendatang-2023-private-archive",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/pendatang-2023-private-archive",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/pendatang-2023-private-archive",
+    "commit": {
+      "sha": "e6a347ad9c8b4546f32e6870e6151fe0618b945b",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/e6a347ad9c8b4546f32e6870e6151fe0618b945b"
+    },
+    "node_id": "REF_kwDOQtNu1NoAKHJlZnMvdGFncy9wZW5kYXRhbmctMjAyMy1wcml2YXRlLWFyY2hpdmU"
+  },
+  {
+    "name": "last-man-on-earth-1964",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/last-man-on-earth-1964",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/last-man-on-earth-1964",
+    "commit": {
+      "sha": "cc6e916c7c75970d8cb67b375eaf0f258decf6ee",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/cc6e916c7c75970d8cb67b375eaf0f258decf6ee"
+    },
+    "node_id": "REF_kwDOQtNu1NoAIHJlZnMvdGFncy9sYXN0LW1hbi1vbi1lYXJ0aC0xOTY0"
+  },
+  {
+    "name": "kansas-city-confidential-1952-english-subtitles",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/kansas-city-confidential-1952-english-subtitles",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/kansas-city-confidential-1952-english-subtitles",
+    "commit": {
+      "sha": "b18c59e9bf76a8a30c26bfaef9a7ca6057424da2",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/b18c59e9bf76a8a30c26bfaef9a7ca6057424da2"
+    },
+    "node_id": "REF_kwDOQtNu1NoAOXJlZnMvdGFncy9rYW5zYXMtY2l0eS1jb25maWRlbnRpYWwtMTk1Mi1lbmdsaXNoLXN1YnRpdGxlcw"
+  },
+  {
+    "name": "internets-own-boy-2014-english",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/internets-own-boy-2014-english",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/internets-own-boy-2014-english",
+    "commit": {
+      "sha": "d71eded6fe9d084f0a89bde4ee67d77fdd444072",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/d71eded6fe9d084f0a89bde4ee67d77fdd444072"
+    },
+    "node_id": "REF_kwDOQtNu1NoAKHJlZnMvdGFncy9pbnRlcm5ldHMtb3duLWJveS0yMDE0LWVuZ2xpc2g"
+  },
+  {
+    "name": "fnaf-world-update3-v1.2.89-full-readable-export",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/fnaf-world-update3-v1.2.89-full-readable-export",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/fnaf-world-update3-v1.2.89-full-readable-export",
+    "commit": {
+      "sha": "15f6348f5ba0d167ad1463002e61c19320b4e6c4",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/15f6348f5ba0d167ad1463002e61c19320b4e6c4"
+    },
+    "node_id": "REF_kwDOQtNu1NoAOXJlZnMvdGFncy9mbmFmLXdvcmxkLXVwZGF0ZTMtdjEuMi44OS1mdWxsLXJlYWRhYmxlLWV4cG9ydA"
+  },
+  {
+    "name": "bloodspell-2007-english",
+    "zipball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/zipball/refs/tags/bloodspell-2007-english",
+    "tarball_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/tarball/refs/tags/bloodspell-2007-english",
+    "commit": {
+      "sha": "655022499e0886f41ef2c42238f543689968cab7",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/commits/655022499e0886f41ef2c42238f543689968cab7"
+    },
+    "node_id": "REF_kwDOQtNu1NoAIXJlZnMvdGFncy9ibG9vZHNwZWxsLTIwMDctZW5nbGlzaA"
+  }
+]

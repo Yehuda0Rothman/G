@@ -1,0 +1,201 @@
+{
+  "run_id": 47967582547,
+  "name": "Inspect FNaF World builds for a safe merge",
+  "jobs": [
+    {
+      "id": 147145158661,
+      "run_id": 47967582547,
+      "workflow_name": "Inspect FNaF World builds for a safe merge",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47967582547",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiQojwBQ",
+      "head_sha": "8cdec1d03edeb3adc008acd7c0f2a430f918c798",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147145158661",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47967582547/job/147145158661",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-08T02:02:45Z",
+      "started_at": "2026-12-08T02:02:46Z",
+      "completed_at": "2026-12-08T02:04:29Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T02:02:47Z",
+          "completed_at": "2026-12-08T02:02:47Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T02:02:47Z",
+          "completed_at": "2026-12-08T02:02:59Z"
+        },
+        {
+          "name": "Download FNaF World Update 3 executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T02:02:59Z",
+          "completed_at": "2026-12-08T02:03:08Z"
+        },
+        {
+          "name": "Build CTFAK C++ parser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T02:03:08Z",
+          "completed_at": "2026-12-08T02:04:12Z"
+        },
+        {
+          "name": "Compare compiled games, objects, frames and event logic",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-12-08T02:04:12Z",
+          "completed_at": "2026-12-08T02:04:27Z"
+        },
+        {
+          "name": "Upload merge feasibility report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T02:04:27Z",
+          "completed_at": "2026-12-08T02:04:28Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-08T02:04:28Z",
+          "completed_at": "2026-12-08T02:04:28Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-08T02:04:28Z",
+          "completed_at": "2026-12-08T02:04:28Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147145158661",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000943,
+      "runner_name": "GitHub Actions 1000000943",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16127215276,
+      "node_id": "MDg6QXJ0aWZhY3QxNjEyNzIxNTI3Ng==",
+      "name": "fnaf-world-merge-feasibility-report",
+      "size_in_bytes": 2588,
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/16127215276",
+      "archive_download_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/artifacts/16127215276/zip",
+      "expired": false,
+      "digest": "sha256:3b00aa82852311adc46fcc3a656e5c0589155480402100b60f32950755065e4e",
+      "created_at": "2026-12-08T02:04:28Z",
+      "updated_at": "2026-12-08T02:04:28Z",
+      "expires_at": "2027-01-07T02:04:27Z",
+      "workflow_run": {
+        "id": 47967582547,
+        "repository_id": 1121152724,
+        "head_repository_id": 1121152724,
+        "head_branch": "main",
+        "head_sha": "8cdec1d03edeb3adc008acd7c0f2a430f918c798"
+      }
+    }
+  ],
+  "job_details": [
+    {
+      "job_id": 147145158661,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-08T02:02:46Z",
+      "completed_at": "2026-12-08T02:04:29Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T02:02:47Z",
+          "completed_at": "2026-12-08T02:02:47Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T02:02:47Z",
+          "completed_at": "2026-12-08T02:02:59Z"
+        },
+        {
+          "name": "Download FNaF World Update 3 executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T02:02:59Z",
+          "completed_at": "2026-12-08T02:03:08Z"
+        },
+        {
+          "name": "Build CTFAK C++ parser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T02:03:08Z",
+          "completed_at": "2026-12-08T02:04:12Z"
+        },
+        {
+          "name": "Compare compiled games, objects, frames and event logic",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-12-08T02:04:12Z",
+          "completed_at": "2026-12-08T02:04:27Z"
+        },
+        {
+          "name": "Upload merge feasibility report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T02:04:27Z",
+          "completed_at": "2026-12-08T02:04:28Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-08T02:04:28Z",
+          "completed_at": "2026-12-08T02:04:28Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-08T02:04:28Z",
+          "completed_at": "2026-12-08T02:04:28Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47967582547/job-147145158661.zip",
+        "bytes": 41005
+      }
+    }
+  ]
+}

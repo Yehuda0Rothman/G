@@ -1,0 +1,43 @@
+name: Verify Person of Interest 2010 official VODO download metadata
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-person-of-interest-vodo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the original VODO torrent and archived copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p inspect
+          name="Person.of.Interest.2010.720p.x264-VODO.torrent"
+          for url in \
+            "https://www.vodo.net/assets/torrents/$name" \
+            "https://vodo.net/assets/torrents/$name" \
+            "https://web.archive.org/web/20111001000000id_/http://vodo.net/assets/torrents/$name"; do
+            echo "TRY: $url"
+            if curl --fail --location --retry 1 --connect-timeout 15 --max-time 75 \
+              --user-agent "Mozilla/5.0" "$url" -o "inspect/$name"; then
+              if test -s "inspect/$name"; then
+                echo "TORRENT_FETCHED bytes=$(stat -c%s "inspect/$name")"
+                file "inspect/$name"
+                break
+              fi
+            else
+              echo "FAILED"
+            fi
+          done
+          echo "Wayback CDX lookup:"
+          curl --silent --show-error --location --max-time 60 \
+            'https://web.archive.org/cdx/search/cdx?url=vodo.net%2Fassets%2Ftorrents%2FPerson.of.Interest.2010.720p.x264-VODO.torrent&output=json&filter=statuscode%3A200&fl=timestamp%2Coriginal%2Cstatuscode%2Cdigest&collapse=digest' \
+            || true
+          echo

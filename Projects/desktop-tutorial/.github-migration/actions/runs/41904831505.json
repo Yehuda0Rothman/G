@@ -1,0 +1,164 @@
+{
+  "run_id": 41904831505,
+  "name": "Chess v19 CPU profile",
+  "jobs": [
+    {
+      "id": 126836575707,
+      "run_id": 41904831505,
+      "workflow_name": "Chess v19 CPU profile",
+      "head_branch": "chess-v19-cpu-profile",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41904831505",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdiAyN2w",
+      "head_sha": "17f18fc4752ce962d0271a7f14940f10a56784e5",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126836575707",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41904831505/job/126836575707",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T20:15:15Z",
+      "started_at": "2026-11-04T20:15:18Z",
+      "completed_at": "2026-11-04T20:15:54Z",
+      "name": "cpu-profile",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T20:15:22Z",
+          "completed_at": "2026-11-04T20:15:23Z"
+        },
+        {
+          "name": "Check out v19 profile harness",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T20:15:23Z",
+          "completed_at": "2026-11-04T20:15:43Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T20:15:43Z",
+          "completed_at": "2026-11-04T20:15:44Z"
+        },
+        {
+          "name": "Profile v19 search hot paths",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T20:15:44Z",
+          "completed_at": "2026-11-04T20:15:51Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T20:15:51Z",
+          "completed_at": "2026-11-04T20:15:51Z"
+        },
+        {
+          "name": "Post Check out v19 profile harness",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T20:15:51Z",
+          "completed_at": "2026-11-04T20:15:52Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T20:15:52Z",
+          "completed_at": "2026-11-04T20:15:52Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126836575707",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000124,
+      "runner_name": "GitHub Actions 1000000124",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126836575707,
+      "name": "cpu-profile",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T20:15:18Z",
+      "completed_at": "2026-11-04T20:15:54Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T20:15:22Z",
+          "completed_at": "2026-11-04T20:15:23Z"
+        },
+        {
+          "name": "Check out v19 profile harness",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T20:15:23Z",
+          "completed_at": "2026-11-04T20:15:43Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T20:15:43Z",
+          "completed_at": "2026-11-04T20:15:44Z"
+        },
+        {
+          "name": "Profile v19 search hot paths",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T20:15:44Z",
+          "completed_at": "2026-11-04T20:15:51Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T20:15:51Z",
+          "completed_at": "2026-11-04T20:15:51Z"
+        },
+        {
+          "name": "Post Check out v19 profile harness",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T20:15:51Z",
+          "completed_at": "2026-11-04T20:15:52Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T20:15:52Z",
+          "completed_at": "2026-11-04T20:15:52Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41904831505/job-126836575707.zip",
+        "bytes": 25811
+      }
+    }
+  ]
+}

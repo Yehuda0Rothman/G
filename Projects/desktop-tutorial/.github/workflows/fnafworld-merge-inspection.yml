@@ -1,0 +1,46 @@
+name: Inspect FNaF World builds for a safe merge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-merge-inspection.yml"
+      - ".github/scripts/inspect_fnafworld_merge.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download FNaF World Update 3 executables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p merge-investigation/inputs
+          gh release download fnaf-world-update3-builds-6 --repo "$GITHUB_REPOSITORY" --pattern '*.exe' --dir merge-investigation/inputs
+          gh release download fnaf-world-update3-itch-demos-1 --repo "$GITHUB_REPOSITORY" --pattern '*.exe' --dir merge-investigation/inputs
+      - name: Build CTFAK C++ parser
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ make
+          git clone --depth 1 https://github.com/Sergey004/ctfak-cpp.git tools/ctfak-cpp
+          cmake -S tools/ctfak-cpp -B tools/ctfak-cpp/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build tools/ctfak-cpp/build --parallel 2
+          tools/ctfak-cpp/build/ctfak-tests
+      - name: Compare compiled games, objects, frames and event logic
+        run: python3 .github/scripts/inspect_fnafworld_merge.py
+      - name: Upload merge feasibility report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-merge-feasibility-report
+          path: merge-investigation/comparison-report.*
+          if-no-files-found: warn
+          retention-days: 30

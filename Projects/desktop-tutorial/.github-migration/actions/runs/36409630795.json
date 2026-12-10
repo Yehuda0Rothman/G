@@ -1,0 +1,164 @@
+{
+  "run_id": 36409630795,
+  "name": "Store permitted game files in repo",
+  "jobs": [
+    {
+      "id": 108886511925,
+      "run_id": 36409630795,
+      "workflow_name": "Store permitted game files in repo",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36409630795",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZWiRRNQ",
+      "head_sha": "5b411156ef94894d251e5c24ad1d68606b6645ba",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108886511925",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36409630795/job/108886511925",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-28T10:25:38Z",
+      "started_at": "2026-09-28T10:25:40Z",
+      "completed_at": "2026-09-28T10:27:05Z",
+      "name": "store",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T10:25:41Z",
+          "completed_at": "2026-09-28T10:25:41Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T10:25:41Z",
+          "completed_at": "2026-09-28T10:25:42Z"
+        },
+        {
+          "name": "Download existing artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T10:25:42Z",
+          "completed_at": "2026-09-28T10:26:04Z"
+        },
+        {
+          "name": "Split into normal Git files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T10:26:04Z",
+          "completed_at": "2026-09-28T10:26:05Z"
+        },
+        {
+          "name": "Commit files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-28T10:26:05Z",
+          "completed_at": "2026-09-28T10:27:04Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-09-28T10:27:04Z",
+          "completed_at": "2026-09-28T10:27:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-09-28T10:27:04Z",
+          "completed_at": "2026-09-28T10:27:04Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108886511925",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000023,
+      "runner_name": "GitHub Actions 1000000023",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108886511925,
+      "name": "store",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-28T10:25:40Z",
+      "completed_at": "2026-09-28T10:27:05Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T10:25:41Z",
+          "completed_at": "2026-09-28T10:25:41Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T10:25:41Z",
+          "completed_at": "2026-09-28T10:25:42Z"
+        },
+        {
+          "name": "Download existing artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T10:25:42Z",
+          "completed_at": "2026-09-28T10:26:04Z"
+        },
+        {
+          "name": "Split into normal Git files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T10:26:04Z",
+          "completed_at": "2026-09-28T10:26:05Z"
+        },
+        {
+          "name": "Commit files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-28T10:26:05Z",
+          "completed_at": "2026-09-28T10:27:04Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-09-28T10:27:04Z",
+          "completed_at": "2026-09-28T10:27:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-09-28T10:27:04Z",
+          "completed_at": "2026-09-28T10:27:04Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36409630795/job-108886511925.zip",
+        "bytes": 17548
+      }
+    }
+  ]
+}

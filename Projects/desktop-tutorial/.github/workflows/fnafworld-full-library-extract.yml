@@ -1,0 +1,267 @@
+name: Extract every FNaF World build in the GitHub library
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/fnafworld-full-library-extract.yml"
+      - "tools/FnafMfaInspector/**"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 6.0.x
+      - uses: microsoft/setup-msbuild@v3
+      - name: Locate or install 7-Zip
+        shell: pwsh
+        run: |
+          $candidates = @('C:\Program Files\7-Zip\7z.exe', 'C:\Program Files (x86)\7-Zip\7z.exe')
+          $candidate = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$candidate) {
+            choco install 7zip -y --no-progress
+            $candidate = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (!$candidate) { throw '7-Zip installation not found' }
+          "FNAF_7Z=$candidate" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Download all FNaF World releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $root = Join-Path $PWD 'full-library\downloads'
+          New-Item -ItemType Directory -Force $root | Out-Null
+          $tags = @(
+            'fnaf-world-update3-builds-6',
+            'fnaf-world-update3-itch-demos-1',
+            'fnaf-world-original-personal-backup',
+            'fnaf-world-refreshed-personal-backup',
+            'fnaf-world-ultra-personal-backup',
+            'fnaf-world-randomizer-personal-backup'
+          )
+          foreach ($tag in $tags) {
+            $dest = Join-Path $root $tag
+            New-Item -ItemType Directory -Force $dest | Out-Null
+            gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --pattern '*.zip' --pattern '*.7z' --pattern '*.rar' --dir $dest
+            if ($LASTEXITCODE -ne 0) { throw "Failed to download $tag" }
+          }
+          # The historical-patches collection is intentionally stored as a draft release.
+          # Download its assets through the authenticated Releases API because gh release download
+          # does not resolve draft releases by tag.
+          $draftRelease = gh api "repos/$env:GITHUB_REPOSITORY/releases/473107296" | ConvertFrom-Json
+          $draftAssets = gh api "repos/$env:GITHUB_REPOSITORY/releases/$($draftRelease.id)/assets" | ConvertFrom-Json
+          $historicalDir = Join-Path $root 'fnaf-world-update3-historical-7'
+          New-Item -ItemType Directory -Force $historicalDir | Out-Null
+          foreach ($asset in $draftAssets) {
+            $extension = [IO.Path]::GetExtension($asset.name).ToLowerInvariant()
+            if ($extension -notin @('.exe', '.zip', '.7z', '.rar')) { continue }
+            $target = Join-Path $historicalDir $asset.name
+            $assetUrl = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/releases/assets/$($asset.id)"
+            Invoke-WebRequest -Uri $assetUrl -Headers @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = 'application/octet-stream' } -OutFile $target
+            if (!(Test-Path $target) -or (Get-Item $target).Length -ne $asset.size) {
+              throw "Failed to download draft asset $($asset.name)"
+            }
+          }
+      - name: Unpack archives and build a deduplicated EXE inventory
+        shell: pwsh
+        run: |
+          $downloads = (Resolve-Path 'full-library\downloads').Path
+          $expanded = Join-Path $PWD 'full-library\expanded'
+          $inputs = Join-Path $PWD 'full-library\inputs'
+          New-Item -ItemType Directory -Force $expanded, $inputs | Out-Null
+          $archiveExt = @('.zip', '.7z', '.rar')
+          $queue = [System.Collections.Generic.Queue[object]]::new()
+          Get-ChildItem $downloads -Recurse -File | Where-Object { $archiveExt -contains $_.Extension.ToLowerInvariant() } | ForEach-Object { $queue.Enqueue([pscustomobject]@{ File=$_.FullName; Depth=0 }) }
+          $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+          $log = 'full-library\unpack-log.txt'
+          while ($queue.Count -gt 0) {
+            $item = $queue.Dequeue()
+            if (!$seen.Add($item.File)) { continue }
+            if ($item.Depth -ge 5) { Add-Content $log "DEPTH_LIMIT $($item.File)"; continue }
+            $leaf = [IO.Path]::GetFileNameWithoutExtension($item.File) -replace '[^A-Za-z0-9._-]', '_'
+            $dest = Join-Path $expanded ($leaf + '-' + $seen.Count)
+            New-Item -ItemType Directory -Force $dest | Out-Null
+            & $env:FNAF_7Z x -y "-o$dest" $item.File | Out-File -FilePath $log -Append
+            if ($LASTEXITCODE -ne 0) { Add-Content $log "UNPACK_FAILED $($item.File)"; continue }
+            Get-ChildItem $dest -Recurse -File | Where-Object { $archiveExt -contains $_.Extension.ToLowerInvariant() } | ForEach-Object { $queue.Enqueue([pscustomobject]@{ File=$_.FullName; Depth=$item.Depth + 1 }) }
+          }
+          $all = @(Get-ChildItem $downloads,$expanded -Recurse -File -Filter '*.exe')
+          if (!$all.Count) { throw 'No EXE files found in the saved releases' }
+          $hashes = @{}
+          $manifest = [System.Collections.Generic.List[object]]::new()
+          foreach ($exe in $all) {
+            $hash = (Get-FileHash -Algorithm SHA256 $exe.FullName).Hash.ToLowerInvariant()
+            if ($hashes.ContainsKey($hash)) { Add-Content $log "DUPLICATE $($exe.FullName)"; continue }
+            $hashes[$hash] = $true
+            $relative = [IO.Path]::GetRelativePath($PWD.Path, $exe.FullName)
+            $slug = $relative -replace '[^A-Za-z0-9._-]', '_'
+            if ($slug.Length -gt 150) { $slug = $slug.Substring($slug.Length - 150) }
+            Copy-Item $exe.FullName (Join-Path $inputs $slug)
+            $manifest.Add([pscustomobject]@{ source_path=$relative; input_file=$slug; bytes=$exe.Length; sha256=$hash })
+          }
+          $manifest | ConvertTo-Json -Depth 8 | Set-Content 'full-library\inputs-manifest.json' -Encoding utf8
+          "Unique EXE inputs: $($manifest.Count)" | Tee-Object -FilePath 'full-library\input-summary.txt'
+      - name: Build CTFAK 2.0
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
+          # Make icon extraction optional: some valid EXEs have no usable group-icon resource.
+          $exeReader = 'tools\CTFAK2.0\Core\CTFAK.Core\EXE\ExeFileReader.cs'
+          $source = Get-Content $exeReader -Raw
+          $iconStart = $source.IndexOf('            var icoExt = new IconExtractor(gamePath);')
+          $iconEnd = $source.IndexOf('            // 256c 16x16', $iconStart)
+          if ($iconStart -lt 0 -or $iconEnd -lt 0) { throw 'CTFAK icon extraction block markers missing; refusing unsafe patch' }
+          $newIcons = @'
+            try
+            {
+                var icoExt = new IconExtractor(gamePath);
+                if (icoExt.Count > 0)
+                {
+                    var icos = IconUtil.Split(icoExt.GetIcon(0));
+                    foreach (var icon in icos)
+                    {
+                        if (IconUtil.GetBitCount(icon) == 8)
+                            Icons.TryAdd(icon.Width + 1, icon.ToBitmap());
+                        else
+                            Icons.TryAdd(icon.Width, icon.ToBitmap());
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Log("Icon extraction skipped: " + ex.Message);
+            }
+            if (Icons.Count == 0)
+                Icons.Add(16, new Bitmap(16, 16));
+
+'@
+          $source = $source.Substring(0, $iconStart) + $newIcons + $source.Substring($iconEnd)
+          # The PE DOS header stores e_lfanew as a 32-bit integer.
+          if (!$source.Contains('var hdrOffset = exeReader.ReadUInt16();')) { throw 'CTFAK PE header offset marker missing' }
+          $source = $source.Replace('var hdrOffset = exeReader.ReadUInt16();', 'var hdrOffset = exeReader.ReadInt32();')
+          # Report truncated/invalid overlays explicitly instead of letting PeekUInt16 crash.
+          $oldPeek = '            var firstShort = reader.PeekUInt16();'
+          $newPeek = @'
+                      if (reader.Tell() < 0 || reader.Tell() + 2 > reader.Size())
+                          throw new System.IO.InvalidDataException($"No Clickteam data marker after PE sections (offset {reader.Tell()}, file size {reader.Size()}).");
+                      var firstShort = reader.PeekUInt16();
+'@
+          if (!$source.Contains($oldPeek)) { throw 'CTFAK header peek marker missing' }
+          $source = $source.Replace($oldPeek, $newPeek.TrimEnd())
+          Set-Content $exeReader $source -Encoding utf8
+          $flags = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAObjectFlags.cs'
+          $source = Get-Content -Raw $flags
+          if (!$source.Contains('14 + (Items.Count * 12)')) { throw 'MFA flags writer marker missing' }
+          Set-Content $flags $source.Replace('14 + (Items.Count * 12)', '4 + (Items.Count * 12)') -Encoding utf8
+          $frame = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAFrame.cs'
+          $source = Get-Content -Raw $frame
+          $p = $source.IndexOf('Palette = new List<Color>();')
+          $q = $source.IndexOf('for (int i = 0; i < 256; i++)', $p)
+          if ($p -lt 0 -or $q -lt 0) { throw 'MFA palette loop missing' }
+          $loop = 'for (int i = 0; i < 256; i++)'
+          $source = $source.Remove($q, $loop.Length).Insert($q, 'for (int i = 0; i < PaletteSize; i++)')
+          $marker = 'PaletteSize = reader.ReadInt32();'
+          $p = $source.IndexOf($marker)
+          if ($p -lt 0) { throw 'MFA palette size marker missing' }
+          $source = $source.Insert($p + $marker.Length, [Environment]::NewLine + '            if (PaletteSize < 0 || PaletteSize > 4096) throw new System.IO.InvalidDataException("Invalid palette size");')
+          Set-Content $frame $source -Encoding utf8
+          $art = 'tools\CTFAK2.0\Interface\CTFAK.Cli\ASCIIArt.cs'
+          $source = Get-Content $art -Raw
+          $source = $source.Replace('var coeff = Console.WindowWidth / Console.WindowHeight;', 'var coeff = 1;')
+          $source = $source -replace 'Console.Title = .*;', 'try { Console.Title = version + ". Status: " + msg; } catch { }'
+          Set-Content $art $source -Encoding utf8
+          $program = 'tools\CTFAK2.0\Interface\CTFAK.Cli\Program.cs'
+          $source = (Get-Content $program -Raw).Replace('Console.Clear();', 'try { Console.Clear(); } catch { }')
+          Set-Content $program $source -Encoding utf8
+          nuget restore tools\CTFAK2.0\CTFAK.sln
+          msbuild tools\CTFAK2.0\CTFAK.sln /m /p:Configuration=Release
+      - name: Assemble CTFAK runtime
+        shell: pwsh
+        run: |
+          $ctfak = Join-Path $PWD 'full-library\ctfak'
+          $plugins = Join-Path $ctfak 'Plugins'
+          New-Item -ItemType Directory -Force $plugins | Out-Null
+          $cli = 'tools\CTFAK2.0\Interface\CTFAK.Cli\bin\Release\net6.0-windows'
+          Copy-Item "$cli\*" $ctfak -Recurse -Force
+          Copy-Item 'tools\CTFAK2.0\Plugins\CTFAK.Decompiler\bin\Release\net6.0-windows\*' $plugins -Recurse -Force
+          Copy-Item 'tools\CTFAK2.0\Plugins\Dumper\bin\Release\net6.0-windows\*' $plugins -Recurse -Force
+          Invoke-WebRequest 'https://github.com/CTFAK/.github/raw/main/ctfakrequirements.zip' -OutFile 'full-library\requirements.zip'
+          Expand-Archive 'full-library\requirements.zip' -DestinationPath $ctfak -Force
+          if (!(Test-Path (Join-Path $ctfak 'template.mfa'))) { throw 'CTFAK template missing' }
+      - name: Export every unique EXE to MFA
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ctfak = Join-Path $PWD 'full-library\ctfak'
+          $cli = Join-Path $ctfak 'CTFAK.Cli.exe'
+          $out = Join-Path $PWD 'full-library\decompiled'
+          $dump = Join-Path $ctfak 'Dumps'
+          New-Item -ItemType Directory -Force $out, $dump | Out-Null
+          $inputs = @(Get-ChildItem 'full-library\inputs' -Filter '*.exe' -File)
+          $results = [System.Collections.Generic.List[object]]::new()
+          foreach ($exe in $inputs) {
+            $slug = [IO.Path]::GetFileNameWithoutExtension($exe.Name)
+            $log = Join-Path $out ($slug + '.log')
+            Push-Location $ctfak
+            try {
+              & $cli -path $exe.FullName -tool 'Export as MFA' -closeonfinish *>&1 | Tee-Object -FilePath $log
+              $exit = $LASTEXITCODE
+            } catch { $_ | Out-String | Add-Content $log; $exit = -1 }
+            finally { Pop-Location }
+            $mfas = @(Get-ChildItem $dump -Recurse -Filter '*.mfa' -File -ErrorAction SilentlyContinue)
+            if ($mfas.Count) {
+              $latest = $mfas | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+              $target = Join-Path $out ($slug + '.mfa')
+              Copy-Item $latest.FullName $target -Force
+              $results.Add([pscustomobject]@{ exe=$exe.Name; mfa=[IO.Path]::GetFileName($target); bytes=(Get-Item $target).Length; status='exported'; exit_code=$exit })
+            } else {
+              $results.Add([pscustomobject]@{ exe=$exe.Name; mfa=$null; bytes=0; status='failed_or_unsupported'; exit_code=$exit })
+            }
+            Remove-Item $dump -Recurse -Force -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force $dump | Out-Null
+          }
+          $results | ConvertTo-Json -Depth 8 | Set-Content 'full-library\export-results.json' -Encoding utf8
+          $success = @($results | Where-Object status -eq 'exported').Count
+          "Exported $success of $($inputs.Count) EXEs" | Tee-Object -FilePath 'full-library\export-summary.txt'
+          if (!$success) { throw 'No EXE could be exported to MFA' }
+      - name: Inspect all successfully reconstructed MFA files
+        shell: pwsh
+        run: |
+          dotnet build tools\FnafMfaInspector\FnafMfaInspector.csproj -c Release
+          $out = (Resolve-Path 'tools\FnafMfaInspector\bin\Release\net6.0-windows').Path
+          Copy-Item 'full-library\ctfak\x64' $out -Recurse -Force
+          $mfa = (Resolve-Path 'full-library\decompiled').Path
+          $exe = (Resolve-Path 'full-library\inputs').Path
+          $report = Join-Path $PWD 'full-library\mfa-inspection.json'
+          Push-Location $out
+          try { dotnet FnafMfaInspector.dll $mfa $report $exe } finally { Pop-Location }
+          if (!(Test-Path $report)) { throw 'Inspection JSON missing' }
+      - name: Package and publish extraction as a GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $files = @(
+            'full-library\decompiled',
+            'full-library\mfa-inspection.json',
+            'full-library\inputs-manifest.json',
+            'full-library\input-summary.txt',
+            'full-library\export-results.json',
+            'full-library\export-summary.txt',
+            'full-library\unpack-log.txt'
+          )
+          foreach ($file in $files) {
+            if (!(Test-Path $file)) { throw "Required extraction output missing: $file" }
+          }
+          $archive = 'fnaf-world-full-library-extraction.zip'
+          Compress-Archive -Path $files -DestinationPath $archive -CompressionLevel Optimal -Force
+          if (!(Test-Path $archive) -or (Get-Item $archive).Length -eq 0) { throw 'Extraction archive was not created' }
+          $tag = "fnaf-world-readable-extraction-$env:GITHUB_RUN_ID"
+          gh release create $tag $archive --repo $env:GITHUB_REPOSITORY --title "FNaF World readable extraction ($env:GITHUB_RUN_ID)" --notes "Automated extraction of all unique EXE inputs, reconstructed MFA projects, and inspection reports. See export-summary.txt and export-results.json for exact per-file results."
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to publish extraction release' }
+          gh release view $tag --repo $env:GITHUB_REPOSITORY --json url,assets

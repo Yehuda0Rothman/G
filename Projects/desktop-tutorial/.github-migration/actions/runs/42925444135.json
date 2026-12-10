@@ -1,0 +1,50 @@
+{
+  "run_id": 42925444135,
+  "name": "Package The Hitch-Hiker (1953) as ZIP - retry",
+  "jobs": [
+    {
+      "id": 130210625031,
+      "run_id": 42925444135,
+      "workflow_name": "Package The Hitch-Hiker (1953) as ZIP - retry",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42925444135",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAeUSh2Bw",
+      "head_sha": "56e94c52c64e8d43e7c14295b2708401f0f51b01",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/130210625031",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42925444135/job/130210625031",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-10T23:41:36Z",
+      "started_at": "2026-11-10T23:41:36Z",
+      "completed_at": "2026-11-10T23:41:37Z",
+      "name": "package-film",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/130210625031",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 130210625031,
+      "name": "package-film",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-10T23:41:36Z",
+      "completed_at": "2026-11-10T23:41:37Z",
+      "steps": [],
+      "log": {
+        "available": false,
+        "status": 404,
+        "message": "<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:ab016c85-a01e-0012-6d3c-88cc0e000000\nTime:2026-12-10T00:21:15.4840462Z</Message></Error>"
+      }
+    }
+  ]
+}

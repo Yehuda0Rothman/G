@@ -1,0 +1,276 @@
+{
+  "run_id": 48085235788,
+  "name": "Decompile FNaF World builds for a real project merge",
+  "jobs": [
+    {
+      "id": 147543819500,
+      "run_id": 48085235788,
+      "workflow_name": "Decompile FNaF World builds for a real project merge",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48085235788",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiWkwE7A",
+      "head_sha": "12db9fc7535fee2cb8bc4dd6577e66bdf0213a0d",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147543819500",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48085235788/job/147543819500",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-08T14:45:38Z",
+      "started_at": "2026-12-08T14:45:40Z",
+      "completed_at": "2026-12-08T14:51:47Z",
+      "name": "decompile",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T14:45:41Z",
+          "completed_at": "2026-12-08T14:45:42Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T14:45:42Z",
+          "completed_at": "2026-12-08T14:45:56Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T14:45:56Z",
+          "completed_at": "2026-12-08T14:46:47Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T14:46:47Z",
+          "completed_at": "2026-12-08T14:46:48Z"
+        },
+        {
+          "name": "Download all relevant Windows builds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T14:46:48Z",
+          "completed_at": "2026-12-08T14:47:05Z"
+        },
+        {
+          "name": "Build CTFAK 2.0 decompiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T14:47:05Z",
+          "completed_at": "2026-12-08T14:47:55Z"
+        },
+        {
+          "name": "Assemble CTFAK runtime and template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T14:47:55Z",
+          "completed_at": "2026-12-08T14:47:56Z"
+        },
+        {
+          "name": "Export each EXE to an editable MFA project",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T14:47:56Z",
+          "completed_at": "2026-12-08T14:49:37Z"
+        },
+        {
+          "name": "Inspect reconstructed MFA projects in the same job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T14:49:38Z",
+          "completed_at": "2026-12-08T14:50:58Z"
+        },
+        {
+          "name": "Upload MFA structural inspection report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-08T14:50:58Z",
+          "completed_at": "2026-12-08T14:51:04Z"
+        },
+        {
+          "name": "Upload reconstructed project files for the merge step",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-08T14:51:04Z",
+          "completed_at": "2026-12-08T14:51:42Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-08T14:51:42Z",
+          "completed_at": "2026-12-08T14:51:42Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-08T14:51:42Z",
+          "completed_at": "2026-12-08T14:51:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-08T14:51:45Z",
+          "completed_at": "2026-12-08T14:51:46Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147543819500",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000001332,
+      "runner_name": "GitHub Actions 1000001332",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147543819500,
+      "name": "decompile",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T14:45:40Z",
+      "completed_at": "2026-12-08T14:51:47Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T14:45:41Z",
+          "completed_at": "2026-12-08T14:45:42Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T14:45:42Z",
+          "completed_at": "2026-12-08T14:45:56Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T14:45:56Z",
+          "completed_at": "2026-12-08T14:46:47Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v2",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-08T14:46:47Z",
+          "completed_at": "2026-12-08T14:46:48Z"
+        },
+        {
+          "name": "Download all relevant Windows builds",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-08T14:46:48Z",
+          "completed_at": "2026-12-08T14:47:05Z"
+        },
+        {
+          "name": "Build CTFAK 2.0 decompiler",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-08T14:47:05Z",
+          "completed_at": "2026-12-08T14:47:55Z"
+        },
+        {
+          "name": "Assemble CTFAK runtime and template",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-08T14:47:55Z",
+          "completed_at": "2026-12-08T14:47:56Z"
+        },
+        {
+          "name": "Export each EXE to an editable MFA project",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-08T14:47:56Z",
+          "completed_at": "2026-12-08T14:49:37Z"
+        },
+        {
+          "name": "Inspect reconstructed MFA projects in the same job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-08T14:49:38Z",
+          "completed_at": "2026-12-08T14:50:58Z"
+        },
+        {
+          "name": "Upload MFA structural inspection report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-08T14:50:58Z",
+          "completed_at": "2026-12-08T14:51:04Z"
+        },
+        {
+          "name": "Upload reconstructed project files for the merge step",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-08T14:51:04Z",
+          "completed_at": "2026-12-08T14:51:42Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-08T14:51:42Z",
+          "completed_at": "2026-12-08T14:51:42Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 22,
+          "started_at": "2026-12-08T14:51:42Z",
+          "completed_at": "2026-12-08T14:51:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 23,
+          "started_at": "2026-12-08T14:51:45Z",
+          "completed_at": "2026-12-08T14:51:46Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48085235788/job-147543819500.zip",
+        "bytes": 1993019
+      }
+    }
+  ]
+}

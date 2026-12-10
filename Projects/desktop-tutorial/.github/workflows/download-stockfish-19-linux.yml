@@ -1,0 +1,41 @@
+name: Download Stockfish 19 Linux engine
+
+on:
+  push:
+    paths:
+      - ".github/workflows/download-stockfish-19-linux.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  download-stockfish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download and verify official Stockfish 19 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-linux-x86-64-universal.tar.gz"
+          archive="stockfish-linux-x86-64-universal.tar.gz"
+          expected="9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f"
+
+          curl --fail --location --retry 5 --retry-all-errors --connect-timeout 20 --max-time 600 "$url" --output "$archive"
+          echo "$expected  $archive" | sha256sum --check
+          tar -tzf "$archive" > stockfish-archive-contents.txt
+          echo "Archive size: $(stat -c '%s' "$archive") bytes"
+          echo "Archive SHA-256 verified."
+          head -n 30 stockfish-archive-contents.txt
+
+      - name: Upload verified archive for analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: stockfish-19-linux-x86-64
+          path: |
+            stockfish-linux-x86-64-universal.tar.gz
+            stockfish-archive-contents.txt
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2

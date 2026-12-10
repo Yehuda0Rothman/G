@@ -1,0 +1,148 @@
+{
+  "run_id": 42111513559,
+  "name": "Publish verified AI Standalone Chess V24 cleanup build",
+  "jobs": [
+    {
+      "id": 127539988511,
+      "run_id": 42111513559,
+      "workflow_name": "Publish verified AI Standalone Chess V24 cleanup build",
+      "head_branch": "chess-v24-cleanup-2026-11-05",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42111513559",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdsfnIHw",
+      "head_sha": "fc6b38650939f55d59159c89c9feb77784a0072d",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127539988511",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42111513559/job/127539988511",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-05T21:19:01Z",
+      "started_at": "2026-11-05T21:19:03Z",
+      "completed_at": "2026-11-05T21:19:27Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:19:04Z",
+          "completed_at": "2026-11-05T21:19:05Z"
+        },
+        {
+          "name": "Check out cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:19:05Z",
+          "completed_at": "2026-11-05T21:19:19Z"
+        },
+        {
+          "name": "Confirm the exact game and test files passed the full V24 suite",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:19:19Z",
+          "completed_at": "2026-11-05T21:19:22Z"
+        },
+        {
+          "name": "Publish the verified HTML as a separate Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:19:22Z",
+          "completed_at": "2026-11-05T21:19:25Z"
+        },
+        {
+          "name": "Post Check out cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:19:25Z",
+          "completed_at": "2026-11-05T21:19:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:19:25Z",
+          "completed_at": "2026-11-05T21:19:25Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127539988511",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000242,
+      "runner_name": "GitHub Actions 1000000242",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127539988511,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-05T21:19:03Z",
+      "completed_at": "2026-11-05T21:19:27Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:19:04Z",
+          "completed_at": "2026-11-05T21:19:05Z"
+        },
+        {
+          "name": "Check out cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:19:05Z",
+          "completed_at": "2026-11-05T21:19:19Z"
+        },
+        {
+          "name": "Confirm the exact game and test files passed the full V24 suite",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:19:19Z",
+          "completed_at": "2026-11-05T21:19:22Z"
+        },
+        {
+          "name": "Publish the verified HTML as a separate Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T21:19:22Z",
+          "completed_at": "2026-11-05T21:19:25Z"
+        },
+        {
+          "name": "Post Check out cleanup build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:19:25Z",
+          "completed_at": "2026-11-05T21:19:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:19:25Z",
+          "completed_at": "2026-11-05T21:19:25Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42111513559/job-127539988511.zip",
+        "bytes": 17202
+      }
+    }
+  ]
+}

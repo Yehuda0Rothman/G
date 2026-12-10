@@ -1,0 +1,108 @@
+name: Publish The Lost World (1925) ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-the-lost-world-1925-zip.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-the-lost-world-1925-zip
+  cancel-in-progress: true
+
+jobs:
+  package-film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Download and verify the existing movie source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y zip unzip
+          mkdir -p source package
+          gh release download the-lost-world-1925 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "The-Lost-World-1925.webm" \
+            --dir source
+          movie="source/The-Lost-World-1925.webm"
+          test -s "$movie"
+          size="$(stat -c%s "$movie")"
+          echo "Movie source bytes: $size"
+          test "$size" -gt 500000000
+          test "$size" -lt 1900000000
+          file "$movie" | grep -Eqi 'WebM|Matroska'
+          cp "$movie" package/
+
+      - name: Create a standard ZIP and verify its contents
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > package/SOURCE-AND-LICENSE.txt <<'CREDITS'
+          THE LOST WORLD (1925)
+          Silent science-fiction / adventure feature film.
+          Runtime of this source: approximately 102 minutes.
+          Resolution: 1440 x 1080; source format: WebM (VP9).
+
+          Source: Wikimedia Commons
+          https://commons.wikimedia.org/wiki/File:The_Lost_World_(1925).webm
+          Original source: Internet Archive item the-lost-world-1925-1080p-blu-ray-x-264
+
+          Wikimedia Commons identifies this 1925 U.S. film as public domain in the United States.
+          The movie file in this ZIP is reused unchanged from the existing GitHub Release.
+          CREDITS
+          sha256sum package/The-Lost-World-1925.webm > package/SHA256-SOURCE.txt
+
+          (cd package && zip -0 -X The-Lost-World-1925.zip \
+            The-Lost-World-1925.webm SOURCE-AND-LICENSE.txt SHA256-SOURCE.txt)
+          unzip -t package/The-Lost-World-1925.zip
+          unzip -Z1 package/The-Lost-World-1925.zip
+          expected="$(sha256sum package/The-Lost-World-1925.webm | cut -d' ' -f1)"
+          actual="$(unzip -p package/The-Lost-World-1925.zip The-Lost-World-1925.webm | sha256sum | cut -d' ' -f1)"
+          test "$expected" = "$actual"
+          zip_size="$(stat -c%s package/The-Lost-World-1925.zip)"
+          echo "Verified ZIP bytes: $zip_size"
+          test "$zip_size" -gt 500000000
+          test "$zip_size" -lt 1900000000
+          sha256sum package/The-Lost-World-1925.zip > package/SHA256-ZIP.txt
+
+      - name: Publish the ZIP as a direct-download Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="the-lost-world-1925-zip"
+          asset="package/The-Lost-World-1925.zip"
+          notes=$(cat <<'NOTES'
+          The Lost World (1925) — standard ZIP download
+
+          This is a normal ZIP archive, not an installer or self-extracting EXE.
+          Windows 10 can extract it using File Explorer: right-click the ZIP and
+          choose "Extract All". No administrator permission or separate archive
+          program is required. Choose a folder where the current Windows user
+          has permission to write.
+
+          The movie inside is the unchanged WebM source reused from the existing
+          GitHub Release. Source: Wikimedia Commons
+          https://commons.wikimedia.org/wiki/File:The_Lost_World_(1925).webm
+
+          Wikimedia Commons identifies this 1925 U.S. film as public domain in the United States.
+          NOTES
+          )
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+              --title "The Lost World (1925) - ZIP" \
+              --notes "$notes"
+          fi

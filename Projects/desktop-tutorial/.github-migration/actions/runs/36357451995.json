@@ -1,0 +1,100 @@
+{
+  "run_id": 36357451995,
+  "name": "Diagnose itch free download",
+  "jobs": [
+    {
+      "id": 108727893928,
+      "run_id": 36357451995,
+      "workflow_name": "Diagnose itch free download",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36357451995",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZUK__qA",
+      "head_sha": "0435b15236654662f60295659c3fd7e3651672ed",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108727893928",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36357451995/job/108727893928",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-27T23:04:33Z",
+      "started_at": "2026-09-27T23:04:35Z",
+      "completed_at": "2026-09-27T23:04:38Z",
+      "name": "diagnose",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:04:36Z",
+          "completed_at": "2026-09-27T23:04:36Z"
+        },
+        {
+          "name": "Extract direct_download implementation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:04:36Z",
+          "completed_at": "2026-09-27T23:04:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:04:37Z",
+          "completed_at": "2026-09-27T23:04:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108727893928",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000004,
+      "runner_name": "GitHub Actions 1000000004",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108727893928,
+      "name": "diagnose",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-27T23:04:35Z",
+      "completed_at": "2026-09-27T23:04:38Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:04:36Z",
+          "completed_at": "2026-09-27T23:04:36Z"
+        },
+        {
+          "name": "Extract direct_download implementation",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:04:36Z",
+          "completed_at": "2026-09-27T23:04:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:04:37Z",
+          "completed_at": "2026-09-27T23:04:37Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36357451995/job-108727893928.zip",
+        "bytes": 31684
+      }
+    }
+  ]
+}

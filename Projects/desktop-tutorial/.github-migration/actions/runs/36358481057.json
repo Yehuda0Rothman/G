@@ -1,0 +1,164 @@
+{
+  "run_id": 36358481057,
+  "name": "Fetch itch freeware games",
+  "jobs": [
+    {
+      "id": 108730812618,
+      "run_id": 36358481057,
+      "workflow_name": "Fetch itch freeware games",
+      "head_branch": "offline-games-ashes2063-driving-speed2",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36358481057",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZUNyIyg",
+      "head_sha": "dbe59cae93f57d1c6ae9f9e53252addb5cbcecd1",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108730812618",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36358481057/job/108730812618",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-27T23:22:38Z",
+      "started_at": "2026-09-27T23:22:40Z",
+      "completed_at": "2026-09-27T23:23:00Z",
+      "name": "fetch",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:22:40Z",
+          "completed_at": "2026-09-27T23:22:41Z"
+        },
+        {
+          "name": "Download free itch games",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:22:41Z",
+          "completed_at": "2026-09-27T23:22:52Z"
+        },
+        {
+          "name": "Upload Project Racer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:22:52Z",
+          "completed_at": "2026-09-27T23:22:54Z"
+        },
+        {
+          "name": "Upload Purffle City Racing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-27T23:22:54Z",
+          "completed_at": "2026-09-27T23:22:56Z"
+        },
+        {
+          "name": "Upload Copper Rally",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-27T23:22:56Z",
+          "completed_at": "2026-09-27T23:22:57Z"
+        },
+        {
+          "name": "Upload Copper Rally Low End",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-09-27T23:22:57Z",
+          "completed_at": "2026-09-27T23:22:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-09-27T23:22:59Z",
+          "completed_at": "2026-09-27T23:22:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108730812618",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000018,
+      "runner_name": "GitHub Actions 1000000018",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108730812618,
+      "name": "fetch",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-27T23:22:40Z",
+      "completed_at": "2026-09-27T23:23:00Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:22:40Z",
+          "completed_at": "2026-09-27T23:22:41Z"
+        },
+        {
+          "name": "Download free itch games",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-27T23:22:41Z",
+          "completed_at": "2026-09-27T23:22:52Z"
+        },
+        {
+          "name": "Upload Project Racer",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-27T23:22:52Z",
+          "completed_at": "2026-09-27T23:22:54Z"
+        },
+        {
+          "name": "Upload Purffle City Racing",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-27T23:22:54Z",
+          "completed_at": "2026-09-27T23:22:56Z"
+        },
+        {
+          "name": "Upload Copper Rally",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-09-27T23:22:56Z",
+          "completed_at": "2026-09-27T23:22:57Z"
+        },
+        {
+          "name": "Upload Copper Rally Low End",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-09-27T23:22:57Z",
+          "completed_at": "2026-09-27T23:22:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-09-27T23:22:59Z",
+          "completed_at": "2026-09-27T23:22:59Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36358481057/job-108730812618.zip",
+        "bytes": 23851
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "http_status": 403,
+  "available": false,
+  "data": "{\"message\":\"Resource not accessible by personal access token\",\"documentation_url\":\"https://docs.github.com/rest/repos/webhooks#list-repository-webhooks\",\"status\":\"403\"}"
+}

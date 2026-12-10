@@ -1,0 +1,228 @@
+{
+  "run_id": 42434593433,
+  "name": "V25 Capture History versus quiet-check baseline",
+  "jobs": [
+    {
+      "id": 128590621638,
+      "run_id": 42434593433,
+      "workflow_name": "V25 Capture History versus quiet-check baseline",
+      "head_branch": "chess-v25-capture-history-experiment-2026-11-08",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42434593433",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd8Jkrxg",
+      "head_sha": "cf2ff27231344792cafcde7ff3d42cfc8de4cb8e",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128590621638",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42434593433/job/128590621638",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-08T01:31:13Z",
+      "started_at": "2026-11-08T01:31:15Z",
+      "completed_at": "2026-11-08T01:53:25Z",
+      "name": "Capture History vs V25-QC baseline - 12 games",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:31:15Z",
+          "completed_at": "2026-11-08T01:31:17Z"
+        },
+        {
+          "name": "Check out Capture History V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:31:17Z",
+          "completed_at": "2026-11-08T01:31:29Z"
+        },
+        {
+          "name": "Check out unchanged quiet-check baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:31:29Z",
+          "completed_at": "2026-11-08T01:31:41Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-08T01:31:41Z",
+          "completed_at": "2026-11-08T01:31:42Z"
+        },
+        {
+          "name": "Syntax check benchmark",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:31:42Z",
+          "completed_at": "2026-11-08T01:31:42Z"
+        },
+        {
+          "name": "Run 12-game controlled head-to-head",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-08T01:31:42Z",
+          "completed_at": "2026-11-08T01:53:21Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-08T01:53:21Z",
+          "completed_at": "2026-11-08T01:53:22Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-08T01:53:22Z",
+          "completed_at": "2026-11-08T01:53:22Z"
+        },
+        {
+          "name": "Post Check out unchanged quiet-check baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-08T01:53:22Z",
+          "completed_at": "2026-11-08T01:53:23Z"
+        },
+        {
+          "name": "Post Check out Capture History V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-08T01:53:23Z",
+          "completed_at": "2026-11-08T01:53:23Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-08T01:53:23Z",
+          "completed_at": "2026-11-08T01:53:23Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128590621638",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000446,
+      "runner_name": "GitHub Actions 1000000446",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128590621638,
+      "name": "Capture History vs V25-QC baseline - 12 games",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-08T01:31:15Z",
+      "completed_at": "2026-11-08T01:53:25Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-08T01:31:15Z",
+          "completed_at": "2026-11-08T01:31:17Z"
+        },
+        {
+          "name": "Check out Capture History V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-08T01:31:17Z",
+          "completed_at": "2026-11-08T01:31:29Z"
+        },
+        {
+          "name": "Check out unchanged quiet-check baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-08T01:31:29Z",
+          "completed_at": "2026-11-08T01:31:41Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-08T01:31:41Z",
+          "completed_at": "2026-11-08T01:31:42Z"
+        },
+        {
+          "name": "Syntax check benchmark",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-08T01:31:42Z",
+          "completed_at": "2026-11-08T01:31:42Z"
+        },
+        {
+          "name": "Run 12-game controlled head-to-head",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-08T01:31:42Z",
+          "completed_at": "2026-11-08T01:53:21Z"
+        },
+        {
+          "name": "Upload detailed game records",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-08T01:53:21Z",
+          "completed_at": "2026-11-08T01:53:22Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-08T01:53:22Z",
+          "completed_at": "2026-11-08T01:53:22Z"
+        },
+        {
+          "name": "Post Check out unchanged quiet-check baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-08T01:53:22Z",
+          "completed_at": "2026-11-08T01:53:23Z"
+        },
+        {
+          "name": "Post Check out Capture History V25",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-08T01:53:23Z",
+          "completed_at": "2026-11-08T01:53:23Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-08T01:53:23Z",
+          "completed_at": "2026-11-08T01:53:23Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42434593433/job-128590621638.zip",
+        "bytes": 33894
+      }
+    }
+  ]
+}

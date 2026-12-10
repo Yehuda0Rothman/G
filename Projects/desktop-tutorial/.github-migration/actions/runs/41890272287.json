@@ -1,0 +1,287 @@
+{
+  "run_id": 41890272287,
+  "name": "Verify and publish AI Standalone Chess v16",
+  "jobs": [
+    {
+      "id": 126785511168,
+      "run_id": 41890272287,
+      "workflow_name": "Verify and publish AI Standalone Chess v16",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41890272287",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdhQFfAA",
+      "head_sha": "f4c99dcea883712fe58a24a851eed84ddd3da3b6",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126785511168",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41890272287/job/126785511168",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T18:45:32Z",
+      "started_at": "2026-11-04T18:45:34Z",
+      "completed_at": "2026-11-04T18:46:07Z",
+      "name": "verify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T18:45:35Z",
+          "completed_at": "2026-11-04T18:45:36Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T18:45:36Z",
+          "completed_at": "2026-11-04T18:45:56Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T18:45:56Z",
+          "completed_at": "2026-11-04T18:45:57Z"
+        },
+        {
+          "name": "Compare v16 with v15 and run regression checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T18:45:57Z",
+          "completed_at": "2026-11-04T18:46:05Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T18:46:05Z",
+          "completed_at": "2026-11-04T18:46:05Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T18:46:05Z",
+          "completed_at": "2026-11-04T18:46:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T18:46:06Z",
+          "completed_at": "2026-11-04T18:46:06Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126785511168",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000079,
+      "runner_name": "GitHub Actions 1000000079",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 126785850483,
+      "run_id": 41890272287,
+      "workflow_name": "Verify and publish AI Standalone Chess v16",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41890272287",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdhQaMcw",
+      "head_sha": "f4c99dcea883712fe58a24a851eed84ddd3da3b6",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126785850483",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41890272287/job/126785850483",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T18:46:07Z",
+      "started_at": "2026-11-04T18:46:10Z",
+      "completed_at": "2026-11-04T18:46:55Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T18:46:11Z",
+          "completed_at": "2026-11-04T18:46:12Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T18:46:12Z",
+          "completed_at": "2026-11-04T18:46:49Z"
+        },
+        {
+          "name": "Publish verified HTML as a Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T18:46:49Z",
+          "completed_at": "2026-11-04T18:46:52Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T18:46:52Z",
+          "completed_at": "2026-11-04T18:46:52Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T18:46:52Z",
+          "completed_at": "2026-11-04T18:46:52Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126785850483",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000081,
+      "runner_name": "GitHub Actions 1000000081",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126785511168,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T18:45:34Z",
+      "completed_at": "2026-11-04T18:46:07Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T18:45:35Z",
+          "completed_at": "2026-11-04T18:45:36Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T18:45:36Z",
+          "completed_at": "2026-11-04T18:45:56Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T18:45:56Z",
+          "completed_at": "2026-11-04T18:45:57Z"
+        },
+        {
+          "name": "Compare v16 with v15 and run regression checks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T18:45:57Z",
+          "completed_at": "2026-11-04T18:46:05Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T18:46:05Z",
+          "completed_at": "2026-11-04T18:46:05Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T18:46:05Z",
+          "completed_at": "2026-11-04T18:46:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T18:46:06Z",
+          "completed_at": "2026-11-04T18:46:06Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41890272287/job-126785511168.zip",
+        "bytes": 13054
+      }
+    },
+    {
+      "job_id": 126785850483,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T18:46:10Z",
+      "completed_at": "2026-11-04T18:46:55Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T18:46:11Z",
+          "completed_at": "2026-11-04T18:46:12Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T18:46:12Z",
+          "completed_at": "2026-11-04T18:46:49Z"
+        },
+        {
+          "name": "Publish verified HTML as a Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T18:46:49Z",
+          "completed_at": "2026-11-04T18:46:52Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T18:46:52Z",
+          "completed_at": "2026-11-04T18:46:52Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T18:46:52Z",
+          "completed_at": "2026-11-04T18:46:52Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41890272287/job-126785850483.zip",
+        "bytes": 11531
+      }
+    }
+  ]
+}

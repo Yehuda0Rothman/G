@@ -1,0 +1,324 @@
+{
+  "run_id": 48435366626,
+  "name": "Inspect reconstructed FNaF World MFA projects",
+  "jobs": [
+    {
+      "id": 148772626742,
+      "run_id": 48435366626,
+      "workflow_name": "Inspect reconstructed FNaF World MFA projects",
+      "head_branch": "fix/fnaf-full-readable-decompile",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48435366626",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAio4ohNg",
+      "head_sha": "ce9ddd575e222ce6d5e20a824d872ae3f7e72781",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/148772626742",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48435366626/job/148772626742",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T23:57:55Z",
+      "started_at": "2026-12-09T23:57:57Z",
+      "completed_at": "2026-12-10T00:01:38Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:57:57Z",
+          "completed_at": "2026-12-09T23:57:59Z"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:57:59Z",
+          "completed_at": "2026-12-09T23:58:04Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:58:04Z",
+          "completed_at": "2026-12-09T23:58:27Z"
+        },
+        {
+          "name": "Download reconstructed MFA files from the decompiler run",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:58:27Z",
+          "completed_at": "2026-12-09T23:59:04Z"
+        },
+        {
+          "name": "Verify reconstructed MFA input set",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:59:04Z",
+          "completed_at": "2026-12-09T23:59:05Z"
+        },
+        {
+          "name": "Download the exact original v1.2.89 EXE from the games mirror",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:59:05Z",
+          "completed_at": "2026-12-09T23:59:16Z"
+        },
+        {
+          "name": "Build Clickteam MFA reader",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:59:16Z",
+          "completed_at": "2026-12-09T23:59:33Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:59:33Z",
+          "completed_at": "2026-12-09T23:59:35Z"
+        },
+        {
+          "name": "Inspect all reconstructed projects and compare frame inventories",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:59:35Z",
+          "completed_at": "2026-12-10T00:01:09Z"
+        },
+        {
+          "name": "Render the complete readable text export",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-10T00:01:10Z",
+          "completed_at": "2026-12-10T00:01:23Z"
+        },
+        {
+          "name": "Publish the complete readable text as a private GitHub Release asset",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-10T00:01:23Z",
+          "completed_at": "2026-12-10T00:01:23Z"
+        },
+        {
+          "name": "Install Pillow for animated GIF assembly",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-10T00:01:23Z",
+          "completed_at": "2026-12-10T00:01:28Z"
+        },
+        {
+          "name": "Assemble the complete Glitch Fredbear intro on its original frame background",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-10T00:01:28Z",
+          "completed_at": "2026-12-10T00:01:33Z"
+        },
+        {
+          "name": "Commit the self-contained Static screen",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-12-10T00:01:33Z",
+          "completed_at": "2026-12-10T00:01:33Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-10T00:01:33Z",
+          "completed_at": "2026-12-10T00:01:33Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-10T00:01:33Z",
+          "completed_at": "2026-12-10T00:01:35Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-10T00:01:35Z",
+          "completed_at": "2026-12-10T00:01:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/148772626742",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000002147,
+      "runner_name": "GitHub Actions 1000002147",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 148772626742,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T23:57:57Z",
+      "completed_at": "2026-12-10T00:01:38Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T23:57:57Z",
+          "completed_at": "2026-12-09T23:57:59Z"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T23:57:59Z",
+          "completed_at": "2026-12-09T23:58:04Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T23:58:04Z",
+          "completed_at": "2026-12-09T23:58:27Z"
+        },
+        {
+          "name": "Download reconstructed MFA files from the decompiler run",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T23:58:27Z",
+          "completed_at": "2026-12-09T23:59:04Z"
+        },
+        {
+          "name": "Verify reconstructed MFA input set",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T23:59:04Z",
+          "completed_at": "2026-12-09T23:59:05Z"
+        },
+        {
+          "name": "Download the exact original v1.2.89 EXE from the games mirror",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T23:59:05Z",
+          "completed_at": "2026-12-09T23:59:16Z"
+        },
+        {
+          "name": "Build Clickteam MFA reader",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T23:59:16Z",
+          "completed_at": "2026-12-09T23:59:33Z"
+        },
+        {
+          "name": "Install CTFAK native decompression dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T23:59:33Z",
+          "completed_at": "2026-12-09T23:59:35Z"
+        },
+        {
+          "name": "Inspect all reconstructed projects and compare frame inventories",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T23:59:35Z",
+          "completed_at": "2026-12-10T00:01:09Z"
+        },
+        {
+          "name": "Render the complete readable text export",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-10T00:01:10Z",
+          "completed_at": "2026-12-10T00:01:23Z"
+        },
+        {
+          "name": "Publish the complete readable text as a private GitHub Release asset",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-10T00:01:23Z",
+          "completed_at": "2026-12-10T00:01:23Z"
+        },
+        {
+          "name": "Install Pillow for animated GIF assembly",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-10T00:01:23Z",
+          "completed_at": "2026-12-10T00:01:28Z"
+        },
+        {
+          "name": "Assemble the complete Glitch Fredbear intro on its original frame background",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-10T00:01:28Z",
+          "completed_at": "2026-12-10T00:01:33Z"
+        },
+        {
+          "name": "Commit the self-contained Static screen",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-12-10T00:01:33Z",
+          "completed_at": "2026-12-10T00:01:33Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-10T00:01:33Z",
+          "completed_at": "2026-12-10T00:01:33Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 28,
+          "started_at": "2026-12-10T00:01:33Z",
+          "completed_at": "2026-12-10T00:01:35Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 29,
+          "started_at": "2026-12-10T00:01:35Z",
+          "completed_at": "2026-12-10T00:01:36Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48435366626/job-148772626742.zip",
+        "bytes": 1909678
+      }
+    }
+  ]
+}

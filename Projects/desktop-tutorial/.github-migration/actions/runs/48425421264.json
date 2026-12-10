@@ -1,0 +1,164 @@
+{
+  "run_id": 48425421264,
+  "name": "Verify AI Standalone Chess v19",
+  "jobs": [
+    {
+      "id": 148737608059,
+      "run_id": 48425421264,
+      "workflow_name": "Verify AI Standalone Chess v19",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48425421264",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAioXPJew",
+      "head_sha": "02e658801cd774910c1955027d56b19db0402fe6",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/148737608059",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48425421264/job/148737608059",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T22:56:16Z",
+      "started_at": "2026-12-09T22:56:18Z",
+      "completed_at": "2026-12-09T22:56:27Z",
+      "name": "verify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T22:56:18Z",
+          "completed_at": "2026-12-09T22:56:22Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T22:56:22Z",
+          "completed_at": "2026-12-09T22:56:24Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T22:56:24Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        },
+        {
+          "name": "Compare v19 with v18 and measure fixed-depth search",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-12-09T22:56:25Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-09T22:56:25Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T22:56:25Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T22:56:25Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/148737608059",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002126,
+      "runner_name": "GitHub Actions 1000002126",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 148737608059,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-09T22:56:18Z",
+      "completed_at": "2026-12-09T22:56:27Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T22:56:18Z",
+          "completed_at": "2026-12-09T22:56:22Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T22:56:22Z",
+          "completed_at": "2026-12-09T22:56:24Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T22:56:24Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        },
+        {
+          "name": "Compare v19 with v18 and measure fixed-depth search",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-12-09T22:56:25Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-09T22:56:25Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T22:56:25Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T22:56:25Z",
+          "completed_at": "2026-12-09T22:56:25Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48425421264/job-148737608059.zip",
+        "bytes": 12417
+      }
+    }
+  ]
+}

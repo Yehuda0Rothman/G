@@ -1,0 +1,228 @@
+{
+  "run_id": 42081430860,
+  "name": "Verify Chess V24",
+  "jobs": [
+    {
+      "id": 127435186398,
+      "run_id": 42081430860,
+      "workflow_name": "Verify Chess V24",
+      "head_branch": "chess-v24-ponder-optimization",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42081430860",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdq7qg3g",
+      "head_sha": "fb2fe3028e7502c083c4f3378b8acb27a3b4c011",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127435186398",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42081430860/job/127435186398",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-05T18:08:55Z",
+      "started_at": "2026-11-05T18:08:56Z",
+      "completed_at": "2026-11-05T18:10:06Z",
+      "name": "verify-both-variants",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T18:08:57Z",
+          "completed_at": "2026-11-05T18:08:58Z"
+        },
+        {
+          "name": "Check out V24 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T18:08:58Z",
+          "completed_at": "2026-11-05T18:09:08Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T18:09:08Z",
+          "completed_at": "2026-11-05T18:09:09Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T18:09:09Z",
+          "completed_at": "2026-11-05T18:09:11Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T18:09:11Z",
+          "completed_at": "2026-11-05T18:09:35Z"
+        },
+        {
+          "name": "Verify V24 with Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T18:09:35Z",
+          "completed_at": "2026-11-05T18:09:46Z"
+        },
+        {
+          "name": "Verify V24 without Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T18:09:46Z",
+          "completed_at": "2026-11-05T18:09:58Z"
+        },
+        {
+          "name": "Benchmark pruning techniques",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T18:09:58Z",
+          "completed_at": "2026-11-05T18:10:03Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-05T18:10:03Z",
+          "completed_at": "2026-11-05T18:10:04Z"
+        },
+        {
+          "name": "Post Check out V24 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-05T18:10:04Z",
+          "completed_at": "2026-11-05T18:10:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-05T18:10:04Z",
+          "completed_at": "2026-11-05T18:10:04Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127435186398",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000170,
+      "runner_name": "GitHub Actions 1000000170",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127435186398,
+      "name": "verify-both-variants",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-05T18:08:56Z",
+      "completed_at": "2026-11-05T18:10:06Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T18:08:57Z",
+          "completed_at": "2026-11-05T18:08:58Z"
+        },
+        {
+          "name": "Check out V24 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T18:08:58Z",
+          "completed_at": "2026-11-05T18:09:08Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T18:09:08Z",
+          "completed_at": "2026-11-05T18:09:09Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T18:09:09Z",
+          "completed_at": "2026-11-05T18:09:11Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T18:09:11Z",
+          "completed_at": "2026-11-05T18:09:35Z"
+        },
+        {
+          "name": "Verify V24 with Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T18:09:35Z",
+          "completed_at": "2026-11-05T18:09:46Z"
+        },
+        {
+          "name": "Verify V24 without Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-05T18:09:46Z",
+          "completed_at": "2026-11-05T18:09:58Z"
+        },
+        {
+          "name": "Benchmark pruning techniques",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T18:09:58Z",
+          "completed_at": "2026-11-05T18:10:03Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-05T18:10:03Z",
+          "completed_at": "2026-11-05T18:10:04Z"
+        },
+        {
+          "name": "Post Check out V24 experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-05T18:10:04Z",
+          "completed_at": "2026-11-05T18:10:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-05T18:10:04Z",
+          "completed_at": "2026-11-05T18:10:04Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42081430860/job-127435186398.zip",
+        "bytes": 50365
+      }
+    }
+  ]
+}

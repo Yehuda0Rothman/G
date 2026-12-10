@@ -1,0 +1,132 @@
+{
+  "run_id": 42150451907,
+  "name": "Publish Pendatang (2023) ZIP",
+  "jobs": [
+    {
+      "id": 127672151416,
+      "run_id": 42150451907,
+      "workflow_name": "Publish Pendatang (2023) ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42150451907",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdudpteA",
+      "head_sha": "4f488136666b509a143fa1e4b6bf9a7c26e5736f",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127672151416",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42150451907/job/127672151416",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-06T02:27:36Z",
+      "started_at": "2026-11-06T02:27:38Z",
+      "completed_at": "2026-11-06T02:29:10Z",
+      "name": "package-film",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T02:27:39Z",
+          "completed_at": "2026-11-06T02:27:39Z"
+        },
+        {
+          "name": "Download and verify the existing movie archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T02:27:39Z",
+          "completed_at": "2026-11-06T02:28:09Z"
+        },
+        {
+          "name": "Create a standard ZIP and verify its contents",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T02:28:09Z",
+          "completed_at": "2026-11-06T02:28:30Z"
+        },
+        {
+          "name": "Publish the ZIP as a direct-download Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T02:28:30Z",
+          "completed_at": "2026-11-06T02:29:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T02:29:08Z",
+          "completed_at": "2026-11-06T02:29:08Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127672151416",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000332,
+      "runner_name": "GitHub Actions 1000000332",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127672151416,
+      "name": "package-film",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-06T02:27:38Z",
+      "completed_at": "2026-11-06T02:29:10Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T02:27:39Z",
+          "completed_at": "2026-11-06T02:27:39Z"
+        },
+        {
+          "name": "Download and verify the existing movie archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T02:27:39Z",
+          "completed_at": "2026-11-06T02:28:09Z"
+        },
+        {
+          "name": "Create a standard ZIP and verify its contents",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T02:28:09Z",
+          "completed_at": "2026-11-06T02:28:30Z"
+        },
+        {
+          "name": "Publish the ZIP as a direct-download Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T02:28:30Z",
+          "completed_at": "2026-11-06T02:29:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T02:29:08Z",
+          "completed_at": "2026-11-06T02:29:08Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42150451907/job-127672151416.zip",
+        "bytes": 13520
+      }
+    }
+  ]
+}

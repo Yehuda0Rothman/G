@@ -1,0 +1,351 @@
+{
+  "run_id": 41900670763,
+  "name": "Chess undo reuse experiment",
+  "jobs": [
+    {
+      "id": 126821898698,
+      "run_id": 41900670763,
+      "workflow_name": "Chess undo reuse experiment",
+      "head_branch": "chess-undo-reuse-experiment",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41900670763",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdhyyZyg",
+      "head_sha": "cf1a0521762a8c78904ff84dd86c72dc35be9556",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126821898698",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41900670763/job/126821898698",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T19:49:31Z",
+      "started_at": "2026-11-04T19:49:33Z",
+      "completed_at": "2026-11-04T19:51:03Z",
+      "name": "full-game-verification",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:49:34Z",
+          "completed_at": "2026-11-04T19:49:35Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:49:35Z",
+          "completed_at": "2026-11-04T19:50:16Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:50:16Z",
+          "completed_at": "2026-11-04T19:50:16Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:50:16Z",
+          "completed_at": "2026-11-04T19:50:18Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T19:50:18Z",
+          "completed_at": "2026-11-04T19:50:52Z"
+        },
+        {
+          "name": "Run all chess rules and browser tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T19:50:52Z",
+          "completed_at": "2026-11-04T19:51:00Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-04T19:51:00Z",
+          "completed_at": "2026-11-04T19:51:00Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-04T19:51:00Z",
+          "completed_at": "2026-11-04T19:51:00Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-04T19:51:00Z",
+          "completed_at": "2026-11-04T19:51:00Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126821898698",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000108,
+      "runner_name": "GitHub Actions 1000000108",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 126821899208,
+      "run_id": 41900670763,
+      "workflow_name": "Chess undo reuse experiment",
+      "head_branch": "chess-undo-reuse-experiment",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41900670763",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdhyybyA",
+      "head_sha": "cf1a0521762a8c78904ff84dd86c72dc35be9556",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126821899208",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41900670763/job/126821899208",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T19:49:31Z",
+      "started_at": "2026-11-04T19:49:33Z",
+      "completed_at": "2026-11-04T19:50:11Z",
+      "name": "performance-comparison",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:49:34Z",
+          "completed_at": "2026-11-04T19:49:34Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:49:34Z",
+          "completed_at": "2026-11-04T19:49:55Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:49:55Z",
+          "completed_at": "2026-11-04T19:49:56Z"
+        },
+        {
+          "name": "Compare v18 with reusable undo buffers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:49:56Z",
+          "completed_at": "2026-11-04T19:50:09Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T19:50:09Z",
+          "completed_at": "2026-11-04T19:50:09Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T19:50:09Z",
+          "completed_at": "2026-11-04T19:50:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T19:50:09Z",
+          "completed_at": "2026-11-04T19:50:09Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126821899208",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000109,
+      "runner_name": "GitHub Actions 1000000109",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126821898698,
+      "name": "full-game-verification",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T19:49:33Z",
+      "completed_at": "2026-11-04T19:51:03Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:49:34Z",
+          "completed_at": "2026-11-04T19:49:35Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:49:35Z",
+          "completed_at": "2026-11-04T19:50:16Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:50:16Z",
+          "completed_at": "2026-11-04T19:50:16Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:50:16Z",
+          "completed_at": "2026-11-04T19:50:18Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T19:50:18Z",
+          "completed_at": "2026-11-04T19:50:52Z"
+        },
+        {
+          "name": "Run all chess rules and browser tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T19:50:52Z",
+          "completed_at": "2026-11-04T19:51:00Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-04T19:51:00Z",
+          "completed_at": "2026-11-04T19:51:00Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-04T19:51:00Z",
+          "completed_at": "2026-11-04T19:51:00Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-04T19:51:00Z",
+          "completed_at": "2026-11-04T19:51:00Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41900670763/job-126821898698.zip",
+        "bytes": 40365
+      }
+    },
+    {
+      "job_id": 126821899208,
+      "name": "performance-comparison",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T19:49:33Z",
+      "completed_at": "2026-11-04T19:50:11Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T19:49:34Z",
+          "completed_at": "2026-11-04T19:49:34Z"
+        },
+        {
+          "name": "Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T19:49:34Z",
+          "completed_at": "2026-11-04T19:49:55Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T19:49:55Z",
+          "completed_at": "2026-11-04T19:49:56Z"
+        },
+        {
+          "name": "Compare v18 with reusable undo buffers",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T19:49:56Z",
+          "completed_at": "2026-11-04T19:50:09Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T19:50:09Z",
+          "completed_at": "2026-11-04T19:50:09Z"
+        },
+        {
+          "name": "Post Check out experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T19:50:09Z",
+          "completed_at": "2026-11-04T19:50:09Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-04T19:50:09Z",
+          "completed_at": "2026-11-04T19:50:09Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41900670763/job-126821899208.zip",
+        "bytes": 16057
+      }
+    }
+  ]
+}

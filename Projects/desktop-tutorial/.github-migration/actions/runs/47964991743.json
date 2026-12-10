@@ -1,0 +1,100 @@
+{
+  "run_id": 47964991743,
+  "name": "Remove invalid historical FNaF release",
+  "jobs": [
+    {
+      "id": 147136529857,
+      "run_id": 47964991743,
+      "workflow_name": "Remove invalid historical FNaF release",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47964991743",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiQgVFwQ",
+      "head_sha": "76edbd1e6f558934dc7d42556e382cfa9f50c287",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147136529857",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47964991743/job/147136529857",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-08T01:43:47Z",
+      "started_at": "2026-12-08T01:43:49Z",
+      "completed_at": "2026-12-08T01:43:54Z",
+      "name": "remove-invalid-release",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T01:43:50Z",
+          "completed_at": "2026-12-08T01:43:50Z"
+        },
+        {
+          "name": "Remove the misidentified release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T01:43:50Z",
+          "completed_at": "2026-12-08T01:43:51Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T01:43:51Z",
+          "completed_at": "2026-12-08T01:43:51Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147136529857",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000919,
+      "runner_name": "GitHub Actions 1000000919",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147136529857,
+      "name": "remove-invalid-release",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T01:43:49Z",
+      "completed_at": "2026-12-08T01:43:54Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T01:43:50Z",
+          "completed_at": "2026-12-08T01:43:50Z"
+        },
+        {
+          "name": "Remove the misidentified release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T01:43:50Z",
+          "completed_at": "2026-12-08T01:43:51Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T01:43:51Z",
+          "completed_at": "2026-12-08T01:43:51Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47964991743/job-147136529857.zip",
+        "bytes": 2638
+      }
+    }
+  ]
+}

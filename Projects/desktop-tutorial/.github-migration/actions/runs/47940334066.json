@@ -1,0 +1,196 @@
+{
+  "run_id": 47940334066,
+  "name": "Probe FNaF World seasonal patch metadata",
+  "jobs": [
+    {
+      "id": 147051866472,
+      "run_id": 47940334066,
+      "workflow_name": "Probe FNaF World seasonal patch metadata",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47940334066",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiPPlpaA",
+      "head_sha": "520266c83b8d8ec00a4fcf849182e91e066487b2",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147051866472",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47940334066/job/147051866472",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-07T23:02:33Z",
+      "started_at": "2026-12-07T23:02:35Z",
+      "completed_at": "2026-12-07T23:02:50Z",
+      "name": "probe",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T23:02:36Z",
+          "completed_at": "2026-12-07T23:02:36Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T23:02:36Z",
+          "completed_at": "2026-12-07T23:02:46Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T23:02:46Z",
+          "completed_at": "2026-12-07T23:02:47Z"
+        },
+        {
+          "name": "Run python -m pip install requests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T23:02:47Z",
+          "completed_at": "2026-12-07T23:02:48Z"
+        },
+        {
+          "name": "Inspect Game Jolt page and build metadata",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-12-07T23:02:48Z",
+          "completed_at": "2026-12-07T23:02:48Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-07T23:02:48Z",
+          "completed_at": "2026-12-07T23:02:48Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-07T23:02:48Z",
+          "completed_at": "2026-12-07T23:02:48Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-07T23:02:48Z",
+          "completed_at": "2026-12-07T23:02:49Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-07T23:02:49Z",
+          "completed_at": "2026-12-07T23:02:49Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147051866472",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000842,
+      "runner_name": "GitHub Actions 1000000842",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147051866472,
+      "name": "probe",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-07T23:02:35Z",
+      "completed_at": "2026-12-07T23:02:50Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T23:02:36Z",
+          "completed_at": "2026-12-07T23:02:36Z"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T23:02:36Z",
+          "completed_at": "2026-12-07T23:02:46Z"
+        },
+        {
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T23:02:46Z",
+          "completed_at": "2026-12-07T23:02:47Z"
+        },
+        {
+          "name": "Run python -m pip install requests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T23:02:47Z",
+          "completed_at": "2026-12-07T23:02:48Z"
+        },
+        {
+          "name": "Inspect Game Jolt page and build metadata",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-12-07T23:02:48Z",
+          "completed_at": "2026-12-07T23:02:48Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@v4",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-12-07T23:02:48Z",
+          "completed_at": "2026-12-07T23:02:48Z"
+        },
+        {
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-07T23:02:48Z",
+          "completed_at": "2026-12-07T23:02:48Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-07T23:02:48Z",
+          "completed_at": "2026-12-07T23:02:49Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-07T23:02:49Z",
+          "completed_at": "2026-12-07T23:02:49Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47940334066/job-147051866472.zip",
+        "bytes": 16435
+      }
+    }
+  ]
+}

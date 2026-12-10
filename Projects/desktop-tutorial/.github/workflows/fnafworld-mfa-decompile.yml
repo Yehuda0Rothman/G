@@ -1,0 +1,128 @@
+name: Decompile FNaF World builds for a real project merge
+
+on:
+  push:
+    branches: [main, fnaf-world-full-event-export]
+    paths:
+      - ".github/workflows/fnafworld-mfa-decompile.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  decompile:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 6.0.x
+      - uses: microsoft/setup-msbuild@v3
+      - name: Download all relevant Windows builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force merge-investigation\inputs | Out-Null
+          gh release download fnaf-world-update3-builds-6 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
+          gh release download fnaf-world-update3-itch-demos-1 --repo $env:GITHUB_REPOSITORY --pattern '*.exe' --dir merge-investigation\inputs
+      - name: Build CTFAK 2.0 decompiler
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/CTFAK/CTFAK2.0.git tools\CTFAK2.0
+          # Fix the MFA writer's object-flag chunk length: it includes 10 bytes that are not emitted.
+          $flagsPath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAObjectFlags.cs'
+          $flagsSource = Get-Content -Raw $flagsPath
+          $oldFlagsLength = '14 + (Items.Count * 12)'
+          $newFlagsLength = '4 + (Items.Count * 12)'
+          if (!$flagsSource.Contains($oldFlagsLength)) { throw 'MFAObjectFlags length expression not found' }
+          $flagsSource = $flagsSource.Replace($oldFlagsLength, $newFlagsLength)
+          Set-Content -Path $flagsPath -Value $flagsSource -Encoding utf8
+          # Read the real serialized palette count (the game writes 257 entries in these frames).
+          $framePath = 'tools\CTFAK2.0\Core\CTFAK.Core\MFA\MFAFrame.cs'
+          $frameSource = Get-Content -Raw $framePath
+          $paletteMarker = 'Palette = new List<Color>();'
+          $paletteStart = $frameSource.IndexOf($paletteMarker)
+          if ($paletteStart -lt 0) { throw 'MFAFrame palette initialiser not found' }
+          $loopText = 'for (int i = 0; i < 256; i++)'
+          $loopStart = $frameSource.IndexOf($loopText, $paletteStart)
+          if ($loopStart -lt 0) { throw 'MFAFrame fixed palette loop not found' }
+          $frameSource = $frameSource.Remove($loopStart, $loopText.Length).Insert($loopStart, 'for (int i = 0; i < PaletteSize; i++)')
+          $sizeMarker = 'PaletteSize = reader.ReadInt32();'
+          $sizePos = $frameSource.IndexOf($sizeMarker)
+          if ($sizePos -lt 0) { throw 'MFAFrame PaletteSize read not found' }
+          $checkText = 'if (PaletteSize < 0 || PaletteSize > 4096) throw new System.IO.InvalidDataException("Invalid palette size");'
+          $frameSource = $frameSource.Insert($sizePos + $sizeMarker.Length, "`r`n            " + $checkText)
+          Set-Content -Path $framePath -Value $frameSource -Encoding utf8
+          # Make the legacy CLI safe in a headless Actions console (it probes WindowWidth and clears the screen).
+          $artPath = 'tools\CTFAK2.0\Interface\CTFAK.Cli\ASCIIArt.cs'
+          $art = Get-Content $artPath -Raw
+          $art = $art.Replace('var coeff = Console.WindowWidth / Console.WindowHeight;', 'var coeff = 1;')
+          $art = $art.Replace('Console.Title = $"{version}. Status: {msg}";', 'try { Console.Title = $"{version}. Status: {msg}"; } catch { }')
+          Set-Content -Path $artPath -Value $art -Encoding utf8
+          $programPath = 'tools\CTFAK2.0\Interface\CTFAK.Cli\Program.cs'
+          $program = Get-Content $programPath -Raw
+          $program = $program.Replace('Console.Clear();', 'try { Console.Clear(); } catch { }')
+          Set-Content -Path $programPath -Value $program -Encoding utf8
+          nuget restore tools\CTFAK2.0\CTFAK.sln
+          msbuild tools\CTFAK2.0\CTFAK.sln /m /p:Configuration=Release
+      - name: Assemble CTFAK runtime and template
+        shell: pwsh
+        run: |
+          $ctfak = Join-Path $PWD 'merge-investigation\ctfak'
+          $plugins = Join-Path $ctfak 'Plugins'
+          New-Item -ItemType Directory -Force $plugins | Out-Null
+          $cli = 'tools\CTFAK2.0\Interface\CTFAK.Cli\bin\Release\net6.0-windows'
+          Copy-Item "$cli\*" $ctfak -Recurse -Force
+          Copy-Item 'tools\CTFAK2.0\Plugins\CTFAK.Decompiler\bin\Release\net6.0-windows\*' $plugins -Recurse -Force
+          Copy-Item 'tools\CTFAK2.0\Plugins\Dumper\bin\Release\net6.0-windows\*' $plugins -Recurse -Force
+          Invoke-WebRequest 'https://github.com/CTFAK/.github/raw/main/ctfakrequirements.zip' -OutFile 'merge-investigation\ctfakrequirements.zip'
+          Expand-Archive 'merge-investigation\ctfakrequirements.zip' -DestinationPath $ctfak -Force
+          if (!(Test-Path (Join-Path $ctfak 'template.mfa'))) { throw 'CTFAK template.mfa is missing' }
+      - name: Export each EXE to an editable MFA project
+        shell: pwsh
+        run: |
+          $ctfak = Join-Path $PWD 'merge-investigation\ctfak'
+          $cli = Join-Path $ctfak 'CTFAK.Cli.exe'
+          $out = Join-Path $PWD 'merge-investigation\decompiled'
+          $dumpRoot = Join-Path $ctfak 'Dumps'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          New-Item -ItemType Directory -Force $dumpRoot | Out-Null
+          $inputs = Get-ChildItem 'merge-investigation\inputs' -Filter '*.exe' -File
+          foreach ($exe in $inputs) {
+            $slug = [IO.Path]::GetFileNameWithoutExtension($exe.Name) -replace '[^A-Za-z0-9._-]', '_'
+            $log = Join-Path $out ($slug + '.log')
+            Write-Host "Exporting $($exe.Name) to MFA"
+            Push-Location $ctfak
+            try {
+              & $cli -path $exe.FullName -tool 'Export as MFA' -closeonfinish *>&1 | Tee-Object -FilePath $log
+              $exit = $LASTEXITCODE
+            } finally { Pop-Location }
+            $mfas = Get-ChildItem $dumpRoot -Recurse -Filter '*.mfa' -File -ErrorAction SilentlyContinue
+            if ($mfas.Count -gt 0) {
+              $latest = $mfas | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+              Copy-Item $latest.FullName (Join-Path $out ($slug + '.mfa')) -Force
+              Add-Content $log "EXPORT_OK=$($latest.FullName); SIZE=$($latest.Length); EXIT=$exit"
+            } else {
+              Add-Content $log "EXPORT_FAILED_OR_NO_MFA; EXIT=$exit"
+            }
+            Remove-Item $dumpRoot -Recurse -Force -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force $dumpRoot | Out-Null
+          }
+          $summary = Get-ChildItem $out -Filter '*.mfa' -File
+          "Successfully exported $($summary.Count) of $($inputs.Count) builds." | Tee-Object -FilePath (Join-Path $out 'summary.txt')
+          if ($summary.Count -eq 0) { throw 'No MFA project was exported from any EXE' }
+      - name: Inspect reconstructed MFA projects in the same job
+        shell: pwsh
+        run: |
+          dotnet build tools\FnafMfaInspector\FnafMfaInspector.csproj -c Release
+          $out = (Resolve-Path 'tools\FnafMfaInspector\bin\Release\net6.0-windows').Path
+          Copy-Item 'merge-investigation\ctfak\x64' $out -Recurse -Force
+          $mfaDir = (Resolve-Path 'merge-investigation\decompiled').Path
+          $exeDir = (Resolve-Path 'merge-investigation\inputs').Path
+          $report = Join-Path $PWD 'merge-investigation\mfa-inspection.json'
+          Push-Location $out
+          try { dotnet FnafMfaInspector.dll $mfaDir $report $exeDir } finally { Pop-Location }
+          if (!(Test-Path $report)) { throw 'MFA inspection report was not created' }

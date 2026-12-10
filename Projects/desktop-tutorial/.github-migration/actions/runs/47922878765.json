@@ -1,0 +1,228 @@
+{
+  "run_id": 47922878765,
+  "name": "Create private FNaF World backup releases",
+  "jobs": [
+    {
+      "id": 146990332414,
+      "run_id": 47922878765,
+      "workflow_name": "Create private FNaF World backup releases",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47922878765",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiOU55_g",
+      "head_sha": "4ae65d59be58cc8a5e1c74eee48a4ab1519e906b",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/146990332414",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47922878765/job/146990332414",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T21:26:16Z",
+      "started_at": "2026-12-07T21:26:18Z",
+      "completed_at": "2026-12-07T21:28:38Z",
+      "name": "backup",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T21:26:19Z",
+          "completed_at": "2026-12-07T21:26:19Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T21:26:20Z",
+          "completed_at": "2026-12-07T21:26:31Z"
+        },
+        {
+          "name": "Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T21:26:31Z",
+          "completed_at": "2026-12-07T21:26:31Z"
+        },
+        {
+          "name": "Install downloader dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T21:26:31Z",
+          "completed_at": "2026-12-07T21:26:35Z"
+        },
+        {
+          "name": "Download latest game builds from creator pages",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-07T21:26:35Z",
+          "completed_at": "2026-12-07T21:27:29Z"
+        },
+        {
+          "name": "Verify downloaded game files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-07T21:27:29Z",
+          "completed_at": "2026-12-07T21:27:29Z"
+        },
+        {
+          "name": "Publish each game to its own private Release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-07T21:27:29Z",
+          "completed_at": "2026-12-07T21:28:31Z"
+        },
+        {
+          "name": "Publish the download manifest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-07T21:28:31Z",
+          "completed_at": "2026-12-07T21:28:33Z"
+        },
+        {
+          "name": "Post Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-07T21:28:33Z",
+          "completed_at": "2026-12-07T21:28:33Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-07T21:28:33Z",
+          "completed_at": "2026-12-07T21:28:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-07T21:28:33Z",
+          "completed_at": "2026-12-07T21:28:33Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/146990332414",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000776,
+      "runner_name": "GitHub Actions 1000000776",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 146990332414,
+      "name": "backup",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-07T21:26:18Z",
+      "completed_at": "2026-12-07T21:28:38Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T21:26:19Z",
+          "completed_at": "2026-12-07T21:26:19Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T21:26:20Z",
+          "completed_at": "2026-12-07T21:26:31Z"
+        },
+        {
+          "name": "Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T21:26:31Z",
+          "completed_at": "2026-12-07T21:26:31Z"
+        },
+        {
+          "name": "Install downloader dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T21:26:31Z",
+          "completed_at": "2026-12-07T21:26:35Z"
+        },
+        {
+          "name": "Download latest game builds from creator pages",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-07T21:26:35Z",
+          "completed_at": "2026-12-07T21:27:29Z"
+        },
+        {
+          "name": "Verify downloaded game files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-07T21:27:29Z",
+          "completed_at": "2026-12-07T21:27:29Z"
+        },
+        {
+          "name": "Publish each game to its own private Release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-07T21:27:29Z",
+          "completed_at": "2026-12-07T21:28:31Z"
+        },
+        {
+          "name": "Publish the download manifest",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-07T21:28:31Z",
+          "completed_at": "2026-12-07T21:28:33Z"
+        },
+        {
+          "name": "Post Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-07T21:28:33Z",
+          "completed_at": "2026-12-07T21:28:33Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-07T21:28:33Z",
+          "completed_at": "2026-12-07T21:28:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-07T21:28:33Z",
+          "completed_at": "2026-12-07T21:28:33Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47922878765/job-146990332414.zip",
+        "bytes": 25096
+      }
+    }
+  ]
+}

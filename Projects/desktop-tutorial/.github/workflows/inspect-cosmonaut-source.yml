@@ -1,0 +1,40 @@
+name: Inspect The Cosmonaut original feature files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-cosmonaut-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List the archived film files and language metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, urllib.request
+          for identifier in ["thecosmonaut", "TheCosmonaut", "ElCosmonauta"]:
+              url = f"https://archive.org/metadata/{identifier}"
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent":"Mozilla/5.0"})
+                  with urllib.request.urlopen(req, timeout=45) as r:
+                      data = json.load(r)
+              except Exception as e:
+                  print(identifier, "ERROR", repr(e))
+                  continue
+              print("\\nIDENTIFIER:", identifier)
+              print("METADATA:", {k:data.get("metadata",{}).get(k) for k in
+                    ["title","year","language","licenseurl","description"]})
+              for f in data.get("files", []):
+                  name = f.get("name", "")
+                  if any(x in name.lower() for x in (".mp4",".mkv",".mov",".avi",".webm",".torrent")):
+                      print({"name":name,"size":f.get("size"),"format":f.get("format"),
+                             "length":f.get("length"),"source":f.get("source")})
+          PY

@@ -1,0 +1,164 @@
+{
+  "run_id": 36487874758,
+  "name": "Store full games with Git LFS",
+  "jobs": [
+    {
+      "id": 109149091844,
+      "run_id": 36487874758,
+      "workflow_name": "Store full games with Git LFS",
+      "head_branch": "warzone2100-4.7.0-hq-lossless",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36487874758",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZacr4BA",
+      "head_sha": "02b6619b7879805e5de6c6ce5552f2f550547f55",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/109149091844",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36487874758/job/109149091844",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-09-28T21:42:26Z",
+      "started_at": "2026-09-28T21:42:32Z",
+      "completed_at": "2026-09-28T21:45:08Z",
+      "name": "store",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T21:42:33Z",
+          "completed_at": "2026-09-28T21:42:33Z"
+        },
+        {
+          "name": "Checkout repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T21:42:33Z",
+          "completed_at": "2026-09-28T21:42:43Z"
+        },
+        {
+          "name": "Fetch complete ZIP files from existing artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T21:42:43Z",
+          "completed_at": "2026-09-28T21:42:54Z"
+        },
+        {
+          "name": "Configure Git LFS",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T21:42:54Z",
+          "completed_at": "2026-09-28T21:42:55Z"
+        },
+        {
+          "name": "Remove split copies and commit full LFS files",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-09-28T21:42:55Z",
+          "completed_at": "2026-09-28T21:45:06Z"
+        },
+        {
+          "name": "Post Checkout repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-09-28T21:45:06Z",
+          "completed_at": "2026-09-28T21:45:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-09-28T21:45:06Z",
+          "completed_at": "2026-09-28T21:45:06Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/109149091844",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000045,
+      "runner_name": "GitHub Actions 1000000045",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 109149091844,
+      "name": "store",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-09-28T21:42:32Z",
+      "completed_at": "2026-09-28T21:45:08Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T21:42:33Z",
+          "completed_at": "2026-09-28T21:42:33Z"
+        },
+        {
+          "name": "Checkout repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T21:42:33Z",
+          "completed_at": "2026-09-28T21:42:43Z"
+        },
+        {
+          "name": "Fetch complete ZIP files from existing artifacts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T21:42:43Z",
+          "completed_at": "2026-09-28T21:42:54Z"
+        },
+        {
+          "name": "Configure Git LFS",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T21:42:54Z",
+          "completed_at": "2026-09-28T21:42:55Z"
+        },
+        {
+          "name": "Remove split copies and commit full LFS files",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5,
+          "started_at": "2026-09-28T21:42:55Z",
+          "completed_at": "2026-09-28T21:45:06Z"
+        },
+        {
+          "name": "Post Checkout repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-09-28T21:45:06Z",
+          "completed_at": "2026-09-28T21:45:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-09-28T21:45:06Z",
+          "completed_at": "2026-09-28T21:45:06Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36487874758/job-109149091844.zip",
+        "bytes": 21682
+      }
+    }
+  ]
+}

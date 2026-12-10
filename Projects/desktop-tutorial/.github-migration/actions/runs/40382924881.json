@@ -1,0 +1,116 @@
+{
+  "run_id": 40382924881,
+  "name": "Export Exit Fate for Library Transfer",
+  "jobs": [
+    {
+      "id": 121783612409,
+      "run_id": 40382924881,
+      "workflow_name": "Export Exit Fate for Library Transfer",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/40382924881",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAcWt5z-Q",
+      "head_sha": "2e23f68d62be76261473c3f8d8d8eaa3db38a4ad",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/121783612409",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/40382924881/job/121783612409",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-10-26T19:01:08Z",
+      "started_at": "2026-10-26T19:01:10Z",
+      "completed_at": "2026-10-26T19:01:16Z",
+      "name": "export",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-26T19:01:11Z",
+          "completed_at": "2026-10-26T19:01:12Z"
+        },
+        {
+          "name": "Download the verified release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-26T19:01:12Z",
+          "completed_at": "2026-10-26T19:01:14Z"
+        },
+        {
+          "name": "Package as a transfer artifact",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-10-26T19:01:14Z",
+          "completed_at": "2026-10-26T19:01:15Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-10-26T19:01:15Z",
+          "completed_at": "2026-10-26T19:01:15Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/121783612409",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000055,
+      "runner_name": "GitHub Actions 1000000055",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 121783612409,
+      "name": "export",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-10-26T19:01:10Z",
+      "completed_at": "2026-10-26T19:01:16Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-26T19:01:11Z",
+          "completed_at": "2026-10-26T19:01:12Z"
+        },
+        {
+          "name": "Download the verified release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-26T19:01:12Z",
+          "completed_at": "2026-10-26T19:01:14Z"
+        },
+        {
+          "name": "Package as a transfer artifact",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-10-26T19:01:14Z",
+          "completed_at": "2026-10-26T19:01:15Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-10-26T19:01:15Z",
+          "completed_at": "2026-10-26T19:01:15Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/40382924881/job-121783612409.zip",
+        "bytes": 4299
+      }
+    }
+  ]
+}

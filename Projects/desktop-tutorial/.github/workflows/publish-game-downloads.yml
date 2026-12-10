@@ -1,0 +1,54 @@
+name: Publish game downloads
+
+on:
+  push:
+    paths:
+      - ".github/workflows/publish-game-downloads.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download existing workflow artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets tmp
+
+          fetch_artifact() {
+            id="$1"
+            out="$2"
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/$id/zip" > "tmp/$id.zip"
+            unzip -j "tmp/$id.zip" -d "tmp/$id"
+            file=$(find "tmp/$id" -type f | head -n 1)
+            cp "$file" "assets/$out"
+          }
+
+          fetch_artifact 10944269216 "Project-Racer.zip"
+          fetch_artifact 10944562872 "Purffle-City-Racing.zip"
+          fetch_artifact 10944513273 "Copper-Rally.zip"
+          fetch_artifact 10944349010 "Copper-Rally-Low-End.zip"
+
+          ls -lh assets
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="games-pack-2026-09-28"
+          repo="$GITHUB_REPOSITORY"
+
+          if gh release view "$tag" --repo "$repo" >/dev/null 2>&1; then
+            gh release upload "$tag" assets/* --clobber --repo "$repo"
+          else
+            gh release create "$tag" assets/* --repo "$repo" --title "Games Pack" --notes "Private download pack."
+          fi

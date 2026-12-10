@@ -1,0 +1,212 @@
+{
+  "run_id": 42072568419,
+  "name": "Verify Chess V23 Ponder split",
+  "jobs": [
+    {
+      "id": 127404134527,
+      "run_id": 42072568419,
+      "workflow_name": "Verify Chess V23 Ponder split",
+      "head_branch": "chess-v23-ponder-split",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42072568419",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdqeDQfw",
+      "head_sha": "3ae954cf0602fa8defe717a1d16c1ed539d0db42",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127404134527",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42072568419/job/127404134527",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-05T17:13:57Z",
+      "started_at": "2026-11-05T17:13:59Z",
+      "completed_at": "2026-11-05T17:15:06Z",
+      "name": "verify-both-variants",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T17:14:00Z",
+          "completed_at": "2026-11-05T17:14:01Z"
+        },
+        {
+          "name": "Check out split experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T17:14:01Z",
+          "completed_at": "2026-11-05T17:14:11Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T17:14:11Z",
+          "completed_at": "2026-11-05T17:14:14Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T17:14:14Z",
+          "completed_at": "2026-11-05T17:14:18Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T17:14:18Z",
+          "completed_at": "2026-11-05T17:14:41Z"
+        },
+        {
+          "name": "Verify the version with Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T17:14:41Z",
+          "completed_at": "2026-11-05T17:14:52Z"
+        },
+        {
+          "name": "Verify the version without Ponder",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7,
+          "started_at": "2026-11-05T17:14:52Z",
+          "completed_at": "2026-11-05T17:15:03Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-05T17:15:03Z",
+          "completed_at": "2026-11-05T17:15:03Z"
+        },
+        {
+          "name": "Post Check out split experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-05T17:15:03Z",
+          "completed_at": "2026-11-05T17:15:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-05T17:15:04Z",
+          "completed_at": "2026-11-05T17:15:04Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127404134527",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000149,
+      "runner_name": "GitHub Actions 1000000149",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127404134527,
+      "name": "verify-both-variants",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-05T17:13:59Z",
+      "completed_at": "2026-11-05T17:15:06Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T17:14:00Z",
+          "completed_at": "2026-11-05T17:14:01Z"
+        },
+        {
+          "name": "Check out split experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T17:14:01Z",
+          "completed_at": "2026-11-05T17:14:11Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T17:14:11Z",
+          "completed_at": "2026-11-05T17:14:14Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-05T17:14:14Z",
+          "completed_at": "2026-11-05T17:14:18Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-05T17:14:18Z",
+          "completed_at": "2026-11-05T17:14:41Z"
+        },
+        {
+          "name": "Verify the version with Ponder",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-05T17:14:41Z",
+          "completed_at": "2026-11-05T17:14:52Z"
+        },
+        {
+          "name": "Verify the version without Ponder",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7,
+          "started_at": "2026-11-05T17:14:52Z",
+          "completed_at": "2026-11-05T17:15:03Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-05T17:15:03Z",
+          "completed_at": "2026-11-05T17:15:03Z"
+        },
+        {
+          "name": "Post Check out split experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-11-05T17:15:03Z",
+          "completed_at": "2026-11-05T17:15:04Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-05T17:15:04Z",
+          "completed_at": "2026-11-05T17:15:04Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42072568419/job-127404134527.zip",
+        "bytes": 48037
+      }
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "run_id": 42403022757,
+  "name": "Publish Valkaama (2010) 1080p ZIP",
+  "jobs": [
+    {
+      "id": 128494696750,
+      "run_id": 42403022757,
+      "workflow_name": "Publish Valkaama (2010) 1080p ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42403022757",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6uF5Lg",
+      "head_sha": "c2a9448d3b582db4dc917e47709c795ff5e77bbf",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128494696750",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42403022757/job/128494696750",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-07T18:47:28Z",
+      "started_at": "2026-11-07T18:47:30Z",
+      "completed_at": "2026-11-07T19:04:10Z",
+      "name": "package-and-publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T18:47:31Z",
+          "completed_at": "2026-11-07T18:47:31Z"
+        },
+        {
+          "name": "Stream the official movie directly into a split ZIP",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 2,
+          "started_at": "2026-11-07T18:47:31Z",
+          "completed_at": "2026-11-07T19:04:08Z"
+        },
+        {
+          "name": "Verify the split ZIP without reassembling it on disk",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-11-07T19:04:08Z",
+          "completed_at": "2026-11-07T19:04:08Z"
+        },
+        {
+          "name": "Publish split ZIP parts as GitHub Release assets",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-07T19:04:08Z",
+          "completed_at": "2026-11-07T19:04:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:04:08Z",
+          "completed_at": "2026-11-07T19:04:08Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128494696750",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000378,
+      "runner_name": "GitHub Actions 1000000378",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128494696750,
+      "name": "package-and-publish",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-07T18:47:30Z",
+      "completed_at": "2026-11-07T19:04:10Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T18:47:31Z",
+          "completed_at": "2026-11-07T18:47:31Z"
+        },
+        {
+          "name": "Stream the official movie directly into a split ZIP",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 2,
+          "started_at": "2026-11-07T18:47:31Z",
+          "completed_at": "2026-11-07T19:04:08Z"
+        },
+        {
+          "name": "Verify the split ZIP without reassembling it on disk",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-11-07T19:04:08Z",
+          "completed_at": "2026-11-07T19:04:08Z"
+        },
+        {
+          "name": "Publish split ZIP parts as GitHub Release assets",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-07T19:04:08Z",
+          "completed_at": "2026-11-07T19:04:08Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:04:08Z",
+          "completed_at": "2026-11-07T19:04:08Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42403022757/job-128494696750.zip",
+        "bytes": 10209
+      }
+    }
+  ]
+}

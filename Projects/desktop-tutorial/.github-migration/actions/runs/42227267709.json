@@ -1,0 +1,228 @@
+{
+  "run_id": 42227267709,
+  "name": "Tactical and Ponder diagnostics V24 vs V25",
+  "jobs": [
+    {
+      "id": 127923814437,
+      "run_id": 42227267709,
+      "workflow_name": "Tactical and Ponder diagnostics V24 vs V25",
+      "head_branch": "chess-v24-v25-tactical-diagnostics-2026-11-06",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42227267709",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdyNqAJQ",
+      "head_sha": "9822971240573ade6996e6c70405ad505cf8e879",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127923814437",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42227267709/job/127923814437",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-06T13:39:31Z",
+      "started_at": "2026-11-06T13:39:33Z",
+      "completed_at": "2026-11-06T13:41:14Z",
+      "name": "tactical-diagnostics",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T13:39:34Z",
+          "completed_at": "2026-11-06T13:39:35Z"
+        },
+        {
+          "name": "Check out diagnostic branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T13:39:35Z",
+          "completed_at": "2026-11-06T13:39:44Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T13:39:44Z",
+          "completed_at": "2026-11-06T13:39:45Z"
+        },
+        {
+          "name": "Download completed 48-game tournament data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T13:39:45Z",
+          "completed_at": "2026-11-06T13:39:46Z"
+        },
+        {
+          "name": "Fetch pinned stable V24 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T13:39:46Z",
+          "completed_at": "2026-11-06T13:39:47Z"
+        },
+        {
+          "name": "Verify diagnostic input",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T13:39:47Z",
+          "completed_at": "2026-11-06T13:39:47Z"
+        },
+        {
+          "name": "Run tactical and Ponder diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-06T13:39:47Z",
+          "completed_at": "2026-11-06T13:41:11Z"
+        },
+        {
+          "name": "Upload diagnostic results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-06T13:41:11Z",
+          "completed_at": "2026-11-06T13:41:12Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-06T13:41:12Z",
+          "completed_at": "2026-11-06T13:41:12Z"
+        },
+        {
+          "name": "Post Check out diagnostic branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-06T13:41:12Z",
+          "completed_at": "2026-11-06T13:41:13Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-06T13:41:13Z",
+          "completed_at": "2026-11-06T13:41:13Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127923814437",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000372,
+      "runner_name": "GitHub Actions 1000000372",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127923814437,
+      "name": "tactical-diagnostics",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-06T13:39:33Z",
+      "completed_at": "2026-11-06T13:41:14Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T13:39:34Z",
+          "completed_at": "2026-11-06T13:39:35Z"
+        },
+        {
+          "name": "Check out diagnostic branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T13:39:35Z",
+          "completed_at": "2026-11-06T13:39:44Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T13:39:44Z",
+          "completed_at": "2026-11-06T13:39:45Z"
+        },
+        {
+          "name": "Download completed 48-game tournament data",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T13:39:45Z",
+          "completed_at": "2026-11-06T13:39:46Z"
+        },
+        {
+          "name": "Fetch pinned stable V24 baseline",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T13:39:46Z",
+          "completed_at": "2026-11-06T13:39:47Z"
+        },
+        {
+          "name": "Verify diagnostic input",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T13:39:47Z",
+          "completed_at": "2026-11-06T13:39:47Z"
+        },
+        {
+          "name": "Run tactical and Ponder diagnostics",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-06T13:39:47Z",
+          "completed_at": "2026-11-06T13:41:11Z"
+        },
+        {
+          "name": "Upload diagnostic results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-06T13:41:11Z",
+          "completed_at": "2026-11-06T13:41:12Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-06T13:41:12Z",
+          "completed_at": "2026-11-06T13:41:12Z"
+        },
+        {
+          "name": "Post Check out diagnostic branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-06T13:41:12Z",
+          "completed_at": "2026-11-06T13:41:13Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-06T13:41:13Z",
+          "completed_at": "2026-11-06T13:41:13Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42227267709/job-127923814437.zip",
+        "bytes": 44887
+      }
+    }
+  ]
+}

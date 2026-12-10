@@ -1,0 +1,132 @@
+{
+  "run_id": 42150448211,
+  "name": "Publish The Lost World (1925) ZIP",
+  "jobs": [
+    {
+      "id": 127672138706,
+      "run_id": 42150448211,
+      "workflow_name": "Publish The Lost World (1925) ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42150448211",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdudo70g",
+      "head_sha": "e62e14918b0cd424b78f626dbbccbbb36dbb2199",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127672138706",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42150448211/job/127672138706",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-06T02:27:34Z",
+      "started_at": "2026-11-06T02:27:36Z",
+      "completed_at": "2026-11-06T02:30:00Z",
+      "name": "package-film",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T02:27:37Z",
+          "completed_at": "2026-11-06T02:27:37Z"
+        },
+        {
+          "name": "Download and verify the existing movie source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T02:27:37Z",
+          "completed_at": "2026-11-06T02:28:25Z"
+        },
+        {
+          "name": "Create a standard ZIP and verify its contents",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T02:28:25Z",
+          "completed_at": "2026-11-06T02:28:55Z"
+        },
+        {
+          "name": "Publish the ZIP as a direct-download Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T02:28:55Z",
+          "completed_at": "2026-11-06T02:29:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T02:29:59Z",
+          "completed_at": "2026-11-06T02:29:59Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127672138706",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000331,
+      "runner_name": "GitHub Actions 1000000331",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127672138706,
+      "name": "package-film",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-06T02:27:36Z",
+      "completed_at": "2026-11-06T02:30:00Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T02:27:37Z",
+          "completed_at": "2026-11-06T02:27:37Z"
+        },
+        {
+          "name": "Download and verify the existing movie source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T02:27:37Z",
+          "completed_at": "2026-11-06T02:28:25Z"
+        },
+        {
+          "name": "Create a standard ZIP and verify its contents",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T02:28:25Z",
+          "completed_at": "2026-11-06T02:28:55Z"
+        },
+        {
+          "name": "Publish the ZIP as a direct-download Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T02:28:55Z",
+          "completed_at": "2026-11-06T02:29:59Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T02:29:59Z",
+          "completed_at": "2026-11-06T02:29:59Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42150448211/job-127672138706.zip",
+        "bytes": 12490
+      }
+    }
+  ]
+}

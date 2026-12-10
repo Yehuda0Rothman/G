@@ -1,0 +1,100 @@
+{
+  "run_id": 37287624053,
+  "name": "Add Avatar poster to game releases",
+  "jobs": [
+    {
+      "id": 111690194566,
+      "run_id": 37287624053,
+      "workflow_name": "Add Avatar poster to game releases",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/37287624053",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAaAUEehg",
+      "head_sha": "37699b5f69d0d831496e511bb02670d21cf8b03d",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/111690194566",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/37287624053/job/111690194566",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-05T09:04:22Z",
+      "started_at": "2026-10-05T09:04:59Z",
+      "completed_at": "2026-10-05T09:05:06Z",
+      "name": "update",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-05T09:05:00Z",
+          "completed_at": "2026-10-05T09:05:00Z"
+        },
+        {
+          "name": "Add Avatar poster",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-05T09:05:00Z",
+          "completed_at": "2026-10-05T09:05:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-05T09:05:05Z",
+          "completed_at": "2026-10-05T09:05:05Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/111690194566",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000046,
+      "runner_name": "GitHub Actions 1000000046",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 111690194566,
+      "name": "update",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-05T09:04:59Z",
+      "completed_at": "2026-10-05T09:05:06Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-05T09:05:00Z",
+          "completed_at": "2026-10-05T09:05:00Z"
+        },
+        {
+          "name": "Add Avatar poster",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-05T09:05:00Z",
+          "completed_at": "2026-10-05T09:05:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-05T09:05:05Z",
+          "completed_at": "2026-10-05T09:05:05Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/37287624053/job-111690194566.zip",
+        "bytes": 3520
+      }
+    }
+  ]
+}

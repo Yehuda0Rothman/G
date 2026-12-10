@@ -1,0 +1,132 @@
+{
+  "run_id": 42162262947,
+  "name": "Publish The Bat (1959) with English subtitles as ZIP",
+  "jobs": [
+    {
+      "id": 127710459252,
+      "run_id": 42162262947,
+      "workflow_name": "Publish The Bat (1959) with English subtitles as ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42162262947",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdvCL1dA",
+      "head_sha": "162447b1cf91210788e34104e7dfd7ec9b8e3f97",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127710459252",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42162262947/job/127710459252",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-06T04:23:55Z",
+      "started_at": "2026-11-06T04:23:57Z",
+      "completed_at": "2026-11-06T04:30:27Z",
+      "name": "package-film",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T04:23:58Z",
+          "completed_at": "2026-11-06T04:23:58Z"
+        },
+        {
+          "name": "Download the original film and Commons English subtitles",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 2,
+          "started_at": "2026-11-06T04:23:58Z",
+          "completed_at": "2026-11-06T04:30:25Z"
+        },
+        {
+          "name": "Create and verify a standard ZIP",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-11-06T04:30:25Z",
+          "completed_at": "2026-11-06T04:30:25Z"
+        },
+        {
+          "name": "Publish the ZIP as a private-repository Release asset",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-06T04:30:25Z",
+          "completed_at": "2026-11-06T04:30:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T04:30:25Z",
+          "completed_at": "2026-11-06T04:30:25Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127710459252",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000342,
+      "runner_name": "GitHub Actions 1000000342",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127710459252,
+      "name": "package-film",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-06T04:23:57Z",
+      "completed_at": "2026-11-06T04:30:27Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T04:23:58Z",
+          "completed_at": "2026-11-06T04:23:58Z"
+        },
+        {
+          "name": "Download the original film and Commons English subtitles",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 2,
+          "started_at": "2026-11-06T04:23:58Z",
+          "completed_at": "2026-11-06T04:30:25Z"
+        },
+        {
+          "name": "Create and verify a standard ZIP",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-11-06T04:30:25Z",
+          "completed_at": "2026-11-06T04:30:25Z"
+        },
+        {
+          "name": "Publish the ZIP as a private-repository Release asset",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-06T04:30:25Z",
+          "completed_at": "2026-11-06T04:30:25Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T04:30:25Z",
+          "completed_at": "2026-11-06T04:30:25Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42162262947/job-127710459252.zip",
+        "bytes": 17563
+      }
+    }
+  ]
+}

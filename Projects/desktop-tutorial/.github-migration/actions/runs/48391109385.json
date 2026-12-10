@@ -1,0 +1,292 @@
+{
+  "run_id": 48391109385,
+  "name": "Extract every FNaF World build in the GitHub library",
+  "jobs": [
+    {
+      "id": 148614876337,
+      "run_id": 48391109385,
+      "workflow_name": "Extract every FNaF World build in the GitHub library",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48391109385",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAimiMMsQ",
+      "head_sha": "682d6bc71ffe4ede1d96210b5c9bf43af099e140",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/148614876337",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48391109385/job/148614876337",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T19:52:58Z",
+      "started_at": "2026-12-09T19:53:00Z",
+      "completed_at": "2026-12-09T19:55:39Z",
+      "name": "extract",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T19:53:01Z",
+          "completed_at": "2026-12-09T19:53:03Z"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T19:53:03Z",
+          "completed_at": "2026-12-09T19:53:22Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T19:53:22Z",
+          "completed_at": "2026-12-09T19:53:50Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T19:53:50Z",
+          "completed_at": "2026-12-09T19:53:52Z"
+        },
+        {
+          "name": "Locate or install 7-Zip",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T19:53:52Z",
+          "completed_at": "2026-12-09T19:53:52Z"
+        },
+        {
+          "name": "Download all FNaF World releases",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-09T19:53:53Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Unpack archives and build a deduplicated EXE inventory",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Build CTFAK 2.0",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Assemble CTFAK runtime",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Export every unique EXE to MFA",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Inspect all successfully reconstructed MFA files",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Upload complete extraction and audit files",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 12,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 23,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T19:55:36Z",
+          "completed_at": "2026-12-09T19:55:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/148614876337",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000002091,
+      "runner_name": "GitHub Actions 1000002091",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 148614876337,
+      "name": "extract",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-09T19:53:00Z",
+      "completed_at": "2026-12-09T19:55:39Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T19:53:01Z",
+          "completed_at": "2026-12-09T19:53:03Z"
+        },
+        {
+          "name": "Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T19:53:03Z",
+          "completed_at": "2026-12-09T19:53:22Z"
+        },
+        {
+          "name": "Run actions/setup-dotnet@v6",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T19:53:22Z",
+          "completed_at": "2026-12-09T19:53:50Z"
+        },
+        {
+          "name": "Run microsoft/setup-msbuild@v3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T19:53:50Z",
+          "completed_at": "2026-12-09T19:53:52Z"
+        },
+        {
+          "name": "Locate or install 7-Zip",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T19:53:52Z",
+          "completed_at": "2026-12-09T19:53:52Z"
+        },
+        {
+          "name": "Download all FNaF World releases",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-09T19:53:53Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Unpack archives and build a deduplicated EXE inventory",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Build CTFAK 2.0",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Assemble CTFAK runtime",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Export every unique EXE to MFA",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Inspect all successfully reconstructed MFA files",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 11,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Upload complete extraction and audit files",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 12,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Post Run actions/setup-dotnet@v6",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 23,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:33Z"
+        },
+        {
+          "name": "Post Run actions/checkout@v7",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T19:55:33Z",
+          "completed_at": "2026-12-09T19:55:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T19:55:36Z",
+          "completed_at": "2026-12-09T19:55:36Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48391109385/job-148614876337.zip",
+        "bytes": 23608
+      }
+    }
+  ]
+}

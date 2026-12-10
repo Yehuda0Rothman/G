@@ -1,0 +1,148 @@
+{
+  "run_id": 42147019014,
+  "name": "Publish Pendatang (2023) self-extracting EXE",
+  "jobs": [
+    {
+      "id": 127660842590,
+      "run_id": 42147019014,
+      "workflow_name": "Publish Pendatang (2023) self-extracting EXE",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42147019014",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAduS3eXg",
+      "head_sha": "14f70491470410716a132fbdef0605a579a943ea",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127660842590",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42147019014/job/127660842590",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-06T01:55:44Z",
+      "started_at": "2026-11-06T01:55:45Z",
+      "completed_at": "2026-11-06T01:57:39Z",
+      "name": "package-film",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T01:55:46Z",
+          "completed_at": "2026-11-06T01:55:46Z"
+        },
+        {
+          "name": "Reuse the existing GitHub Release archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T01:55:46Z",
+          "completed_at": "2026-11-06T01:56:31Z"
+        },
+        {
+          "name": "Create an extraction helper and verify the payload",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T01:56:31Z",
+          "completed_at": "2026-11-06T01:56:45Z"
+        },
+        {
+          "name": "Build and verify a Windows self-extracting executable",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T01:56:45Z",
+          "completed_at": "2026-11-06T01:56:59Z"
+        },
+        {
+          "name": "Publish the self-extracting EXE as a direct-download Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T01:56:59Z",
+          "completed_at": "2026-11-06T01:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T01:57:37Z",
+          "completed_at": "2026-11-06T01:57:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127660842590",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000329,
+      "runner_name": "GitHub Actions 1000000329",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127660842590,
+      "name": "package-film",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-06T01:55:45Z",
+      "completed_at": "2026-11-06T01:57:39Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T01:55:46Z",
+          "completed_at": "2026-11-06T01:55:46Z"
+        },
+        {
+          "name": "Reuse the existing GitHub Release archive",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T01:55:46Z",
+          "completed_at": "2026-11-06T01:56:31Z"
+        },
+        {
+          "name": "Create an extraction helper and verify the payload",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T01:56:31Z",
+          "completed_at": "2026-11-06T01:56:45Z"
+        },
+        {
+          "name": "Build and verify a Windows self-extracting executable",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-06T01:56:45Z",
+          "completed_at": "2026-11-06T01:56:59Z"
+        },
+        {
+          "name": "Publish the self-extracting EXE as a direct-download Release asset",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T01:56:59Z",
+          "completed_at": "2026-11-06T01:57:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-06T01:57:37Z",
+          "completed_at": "2026-11-06T01:57:37Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42147019014/job-127660842590.zip",
+        "bytes": 20542
+      }
+    }
+  ]
+}

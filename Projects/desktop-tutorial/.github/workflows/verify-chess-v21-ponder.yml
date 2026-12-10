@@ -1,0 +1,48 @@
+name: Verify Chess V21 ponder efficiency and explanations
+
+on:
+  push:
+    branches:
+      - chess-v21-ponder-efficiency
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v21.html"
+      - "tests/chess-full-verify-v21.cjs"
+      - "tests/chess-ponder-v21.cjs"
+      - "tests/chess-ponder-v21-full.cjs"
+      - "docs/CHESS-V21-CODE-GUIDE.md"
+      - ".github/workflows/verify-chess-v21-ponder.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v21.html"
+      - "tests/chess-full-verify-v21.cjs"
+      - "tests/chess-ponder-v21.cjs"
+      - "tests/chess-ponder-v21-full.cjs"
+      - "docs/CHESS-V21-CODE-GUIDE.md"
+      - ".github/workflows/verify-chess-v21-ponder.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out Chess V21
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Verify chess rules, interface and persistent Worker
+        run: node tests/chess-full-verify-v21.cjs
+      - name: Compare V19 with V21 in a short game
+        run: node tests/chess-ponder-v21.cjs
+      - name: Test representative positions and a complete self-play game
+        run: node tests/chess-ponder-v21-full.cjs

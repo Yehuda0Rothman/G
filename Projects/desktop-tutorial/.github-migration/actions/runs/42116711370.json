@@ -1,0 +1,164 @@
+{
+  "run_id": 42116711370,
+  "name": "Benchmark V24 Hot Chess Helpers",
+  "jobs": [
+    {
+      "id": 127558161691,
+      "run_id": 42116711370,
+      "workflow_name": "Benchmark V24 Hot Chess Helpers",
+      "head_branch": "chess-v24-cleanup-2026-11-05",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42116711370",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdsw8VGw",
+      "head_sha": "f56fb7ac6a91952a51b9b7d55fcfbdddd208e381",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127558161691",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42116711370/job/127558161691",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-05T21:53:37Z",
+      "started_at": "2026-11-05T21:53:39Z",
+      "completed_at": "2026-11-05T21:53:55Z",
+      "name": "benchmark",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:53:40Z",
+          "completed_at": "2026-11-05T21:53:40Z"
+        },
+        {
+          "name": "Check out cleanup experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:53:40Z",
+          "completed_at": "2026-11-05T21:53:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:53:52Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        },
+        {
+          "name": "Benchmark hot helper alternatives",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-05T21:53:53Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-05T21:53:53Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        },
+        {
+          "name": "Post Check out cleanup experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:53:53Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:53:53Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127558161691",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000252,
+      "runner_name": "GitHub Actions 1000000252",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127558161691,
+      "name": "benchmark",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-05T21:53:39Z",
+      "completed_at": "2026-11-05T21:53:55Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-05T21:53:40Z",
+          "completed_at": "2026-11-05T21:53:40Z"
+        },
+        {
+          "name": "Check out cleanup experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-05T21:53:40Z",
+          "completed_at": "2026-11-05T21:53:52Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-05T21:53:52Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        },
+        {
+          "name": "Benchmark hot helper alternatives",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 4,
+          "started_at": "2026-11-05T21:53:53Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-11-05T21:53:53Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        },
+        {
+          "name": "Post Check out cleanup experiment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-05T21:53:53Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-11-05T21:53:53Z",
+          "completed_at": "2026-11-05T21:53:53Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42116711370/job-127558161691.zip",
+        "bytes": 15194
+      }
+    }
+  ]
+}

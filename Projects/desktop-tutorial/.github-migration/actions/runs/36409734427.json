@@ -1,0 +1,100 @@
+{
+  "run_id": 36409734427,
+  "name": "Diagnose itch free download",
+  "jobs": [
+    {
+      "id": 108886835926,
+      "run_id": 36409734427,
+      "workflow_name": "Diagnose itch free download",
+      "head_branch": "warzone2100-4.7.0-hq-portable",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36409734427",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZWilC1g",
+      "head_sha": "5b411156ef94894d251e5c24ad1d68606b6645ba",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108886835926",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36409734427/job/108886835926",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-09-28T10:26:38Z",
+      "started_at": "2026-09-28T10:26:40Z",
+      "completed_at": "2026-09-28T10:26:44Z",
+      "name": "diagnose",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T10:26:41Z",
+          "completed_at": "2026-09-28T10:26:41Z"
+        },
+        {
+          "name": "Inspect GameDownload init opts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T10:26:41Z",
+          "completed_at": "2026-09-28T10:26:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T10:26:42Z",
+          "completed_at": "2026-09-28T10:26:42Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108886835926",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000024,
+      "runner_name": "GitHub Actions 1000000024",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108886835926,
+      "name": "diagnose",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-09-28T10:26:40Z",
+      "completed_at": "2026-09-28T10:26:44Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T10:26:41Z",
+          "completed_at": "2026-09-28T10:26:41Z"
+        },
+        {
+          "name": "Inspect GameDownload init opts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T10:26:41Z",
+          "completed_at": "2026-09-28T10:26:42Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-09-28T10:26:42Z",
+          "completed_at": "2026-09-28T10:26:42Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36409734427/job-108886835926.zip",
+        "bytes": 53235
+      }
+    }
+  ]
+}

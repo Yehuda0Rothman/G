@@ -1,0 +1,253 @@
+{
+  "run_id": 48425421280,
+  "name": "Verify and publish AI Standalone Chess v19",
+  "jobs": [
+    {
+      "id": 148737607822,
+      "run_id": 48425421280,
+      "workflow_name": "Verify and publish AI Standalone Chess v19",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48425421280",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAioXPIjg",
+      "head_sha": "02e658801cd774910c1955027d56b19db0402fe6",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/148737607822",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48425421280/job/148737607822",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T22:56:16Z",
+      "started_at": "2026-12-09T22:56:18Z",
+      "completed_at": "2026-12-09T22:56:47Z",
+      "name": "verify",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T22:56:18Z",
+          "completed_at": "2026-12-09T22:56:19Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T22:56:19Z",
+          "completed_at": "2026-12-09T22:56:20Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T22:56:20Z",
+          "completed_at": "2026-12-09T22:56:21Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T22:56:21Z",
+          "completed_at": "2026-12-09T22:56:23Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T22:56:23Z",
+          "completed_at": "2026-12-09T22:56:44Z"
+        },
+        {
+          "name": "Run all chess rules and browser tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-09T22:56:44Z",
+          "completed_at": "2026-12-09T22:56:44Z"
+        },
+        {
+          "name": "Compare v19 against v18 and verify identical search results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-09T22:56:44Z",
+          "completed_at": "2026-12-09T22:56:44Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-12-09T22:56:44Z",
+          "completed_at": "2026-12-09T22:56:44Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T22:56:44Z",
+          "completed_at": "2026-12-09T22:56:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T22:56:45Z",
+          "completed_at": "2026-12-09T22:56:45Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/148737607822",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002122,
+      "runner_name": "GitHub Actions 1000002122",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148737915226,
+      "run_id": 48425421280,
+      "workflow_name": "Verify and publish AI Standalone Chess v19",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48425421280",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAioXh5Wg",
+      "head_sha": "02e658801cd774910c1955027d56b19db0402fe6",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/148737915226",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48425421280/job/148737915226",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-09T22:56:48Z",
+      "started_at": "2026-12-09T22:56:48Z",
+      "completed_at": "2026-12-09T22:56:47Z",
+      "name": "publish",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/148737915226",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 148737607822,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-09T22:56:18Z",
+      "completed_at": "2026-12-09T22:56:47Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T22:56:18Z",
+          "completed_at": "2026-12-09T22:56:19Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T22:56:19Z",
+          "completed_at": "2026-12-09T22:56:20Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T22:56:20Z",
+          "completed_at": "2026-12-09T22:56:21Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T22:56:21Z",
+          "completed_at": "2026-12-09T22:56:23Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T22:56:23Z",
+          "completed_at": "2026-12-09T22:56:44Z"
+        },
+        {
+          "name": "Run all chess rules and browser tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-09T22:56:44Z",
+          "completed_at": "2026-12-09T22:56:44Z"
+        },
+        {
+          "name": "Compare v19 against v18 and verify identical search results",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 7,
+          "started_at": "2026-12-09T22:56:44Z",
+          "completed_at": "2026-12-09T22:56:44Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-12-09T22:56:44Z",
+          "completed_at": "2026-12-09T22:56:44Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T22:56:44Z",
+          "completed_at": "2026-12-09T22:56:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T22:56:45Z",
+          "completed_at": "2026-12-09T22:56:45Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48425421280/job-148737607822.zip",
+        "bytes": 45353
+      }
+    },
+    {
+      "job_id": 148737915226,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-09T22:56:48Z",
+      "completed_at": "2026-12-09T22:56:47Z",
+      "steps": [],
+      "log": {
+        "available": false,
+        "status": 404,
+        "message": "<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:721c36b6-d01e-0023-0d3c-887257000000\nTime:2026-12-10T00:20:34.1258343Z</Message></Error>"
+      }
+    }
+  ]
+}

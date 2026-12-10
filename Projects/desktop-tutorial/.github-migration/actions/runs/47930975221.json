@@ -1,0 +1,148 @@
+{
+  "run_id": 47930975221,
+  "name": "Inspect FNaF World Update 3 Windows downloads",
+  "jobs": [
+    {
+      "id": 147018982695,
+      "run_id": 47930975221,
+      "workflow_name": "Inspect FNaF World Update 3 Windows downloads",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/47930975221",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiOwOlJw",
+      "head_sha": "2ab7fbbe76f928d3efe688a0972a31faff2144bb",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147018982695",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/47930975221/job/147018982695",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-07T22:09:36Z",
+      "started_at": "2026-12-07T22:09:37Z",
+      "completed_at": "2026-12-07T22:10:06Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T22:09:39Z",
+          "completed_at": "2026-12-07T22:09:39Z"
+        },
+        {
+          "name": "Download the published Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T22:09:39Z",
+          "completed_at": "2026-12-07T22:09:46Z"
+        },
+        {
+          "name": "Inspect PE sections and Clickteam data signatures without running files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T22:09:46Z",
+          "completed_at": "2026-12-07T22:10:01Z"
+        },
+        {
+          "name": "Compare embedded Clickteam packs and game-data chunks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T22:10:01Z",
+          "completed_at": "2026-12-07T22:10:04Z"
+        },
+        {
+          "name": "Save inspection report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-07T22:10:04Z",
+          "completed_at": "2026-12-07T22:10:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-07T22:10:05Z",
+          "completed_at": "2026-12-07T22:10:05Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147018982695",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000805,
+      "runner_name": "GitHub Actions 1000000805",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147018982695,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-07T22:09:37Z",
+      "completed_at": "2026-12-07T22:10:06Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-07T22:09:39Z",
+          "completed_at": "2026-12-07T22:09:39Z"
+        },
+        {
+          "name": "Download the published Windows executables",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-07T22:09:39Z",
+          "completed_at": "2026-12-07T22:09:46Z"
+        },
+        {
+          "name": "Inspect PE sections and Clickteam data signatures without running files",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-07T22:09:46Z",
+          "completed_at": "2026-12-07T22:10:01Z"
+        },
+        {
+          "name": "Compare embedded Clickteam packs and game-data chunks",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-07T22:10:01Z",
+          "completed_at": "2026-12-07T22:10:04Z"
+        },
+        {
+          "name": "Save inspection report",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-07T22:10:04Z",
+          "completed_at": "2026-12-07T22:10:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-07T22:10:05Z",
+          "completed_at": "2026-12-07T22:10:05Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/47930975221/job-147018982695.zip",
+        "bytes": 52704
+      }
+    }
+  ]
+}

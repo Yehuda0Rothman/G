@@ -1,0 +1,27 @@
+name: Publish AI Standalone Chess v14 release
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/AI-STANDALONE-CHESS-LEARNING-v14.html"
+permissions:
+  contents: write
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Create or update the standalone game Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view ai-standalone-chess-v14 >/dev/null 2>&1; then
+            gh release upload ai-standalone-chess-v14 dist/AI-STANDALONE-CHESS-LEARNING-v14.html --clobber
+          else
+            gh release create ai-standalone-chess-v14 \
+              dist/AI-STANDALONE-CHESS-LEARNING-v14.html \
+              --title "AI Standalone Chess v14 - Faster search and Hebrew learning edition" \
+              --notes "Standalone HTML chess game. This version follows Stockfish 19's bounded quiescence approach (captures/promotions and all evasions when in check) and caches king coordinates with stale-position validation. Hebrew comments remain in the source. Validated with 52/52 regression tests."
+          fi

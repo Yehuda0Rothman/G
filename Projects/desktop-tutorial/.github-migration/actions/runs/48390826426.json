@@ -1,0 +1,228 @@
+{
+  "run_id": 48390826426,
+  "name": "Download FNaF World Update 3 (Reimagined)",
+  "jobs": [
+    {
+      "id": 148613862332,
+      "run_id": 48390826426,
+      "workflow_name": "Download FNaF World Update 3 (Reimagined)",
+      "head_branch": "fix-fnaf-historical-draft-download",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48390826426",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAimhOTvA",
+      "head_sha": "b28326a160440a5dabb88f4b9a95ef04a3480510",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/148613862332",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48390826426/job/148613862332",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T19:51:31Z",
+      "started_at": "2026-12-09T19:51:33Z",
+      "completed_at": "2026-12-09T19:52:38Z",
+      "name": "download",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T19:51:34Z",
+          "completed_at": "2026-12-09T19:51:37Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T19:51:37Z",
+          "completed_at": "2026-12-09T19:51:50Z"
+        },
+        {
+          "name": "Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T19:51:50Z",
+          "completed_at": "2026-12-09T19:51:50Z"
+        },
+        {
+          "name": "Install downloader dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T19:51:50Z",
+          "completed_at": "2026-12-09T19:51:56Z"
+        },
+        {
+          "name": "Download Game Jolt builds and package ZIP",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T19:51:56Z",
+          "completed_at": "2026-12-09T19:52:35Z"
+        },
+        {
+          "name": "Upload download result for inspection",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-09T19:52:35Z",
+          "completed_at": "2026-12-09T19:52:35Z"
+        },
+        {
+          "name": "Upload downloaded build files for inspection",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7,
+          "started_at": "2026-12-09T19:52:35Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        },
+        {
+          "name": "Publish all downloaded builds as a GitHub Release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-09T19:52:36Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        },
+        {
+          "name": "Post Set up Python",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-12-09T19:52:36Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T19:52:36Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T19:52:36Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/148613862332",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002089,
+      "runner_name": "GitHub Actions 1000002089",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 148613862332,
+      "name": "download",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-09T19:51:33Z",
+      "completed_at": "2026-12-09T19:52:38Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T19:51:34Z",
+          "completed_at": "2026-12-09T19:51:37Z"
+        },
+        {
+          "name": "Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T19:51:37Z",
+          "completed_at": "2026-12-09T19:51:50Z"
+        },
+        {
+          "name": "Set up Python",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T19:51:50Z",
+          "completed_at": "2026-12-09T19:51:50Z"
+        },
+        {
+          "name": "Install downloader dependency",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T19:51:50Z",
+          "completed_at": "2026-12-09T19:51:56Z"
+        },
+        {
+          "name": "Download Game Jolt builds and package ZIP",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T19:51:56Z",
+          "completed_at": "2026-12-09T19:52:35Z"
+        },
+        {
+          "name": "Upload download result for inspection",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-12-09T19:52:35Z",
+          "completed_at": "2026-12-09T19:52:35Z"
+        },
+        {
+          "name": "Upload downloaded build files for inspection",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 7,
+          "started_at": "2026-12-09T19:52:35Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        },
+        {
+          "name": "Publish all downloaded builds as a GitHub Release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 8,
+          "started_at": "2026-12-09T19:52:36Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        },
+        {
+          "name": "Post Set up Python",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-12-09T19:52:36Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        },
+        {
+          "name": "Post Check out repository",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T19:52:36Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T19:52:36Z",
+          "completed_at": "2026-12-09T19:52:36Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48390826426/job-148613862332.zip",
+        "bytes": 23163
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "run_id": 45804589453,
+  "name": "Chess search regression tests",
+  "jobs": [
+    {
+      "id": 139856834545,
+      "run_id": 45804589453,
+      "workflow_name": "Chess search regression tests",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/45804589453",
+      "run_attempt": 2,
+      "node_id": "CR_kwDOQtNu1M8AAAAgkB3v8Q",
+      "head_sha": "cbe90e1a3386fda818a643512f5c81f648dafc3b",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/139856834545",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/45804589453/job/139856834545",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-26T10:48:26Z",
+      "started_at": "2026-11-26T10:48:26Z",
+      "completed_at": "2026-11-26T10:48:28Z",
+      "name": "chess-search-tests",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/139856834545",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 139856834545,
+      "name": "chess-search-tests",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-26T10:48:26Z",
+      "completed_at": "2026-11-26T10:48:28Z",
+      "steps": [],
+      "log": {
+        "available": false,
+        "status": 404,
+        "message": "<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:4c5a0852-101e-00d1-173c-888f17000000\nTime:2026-12-10T00:21:13.6755994Z</Message></Error>"
+      }
+    }
+  ]
+}

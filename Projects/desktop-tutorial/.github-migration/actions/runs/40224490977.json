@@ -1,0 +1,100 @@
+{
+  "run_id": 40224490977,
+  "name": "Diagnose Exit Fate download route",
+  "jobs": [
+    {
+      "id": 121262861167,
+      "run_id": 40224490977,
+      "workflow_name": "Diagnose Exit Fate download route",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/40224490977",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAcO9Rrbw",
+      "head_sha": "0eb637dc287fafc4a144ff849e7268676080d85d",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/121262861167",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/40224490977/job/121262861167",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-10-25T19:07:10Z",
+      "started_at": "2026-10-25T19:07:11Z",
+      "completed_at": "2026-10-25T19:07:16Z",
+      "name": "inspect-download",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-25T19:07:12Z",
+          "completed_at": "2026-10-25T19:07:12Z"
+        },
+        {
+          "name": "Inspect Windows download routes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-25T19:07:12Z",
+          "completed_at": "2026-10-25T19:07:14Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-25T19:07:14Z",
+          "completed_at": "2026-10-25T19:07:14Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/121262861167",
+      "labels": [
+        "windows-latest"
+      ],
+      "runner_id": 1000000050,
+      "runner_name": "GitHub Actions 1000000050",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 121262861167,
+      "name": "inspect-download",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-25T19:07:11Z",
+      "completed_at": "2026-10-25T19:07:16Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-10-25T19:07:12Z",
+          "completed_at": "2026-10-25T19:07:12Z"
+        },
+        {
+          "name": "Inspect Windows download routes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-10-25T19:07:12Z",
+          "completed_at": "2026-10-25T19:07:14Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-10-25T19:07:14Z",
+          "completed_at": "2026-10-25T19:07:14Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/40224490977/job-121262861167.zip",
+        "bytes": 8439
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "run_id": 36487874747,
+  "name": "Publish Purffle City Racing release",
+  "jobs": [
+    {
+      "id": 109149087634,
+      "run_id": 36487874747,
+      "workflow_name": "Publish Purffle City Racing release",
+      "head_branch": "warzone2100-4.7.0-hq-lossless",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36487874747",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZacrnkg",
+      "head_sha": "02b6619b7879805e5de6c6ce5552f2f550547f55",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/109149087634",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36487874747/job/109149087634",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-09-28T21:42:25Z",
+      "started_at": "2026-09-28T21:42:27Z",
+      "completed_at": "2026-09-28T21:42:31Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T21:42:28Z",
+          "completed_at": "2026-09-28T21:42:28Z"
+        },
+        {
+          "name": "Download EXE from existing release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T21:42:28Z",
+          "completed_at": "2026-09-28T21:42:30Z"
+        },
+        {
+          "name": "Create separate release",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-09-28T21:42:30Z",
+          "completed_at": "2026-09-28T21:42:30Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T21:42:30Z",
+          "completed_at": "2026-09-28T21:42:30Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/109149087634",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000041,
+      "runner_name": "GitHub Actions 1000000041",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 109149087634,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-09-28T21:42:27Z",
+      "completed_at": "2026-09-28T21:42:31Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-28T21:42:28Z",
+          "completed_at": "2026-09-28T21:42:28Z"
+        },
+        {
+          "name": "Download EXE from existing release",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-09-28T21:42:28Z",
+          "completed_at": "2026-09-28T21:42:30Z"
+        },
+        {
+          "name": "Create separate release",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 3,
+          "started_at": "2026-09-28T21:42:30Z",
+          "completed_at": "2026-09-28T21:42:30Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-28T21:42:30Z",
+          "completed_at": "2026-09-28T21:42:30Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36487874747/job-109149087634.zip",
+        "bytes": 3022
+      }
+    }
+  ]
+}

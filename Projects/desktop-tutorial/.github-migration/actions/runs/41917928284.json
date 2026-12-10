@@ -1,0 +1,228 @@
+{
+  "run_id": 41917928284,
+  "name": "Verify Chess V21 ponder efficiency and explanations",
+  "jobs": [
+    {
+      "id": 126882447225,
+      "run_id": 41917928284,
+      "workflow_name": "Verify Chess V21 ponder efficiency and explanations",
+      "head_branch": "chess-v21-ponder-efficiency",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/41917928284",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdish_eQ",
+      "head_sha": "9845b3d3ee97ef2bffd973a81596c2eef9ce59e3",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/126882447225",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/41917928284/job/126882447225",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-04T21:38:12Z",
+      "started_at": "2026-11-04T21:38:14Z",
+      "completed_at": "2026-11-04T21:39:28Z",
+      "name": "verify-and-benchmark",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T21:38:15Z",
+          "completed_at": "2026-11-04T21:38:16Z"
+        },
+        {
+          "name": "Check out Chess V21",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T21:38:16Z",
+          "completed_at": "2026-11-04T21:38:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T21:38:38Z",
+          "completed_at": "2026-11-04T21:38:39Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T21:38:39Z",
+          "completed_at": "2026-11-04T21:38:41Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T21:38:41Z",
+          "completed_at": "2026-11-04T21:39:04Z"
+        },
+        {
+          "name": "Verify chess rules, interface and persistent Worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T21:39:04Z",
+          "completed_at": "2026-11-04T21:39:13Z"
+        },
+        {
+          "name": "Compare V19 with V21 in a short game",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T21:39:13Z",
+          "completed_at": "2026-11-04T21:39:17Z"
+        },
+        {
+          "name": "Test representative positions and a complete self-play game",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T21:39:17Z",
+          "completed_at": "2026-11-04T21:39:26Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-04T21:39:26Z",
+          "completed_at": "2026-11-04T21:39:26Z"
+        },
+        {
+          "name": "Post Check out Chess V21",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-04T21:39:26Z",
+          "completed_at": "2026-11-04T21:39:26Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-04T21:39:26Z",
+          "completed_at": "2026-11-04T21:39:26Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/126882447225",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000140,
+      "runner_name": "GitHub Actions 1000000140",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 126882447225,
+      "name": "verify-and-benchmark",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-04T21:38:14Z",
+      "completed_at": "2026-11-04T21:39:28Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-04T21:38:15Z",
+          "completed_at": "2026-11-04T21:38:16Z"
+        },
+        {
+          "name": "Check out Chess V21",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-04T21:38:16Z",
+          "completed_at": "2026-11-04T21:38:38Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-04T21:38:38Z",
+          "completed_at": "2026-11-04T21:38:39Z"
+        },
+        {
+          "name": "Install Playwright",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-04T21:38:39Z",
+          "completed_at": "2026-11-04T21:38:41Z"
+        },
+        {
+          "name": "Install Chromium",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-04T21:38:41Z",
+          "completed_at": "2026-11-04T21:39:04Z"
+        },
+        {
+          "name": "Verify chess rules, interface and persistent Worker",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-04T21:39:04Z",
+          "completed_at": "2026-11-04T21:39:13Z"
+        },
+        {
+          "name": "Compare V19 with V21 in a short game",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-04T21:39:13Z",
+          "completed_at": "2026-11-04T21:39:17Z"
+        },
+        {
+          "name": "Test representative positions and a complete self-play game",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-04T21:39:17Z",
+          "completed_at": "2026-11-04T21:39:26Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-11-04T21:39:26Z",
+          "completed_at": "2026-11-04T21:39:26Z"
+        },
+        {
+          "name": "Post Check out Chess V21",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-11-04T21:39:26Z",
+          "completed_at": "2026-11-04T21:39:26Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-11-04T21:39:26Z",
+          "completed_at": "2026-11-04T21:39:26Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/41917928284/job-126882447225.zip",
+        "bytes": 91127
+      }
+    }
+  ]
+}

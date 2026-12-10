@@ -1,0 +1,100 @@
+{
+  "run_id": 48424310794,
+  "name": "Delete five migrated FNaF backup Releases",
+  "jobs": [
+    {
+      "id": 148733676584,
+      "run_id": 48424310794,
+      "workflow_name": "Delete five migrated FNaF backup Releases",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48424310794",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAioTfMKA",
+      "head_sha": "0257a66f7e7a34822bd8d4f4d96712254fbc258b",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/148733676584",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48424310794/job/148733676584",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T22:49:44Z",
+      "started_at": "2026-12-09T22:49:46Z",
+      "completed_at": "2026-12-09T22:49:59Z",
+      "name": "delete-backups",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T22:49:47Z",
+          "completed_at": "2026-12-09T22:49:47Z"
+        },
+        {
+          "name": "Delete the five migrated Releases and their tags",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T22:49:47Z",
+          "completed_at": "2026-12-09T22:49:58Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T22:49:58Z",
+          "completed_at": "2026-12-09T22:49:58Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/148733676584",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000002116,
+      "runner_name": "GitHub Actions 1000002116",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 148733676584,
+      "name": "delete-backups",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-09T22:49:46Z",
+      "completed_at": "2026-12-09T22:49:59Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T22:49:47Z",
+          "completed_at": "2026-12-09T22:49:47Z"
+        },
+        {
+          "name": "Delete the five migrated Releases and their tags",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T22:49:47Z",
+          "completed_at": "2026-12-09T22:49:58Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T22:49:58Z",
+          "completed_at": "2026-12-09T22:49:58Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48424310794/job-148733676584.zip",
+        "bytes": 3584
+      }
+    }
+  ]
+}

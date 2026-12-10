@@ -1,0 +1,196 @@
+{
+  "run_id": 42413399491,
+  "name": "V25 loss diagnostics",
+  "jobs": [
+    {
+      "id": 128526143633,
+      "run_id": 42413399491,
+      "workflow_name": "V25 loss diagnostics",
+      "head_branch": "chess-v25-loss-diagnostics-2026-11-07",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42413399491",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd7MFQkQ",
+      "head_sha": "ece32b2578697609ca5e0589a9744ab0df3bb4ec",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128526143633",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42413399491/job/128526143633",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-07T20:55:56Z",
+      "started_at": "2026-11-07T20:55:57Z",
+      "completed_at": "2026-11-07T21:12:26Z",
+      "name": "Analyze V25 loss positions",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T20:55:58Z",
+          "completed_at": "2026-11-07T20:55:59Z"
+        },
+        {
+          "name": "Check out diagnostic branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T20:55:59Z",
+          "completed_at": "2026-11-07T20:56:09Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T20:56:09Z",
+          "completed_at": "2026-11-07T20:56:10Z"
+        },
+        {
+          "name": "Download original 180-game results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T20:56:10Z",
+          "completed_at": "2026-11-07T20:56:15Z"
+        },
+        {
+          "name": "Replay all 40 V25 losses and compare search variants",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T20:56:15Z",
+          "completed_at": "2026-11-07T21:12:22Z"
+        },
+        {
+          "name": "Upload diagnostic results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-07T21:12:22Z",
+          "completed_at": "2026-11-07T21:12:23Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T21:12:23Z",
+          "completed_at": "2026-11-07T21:12:24Z"
+        },
+        {
+          "name": "Post Check out diagnostic branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-07T21:12:24Z",
+          "completed_at": "2026-11-07T21:12:24Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-07T21:12:24Z",
+          "completed_at": "2026-11-07T21:12:24Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128526143633",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000416,
+      "runner_name": "GitHub Actions 1000000416",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128526143633,
+      "name": "Analyze V25 loss positions",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-07T20:55:57Z",
+      "completed_at": "2026-11-07T21:12:26Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T20:55:58Z",
+          "completed_at": "2026-11-07T20:55:59Z"
+        },
+        {
+          "name": "Check out diagnostic branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T20:55:59Z",
+          "completed_at": "2026-11-07T20:56:09Z"
+        },
+        {
+          "name": "Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T20:56:09Z",
+          "completed_at": "2026-11-07T20:56:10Z"
+        },
+        {
+          "name": "Download original 180-game results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T20:56:10Z",
+          "completed_at": "2026-11-07T20:56:15Z"
+        },
+        {
+          "name": "Replay all 40 V25 losses and compare search variants",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T20:56:15Z",
+          "completed_at": "2026-11-07T21:12:22Z"
+        },
+        {
+          "name": "Upload diagnostic results",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-07T21:12:22Z",
+          "completed_at": "2026-11-07T21:12:23Z"
+        },
+        {
+          "name": "Post Set up Node.js",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-07T21:12:23Z",
+          "completed_at": "2026-11-07T21:12:24Z"
+        },
+        {
+          "name": "Post Check out diagnostic branch",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-07T21:12:24Z",
+          "completed_at": "2026-11-07T21:12:24Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-07T21:12:24Z",
+          "completed_at": "2026-11-07T21:12:24Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42413399491/job-128526143633.zip",
+        "bytes": 54005
+      }
+    }
+  ]
+}

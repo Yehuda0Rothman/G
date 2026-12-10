@@ -1,0 +1,100 @@
+{
+  "run_id": 42195291857,
+  "name": "Inspect Internet's Own Boy source files",
+  "jobs": [
+    {
+      "id": 127816926307,
+      "run_id": 42195291857,
+      "workflow_name": "Inspect Internet's Own Boy source files",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42195291857",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdwnuEYw",
+      "head_sha": "a25e014cddecb5043744e7966153ef967fadd1ab",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127816926307",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42195291857/job/127816926307",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-06T09:28:18Z",
+      "started_at": "2026-11-06T09:28:20Z",
+      "completed_at": "2026-11-06T09:28:23Z",
+      "name": "inspect",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T09:28:21Z",
+          "completed_at": "2026-11-06T09:28:21Z"
+        },
+        {
+          "name": "List Internet Archive video sources",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T09:28:21Z",
+          "completed_at": "2026-11-06T09:28:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T09:28:21Z",
+          "completed_at": "2026-11-06T09:28:22Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127816926307",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000354,
+      "runner_name": "GitHub Actions 1000000354",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127816926307,
+      "name": "inspect",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-06T09:28:20Z",
+      "completed_at": "2026-11-06T09:28:23Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T09:28:21Z",
+          "completed_at": "2026-11-06T09:28:21Z"
+        },
+        {
+          "name": "List Internet Archive video sources",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-06T09:28:21Z",
+          "completed_at": "2026-11-06T09:28:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-06T09:28:21Z",
+          "completed_at": "2026-11-06T09:28:22Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42195291857/job-127816926307.zip",
+        "bytes": 4108
+      }
+    }
+  ]
+}

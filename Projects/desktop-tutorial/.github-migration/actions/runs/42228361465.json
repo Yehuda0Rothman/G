@@ -1,0 +1,132 @@
+{
+  "run_id": 42228361465,
+  "name": "Publish Valkaama (2010) 1080p ZIP",
+  "jobs": [
+    {
+      "id": 127927839047,
+      "run_id": 42228361465,
+      "workflow_name": "Publish Valkaama (2010) 1080p ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42228361465",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAdyRfpRw",
+      "head_sha": "82cace7ab04997e7b4b8b0f87b3068307453c22a",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/127927839047",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42228361465/job/127927839047",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "created_at": "2026-11-06T13:48:17Z",
+      "started_at": "2026-11-06T13:48:19Z",
+      "completed_at": "2026-11-06T14:36:07Z",
+      "name": "package-and-publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T13:48:20Z",
+          "completed_at": "2026-11-06T13:48:21Z"
+        },
+        {
+          "name": "Download the official 1080p MKV",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 2,
+          "started_at": "2026-11-06T13:48:21Z",
+          "completed_at": "2026-11-06T14:36:05Z"
+        },
+        {
+          "name": "Create ZIP, split only when needed, and verify all parts",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-11-06T14:36:05Z",
+          "completed_at": "2026-11-06T14:36:05Z"
+        },
+        {
+          "name": "Publish direct ZIP asset or split ZIP parts as Release assets",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-06T14:36:05Z",
+          "completed_at": "2026-11-06T14:36:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T14:36:05Z",
+          "completed_at": "2026-11-06T14:36:05Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/127927839047",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000375,
+      "runner_name": "GitHub Actions 1000000375",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 127927839047,
+      "name": "package-and-publish",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-06T13:48:19Z",
+      "completed_at": "2026-11-06T14:36:07Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-06T13:48:20Z",
+          "completed_at": "2026-11-06T13:48:21Z"
+        },
+        {
+          "name": "Download the official 1080p MKV",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "number": 2,
+          "started_at": "2026-11-06T13:48:21Z",
+          "completed_at": "2026-11-06T14:36:05Z"
+        },
+        {
+          "name": "Create ZIP, split only when needed, and verify all parts",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-11-06T14:36:05Z",
+          "completed_at": "2026-11-06T14:36:05Z"
+        },
+        {
+          "name": "Publish direct ZIP asset or split ZIP parts as Release assets",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-06T14:36:05Z",
+          "completed_at": "2026-11-06T14:36:05Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-06T14:36:05Z",
+          "completed_at": "2026-11-06T14:36:05Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42228361465/job-127927839047.zip",
+        "bytes": 714655
+      }
+    }
+  ]
+}

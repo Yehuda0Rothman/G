@@ -1,0 +1,116 @@
+{
+  "run_id": 36358419508,
+  "name": "Publish game downloads",
+  "jobs": [
+    {
+      "id": 108730640483,
+      "run_id": 36358419508,
+      "workflow_name": "Publish game downloads",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/36358419508",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAZUNnoYw",
+      "head_sha": "07284805fa2ff393d12d8e2a3d6b955ed4f33638",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/108730640483",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/36358419508/job/108730640483",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-09-27T23:21:34Z",
+      "started_at": "2026-09-27T23:21:35Z",
+      "completed_at": "2026-09-27T23:21:46Z",
+      "name": "publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:21:36Z",
+          "completed_at": "2026-09-27T23:21:36Z"
+        },
+        {
+          "name": "Download free itch games",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 2,
+          "started_at": "2026-09-27T23:21:36Z",
+          "completed_at": "2026-09-27T23:21:45Z"
+        },
+        {
+          "name": "Create or update GitHub Release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-09-27T23:21:45Z",
+          "completed_at": "2026-09-27T23:21:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-27T23:21:45Z",
+          "completed_at": "2026-09-27T23:21:45Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/108730640483",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000015,
+      "runner_name": "GitHub Actions 1000000015",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 108730640483,
+      "name": "publish",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-09-27T23:21:35Z",
+      "completed_at": "2026-09-27T23:21:46Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-09-27T23:21:36Z",
+          "completed_at": "2026-09-27T23:21:36Z"
+        },
+        {
+          "name": "Download free itch games",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 2,
+          "started_at": "2026-09-27T23:21:36Z",
+          "completed_at": "2026-09-27T23:21:45Z"
+        },
+        {
+          "name": "Create or update GitHub Release",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 3,
+          "started_at": "2026-09-27T23:21:45Z",
+          "completed_at": "2026-09-27T23:21:45Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-09-27T23:21:45Z",
+          "completed_at": "2026-09-27T23:21:45Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/36358419508/job-108730640483.zip",
+        "bytes": 9732
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "run_id": 48145187683,
+  "name": "One-time cleanup of duplicate Actions artifacts",
+  "jobs": [
+    {
+      "id": 147757144823,
+      "run_id": 48145187683,
+      "workflow_name": "One-time cleanup of duplicate Actions artifacts",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/48145187683",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAiZwMa9w",
+      "head_sha": "a8618ffb879d07231c74f163b71e228603c2ba79",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/147757144823",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/48145187683/job/147757144823",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-08T19:42:18Z",
+      "started_at": "2026-12-08T19:42:20Z",
+      "completed_at": "2026-12-08T19:43:42Z",
+      "name": "prune",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T19:42:20Z",
+          "completed_at": "2026-12-08T19:42:20Z"
+        },
+        {
+          "name": "Keep newest artifact per name and delete older duplicates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T19:42:20Z",
+          "completed_at": "2026-12-08T19:43:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T19:43:41Z",
+          "completed_at": "2026-12-08T19:43:41Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/147757144823",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000001565,
+      "runner_name": "GitHub Actions 1000001565",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 147757144823,
+      "name": "prune",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T19:42:20Z",
+      "completed_at": "2026-12-08T19:43:42Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-08T19:42:20Z",
+          "completed_at": "2026-12-08T19:42:20Z"
+        },
+        {
+          "name": "Keep newest artifact per name and delete older duplicates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-08T19:42:20Z",
+          "completed_at": "2026-12-08T19:43:41Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-08T19:43:41Z",
+          "completed_at": "2026-12-08T19:43:41Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/48145187683/job-147757144823.zip",
+        "bytes": 18527
+      }
+    }
+  ]
+}

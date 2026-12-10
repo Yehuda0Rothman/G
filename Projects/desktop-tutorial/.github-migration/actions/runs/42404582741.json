@@ -1,0 +1,164 @@
+{
+  "run_id": 42404582741,
+  "name": "Publish Valkaama (2010) 1440x1080 ZIP",
+  "jobs": [
+    {
+      "id": 128499478565,
+      "run_id": 42404582741,
+      "workflow_name": "Publish Valkaama (2010) 1440x1080 ZIP",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/runs/42404582741",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOQtNu1M8AAAAd6ypwJQ",
+      "head_sha": "d2e50bbf161c289352a502a1d7f854ffdbf233eb",
+      "url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/actions/jobs/128499478565",
+      "html_url": "https://github.com/Yehuda0Rothman/desktop-tutorial/actions/runs/42404582741/job/128499478565",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-07T19:06:47Z",
+      "started_at": "2026-11-07T19:06:49Z",
+      "completed_at": "2026-11-07T19:20:34Z",
+      "name": "package-and-publish",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:06:50Z",
+          "completed_at": "2026-11-07T19:06:50Z"
+        },
+        {
+          "name": "Free runner disk space before downloading the movie",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:06:50Z",
+          "completed_at": "2026-11-07T19:08:13Z"
+        },
+        {
+          "name": "Download and inspect the original movie",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:08:13Z",
+          "completed_at": "2026-11-07T19:16:40Z"
+        },
+        {
+          "name": "Create ZIP to stdout and split it without a second full-size copy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T19:16:40Z",
+          "completed_at": "2026-11-07T19:17:48Z"
+        },
+        {
+          "name": "Verify ZIP structure and file checksums across the split parts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:17:48Z",
+          "completed_at": "2026-11-07T19:19:22Z"
+        },
+        {
+          "name": "Publish verified ZIP parts as GitHub Release assets",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-11-07T19:19:22Z",
+          "completed_at": "2026-11-07T19:20:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-07T19:20:33Z",
+          "completed_at": "2026-11-07T19:20:33Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/Yehuda0Rothman/desktop-tutorial/check-runs/128499478565",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000000380,
+      "runner_name": "GitHub Actions 1000000380",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ],
+  "artifacts": [],
+  "job_details": [
+    {
+      "job_id": 128499478565,
+      "name": "package-and-publish",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-07T19:06:49Z",
+      "completed_at": "2026-11-07T19:20:34Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-07T19:06:50Z",
+          "completed_at": "2026-11-07T19:06:50Z"
+        },
+        {
+          "name": "Free runner disk space before downloading the movie",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-07T19:06:50Z",
+          "completed_at": "2026-11-07T19:08:13Z"
+        },
+        {
+          "name": "Download and inspect the original movie",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-07T19:08:13Z",
+          "completed_at": "2026-11-07T19:16:40Z"
+        },
+        {
+          "name": "Create ZIP to stdout and split it without a second full-size copy",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-07T19:16:40Z",
+          "completed_at": "2026-11-07T19:17:48Z"
+        },
+        {
+          "name": "Verify ZIP structure and file checksums across the split parts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-07T19:17:48Z",
+          "completed_at": "2026-11-07T19:19:22Z"
+        },
+        {
+          "name": "Publish verified ZIP parts as GitHub Release assets",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 6,
+          "started_at": "2026-11-07T19:19:22Z",
+          "completed_at": "2026-11-07T19:20:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-07T19:20:33Z",
+          "completed_at": "2026-11-07T19:20:33Z"
+        }
+      ],
+      "log": {
+        "available": true,
+        "path": "actions/logs/42404582741/job-128499478565.zip",
+        "bytes": 121705
+      }
+    }
+  ]
+}
