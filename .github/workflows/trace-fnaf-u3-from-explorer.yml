@@ -237,7 +237,7 @@ jobs:
                   for event in group.get("actions") or []:
                       for parameter in event.get("parameters") or []:
                           text_value=str(parameter.get("text") or "")
-                          if "string \\"cine\\"" not in text_value or "Counter, Num=80" not in text_value or "raw=" not in text_value:
+                          if 'string "cine"' not in text_value or "Counter, Num=80" not in text_value or "raw=" not in text_value:
                               continue
                           raw_text=text_value.split("raw=",1)[1]
                           raw_value, _=json.JSONDecoder().raw_decode(raw_text)
