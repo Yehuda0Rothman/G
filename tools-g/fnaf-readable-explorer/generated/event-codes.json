@@ -1,0 +1,4738 @@
+[
+  {
+    "kind": "action",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": 0,
+    "count": 1814,
+    "frames": [
+      "08 New Title Screen",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 0,
+    "count": 118,
+    "frames": [
+      "02 Update 3 Team Splash Screen",
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "6: דגימה/צליל (Sample)": 118
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 1,
+    "count": 75,
+    "frames": [
+      "01 TCE Splash Screen",
+      "07 Black Screen Transition to Title Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "22 Game Over",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "55 Foxy.exe PC",
+      "56 Foxy.exe Title Screen",
+      "58 Foxy.exe Game Over",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 11,
+    "count": 2158,
+    "frames": [
+      "06 Static",
+      "12 News and Updates",
+      "13 Settings",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "22 Game Over",
+      "23 Chip Select",
+      "24 Byte Select",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "43 Clock Minigame",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "55 Foxy.exe PC",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "58 Foxy.exe Game Over",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "6: דגימה/צליל (Sample)": 2158,
+      "22: ביטוי (ExpressionParameter)": 2158
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 12,
+    "count": 273,
+    "frames": [
+      "05 Glitch Fredbear Intro",
+      "12 News and Updates",
+      "13 Settings",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "6: דגימה/צליל (Sample)": 273,
+      "22: ביטוי (ExpressionParameter)": 273,
+      "27: ביטוי (ExpressionParameter)": 273
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 15,
+    "count": 10,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "64 Desk Man Ending (Update 2)"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 10
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 17,
+    "count": 75,
+    "frames": [
+      "13 Settings",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "50 Foxy Fighters",
+      "63 Killed The Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 150
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 20,
+    "count": 1,
+    "frames": [
+      "13 Settings"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 1
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 21,
+    "count": 4,
+    "frames": [
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "15 Walk cycle"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "6: דגימה/צליל (Sample)": 4,
+      "22: ביטוי (ExpressionParameter)": 4
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 4,
+    "count": 47,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "15 Walk cycle",
+      "28 Old Man Consequences"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "6: דגימה/צליל (Sample)": 47,
+      "27: ביטוי (ExpressionParameter)": 47
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": 6,
+    "count": 8,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "35: דגימה/צליל (Sample)": 8
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 0,
+    "count": 36,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "03 Warning Screen",
+      "05 Glitch Fredbear Intro",
+      "06 Static",
+      "08 New Title Screen",
+      "29 Drowning",
+      "32 DeeDee's Fishing Hole",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "47 Fredbear Halloween Cutscene",
+      "49 Foxy Fighters Title Screen",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "56 Foxy.exe Title Screen",
+      "59 Rainbow Title Screen",
+      "65 To Be Continued Screen",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 14,
+    "count": 1,
+    "frames": [
+      "13 Settings"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 15,
+    "count": 1,
+    "frames": [
+      "13 Settings"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 16,
+    "count": 3,
+    "frames": [
+      "50 Foxy Fighters"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 3
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 19,
+    "count": 1,
+    "frames": [
+      "13 Settings"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 2,
+    "count": 350,
+    "frames": [
+      "04 Glitch Fredbear Intro Check",
+      "07 Black Screen Transition to Title Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "22 Game Over",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "43 Clock Minigame",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "55 Foxy.exe PC",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "58 Foxy.exe Game Over",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "26: מספר קצר (Short)": 350
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 20,
+    "count": 1,
+    "frames": [
+      "13 Settings"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 23,
+    "count": 7,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "25 The Flipside 1",
+      "28 Old Man Consequences",
+      "46 Desk Man"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 6,
+      "24: צבע (Colour)": 1
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 37,
+    "count": 2,
+    "frames": [
+      "13 Settings"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 2
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 4,
+    "count": 42,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "22 Game Over",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "29 Drowning",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "63 Killed The Rainbow",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": 7,
+    "count": 57,
+    "frames": [
+      "11 File Select 2",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "48 Halloween Backstage",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "16: מיקום (Position)": 57
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -5,
+    "objectTypeName": "Create",
+    "num": 0,
+    "count": 3237,
+    "frames": [
+      "02 Update 3 Team Splash Screen",
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "33 Fishing",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "9: יצירת אובייקט (Create)": 3237
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": -6,
+    "objectTypeName": "Keyboard",
+    "num": 0,
+    "count": 17,
+    "frames": [
+      "05 Glitch Fredbear Intro",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "44 Clock Ending",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "64 Desk Man Ending (Update 2)",
+      "65 To Be Continued Screen"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -6,
+    "objectTypeName": "Keyboard",
+    "num": 1,
+    "count": 14,
+    "frames": [
+      "08 New Title Screen",
+      "11 File Select 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "48 Halloween Backstage",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": -7,
+    "objectTypeName": "Player",
+    "num": 8,
+    "count": 58,
+    "frames": [
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "43 Clock Minigame",
+      "46 Desk Man",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "55 Foxy.exe PC",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 58
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 1,
+    "count": 1713,
+    "frames": [
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "29 Drowning",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "62 Rainbow Cannon Game Over",
+      "64 Desk Man Ending (Update 2)",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "16: מיקום (Position)": 1713
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 11,
+    "count": 12,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "50 Foxy Fighters",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 13,
+    "count": 64,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "33 Fishing",
+      "50 Foxy Fighters"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "57: מספר קצר (Short)": 64
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 14,
+    "count": 59,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "16: מיקום (Position)": 59
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 15,
+    "count": 7,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 16,
+    "count": 32,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 17,
+    "count": 3653,
+    "frames": [
+      "02 Update 3 Team Splash Screen",
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "55 Foxy.exe PC",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "64 Desk Man Ending (Update 2)",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "10: מספר קצר (Short)": 3652,
+      "22: ביטוי (ExpressionParameter)": 1
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 19,
+    "count": 186,
+    "frames": [
+      "08 New Title Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "15: ביטוי (ExpressionParameter)": 186
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 2,
+    "count": 66,
+    "frames": [
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "55 Foxy.exe PC",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 66
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 23,
+    "count": 313,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "39 Hard Mode Ending",
+      "43 Clock Minigame",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "29: מספר שלם (IntParam)": 312,
+      "22: ביטוי (ExpressionParameter)": 1
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 24,
+    "count": 3136,
+    "frames": [
+      "02 Update 3 Team Splash Screen",
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "22 Game Over",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "33 Fishing",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "44 Clock Ending",
+      "45 Universe End",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 26,
+    "count": 1637,
+    "frames": [
+      "03 Warning Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "60 Chicas Magic Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 27,
+    "count": 1371,
+    "frames": [
+      "02 Update 3 Team Splash Screen",
+      "03 Warning Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "28 Old Man Consequences",
+      "30 Happiest Day",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "55 Foxy.exe PC",
+      "60 Chicas Magic Rainbow",
+      "62 Rainbow Cannon Game Over",
+      "64 Desk Man Ending (Update 2)",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 28,
+    "count": 19,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "49 Foxy Fighters Title Screen",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "56 Foxy.exe Title Screen",
+      "59 Rainbow Title Screen",
+      "64 Desk Man Ending (Update 2)"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "2: זמן (Time)": 19
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 29,
+    "count": 221,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "39 Hard Mode Ending",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "18: ירי (Shoot)": 221
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 3,
+    "count": 72,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "40 Chipper's Revenge Ending",
+      "48 Halloween Backstage",
+      "53 Freddy In Space",
+      "55 Foxy.exe PC",
+      "57 Foxy.exe Minigame"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 73
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 30,
+    "count": 88,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "50 Foxy Fighters",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "18: ירי (Shoot)": 88,
+      "16: מיקום (Position)": 88
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 31,
+    "count": 8416,
+    "frames": [
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "55 Foxy.exe PC",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "50: ערך משתנה של אובייקט (AlterableValue)": 8416,
+      "22: ביטוי (ExpressionParameter)": 8416
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 32,
+    "count": 622,
+    "frames": [
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "31 Lolbit's Byte Shop",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "50: ערך משתנה של אובייקט (AlterableValue)": 622,
+      "22: ביטוי (ExpressionParameter)": 622
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 33,
+    "count": 673,
+    "frames": [
+      "08 New Title Screen",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "31 Lolbit's Byte Shop",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "43 Clock Minigame",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "55 Foxy.exe PC",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "63 Killed The Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "50: ערך משתנה של אובייקט (AlterableValue)": 673,
+      "22: ביטוי (ExpressionParameter)": 673
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 4,
+    "count": 14,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 40,
+    "count": 28,
+    "frames": [
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "23 Chip Select",
+      "24 Byte Select"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 28
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 41,
+    "count": 10,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 5,
+    "count": 12,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 57,
+    "count": 50,
+    "frames": [
+      "08 New Title Screen",
+      "11 File Select 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "43 Clock Minigame",
+      "50 Foxy Fighters",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 58,
+    "count": 14,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 59,
+    "count": 7,
+    "frames": [
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 7
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 6,
+    "count": 148,
+    "frames": [
+      "08 New Title Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "28 Old Man Consequences",
+      "33 Fishing",
+      "39 Hard Mode Ending",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "15: ביטוי (ExpressionParameter)": 148
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 60,
+    "count": 20,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 20
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 61,
+    "count": 628,
+    "frames": [
+      "11 File Select 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 628
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 63,
+    "count": 171,
+    "frames": [
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "64: מחרוזת (StringParam)": 171
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 64,
+    "count": 34,
+    "frames": [
+      "11 File Select 2",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "23 Chip Select",
+      "24 Byte Select",
+      "61 Got A New Character"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "45: ביטוי (ExpressionParameter)": 34,
+      "22: ביטוי (ExpressionParameter)": 34
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 65,
+    "count": 175,
+    "frames": [
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "33 Fishing",
+      "39 Hard Mode Ending",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "66 Update 2 End Credits"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 175
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 66,
+    "count": 132,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "25 The Flipside 1",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 132
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 80,
+    "count": 1,
+    "frames": [
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "43: מספר קצר (Short)": 1
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 85,
+    "count": 4,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "23 Chip Select"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 8
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 86,
+    "count": 1,
+    "frames": [
+      "63 Killed The Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 2
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 87,
+    "count": 1,
+    "frames": [
+      "63 Killed The Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 2
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 88,
+    "count": 3,
+    "frames": [
+      "16 Loading Screen",
+      "38 Scott Loading Screen"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 6
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": 9,
+    "count": 16,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 1,
+    "count": 1,
+    "frames": [
+      "50 Foxy Fighters"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "16: מיקום (Position)": 1
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 24,
+    "count": 8,
+    "frames": [
+      "11 File Select 2",
+      "47 Fredbear Halloween Cutscene",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 26,
+    "count": 111,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "47 Fredbear Halloween Cutscene",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 27,
+    "count": 141,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "47 Fredbear Halloween Cutscene",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 57,
+    "count": 4,
+    "frames": [
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "66 Update 2 End Credits"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 60,
+    "count": 1,
+    "frames": [
+      "64 Desk Man Ending (Update 2)"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 1
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 65,
+    "count": 2,
+    "frames": [
+      "15 Walk cycle"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 2
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 84,
+    "count": 23,
+    "frames": [
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "15 Walk cycle",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "31: מספר קצר (Short)": 23
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 86,
+    "count": 14,
+    "frames": [
+      "16 Loading Screen"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": 88,
+    "count": 2704,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "31 Lolbit's Byte Shop",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "42 Playtest Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "65 To Be Continued Screen",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "45: ביטוי (ExpressionParameter)": 2704
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 32,
+    "objectTypeName": "Extension",
+    "num": 80,
+    "count": 135,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "04 Glitch Fredbear Intro Check",
+      "05 Glitch Fredbear Intro",
+      "11 File Select 2",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "47 Fredbear Halloween Cutscene",
+      "61 Got A New Character",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "45: ביטוי (ExpressionParameter)": 135
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 32,
+    "objectTypeName": "Extension",
+    "num": 86,
+    "count": 138,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "04 Glitch Fredbear Intro Check",
+      "05 Glitch Fredbear Intro",
+      "11 File Select 2",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "47 Fredbear Halloween Cutscene",
+      "61 Got A New Character",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "45: ביטוי (ExpressionParameter)": 138
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 32,
+    "objectTypeName": "Extension",
+    "num": 87,
+    "count": 1407,
+    "frames": [
+      "05 Glitch Fredbear Intro",
+      "11 File Select 2",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "61 Got A New Character",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "45: ביטוי (ExpressionParameter)": 1407,
+      "22: ביטוי (ExpressionParameter)": 1407
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 32,
+    "objectTypeName": "Extension",
+    "num": 93,
+    "count": 7,
+    "frames": [
+      "11 File Select 2"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "45: ביטוי (ExpressionParameter)": 7
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 33,
+    "objectTypeName": "ObjectType 33 (unmapped code)",
+    "num": 80,
+    "count": 31,
+    "frames": [
+      "02 Update 3 Team Splash Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 31,
+      "55: הרחבה (Extension) (Extension)": 62,
+      "22: ביטוי (ExpressionParameter)": 93
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 34,
+    "objectTypeName": "ObjectType 34 (unmapped code)",
+    "num": 104,
+    "count": 5,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "45: ביטוי (ExpressionParameter)": 5
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 34,
+    "objectTypeName": "ObjectType 34 (unmapped code)",
+    "num": 94,
+    "count": 2,
+    "frames": [
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "45: ביטוי (ExpressionParameter)": 2
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 35,
+    "objectTypeName": "ObjectType 35 (unmapped code)",
+    "num": 88,
+    "count": 1,
+    "frames": [
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 35,
+    "objectTypeName": "ObjectType 35 (unmapped code)",
+    "num": 89,
+    "count": 1,
+    "frames": [
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 35,
+    "objectTypeName": "ObjectType 35 (unmapped code)",
+    "num": 90,
+    "count": 1,
+    "frames": [
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 26,
+    "count": 29,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 27,
+    "count": 13,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 57,
+    "count": 3,
+    "frames": [
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 80,
+    "count": 27,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 27
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 81,
+    "count": 10,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 82,
+    "count": 5,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 83,
+    "count": 10,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 85,
+    "count": 10,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 10
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 87,
+    "count": 10,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 88,
+    "count": 10,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 36,
+    "objectTypeName": "ObjectType 36 (unmapped code)",
+    "num": 90,
+    "count": 5,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": 80,
+    "count": 642,
+    "frames": [
+      "09 Title Screen Easter Egg",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "22 Game Over",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "45 Universe End",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 2568
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 39,
+    "objectTypeName": "ObjectType 39 (unmapped code)",
+    "num": 127,
+    "count": 2,
+    "frames": [
+      "25 The Flipside 1"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 4
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 24,
+    "count": 66,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "62 Rainbow Cannon Game Over"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 26,
+    "count": 203,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "43 Clock Minigame",
+      "50 Foxy Fighters",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 27,
+    "count": 136,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "50 Foxy Fighters",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 28,
+    "count": 1,
+    "frames": [
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "2: זמן (Time)": 1
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 57,
+    "count": 2,
+    "frames": [
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 65,
+    "count": 2,
+    "frames": [
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 2
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 66,
+    "count": 15,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 15
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 80,
+    "count": 5610,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "04 Glitch Fredbear Intro Check",
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "62 Rainbow Cannon Game Over",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 5610
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 81,
+    "count": 793,
+    "frames": [
+      "05 Glitch Fredbear Intro",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "28 Old Man Consequences",
+      "29 Drowning",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "44 Clock Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 793
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 82,
+    "count": 385,
+    "frames": [
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "43 Clock Minigame",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 385
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 83,
+    "count": 70,
+    "frames": [
+      "11 File Select 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 70
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 84,
+    "count": 125,
+    "frames": [
+      "11 File Select 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 125
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 85,
+    "count": 80,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "24: צבע (Colour)": 80
+    }
+  },
+  {
+    "kind": "action",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": 86,
+    "count": 80,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "24: צבע (Colour)": 80
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -1,
+    "count": 205,
+    "frames": [
+      "02 Update 3 Team Splash Screen",
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "29 Drowning",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "39 Hard Mode Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "66 Update 2 End Credits"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -10,
+    "count": 907,
+    "frames": [
+      "08 New Title Screen",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "38: קבוצה (Group)": 907
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -11,
+    "count": 907,
+    "frames": [
+      "08 New Title Screen",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -24,
+    "count": 11,
+    "frames": [
+      "11 File Select 2",
+      "19 Overworld And Battle christmas",
+      "50 Foxy Fighters"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -25,
+    "count": 182,
+    "frames": [
+      "08 New Title Screen",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "31 Lolbit's Byte Shop",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "47 Fredbear Halloween Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -26,
+    "count": 48,
+    "frames": [
+      "11 File Select 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "38 Scott Loading Screen"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 96
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -3,
+    "count": 272,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "39 Hard Mode Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "65 To Be Continued Screen",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 272,
+      "23: ביטוי (ExpressionParameter)": 272
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -4,
+    "count": 5,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "2: זמן (Time)": 5
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -6,
+    "count": 86,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "47 Fredbear Halloween Cutscene",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "64 Desk Man Ending (Update 2)",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -1,
+    "objectTypeName": "System",
+    "num": -7,
+    "count": 2885,
+    "frames": [
+      "01 TCE Splash Screen",
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": -1,
+    "count": 213,
+    "frames": [
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "50 Foxy Fighters",
+      "58 Foxy.exe Game Over",
+      "60 Chicas Magic Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "66 Update 2 End Credits"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "35: דגימה/צליל (Sample)": 213
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": -3,
+    "count": 1,
+    "frames": [
+      "66 Update 2 End Credits"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -2,
+    "objectTypeName": "Speaker",
+    "num": -8,
+    "count": 16,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "28 Old Man Consequences",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 16
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": -1,
+    "count": 374,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "03 Warning Screen",
+      "04 Glitch Fredbear Intro Check",
+      "05 Glitch Fredbear Intro",
+      "06 Static",
+      "07 Black Screen Transition to Title Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "22 Game Over",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "55 Foxy.exe PC",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "58 Foxy.exe Game Over",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "65 To Be Continued Screen",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -3,
+    "objectTypeName": "Game",
+    "num": -2,
+    "count": 10,
+    "frames": [
+      "13 Settings",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -4,
+    "objectTypeName": "Timer",
+    "num": -1,
+    "count": 68,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "66 Update 2 End Credits"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "2: זמן (Time)": 68
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -4,
+    "objectTypeName": "Timer",
+    "num": -2,
+    "count": 1,
+    "frames": [
+      "14 Character Selection Screen 2"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "2: זמן (Time)": 1
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -4,
+    "objectTypeName": "Timer",
+    "num": -4,
+    "count": 7,
+    "frames": [
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "13: תנאי Every (Every)": 7
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -4,
+    "objectTypeName": "Timer",
+    "num": -7,
+    "count": 42,
+    "frames": [
+      "04 Glitch Fredbear Intro Check",
+      "05 Glitch Fredbear Intro",
+      "06 Static",
+      "07 Black Screen Transition to Title Screen",
+      "11 File Select 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "22 Game Over",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "44 Clock Ending",
+      "45 Universe End",
+      "54 Freddy In Space Game Over",
+      "61 Got A New Character",
+      "64 Desk Man Ending (Update 2)",
+      "65 To Be Continued Screen"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "2: זמן (Time)": 42,
+      "25: מספר שלם (IntParam)": 42
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -4,
+    "objectTypeName": "Timer",
+    "num": -8,
+    "count": 1560,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "30 Happiest Day",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "43 Clock Minigame",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "57 Foxy.exe Minigame",
+      "58 Foxy.exe Game Over",
+      "60 Chicas Magic Rainbow",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "65 To Be Continued Screen",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "2: זמן (Time)": 1560,
+      "25: מספר שלם (IntParam)": 1560
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -6,
+    "objectTypeName": "Keyboard",
+    "num": -1,
+    "count": 126,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "22 Game Over",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "29 Drowning",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "45 Universe End",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "56 Foxy.exe Title Screen",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow",
+      "63 Killed The Rainbow",
+      "66 Update 2 End Credits",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "14: מקש (KeyParameter)": 126
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -6,
+    "objectTypeName": "Keyboard",
+    "num": -2,
+    "count": 435,
+    "frames": [
+      "11 File Select 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "33 Fishing",
+      "43 Clock Minigame",
+      "46 Desk Man",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "65 To Be Continued Screen"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "14: מקש (KeyParameter)": 435
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -6,
+    "objectTypeName": "Keyboard",
+    "num": -4,
+    "count": 518,
+    "frames": [
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "47 Fredbear Halloween Cutscene",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 518
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -6,
+    "objectTypeName": "Keyboard",
+    "num": -5,
+    "count": 4,
+    "frames": [
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "32: לחיצה (Click)": 4
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -6,
+    "objectTypeName": "Keyboard",
+    "num": -7,
+    "count": 219,
+    "frames": [
+      "03 Warning Screen",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "60 Chicas Magic Rainbow",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "32: לחיצה (Click)": 219,
+      "1: אובייקט (ParamObject)": 219
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -6,
+    "objectTypeName": "Keyboard",
+    "num": -8,
+    "count": 4,
+    "frames": [
+      "13 Settings"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "44: מקש (KeyParameter)": 4
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -6,
+    "objectTypeName": "Keyboard",
+    "num": -9,
+    "count": 2,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": -7,
+    "objectTypeName": "Player",
+    "num": -4,
+    "count": 2,
+    "frames": [
+      "55 Foxy.exe PC"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "17: מספר קצר (Short)": 2
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": -7,
+    "objectTypeName": "Player",
+    "num": -6,
+    "count": 410,
+    "frames": [
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "43 Clock Minigame",
+      "46 Desk Man",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "55 Foxy.exe PC",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "17: מספר קצר (Short)": 410
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -1,
+    "count": 357,
+    "frames": [
+      "01 TCE Splash Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "23: ביטוי (ExpressionParameter)": 357
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -12,
+    "count": 15,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "3: מספר קצר (Short)": 15
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -13,
+    "count": 1,
+    "frames": [
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -14,
+    "count": 54,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "28 Old Man Consequences",
+      "50 Foxy Fighters",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 54
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -15,
+    "count": 23,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "50 Foxy Fighters"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "23: ביטוי (ExpressionParameter)": 23
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -16,
+    "count": 15,
+    "frames": [
+      "12 News and Updates",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "29 Drowning",
+      "40 Chipper's Revenge Ending",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "23: ביטוי (ExpressionParameter)": 15
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -17,
+    "count": 47,
+    "frames": [
+      "11 File Select 2",
+      "15 Walk cycle",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "50 Foxy Fighters",
+      "57 Foxy.exe Minigame"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "23: ביטוי (ExpressionParameter)": 47
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -2,
+    "count": 601,
+    "frames": [
+      "05 Glitch Fredbear Intro",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "44 Clock Ending",
+      "45 Universe End",
+      "47 Fredbear Halloween Cutscene",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "10: מספר קצר (Short)": 600,
+      "22: ביטוי (ExpressionParameter)": 1
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -20,
+    "count": 5,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -21,
+    "count": 4,
+    "frames": [
+      "50 Foxy Fighters"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -22,
+    "count": 106,
+    "frames": [
+      "08 New Title Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "39 Hard Mode Ending",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 106
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -23,
+    "count": 263,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "48 Halloween Backstage",
+      "53 Freddy In Space",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -27,
+    "count": 13197,
+    "frames": [
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "15 Walk cycle",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "55 Foxy.exe PC",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "62 Rainbow Cannon Game Over",
+      "63 Killed The Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "50: ערך משתנה של אובייקט (AlterableValue)": 13197,
+      "23: ביטוי (ExpressionParameter)": 13197
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -28,
+    "count": 76,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "47 Fredbear Halloween Cutscene",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -29,
+    "count": 210,
+    "frames": [
+      "11 File Select 2",
+      "12 News and Updates",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "35 Fredbear Cutscene",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -3,
+    "count": 143,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "35 Fredbear Cutscene",
+      "47 Fredbear Halloween Cutscene",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "10: מספר קצר (Short)": 143
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -30,
+    "count": 10,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "19: אזור (Zone)": 10,
+      "23: ביטוי (ExpressionParameter)": 10
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -32,
+    "count": 608,
+    "frames": [
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "36 Easy Mode Ending",
+      "39 Hard Mode Ending",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "63 Killed The Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "23: ביטוי (ExpressionParameter)": 608
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -34,
+    "count": 524,
+    "frames": [
+      "08 New Title Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "33 Fishing",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "62 Rainbow Cannon Game Over"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -4,
+    "count": 2489,
+    "frames": [
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "43 Clock Minigame",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "55 Foxy.exe PC",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 2489
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -49,
+    "count": 14,
+    "frames": [
+      "24 Byte Select"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "23: ביטוי (ExpressionParameter)": 14
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -7,
+    "count": 427,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 2,
+    "objectTypeName": "Active",
+    "num": -8,
+    "count": 4,
+    "frames": [
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "29: מספר שלם (IntParam)": 4
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 3,
+    "objectTypeName": "Text",
+    "num": -29,
+    "count": 1,
+    "frames": [
+      "40 Chipper's Revenge Ending"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 33,
+    "objectTypeName": "ObjectType 33 (unmapped code)",
+    "num": -82,
+    "count": 69,
+    "frames": [
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "11 File Select 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "51 Foxy Fighters Death"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 69
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 33,
+    "objectTypeName": "ObjectType 33 (unmapped code)",
+    "num": -83,
+    "count": 1,
+    "frames": [
+      "11 File Select 2"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 1
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -81,
+    "count": 2200,
+    "frames": [
+      "03 Warning Screen",
+      "08 New Title Screen",
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "43 Clock Minigame",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "50 Foxy Fighters",
+      "51 Foxy Fighters Death",
+      "52 Freddy In Space Title Screen",
+      "53 Freddy In Space",
+      "54 Freddy In Space Game Over",
+      "55 Foxy.exe PC",
+      "56 Foxy.exe Title Screen",
+      "57 Foxy.exe Minigame",
+      "59 Rainbow Title Screen",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 2200
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -82,
+    "count": 125,
+    "frames": [
+      "03 Warning Screen",
+      "08 New Title Screen",
+      "11 File Select 2",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "28 Old Man Consequences",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "48 Halloween Backstage",
+      "53 Freddy In Space",
+      "55 Foxy.exe PC",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 125
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -83,
+    "count": 40,
+    "frames": [
+      "11 File Select 2",
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "37 Scott Boss Cutscene",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 40
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -84,
+    "count": 44,
+    "frames": [
+      "08 New Title Screen",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "33 Fishing",
+      "53 Freddy In Space",
+      "60 Chicas Magic Rainbow"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 44
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -85,
+    "count": 18,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 18
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -86,
+    "count": 4,
+    "frames": [
+      "49 Foxy Fighters Title Screen",
+      "52 Freddy In Space Title Screen",
+      "56 Foxy.exe Title Screen",
+      "59 Rainbow Title Screen"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 4
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -88,
+    "count": 9,
+    "frames": [
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 9
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -90,
+    "count": 34,
+    "frames": [
+      "12 News and Updates",
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "50 Foxy Fighters",
+      "53 Freddy In Space"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 34
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -92,
+    "count": 37,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "48 Halloween Backstage",
+      "49 Foxy Fighters Title Screen",
+      "52 Freddy In Space Title Screen",
+      "56 Foxy.exe Title Screen",
+      "59 Rainbow Title Screen"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 37
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -93,
+    "count": 6,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 6
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -94,
+    "count": 6,
+    "frames": [
+      "14 Character Selection Screen 2",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 6
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 37,
+    "objectTypeName": "ObjectType 37 (unmapped code)",
+    "num": -98,
+    "count": 5,
+    "frames": [
+      "01 TCE Splash Screen",
+      "02 Update 3 Team Splash Screen",
+      "36 Easy Mode Ending",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "22: ביטוי (ExpressionParameter)": 5
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": -4,
+    "count": 3,
+    "frames": [
+      "14 Character Selection Screen 2"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "1: אובייקט (ParamObject)": 3
+    }
+  },
+  {
+    "kind": "condition",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": -7,
+    "count": 16,
+    "frames": [
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "62 Rainbow Cannon Game Over"
+    ],
+    "objects": [],
+    "parameterTypes": {}
+  },
+  {
+    "kind": "condition",
+    "objectType": 7,
+    "objectTypeName": "Counter",
+    "num": -81,
+    "count": 11329,
+    "frames": [
+      "04 Glitch Fredbear Intro Check",
+      "05 Glitch Fredbear Intro",
+      "08 New Title Screen",
+      "09 Title Screen Easter Egg",
+      "10 Easter Egg Aftermath",
+      "11 File Select 2",
+      "12 News and Updates",
+      "13 Settings",
+      "14 Character Selection Screen 2",
+      "16 Loading Screen",
+      "17 Overworld And Battle normal",
+      "18 Overworld And Battle halloween",
+      "19 Overworld And Battle christmas",
+      "20 Overworld And Battle easter",
+      "21 Overworld And Battle anniversary",
+      "23 Chip Select",
+      "24 Byte Select",
+      "25 The Flipside 1",
+      "26 The Flipside 2",
+      "27 The Flipside 3",
+      "28 Old Man Consequences",
+      "29 Drowning",
+      "31 Lolbit's Byte Shop",
+      "32 DeeDee's Fishing Hole",
+      "33 Fishing",
+      "34 Mendo's Upgrades",
+      "35 Fredbear Cutscene",
+      "36 Easy Mode Ending",
+      "37 Scott Boss Cutscene",
+      "38 Scott Loading Screen",
+      "39 Hard Mode Ending",
+      "40 Chipper's Revenge Ending",
+      "41 Demo Ending",
+      "42 Playtest Ending",
+      "43 Clock Minigame",
+      "44 Clock Ending",
+      "46 Desk Man",
+      "47 Fredbear Halloween Cutscene",
+      "48 Halloween Backstage",
+      "50 Foxy Fighters",
+      "53 Freddy In Space",
+      "57 Foxy.exe Minigame",
+      "60 Chicas Magic Rainbow",
+      "61 Got A New Character",
+      "64 Desk Man Ending (Update 2)",
+      "67 Fredbear Update 3 Cutscene"
+    ],
+    "objects": [],
+    "parameterTypes": {
+      "23: ביטוי (ExpressionParameter)": 11329
+    }
+  }
+]
