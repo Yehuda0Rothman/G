@@ -39,16 +39,17 @@ jobs:
               block = []
           with src.open('r', encoding='utf-8', errors='strict') as f:
               for line in f:
-                  if line.startswith('===== FRAME '):
-                      flush()
-                      frame = line.strip()
-                      group = None
-                      continue
-                  if '===== FRAME ' in line and 'EVENT GROUP' in line:
+                  if line.startswith('===== FRAME ') and 'EVENT GROUP' in line:
                       flush()
                       group = line.strip()
                       block = [line]
                       in_event = True
+                      continue
+                  if line.startswith('===== FRAME '):
+                      flush()
+                      frame = line.strip()
+                      group = None
+                      in_event = False
                       continue
                   if in_event:
                       if line.startswith('===== FRAME '):
