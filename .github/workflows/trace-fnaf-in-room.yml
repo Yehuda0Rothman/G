@@ -18,61 +18,43 @@ jobs:
           url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
           curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/game.txt"
           stat -c 'Archive size: %s bytes' "$RUNNER_TEMP/game.txt"
-      - name: Find all in-room counter reads and writes
+      - name: Find all in-room counter references
         shell: bash
         run: |
           set -euo pipefail
           python - <<'PY'
           from pathlib import Path
-          import re
+          from collections import deque
           src = Path("${{ runner.temp }}/game.txt")
-          out = []
-          frame = group = None
-          block = []
-          in_event = False
-          def flush():
-              global block
-              if block and re.search(r'ObjectInfo: 349', ''.join(block)):
-                  txt = ''.join(block)
-                  # Keep the complete event group to preserve every condition/action.
-                  out.append(txt)
-              block = []
+          captures = []
+          before = deque(maxlen=45)
           with src.open('r', encoding='utf-8', errors='strict') as f:
-              for line in f:
-                  if line.startswith('===== FRAME ') and 'EVENT GROUP' in line:
-                      flush()
-                      group = line.strip()
-                      block = [line]
-                      in_event = True
-                      continue
-                  if line.startswith('===== FRAME '):
-                      flush()
-                      frame = line.strip()
-                      group = None
-                      in_event = False
-                      continue
-                  if in_event:
-                      if line.startswith('===== FRAME '):
-                          flush()
-                          group = line.strip()
-                          block = [line]
-                      else:
-                          block.append(line)
-              flush()
-          Path('in-room-counter-events.txt').write_text(
-              'Events referencing the in room counter (ObjectInfo 349)\\n'
-              'Total event groups: %d\\n\\n' % len(out) + '\\n'.join(out),
-              encoding='utf-8'
-          )
-          print('Total event groups referencing in room counter:', len(out))
-          for block in out:
-              head = block.splitlines()[0] if block.splitlines() else ''
-              print(head)
+              for line_no, line in enumerate(f, 1):
+                  match = ('ObjectInfo: 349' in line or 'Name: "in room"' in line)
+                  if match:
+                      if not any(c['remaining'] > 0 for c in captures):
+                          captures.append({'lines': list(before), 'remaining': 110})
+                  for c in captures:
+                      if c['remaining'] > 0:
+                          c['lines'].append((line_no, line))
+                          c['remaining'] -= 1
+                  before.append((line_no, line))
+                  if len(captures) >= 1000:
+                      break
+          out = Path('in-room-counter-references.txt')
+          with out.open('w', encoding='utf-8') as w:
+              w.write(f'Occurrences captured: {len(captures)}\\n')
+              for i, c in enumerate(captures, 1):
+                  w.write(f'\\n===== MATCH {i} =====\\n')
+                  for n, s in c['lines']:
+                      w.write(f'{n}: {s}')
+          print('Occurrences captured:', len(captures))
+          print('Report bytes:', out.stat().st_size)
           PY
       - name: Upload report
         uses: actions/upload-artifact@v4
         with:
           name: fnaf-world-in-room-counter-trace
-          path: in-room-counter-events.txt
+          path: in-room-counter-references.txt
           if-no-files-found: error
           retention-days: 5
