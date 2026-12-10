@@ -1,0 +1,68 @@
+name: Identify objects used by Desk Man jump event
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/trace-fnaf-map-jump-objects.yml
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download complete decoded export
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/game.txt"
+      - name: Extract map object definitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          src=Path("${{ runner.temp }}/game.txt")
+          wanted={599,146,324,1077}
+          frame=None; section=None; entry=None; found=[]
+          def flush():
+              global entry
+              if entry is not None and frame==17 and entry.get('handle') in wanted:
+                  found.append(''.join(entry['lines']))
+              entry=None
+          with src.open('r',encoding='utf-8',errors='strict') as f:
+              for line in f:
+                  fm=re.match(r'^FRAME (\d+)/67\s+—',line)
+                  if fm:
+                      flush(); frame=int(fm.group(1)); section=None; continue
+                  if frame!=17: continue
+                  sm=re.match(r'^  (objects) \(',line)
+                  if sm:
+                      flush(); section='objects'; continue
+                  if re.match(r'^  (eventObjects|eventGroups|instances|frameObjectMapInstancesAndEvents|globalValues) \(',line):
+                      flush(); section=None; continue
+                  if section=='objects':
+                      if re.match(r'^    \[\d+\]$',line.rstrip('\n')):
+                          flush(); entry={'handle':None,'lines':[line]}; continue
+                      if entry is not None:
+                          entry['lines'].append(line)
+                          hm=re.match(r'^        Handle: (\d+)$',line)
+                          if hm: entry['handle']=int(hm.group(1))
+              flush()
+          out=Path('fnaf-world-map-jump-object-definitions.txt')
+          out.write_text('\\n'.join(found),encoding='utf-8')
+          print('Matching object definitions:',len(found))
+          for block in found:
+              h=re.search(r'^        Handle: (\d+)$',block,re.M)
+              n=re.search(r'^        Name: "(.*)"$',block,re.M)
+              print('Handle',h.group(1) if h else '?','Name',n.group(1) if n else '?')
+          PY
+      - name: Upload map objects
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-map-jump-object-definitions
+          path: fnaf-world-map-jump-object-definitions.txt
+          if-no-files-found: error
+          retention-days: 5
