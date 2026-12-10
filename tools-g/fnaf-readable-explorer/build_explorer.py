@@ -102,9 +102,11 @@ def objtype(v):
     return OBJECT_TYPES.get(v,f"ObjectType {v} (unmapped code)")
 
 # Human-readable meanings are intentionally conservative. The MFA stores numeric
-# ACE identifiers, not the editor labels. These entries are supported by the event
-# object's resolved type and its parameter schema; they are marked as inferences
-# unless the parameter itself explicitly encodes the operation.
+# ACE identifiers, not the editor labels. These entries are supported by source code
+# or by the event object's resolved type and parameter schema; evidence is recorded.
+# For extension ACEs, source exporters use local zero-based codes, whereas the MFA
+# stores action Num = 80 + local code and condition Num = -(80 + local code). This
+# offset is cross-checked against the Easing and Perspective source mappings below.
 EVENT_MEANINGS={
     ("action",-5,0): {
         "label":"Create object",
@@ -215,6 +217,112 @@ EVENT_MEANINGS={
         "confidence":"source confirmed",
         "evidence":"Perspective action index 10 is Set Right Bottom.",
         "source":"https://github.com/Andos/Perspective/blob/master/Main.cpp"
+    },
+
+    # XBOX Gamepad — local ACE indices and names from NuclearRT's open-source exporter.
+    ("action",37,80): {
+        "label":"Vibrate gamepad",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local action 0 is Vibrate; MFA action Num 80 maps to local action index 0.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-81): {
+        "label":"Gamepad is connected",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 1 tests GamepadIsConnected; MFA condition Num -81 maps to local condition index 1.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-82): {
+        "label":"Button A pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 2 tests Button A; MFA condition Num -82 maps to local condition index 2.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-83): {
+        "label":"Button B pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 3 tests Button B; MFA condition Num -83 maps to local condition index 3.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-84): {
+        "label":"Button X pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 4 tests Button X; MFA condition Num -84 maps to local condition index 4.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-85): {
+        "label":"Button Y pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 5 tests Button Y; MFA condition Num -85 maps to local condition index 5.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-86): {
+        "label":"Back button pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 6 tests Button Back; MFA condition Num -86 maps to local condition index 6.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-88): {
+        "label":"Left shoulder button pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 8 tests the left shoulder; MFA condition Num -88 maps to local condition index 8.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-90): {
+        "label":"Right shoulder button pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 10 tests the right shoulder; MFA condition Num -90 maps to local condition index 10.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-92): {
+        "label":"Start button pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 12 tests Button Start; MFA condition Num -92 maps to local condition index 12.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-93): {
+        "label":"D-pad Up pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 13 tests DPad Up; MFA condition Num -93 maps to local condition index 13.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-94): {
+        "label":"D-pad Down pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 14 tests DPad Down; MFA condition Num -94 maps to local condition index 14.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+    ("condition",37,-98): {
+        "label":"Any gamepad button pressed",
+        "confidence":"source mapped",
+        "evidence":"XBOXGamepadExporter local condition 18 tests AnyButtonPressed; MFA condition Num -98 maps to local condition index 18.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/XBOXGamepadExporter.cs"
+    },
+
+    # Ini Object — local ACE names from NuclearRT's open-source exporter.
+    ("action",32,80): {
+        "label":"Set current INI group",
+        "confidence":"source mapped",
+        "evidence":"IniExporter local action 0 calls SetCurrentGroup; MFA action Num 80 maps to local action index 0.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/IniExporter.cs"
+    },
+    ("action",32,86): {
+        "label":"Set INI file name",
+        "confidence":"source mapped",
+        "evidence":"IniExporter local action 6 calls SetFileName; MFA action Num 86 maps to local action index 6.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/IniExporter.cs"
+    },
+    ("action",32,87): {
+        "label":"Set INI value for an item",
+        "confidence":"source mapped",
+        "evidence":"IniExporter local action 7 calls SetValue(item, value); MFA action Num 87 maps to local action index 7.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/IniExporter.cs"
+    },
+    ("action",32,93): {
+        "label":"Delete INI group",
+        "confidence":"source mapped",
+        "evidence":"IniExporter local action 13 calls DeleteGroup; MFA action Num 93 maps to local action index 13.",
+        "source":"https://github.com/nuclearrt/nuclearrt/blob/main/exporter/src/Exporters/Extensions/IniExporter.cs"
     },
 }
 
@@ -389,12 +497,29 @@ def main():
         ("action", 36, 87, "Set horizontal direction"),
         ("action", 36, 88, "Set vertical direction"),
         ("action", 36, 90, "Set right/bottom orientation"),
+        ("action", 37, 80, "Vibrate gamepad"),
+        ("condition", 37, -81, "Gamepad is connected"),
+        ("condition", 37, -82, "Button A pressed"),
+        ("condition", 37, -83, "Button B pressed"),
+        ("condition", 37, -84, "Button X pressed"),
+        ("condition", 37, -85, "Button Y pressed"),
+        ("condition", 37, -86, "Back button pressed"),
+        ("condition", 37, -88, "Left shoulder button pressed"),
+        ("condition", 37, -90, "Right shoulder button pressed"),
+        ("condition", 37, -92, "Start button pressed"),
+        ("condition", 37, -93, "D-pad Up pressed"),
+        ("condition", 37, -94, "D-pad Down pressed"),
+        ("condition", 37, -98, "Any gamepad button pressed"),
+        ("action", 32, 80, "Set current INI group"),
+        ("action", 32, 86, "Set INI file name"),
+        ("action", 32, 87, "Set INI value for an item"),
+        ("action", 32, 93, "Delete INI group"),
     ]
     for kind,object_type,num,label in checks:
         if EVENT_MEANINGS.get((kind,object_type,num),{}).get("label")!=label:
             raise SystemExit(f"Semantic mapping regression: {kind} ObjectType={object_type} Num={num}")
     print(f"SEMANTIC_MAPPING_CHECKS_OK|entries={len(checks)}|documented_hints={len(EVENT_MEANINGS)}",flush=True)
-    print(f"SOURCE_CONFIRMED_EXTENSION_CODES_OK|easing={sum(1 for k in EVENT_MEANINGS if k[1]==33)}|perspective={sum(1 for k in EVENT_MEANINGS if k[1]==36)}",flush=True)
+    print(f"SOURCE_MAPPED_EXTENSION_CODES_OK|easing={sum(1 for k in EVENT_MEANINGS if k[1]==33)}|perspective={sum(1 for k in EVENT_MEANINGS if k[1]==36)}|xbox={sum(1 for k in EVENT_MEANINGS if k[1]==37)}|ini={sum(1 for k in EVENT_MEANINGS if k[1]==32)}",flush=True)
     summary=(sum(f["eventGroupCount"] or 0 for f in frames),sum(f["conditionCount"] or 0 for f in frames),sum(f["actionCount"] or 0 for f in frames))
     detailed=(sum(len(f["eventGroups"]) for f in frames),sum(sum(g["conditionCount"] for g in f["eventGroups"]) for f in frames),sum(sum(g["actionCount"] for g in f["eventGroups"]) for f in frames))
     expected=(19411,42660,45320)
