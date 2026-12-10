@@ -1,0 +1,1312 @@
+{
+  "sourceProject": "fnmwolf/Anaconda",
+  "sourceBranch": "main",
+  "method": "systemDict[ObjectType][Num] first; otherwise extensionDict[Num], as implemented by _AceCommon.getName",
+  "entries": [
+    {
+      "kind": "action",
+      "objectType": -1,
+      "num": 0,
+      "aceName": "Skip",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 0,
+      "aceName": "PlaySample",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 1,
+      "aceName": "StopAllSamples",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 11,
+      "aceName": "PlayChannelSample",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 12,
+      "aceName": "PlayLoopingChannelSample",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 15,
+      "aceName": "StopChannel",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 17,
+      "aceName": "SetChannelVolume",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 20,
+      "aceName": "SetMainVolume",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 21,
+      "aceName": "SetSampleVolume",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 4,
+      "aceName": "PlayLoopingSample",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -2,
+      "num": 6,
+      "aceName": "StopSample",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 0,
+      "aceName": "NextFrame",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 14,
+      "aceName": "FullscreenMode",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 15,
+      "aceName": "WindowedMode",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 16,
+      "aceName": "SetFrameRate",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 19,
+      "aceName": "EnableVsync",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 2,
+      "aceName": "JumpToFrame",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 20,
+      "aceName": "DisableVsync",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 23,
+      "aceName": "SetFrameBackgroundColor",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 37,
+      "aceName": "ToggleFlag",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 4,
+      "aceName": "EndApplication",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -3,
+      "num": 7,
+      "aceName": "CenterDisplay",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -5,
+      "num": 0,
+      "aceName": "CreateObject",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -6,
+      "num": 0,
+      "aceName": "HideCursor",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -6,
+      "num": 1,
+      "aceName": "ShowCursor",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": -7,
+      "num": 8,
+      "aceName": "ChangeControlType",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 1,
+      "aceName": "SetPosition",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 11,
+      "aceName": "NextMovement",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 13,
+      "aceName": "SelectMovement",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 14,
+      "aceName": "LookAt",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 15,
+      "aceName": "StopAnimation",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 16,
+      "aceName": "StartAnimation",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 17,
+      "aceName": "ForceAnimation",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 19,
+      "aceName": "ForceSpeed",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 2,
+      "aceName": "SetX",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 23,
+      "aceName": "SetDirection",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 24,
+      "aceName": "Destroy",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 26,
+      "aceName": "Hide",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 27,
+      "aceName": "Show",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 28,
+      "aceName": "FlashDuring",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 29,
+      "aceName": "Shoot",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 3,
+      "aceName": "SetY",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 30,
+      "aceName": "ShootToward",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 31,
+      "aceName": "SetAlterableValue",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 32,
+      "aceName": "AddToAlterable",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 33,
+      "aceName": "SubtractFromAlterable",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 4,
+      "aceName": "Stop",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 40,
+      "aceName": "ForceFrame",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 41,
+      "aceName": "RestoreFrame",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 5,
+      "aceName": "Start",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 57,
+      "aceName": "BringToFront",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 58,
+      "aceName": "BringToBack",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 59,
+      "aceName": "MoveBehind",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 6,
+      "aceName": "SetSpeed",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 60,
+      "aceName": "MoveInFront",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 61,
+      "aceName": "MoveToLayer",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 63,
+      "aceName": "SetEffect",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 64,
+      "aceName": "SetEffectParameter",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 65,
+      "aceName": "SetAlphaCoefficient",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 66,
+      "aceName": "SetRGBCoefficient",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 80,
+      "aceName": "PasteActive",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 85,
+      "aceName": "SetScale",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 86,
+      "aceName": "SetXScale",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 87,
+      "aceName": "SetYScale",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 88,
+      "aceName": "SetAngle",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 2,
+      "num": 9,
+      "aceName": "Bounce",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 1,
+      "aceName": "SetPosition",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 24,
+      "aceName": "Destroy",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 26,
+      "aceName": "Hide",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 27,
+      "aceName": "Show",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 57,
+      "aceName": "BringToFront",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 60,
+      "aceName": "MoveInFront",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 65,
+      "aceName": "SetAlphaCoefficient",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 84,
+      "aceName": "SetParagraph",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 86,
+      "aceName": "NextParagraph",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 3,
+      "num": 88,
+      "aceName": "SetString",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 24,
+      "aceName": "Destroy",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 26,
+      "aceName": "Hide",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 27,
+      "aceName": "Show",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 28,
+      "aceName": "FlashDuring",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 57,
+      "aceName": "BringToFront",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 65,
+      "aceName": "SetAlphaCoefficient",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 66,
+      "aceName": "SetRGBCoefficient",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 80,
+      "aceName": "SetCounterValue",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 81,
+      "aceName": "AddCounterValue",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 82,
+      "aceName": "SubtractCounterValue",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 83,
+      "aceName": "SetMinimumValue",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 84,
+      "aceName": "SetMaximumValue",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 85,
+      "aceName": "SetCounterColor1",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "action",
+      "objectType": 7,
+      "num": 86,
+      "aceName": "SetCounterColor2",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/actions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -1,
+      "aceName": "Always",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -10,
+      "aceName": "NewGroup",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -11,
+      "aceName": "GroupEnd",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -24,
+      "aceName": "OrFiltered",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -25,
+      "aceName": "OrLogical",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -26,
+      "aceName": "Chance",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -3,
+      "aceName": "Compare",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -4,
+      "aceName": "RestrictFor",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -6,
+      "aceName": "Once",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -1,
+      "num": -7,
+      "aceName": "NotAlways",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -2,
+      "num": -1,
+      "aceName": "SampleNotPlaying",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -2,
+      "num": -3,
+      "aceName": "NoSamplesPlaying",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -2,
+      "num": -8,
+      "aceName": "ChannelNotPlaying",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -3,
+      "num": -1,
+      "aceName": "StartOfFrame",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -3,
+      "num": -2,
+      "aceName": "EndOfFrame",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -4,
+      "num": -1,
+      "aceName": "TimerGreater",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -4,
+      "num": -2,
+      "aceName": "TimerLess",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -4,
+      "num": -4,
+      "aceName": "Every",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -4,
+      "num": -7,
+      "aceName": "TimerEquals",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -4,
+      "num": -8,
+      "aceName": "Every",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -6,
+      "num": -1,
+      "aceName": "KeyPressed",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -6,
+      "num": -2,
+      "aceName": "KeyDown",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -6,
+      "num": -4,
+      "aceName": "MouseOnObject",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -6,
+      "num": -5,
+      "aceName": "MouseClicked",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -6,
+      "num": -7,
+      "aceName": "ObjectClicked",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -6,
+      "num": -8,
+      "aceName": "WhileMousePressed",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -6,
+      "num": -9,
+      "aceName": "AnyKeyPressed",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -7,
+      "num": -4,
+      "aceName": "PlayerKeyPressed",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": -7,
+      "num": -6,
+      "aceName": "PlayerKeyDown",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -1,
+      "aceName": "AnimationFrame",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -12,
+      "aceName": "LeavingPlayfield",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -13,
+      "aceName": "OnBackgroundCollision",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -14,
+      "aceName": "OnCollision",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -15,
+      "aceName": "CompareSpeed",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -16,
+      "aceName": "CompareY",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -17,
+      "aceName": "CompareX",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -2,
+      "aceName": "AnimationFinished",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -20,
+      "aceName": "NodeReached",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -21,
+      "aceName": "PathFinished",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -22,
+      "aceName": "NearWindowBorder",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -23,
+      "aceName": "IsOverlappingBackground",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -27,
+      "aceName": "CompareAlterableValue",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -28,
+      "aceName": "ObjectInvisible",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -29,
+      "aceName": "ObjectVisible",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -3,
+      "aceName": "AnimationPlaying",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -30,
+      "aceName": "ObjectsInZone",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -32,
+      "aceName": "NumberOfObjects",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -34,
+      "aceName": "PickRandom",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -4,
+      "aceName": "IsOverlapping",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -7,
+      "aceName": "MovementStopped",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 2,
+      "num": -8,
+      "aceName": "FacingInDirection",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 3,
+      "num": -29,
+      "aceName": "ObjectVisible",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 7,
+      "num": -4,
+      "aceName": "IsOverlapping",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 7,
+      "num": -7,
+      "aceName": "MovementStopped",
+      "lookup": "extensionDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    },
+    {
+      "kind": "condition",
+      "objectType": 7,
+      "num": -81,
+      "aceName": "CompareCounter",
+      "lookup": "systemDict",
+      "source": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/conditions/names.py",
+      "lookupSource": "https://github.com/fnmwolf/Anaconda/blob/main/mmfparser/data/chunkloaders/common.pyx"
+    }
+  ]
+}
