@@ -549,8 +549,12 @@ def parse_frame(h,lines):
             state=target.get("loaderState")
             animation_entries=(
                 (((state or {}).get("fields") or {}).get("Items") or {})
-                .get("entries",{}).get("items",[])
+                .get("entries",[])
             )
+            if isinstance(animation_entries,dict):
+                animation_entries=animation_entries.get("items",[])
+            if not isinstance(animation_entries,list):
+                animation_entries=[]
             selected_animations=[
                 entry for entry in animation_entries
                 if isinstance(entry,dict) and entry.get("key") in {0,22,23,32,33}
