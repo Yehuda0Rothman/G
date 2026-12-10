@@ -1,0 +1,105 @@
+name: Full decoded archive trace for in-room counter
+on:
+  push:
+    branches:
+      - read-fnaf-frame63-archive
+    paths:
+      - .github/workflows/trace-fnaf-in-room-complete.yml
+permissions:
+  contents: read
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download complete decoded export
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://github.com/Yehuda0Rothman/G/releases/download/desktop-tutorial-full-fnaf-world-update3-v1.2.89-full-readable-export/fnaf-world-update3-v1.2.89-full-readable.txt"
+          curl --fail --location --retry 3 --retry-delay 2 "$url" -o "$RUNNER_TEMP/fnaf-world-full.txt"
+          stat -c 'Full decoded archive: %s bytes' "$RUNNER_TEMP/fnaf-world-full.txt"
+      - name: Extract every event group that reads or writes in-room
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          src = Path("${{ runner.temp }}/fnaf-world-full.txt")
+          frame_re = re.compile(r"^FRAME (\\d+)/67\\s+—\\s+(.+?) \\(index=(\\d+), handle=(\\d+)\\)$")
+          top_item_re = re.compile(r"^    \\[(\\d+)\\]$")
+          current_frame = "UNKNOWN FRAME"
+          in_groups = False
+          current_group = None
+          captured = []
+
+          def flush_group():
+              global current_group
+              if current_group is not None:
+                  body = ''.join(current_group['lines'])
+                  # ObjectInfo 349 is the in-room counter handle. Keep the entire
+                  # event group if it references the counter in a condition/action.
+                  if re.search(r"^\\s*ObjectInfo: 349\\s*$", body, re.M):
+                      captured.append((current_group['frame'], current_group['index'], body))
+              current_group = None
+
+          with src.open('r', encoding='utf-8', errors='strict') as f:
+              for line_no, line in enumerate(f, 1):
+                  fm = frame_re.match(line.rstrip('\\n'))
+                  if fm:
+                      flush_group()
+                      current_frame = f"FRAME {fm.group(1)}/67 — {fm.group(2)} (index={fm.group(3)}, handle={fm.group(4)})"
+                      in_groups = False
+                      continue
+
+                  if line.startswith("  eventGroups ("):
+                      flush_group()
+                      in_groups = True
+                      continue
+
+                  if in_groups and re.match(r"^  [A-Za-z][A-Za-z0-9_]* \\(", line):
+                      flush_group()
+                      in_groups = False
+                      continue
+
+                  if not in_groups:
+                      continue
+
+                  m = top_item_re.match(line.rstrip('\\n'))
+                  if m:
+                      flush_group()
+                      current_group = {
+                          'frame': current_frame,
+                          'index': None,
+                          'lines': [line]
+                      }
+                      continue
+
+                  if current_group is not None:
+                      current_group['lines'].append(line)
+                      gm = re.match(r"^        groupIndex: (\\d+)\\s*$", line)
+                      if gm:
+                          current_group['index'] = int(gm.group(1))
+
+              flush_group()
+
+          out = Path('fnaf-world-in-room-all-event-groups.txt')
+          with out.open('w', encoding='utf-8') as w:
+              w.write(f"Complete decoded file scan. Matching event groups: {len(captured)}\\n")
+              w.write("Matched by ObjectInfo: 349 (the map's in-room counter handle).\\n")
+              for frame, idx, body in captured:
+                  w.write(f"\\n===== {frame} | EVENT GROUP {idx} =====\\n")
+                  w.write(body)
+          print(f"Complete decoded file scan. Matching event groups: {len(captured)}")
+          print(f"Report size: {out.stat().st_size} bytes")
+          for frame, idx, body in captured:
+              refs = len(re.findall(r"^\\s*ObjectInfo: 349\\s*$", body, re.M))
+              print(f"{frame} | group={idx} | references={refs}")
+          PY
+      - name: Upload complete counter event groups
+        uses: actions/upload-artifact@v4
+        with:
+          name: fnaf-world-in-room-all-event-groups
+          path: fnaf-world-in-room-all-event-groups.txt
+          if-no-files-found: error
+          retention-days: 5
