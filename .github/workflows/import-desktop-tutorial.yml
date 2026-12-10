@@ -90,8 +90,7 @@ jobs:
           logs_dir="$archive_root/actions/logs"
           mkdir -p "$RUNNER_TEMP/actions-log-parts"
           if [[ -d "$logs_dir" ]]; then
-            find "$logs_dir" -type f -name '*.zip' -print0 | sort -z > "$RUNNER_TEMP/log-list.bin"
-            log_count="$(tr -cd '\0' < "$RUNNER_TEMP/log-list.bin" | wc -c)"
+            log_count="$(find "$logs_dir" -type f -name '*.zip' | wc -l)"
           else
             log_count=0
           fi
@@ -155,6 +154,10 @@ jobs:
           rm -rf "$RUNNER_TEMP/desktop-tutorial-mirror.git"
           git clone --mirror "$source_url" "$RUNNER_TEMP/desktop-tutorial-mirror.git"
           git -C "$RUNNER_TEMP/desktop-tutorial-mirror.git" remote add destination "$destination_url"
+          # Fetch GitHub's read-only PR refs as well, so PR head/merge commits can be archived.
+          git -C "$RUNNER_TEMP/desktop-tutorial-mirror.git" fetch origin \
+            '+refs/pull/*/head:refs/pull/*/head' \
+            '+refs/pull/*/merge:refs/pull/*/merge' || true
 
           source_branches="$(git -C "$RUNNER_TEMP/desktop-tutorial-mirror.git" for-each-ref --format='%(refname)' refs/heads/ | wc -l)"
           source_tags="$(git -C "$RUNNER_TEMP/desktop-tutorial-mirror.git" for-each-ref --format='%(refname)' refs/tags/ | wc -l)"
