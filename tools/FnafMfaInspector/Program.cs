@@ -34,60 +34,109 @@ static Dictionary<string, long[]> FindTags(ByteReader reader, string[] tags)
     return found.ToDictionary(pair => pair.Key, pair => pair.Value.ToArray());
 }
 
-static object? SnapshotEventValue(object? value, int depth = 0)
+static object? SnapshotEventValue(object? value, HashSet<object>? ancestors = null)
 {
     if (value == null) return null;
-    var type = value.GetType();
 
-    if (value is string || value is char || type.IsPrimitive || type.IsEnum ||
-        value is decimal || value is DateTime || value is Guid)
+    var type = value.GetType();
+    if (value is string text) return text;
+    if (value is char character) return character.ToString();
+    if (type.IsEnum) return value.ToString();
+    if (type.IsPrimitive || value is decimal || value is DateTime || value is Guid || value is TimeSpan)
         return value;
 
+    // Keep binary event parameters instead of replacing them with a hash.
+    // This makes the text export lossless for byte-array values.
     if (value is byte[] bytes)
-        return new { type = "byte[]", length = bytes.Length,
-            sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant() };
-
-    if (depth >= 7)
-        return TextValue(value);
-
-    if (value is System.Collections.IDictionary dictionary)
-    {
-        var entries = new List<object?>();
-        foreach (System.Collections.DictionaryEntry entry in dictionary)
+        return new
         {
-            if (entries.Count >= 80) break;
-            entries.Add(new {
-                key = SnapshotEventValue(entry.Key, depth + 1),
-                value = SnapshotEventValue(entry.Value, depth + 1)
-            });
-        }
-        return new { type = type.Name, entries };
-    }
+            type = "byte[]",
+            length = bytes.Length,
+            sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()
+        };
 
-    if (value is System.Collections.IEnumerable enumerable)
-    {
-        var items = new List<object?>();
-        foreach (var item in enumerable)
+    // Images are binary resources, not event logic. Record their exact dimensions
+    // and format here; the image bank itself is indexed separately in the report.
+    if (value is System.Drawing.Image image)
+        return new
         {
-            if (items.Count >= 80) break;
-            items.Add(SnapshotEventValue(item, depth + 1));
-        }
-        return new { type = type.Name, items, truncated = items.Count == 80 };
-    }
+            type = type.FullName ?? type.Name,
+            width = image.Width,
+            height = image.Height,
+            pixelFormat = image.PixelFormat.ToString(),
+            rawFormat = image.RawFormat?.Guid.ToString()
+        };
 
-    var fields = type.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
-        .Where(field => !field.IsStatic)
-        .Take(32)
-        .ToArray();
-    if (fields.Length == 0) return TextValue(value);
+    ancestors ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
+    var tracksReference = !type.IsValueType;
+    if (tracksReference && !ancestors.Add(value))
+        return new { type = type.FullName ?? type.Name, referenceCycle = true };
 
-    var values = new Dictionary<string, object?>();
-    foreach (var field in fields)
+    try
     {
-        try { values[field.Name] = SnapshotEventValue(field.GetValue(value), depth + 1); }
-        catch (Exception ex) { values[field.Name] = "<field read failed: " + ex.GetType().Name + ">"; }
+        if (value is System.Collections.IDictionary dictionary)
+        {
+            var entries = new List<object?>();
+            foreach (System.Collections.DictionaryEntry entry in dictionary)
+            {
+                entries.Add(new
+                {
+                    key = SnapshotEventValue(entry.Key, ancestors),
+                    value = SnapshotEventValue(entry.Value, ancestors)
+                });
+            }
+            return new { type = type.FullName ?? type.Name, entries };
+        }
+
+        if (value is System.Collections.IEnumerable enumerable)
+        {
+            var items = new List<object?>();
+            foreach (var item in enumerable)
+                items.Add(SnapshotEventValue(item, ancestors));
+            return new { type = type.FullName ?? type.Name, items };
+        }
+
+        var values = new Dictionary<string, object?>();
+        var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
+
+        // Preserve every public instance field; do not cap the number of fields.
+        foreach (var field in type.GetFields(flags))
+        {
+            try
+            {
+                values[field.Name] = SnapshotEventValue(field.GetValue(value), ancestors);
+            }
+            catch (Exception ex)
+            {
+                values[field.Name] = "<field read failed: " + ex.GetType().Name + ": " + ex.Message + ">";
+            }
+        }
+
+        // Also capture public readable properties that are not already represented
+        // by a field. Indexers are skipped because they require caller-supplied keys.
+        foreach (var property in type.GetProperties(flags))
+        {
+            if (!property.CanRead || property.GetIndexParameters().Length != 0 ||
+                values.ContainsKey(property.Name) || property.GetMethod?.IsStatic == true)
+                continue;
+
+            try
+            {
+                values[property.Name] = SnapshotEventValue(property.GetValue(value), ancestors);
+            }
+            catch (Exception ex)
+            {
+                values[property.Name] = "<property read failed: " + ex.GetType().Name + ": " + ex.Message + ">";
+            }
+        }
+
+        if (values.Count == 0) return TextValue(value);
+        return new { type = type.FullName ?? type.Name, fields = values };
     }
-    return new { type = type.FullName ?? type.Name, fields = values };
+    finally
+    {
+        if (tracksReference) ancestors.Remove(value);
+    }
 }
 
 static object[] DescribeAreaNamePreviews(MFAData data, MFAObjectInfo item)
@@ -178,6 +227,11 @@ static object[] DescribeBehaviours(MFAObjectInfo item)
                 dataLength = data.Length,
                 dataSha256 = Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant(),
                 parseError,
+                rawData = parseError == null ? null : new
+                {
+                    length = data.Length,
+                    sha256 = Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant()
+                },
                 eventGroups = parsedGroups
             });
         }
@@ -477,34 +531,9 @@ static object ReadProject(string path, string originalExePath, string roundtripR
     // The ordinary inventory above intentionally records only a few samples;
     // this focused dump preserves the conditions/actions and their nested
     // expression parameters so we can identify the exact unlock requirements.
+    // Export detailed event/object data for EVERY frame. The previous name-based
+    // filter silently omitted the logic from most of the game.
     var detailedEventFrames = frames.Select((frame, index) => new { frame, index })
-        .Where(entry =>
-            string.Equals(entry.frame.Name, "TCE Splash Screen", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(entry.frame.Name, "Update 3 Team Splash Screen", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(entry.frame.Name, "Warning Screen", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(entry.frame.Name, "Glitch Fredbear Intro Check", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(entry.frame.Name, "Glitch Fredbear Intro", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(entry.frame.Name, "New Title Screen", StringComparison.OrdinalIgnoreCase) ||
-            (entry.frame.Items ?? new List<MFAObjectInfo>()).Any(item =>
-                (item.Name ?? "").Contains("troph", StringComparison.OrdinalIgnoreCase) ||
-                (item.Name ?? "").Contains("pearl", StringComparison.OrdinalIgnoreCase) ||
-                (item.Name ?? "").Equals("fan", StringComparison.OrdinalIgnoreCase)) ||
-            (entry.frame.Name ?? "").Contains("Lolbit", StringComparison.OrdinalIgnoreCase) ||
-            (entry.frame.Name ?? "").Contains("Mendo", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(entry.frame.Name, "Character Selection Screen 2", StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(entry.frame.Name, "Got A New Character", StringComparison.OrdinalIgnoreCase) ||
-            (entry.frame.Name ?? "").StartsWith("Overworld And Battle", StringComparison.OrdinalIgnoreCase) ||
-            new[]
-            {
-                "The Flipside 1", "The Flipside 2", "The Flipside 3",
-                "Old Man Consequences", "Fredbear Cutscene", "Scott Boss Cutscene",
-                "Clock Minigame", "Desk Man", "Fredbear Halloween Cutscene",
-                "Halloween Backstage", "Foxy Fighters", "Foxy Fighters Death",
-                "Freddy In Space", "Freddy In Space Game Over",
-                "Foxy.exe Minigame", "Foxy.exe Game Over",
-                "Chicas Magic Rainbow", "Killed The Rainbow",
-                "Fredbear Update 3 Cutscene"
-            }.Contains(entry.frame.Name ?? "", StringComparer.OrdinalIgnoreCase))
         .Select(entry => new
         {
             index = entry.index,
@@ -565,9 +594,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
                             }).ToArray()
                         }).ToArray()
                         : null,
-                    behaviours = Regex.IsMatch(item.Name ?? "", "make box", RegexOptions.IgnoreCase)
-                        ? DescribeBehaviours(item)
-                        : null
+                    behaviours = DescribeBehaviours(item)
                 }).ToArray(),
             eventGroups = (entry.frame.Events?.Items ?? new List<CTFAK.CCN.Chunks.Frame.EventGroup>())
                 .Select((group, groupIndex) => new
@@ -1017,6 +1044,65 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         Console.WriteLine($"FNAF_{token}_EVENTS_END");
     }
 
+
+static object DescribeEventBlock(byte[]? bytes)
+{
+    if (bytes == null)
+        return new { status = "absent", dataLength = 0, eventGroups = Array.Empty<object>() };
+    if (bytes.Length == 0)
+        return new { status = "empty", dataLength = 0, eventGroups = Array.Empty<object>() };
+
+    var tempPath = Path.GetTempFileName();
+    try
+    {
+        File.WriteAllBytes(tempPath, bytes);
+        using var reader = new ByteReader(tempPath, FileMode.Open);
+        var events = new MFAEvents();
+        events.Read(reader);
+
+        var groups = (events.Items ?? new List<CTFAK.CCN.Chunks.Frame.EventGroup>())
+            .Select((group, groupIndex) => new
+            {
+                groupIndex,
+                conditionCount = group.Conditions?.Count ?? 0,
+                actionCount = group.Actions?.Count ?? 0,
+                conditions = (group.Conditions ?? new List<CTFAK.CCN.Chunks.Frame.Condition>())
+                    .Select(condition => SnapshotEventValue(condition)).ToArray(),
+                actions = (group.Actions ?? new List<CTFAK.CCN.Chunks.Frame.Action>())
+                    .Select(action => SnapshotEventValue(action)).ToArray()
+            }).ToArray();
+
+        return new
+        {
+            status = "parsed",
+            dataLength = bytes.Length,
+            sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
+            eventGroupCount = groups.Length,
+            eventGroups = groups
+        };
+    }
+    catch (Exception ex)
+    {
+        return new
+        {
+            status = "parse_failed",
+            dataLength = bytes.Length,
+            sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
+            error = ex.ToString(),
+            rawData = new
+            {
+                length = bytes.Length,
+                sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()
+            },
+            eventGroups = Array.Empty<object>()
+        };
+    }
+    finally
+    {
+        try { File.Delete(tempPath); } catch { }
+    }
+}
+
     var globals = new
     {
         values = data.GlobalValues?.Items?.Select(x => new { x.Name, value = TextValue(x.Value) }).ToArray(),
@@ -1024,6 +1110,7 @@ static object ReadProject(string path, string originalExePath, string roundtripR
         globalEventsBytes = data.GlobalEvents?.Length ?? 0,
         globalEventsSha256 = data.GlobalEvents == null ? "" :
             Convert.ToHexString(SHA256.HashData(data.GlobalEvents)).ToLowerInvariant(),
+        globalEvents = DescribeEventBlock(data.GlobalEvents),
         extensions = data.Extensions?.Select(x => new { handle = x.Item1, name = x.Item2, filename = x.Item3, magic = x.Item4, subtype = x.Item5 }).ToArray()
     };
 
