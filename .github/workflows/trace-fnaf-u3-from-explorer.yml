@@ -307,6 +307,7 @@ jobs:
           for f in report_frames:
               print(f"FRAME {f['number']} {f['name']} | groups={len(f['eventGroups'])} | map292={f['eventMapChecks'].get('292')}")
           print("Report bytes:",Path("build/output/u3-correctly-mapped.txt").stat().st_size)
+          print("TRACE_REFRESH_FOR_ROUTE_AUDIT")
           PY
       - name: Upload corrected full trace
         uses: actions/upload-artifact@v4
