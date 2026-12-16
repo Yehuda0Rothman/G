@@ -72,8 +72,8 @@ jobs:
           data=json.loads(Path("build/output/fnaf-data.json").read_text(encoding="utf-8"))
           wanted_frames={11,14,17,18,19,20,21,35,46,47,64,67}
           wanted_groups={1,44,46,48,49,62,80,1922,1959,1982,2019,2537,2540,2541,2550,2552,2553,2555,2557,2560,2561,2900,2901,2962,336}
-          terms=("fredbear icon","in room","star 4","portal","8bit hitbox","shopkeeper","butterfly","feel bottom","time x","cinematic")
-          report_frames=[]
+          terms=("fredbear icon","in room","star 4","portal","8bit hitbox","shopkeeper","butterfly","feel bottom","time x","cinematic","mine","grave","world 4")
+          report_frames=[] 
           all_names=set()
 
           def handle_of(entry):
@@ -127,7 +127,8 @@ jobs:
                           "matchedReferences":refs
                       })
               objects=[x for x in definitions if any(
-                  term in str(x.get("name") or "").lower() for term in terms)]
+                  term in str(x.get("name") or "").lower() for term in terms)
+                  or str(x.get("handle")) == "1060"]
               map_checks={}
               for index in (7,292,349,486,840,928,1014,1077):
                   if 0<=index<len(event_map):
@@ -197,7 +198,9 @@ jobs:
           for frame in data["frames"]:
               if frame["number"] not in {17,18,19,20,21}:
                   continue
-              wanted_names={"in room","fredbear icon","portal","star 4","u3 portal"}
+              wanted_names={"in room","fredbear icon","portal","star 4","u3 portal","mine wall 1","mine door","grave entrance 2"}
+              wanted_names |= {str(o.get("name") or "").lower() for o in (frame.get("objects") or [])
+                               if any(term in str(o.get("name") or "").lower() for term in ("mine","grave","world 4"))}
               chosen=[o for o in (frame.get("objects") or [])
                       if str(o.get("name") or "").lower() in wanted_names]
               wanted_handles={str(o.get("handle")) for o in chosen}
@@ -261,12 +264,22 @@ jobs:
                       "groupsReferencingCounter":matched_groups
                   })
 
+          map_object_inventory=[]
+          for frame in data["frames"]:
+              if frame["number"] not in {17,18,19,20,21}:
+                  continue
+              map_object_inventory.append({
+                  "frameNumber":frame["number"],"frameName":frame["name"],
+                  "objects":frame.get("objects") or [],
+                  "instances":frame.get("instances") or []
+              })
+
           report={"source":"complete decoded export parsed by G readable explorer; ObjectInfo resolved by the official readable explorer via eventObjectMap then exact frame Handle",
                   "totals":data["totals"],"frames":report_frames,
                   "allResolvedNames":sorted(all_names),
                   "allInRoomEvents":all_in_room,"allFredbearIconEvents":all_fredbear,
                   "mapFrameObjectStates":map_frame_state,"allCineReferences":all_cine_refs,
-                  "cineCounterFrames":cine_counter_frames}
+                  "cineCounterFrames":cine_counter_frames,"mapObjectInventory":map_object_inventory}
           Path("build/output/u3-correctly-mapped.json").write_text(
               json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
           with Path("build/output/u3-correctly-mapped.txt").open("w",encoding="utf-8") as out:
